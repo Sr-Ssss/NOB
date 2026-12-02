@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../core/i18n';
-import { ALTURA, CORES, GROSSURAS, LARGURA, MAX_BYTES, bytesTracos, simplificar, totalPontos, type Traco } from './tracos';
+import './tela.css';
+import { ALTURA, CORES, GROSSURAS, LARGURA, MAX_BYTES, bytesTracos, encher, rgb, simplificar, totalPontos, type Traco } from './tracos';
 
-/** papel azul quadriculado (Ideias Mirabolantes): o preto passa a branco */
+/** papel azul quadriculado (Ideias Mirabolantes): o preto passa a branco e o branco (8) a preto */
 export const PLANTA = { fundo: "#1f4e8c", grelha: "rgba(255,255,255,0.18)", tinta: "#ffffff" };
-export const corDe = (i: number, planta = false) => (planta && i === 0 ? PLANTA.tinta : (CORES[i] ?? CORES[0]));
+const BRANCO = 8;
+export const corDe = (i: number, planta = false) => (planta && i === 0 ? PLANTA.tinta : planta && i === BRANCO ? CORES[0] : (CORES[i] ?? CORES[0]));
 
-/** pinta os traços num canvas; `ate` = nº de pontos a mostrar (animação); `planta` = papel azul quadriculado */
-export function pintar(cv: HTMLCanvasElement, tracos: Traco[], ate = Infinity, planta = false) {
-  const ctx = cv.getContext('2d');
-  if (!ctx) return;
+/** papel em branco (ou planta azul quadriculada) */
+function papel(ctx: CanvasRenderingContext2D, cv: HTMLCanvasElement, planta: boolean) {
   const k = cv.width / LARGURA;
   ctx.fillStyle = planta ? PLANTA.fundo : '#fff';
   ctx.fillRect(0, 0, cv.width, cv.height);
@@ -28,27 +28,45 @@ export function pintar(cv: HTMLCanvasElement, tracos: Traco[], ate = Infinity, p
     }
     ctx.stroke();
   }
+}
+
+/** desenha os primeiros `n` pontos de um traço (balde: enche a zona fechada, como o Paint) */
+function traco(ctx: CanvasRenderingContext2D, cv: HTMLCanvasElement, tr: Traco, n: number, planta: boolean) {
+  const k = cv.width / LARGURA;
+  const cor = corDe(tr.c, planta);
+  if (tr.b) {
+    const img = ctx.getImageData(0, 0, cv.width, cv.height);
+    if (encher(img.data, cv.width, cv.height, tr.p[0] * k, tr.p[1] * k, rgb(cor))) ctx.putImageData(img, 0, 0);
+    return;
+  }
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
+  ctx.strokeStyle = cor;
+  ctx.fillStyle = cor;
+  const w = (GROSSURAS[tr.g] ?? GROSSURAS[0]) * k;
+  ctx.lineWidth = w;
+  ctx.beginPath();
+  if (n === 1) {
+    ctx.arc(tr.p[0] * k, tr.p[1] * k, w / 2, 0, Math.PI * 2);
+    ctx.fill();
+    return;
+  }
+  ctx.moveTo(tr.p[0] * k, tr.p[1] * k);
+  for (let i = 1; i < n; i++) ctx.lineTo(tr.p[2 * i] * k, tr.p[2 * i + 1] * k);
+  ctx.stroke();
+}
+
+/** pinta os traços num canvas; `ate` = nº de pontos a mostrar (animação); `planta` = papel azul quadriculado */
+export function pintar(cv: HTMLCanvasElement, tracos: Traco[], ate = Infinity, planta = false) {
+  const ctx = cv.getContext('2d', { willReadFrequently: tracos.some((x) => x.b) });
+  if (!ctx) return;
+  papel(ctx, cv, planta);
   let falta = ate;
   for (const tr of tracos) {
     if (falta <= 0) break;
     const n = Math.min(tr.p.length / 2, falta);
     falta -= n;
-    ctx.strokeStyle = corDe(tr.c, planta);
-    ctx.fillStyle = ctx.strokeStyle;
-    const w = (GROSSURAS[tr.g] ?? GROSSURAS[0]) * k;
-    ctx.lineWidth = w;
-    if (n === 1) {
-      ctx.beginPath();
-      ctx.arc(tr.p[0] * k, tr.p[1] * k, w / 2, 0, Math.PI * 2);
-      ctx.fill();
-      continue;
-    }
-    ctx.beginPath();
-    ctx.moveTo(tr.p[0] * k, tr.p[1] * k);
-    for (let i = 1; i < n; i++) ctx.lineTo(tr.p[2 * i] * k, tr.p[2 * i + 1] * k);
-    ctx.stroke();
+    traco(ctx, cv, tr, n, planta);
   }
 }
 
@@ -63,11 +81,27 @@ export function Quadro({ tracos, animar = false, ms = 2500, class: c = '', plant
     // sem animação: capturas (demo) e quem pediu menos movimento ao sistema
     const semAnim = (window as unknown as { nobSemAnimacao?: boolean }).nobSemAnimacao || matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     if (!animar || !total || semAnim) return pintar(cv, tracos, Infinity, planta);
+    const ctx = cv.getContext('2d', { willReadFrequently: tracos.some((x) => x.b) });
+    if (!ctx) return;
+    // incremental: os traços já acabados ficam no canvas "base"; cada frame só junta o que falta (o balde corre 1 vez)
+    const base = document.createElement('canvas');
+    base.width = cv.width;
+    base.height = cv.height;
+    const bctx = base.getContext('2d', { willReadFrequently: true })!;
+    papel(bctx, base, planta);
+    let feitos = 0;
+    let pontosFeitos = 0;
     const t0 = performance.now();
     let id = 0;
     const passo = (agora: number) => {
       const f = Math.min(1, (agora - t0) / ms);
-      pintar(cv, tracos, Math.ceil(total * f), planta);
+      const ate = Math.ceil(total * f);
+      while (feitos < tracos.length && pontosFeitos + tracos[feitos].p.length / 2 <= ate) {
+        traco(bctx, base, tracos[feitos], tracos[feitos].p.length / 2, planta);
+        pontosFeitos += tracos[feitos++].p.length / 2;
+      }
+      ctx.drawImage(base, 0, 0);
+      if (feitos < tracos.length && ate > pontosFeitos) traco(ctx, cv, tracos[feitos], ate - pontosFeitos, planta);
       if (f < 1) id = requestAnimationFrame(passo);
     };
     id = requestAnimationFrame(passo);
@@ -76,30 +110,68 @@ export function Quadro({ tracos, animar = false, ms = 2500, class: c = '', plant
   return <canvas ref={ref} class={'tela ' + c} width={LARGURA * 2} height={ALTURA * 2} />;
 }
 
-/** editor do telemóvel: tela branca 4:3, 8 cores, 2 grossuras, desfazer e limpar */
+const textoBalde = () => (document.documentElement.lang === 'en' ? 'Paint bucket' : 'Balde de tinta');
+
+/** ícone do balde de tinta (como o do Paint), na cor escolhida */
+function IconeBalde({ cor }: { cor: string }) {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+      <path d="M4 11 L11 4 L18 11 L11 18 Z" fill="#fff" stroke="#26215c" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M4 11 L18 11 L11 18 Z" fill={cor} stroke="#26215c" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M11 4 L8 1" stroke="#26215c" stroke-width="1.8" stroke-linecap="round" />
+      <path d="M20 13 C21.5 15.5 22 17 20 18.5 C18 17 18.5 15.5 20 13 Z" fill={cor} stroke="#26215c" stroke-width="1.2" />
+    </svg>
+  );
+}
+
+/** editor do telemóvel: tela branca 4:3, 12 cores, 2 grossuras, balde, desfazer e limpar */
 export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar: (t: Traco[]) => void; planta?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [cor, setCor] = useState(0);
   const [g, setG] = useState(0);
+  const [balde, setBalde] = useState(false);
   const atual = useRef<Traco | null>(null);
   const lista = useRef(tracos);
   lista.current = tracos;
+  /** o que já está desenhado (com os baldes feitos), para não repetir o enchimento a cada movimento */
+  const base = useRef<HTMLCanvasElement | null>(null);
   const cheio = bytesTracos(tracos) > MAX_BYTES - 400;
 
   useEffect(() => {
-    if (ref.current) pintar(ref.current, tracos, Infinity, planta);
+    const cv = ref.current;
+    if (!cv) return;
+    const b = (base.current ??= document.createElement('canvas'));
+    b.width = cv.width;
+    b.height = cv.height;
+    pintar(b, tracos, Infinity, planta);
+    cv.getContext('2d')?.drawImage(b, 0, 0);
   }, [tracos, planta]);
+
+  /** base + traço em curso */
+  const mostrar = (a: Traco) => {
+    const cv = ref.current!;
+    const ctx = cv.getContext('2d');
+    if (!ctx) return;
+    if (!base.current) return pintar(cv, [...lista.current, a], Infinity, planta);
+    ctx.drawImage(base.current, 0, 0);
+    traco(ctx, cv, a, a.p.length / 2, planta);
+  };
 
   const ponto = (e: PointerEvent): [number, number] => {
     const r = ref.current!.getBoundingClientRect();
-    return [Math.round(((e.clientX - r.left) / r.width) * LARGURA), Math.round(((e.clientY - r.top) / r.height) * ALTURA)];
+    return [Math.min(LARGURA, Math.max(0, Math.round(((e.clientX - r.left) / r.width) * LARGURA))), Math.min(ALTURA, Math.max(0, Math.round(((e.clientY - r.top) / r.height) * ALTURA)))];
   };
   const baixo = (e: PointerEvent) => {
     if (cheio) return;
     e.preventDefault();
+    if (balde) {
+      const novo = [...lista.current, { c: cor, g: 0, p: ponto(e), b: 1 as const }];
+      if (bytesTracos(novo) <= MAX_BYTES) mudar(novo);
+      return;
+    }
     ref.current!.setPointerCapture?.(e.pointerId);
     atual.current = { c: cor, g, p: ponto(e) };
-    pintar(ref.current!, [...lista.current, atual.current], Infinity, planta);
+    mostrar(atual.current);
   };
   const mover = (e: PointerEvent) => {
     const a = atual.current;
@@ -107,8 +179,8 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
     const [x, y] = ponto(e);
     const n = a.p.length;
     if (Math.hypot(x - a.p[n - 2], y - a.p[n - 1]) < 2) return;
-    a.p.push(Math.min(LARGURA, Math.max(0, x)), Math.min(ALTURA, Math.max(0, y)));
-    pintar(ref.current!, [...lista.current, a], Infinity, planta);
+    a.p.push(x, y);
+    mostrar(a);
   };
   const cima = () => {
     const a = atual.current;
@@ -121,31 +193,34 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
 
   return (
     <div class="editor">
-      <canvas
-        ref={ref}
-        class="tela"
-        width={LARGURA * 2}
-        height={ALTURA * 2}
-        style={{ touchAction: 'none' }}
-        onPointerDown={baixo}
-        onPointerMove={mover}
-        onPointerUp={cima}
-        onPointerCancel={cima}
-        onPointerLeave={cima}
-      />
-      {cheio && <div class="mini centro">{t('telaCheia')}</div>}
-      <div class="ferramentas">
-        <div class="cores">
+      {/* tela + cores ao lado (bolinhas umas em cima das outras); ferramentas por baixo, ou à esquerda com o telemóvel deitado: tela.css */}
+      <div class="ed-linha">
+        <canvas
+          ref={ref}
+          class="tela"
+          width={LARGURA * 2}
+          height={ALTURA * 2}
+          style={{ touchAction: 'none' }}
+          onPointerDown={baixo}
+          onPointerMove={mover}
+          onPointerUp={cima}
+          onPointerCancel={cima}
+          onPointerLeave={cima}
+        />
+        <div class="cores ed-cores">
           {CORES.map((c, i) => (
             <button key={c} class={'cor' + (cor === i ? ' on' : '')} style={{ background: corDe(i, planta) }} aria-label={t('telaCor', { n: i + 1 })} aria-pressed={cor === i} onClick={() => setCor(i)} />
           ))}
         </div>
-        <div class="acoes">
+        <div class="acoes ed-acoes">
           {GROSSURAS.map((w, i) => (
-            <button key={w} class={'ferr' + (g === i ? ' on' : '')} aria-label={i ? t('telaGrosso') : t('telaFino')} aria-pressed={g === i} onClick={() => setG(i)}>
+            <button key={w} class={'ferr' + (!balde && g === i ? ' on' : '')} aria-label={i ? t('telaGrosso') : t('telaFino')} aria-pressed={!balde && g === i} onClick={() => (setG(i), setBalde(false))}>
               <span class="ponta" style={{ width: `${6 + i * 12}px`, height: `${6 + i * 12}px`, background: corDe(cor, planta) }} />
             </button>
           ))}
+          <button class={'ferr' + (balde ? ' on' : '')} aria-label={textoBalde()} aria-pressed={balde} onClick={() => setBalde(true)}>
+            <IconeBalde cor={corDe(cor, planta)} />
+          </button>
           <button class="ferr" aria-label={t('telaDesfazer')} disabled={!tracos.length} onClick={() => mudar(tracos.slice(0, -1))}>
             ↶
           </button>
@@ -154,6 +229,7 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
           </button>
         </div>
       </div>
+      {cheio && <div class="mini centro">{t('telaCheia')}</div>}
     </div>
   );
 }

@@ -15,3 +15,7 @@
 - **Os anúncios precisam de internet**: jogando offline, não aparecem. Não fazer o jogo depender deles. Modelo: jogos todos grátis + rodapé + compra "Remover anúncios". **Nunca** pôr jogos atrás de pagamento (decisão do utilizador).
 - **Anúncios**: o AdSense não aceita `*.github.io` (precisa de domínio próprio). Na app nativa (Capacitor) usa-se o AdMob. Antes de pôr anúncios na app Android TV, confirmar as políticas do AdMob e da Play para TV.
 - **Câmara e sensores de movimento no iOS** precisam de HTTPS e de um toque do utilizador para pedir permissão (`DeviceMotionEvent.requestPermission()`).
+- **Ecrã cheio** (02/12, `src/ui/ecraCheio.tsx`): botão discreto no canto de baixo à esquerda (telemóvel e TV), chama `requestFullscreen()` e some dentro do ecrã cheio (`fullscreenchange`).
+  - **iPhone**: o Safari não tem a Fullscreen API (`fullscreenEnabled` falso) → sem botão. Dica "Adicionar ao ecrã principal" ficou de fora por agora (mais um aviso no ecrã pequeno); rever se a altura no iPhone apertar.
+  - **PWA standalone/fullscreen** → sem botão (já tem a altura).
+  - **APK**: a WebView do Capacitor cancela logo o ecrã cheio (`BridgeWebChromeClient.onShowCustomView` chama `onCustomViewHidden`) → sem botão no nativo. Para ganhar altura no APK: modo imersivo nativo em `MainActivity.java` (`WindowInsetsControllerCompat.hide(systemBars())`), ainda por fazer.

@@ -16,6 +16,7 @@ import type { Idioma } from './core/sala';
 import { CODIGO_VALIDO, paramsHash } from './core/ids';
 import { PalcoTv } from './ui/palco';
 import { manterEcraLigado } from './ui/ecraLigado';
+import { BotaoEcraCheio } from './ui/ecraCheio';
 import { comecarAPiscar } from './ui/piscar';
 import type { JSX } from 'preact';
 import { Tv } from './tv/Tv';
@@ -162,6 +163,15 @@ function App() {
     localStorage.setItem('nob.idioma', i);
     setIdioma(i);
   };
+  return (
+    <>
+      {ecraDaRota(r, idioma, mudar)}
+      <BotaoEcraCheio />
+    </>
+  );
+}
+
+function ecraDaRota(r: string, idioma: Idioma, mudar: (i: Idioma) => void) {
   if (r === '/tv') return <Tv idioma={idioma} />;
   if (r === '/jogar') return <Jogar />;
   if (r === '/criar') return <Criar />;

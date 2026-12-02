@@ -186,6 +186,9 @@ label { font-weight: 700; display: block; margin-bottom: 4px; }
   z-index: 5;
 }
 .tv .rodape-codigo, .rodape-codigo.tv { font-size: clamp(22px, 2.2cqw, 34px); right: 20px; bottom: 14px; padding: 2px 18px; }
+/* botão "Ecrã cheio" (src/ui/ecraCheio.tsx): discreto, canto de baixo à esquerda (o código da sala está à direita) */
+.botao-ecra-cheio { position: fixed; left: 8px; bottom: 6px; z-index: 5; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 50%; background: #f1efe8cc; color: var(--tinta); opacity: 0.6; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.botao-ecra-cheio:hover, .botao-ecra-cheio:focus-visible { opacity: 1; }
 .pag { padding-bottom: 72px; }
 /* telemóvel: tudo num ecrã de 360×640 sem scroll (o código fica fixo em baixo) */
 .pag:not(.tv) { gap: 10px; padding-top: 10px; }

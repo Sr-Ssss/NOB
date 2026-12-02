@@ -247,7 +247,7 @@ describe('Mona Lixa: regras', () => {
 describe('traços', () => {
   it('limpa valores e corta acima de 30 KB', () => {
     expect(limparTracos('x')).toEqual([]);
-    expect(limparTracos([{ c: 99, g: -3, p: [-5, 999, 10.6, 20] }])).toEqual([{ c: 7, g: 0, p: [0, 300, 11, 20] }]);
+    expect(limparTracos([{ c: 99, g: -3, p: [-5, 999, 10.6, 20] }])).toEqual([{ c: 11, g: 0, p: [0, 300, 11, 20] }]);
     const enorme = Array.from({ length: 2000 }, () => ({ c: 1, g: 1, p: Array.from({ length: 40 }, (_, i) => 100 + i) }));
     const l = limparTracos(enorme);
     expect(bytesTracos(l)).toBeLessThanOrEqual(MAX_BYTES);
