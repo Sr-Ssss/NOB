@@ -1,59 +1,131 @@
-/* Mona Lixa: visual "museu" (info/jogos/rabiscos.md → Visual) */
-.jogo-mona { min-height: 100cqh; box-sizing: border-box; }
+/* Mona Lixa: visual "Autêntico ou Falso?" — galeria de museu (info/jogos/rabiscos.md → Design novo) */
+.jogo-mona { min-height: 100cqh; box-sizing: border-box; background: var(--fundo); --latao: #efe3c2; --latao-o: #8a6d12; --bordo: #6b1f2a; --ouro-c: #f2d77a; --tinta-m: #2c2117; --falsa: #f3b6b0; --falsa-o: #a3122a; --certa: #c9efc0; --certa-o: #1f7a3a; }
 .tela { display: block; width: 100%; aspect-ratio: 4 / 3; height: auto; background: #fff; border-radius: 4px; }
 
-/* moldura dourada */
+/* letra desenhada das placas: enchimento dourado, contorno preto */
+.ml-letra {
+  --c: max(1.5px, 0.07em);
+  color: #fff;
+  letter-spacing: 0.02em;
+  word-spacing: 0.12em;
+  text-shadow: calc(-1 * var(--c)) calc(-1 * var(--c)) 0 #000, var(--c) calc(-1 * var(--c)) 0 #000, calc(-1 * var(--c)) var(--c) 0 #000, var(--c) var(--c) 0 #000, 0 calc(-1 * var(--c)) 0 #000, 0 var(--c) 0 #000, calc(-1 * var(--c)) 0 0 #000, var(--c) 0 0 #000;
+}
+
+/* TV: a sala (parede bordô com padrão ténue, chão de madeira) */
+.pag.tv.jogo-mona { padding: 0; }
+.ml-sala {
+  min-height: 100cqh; box-sizing: border-box; display: flex; flex-direction: column; gap: clamp(10px, 2cqh, 28px);
+  padding: clamp(14px, 2.4cqw, 40px) clamp(16px, 3cqw, 48px) clamp(24px, 6cqh, 72px);
+  background:
+    linear-gradient(to bottom, transparent 86%, #c79a3a 86%, #c79a3a 87%, #3a2418 87%),
+    radial-gradient(ellipse 10px 22px at 50% 50%, rgba(255, 255, 255, 0.05) 60%, transparent 62%) 0 0 / 64px 64px,
+    #6b1f2a;
+}
+.ml-cabeca { display: flex; justify-content: center; align-items: center; gap: clamp(10px, 1.6cqw, 24px); }
+.ml-titulo { margin: 0; background: var(--latao); color: var(--bordo); border: 4px solid var(--latao-o); border-radius: 8px; padding: 0.1em 0.8em; font-size: clamp(26px, 3.2cqw, 60px); line-height: 1.2; text-align: center; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3); }
+.ml-relogio { background: #fbf7ea; color: #b23a2a; border: 4px solid #000; border-radius: 50%; width: clamp(60px, 5.6cqw, 110px); aspect-ratio: 1; display: grid; place-items: center; font-weight: 800; font-size: clamp(22px, 2.4cqw, 46px); flex: none; }
+.ml-relogio > * { background: none !important; color: inherit !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; min-width: 0 !important; font-size: inherit !important; }
+
+/* moldura dourada ornamentada, com holofote por cima */
 .moldura {
+  position: relative;
   padding: clamp(10px, 1.6cqw, 28px);
   background: linear-gradient(135deg, #8a6d12, #e6c35c 30%, #b8901f 55%, #f2d77a 75%, #8a6d12);
-  border-radius: 6px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45), inset 0 0 0 3px rgba(0, 0, 0, 0.25);
-}
-.moldura .tela { border-radius: 0; box-shadow: inset 0 0 0 4px #6b520c; }
-
-/* placa de museu */
-.placa {
-  background: #f1efe8;
-  color: #2c2c2a;
-  border: 3px solid #b8901f;
+  border: 3px solid #5a420a;
   border-radius: 4px;
-  padding: 0.5em 0.8em;
-  box-shadow: 0 3px 0 #6b520c;
-  font-weight: 700;
+  box-shadow: 10px 14px 0 rgba(0, 0, 0, 0.35), inset 0 0 0 clamp(4px, 0.5cqw, 8px) rgba(255, 243, 196, 0.35);
+}
+.moldura .tela { border-radius: 0; box-shadow: 0 0 0 3px #5a420a; }
+.tv .museu-obra::before { content: ''; position: absolute; left: 50%; top: -14%; width: 120%; height: 115%; transform: translateX(-50%); background: radial-gradient(ellipse at 50% 0, rgba(255, 246, 208, 0.28), transparent 65%); pointer-events: none; }
+
+/* placa de latão */
+.placa {
+  background: var(--latao);
+  color: var(--tinta-m);
+  border: 4px solid var(--latao-o);
+  border-radius: 8px;
+  padding: 0.5em 0.7em;
+  box-shadow: 5px 7px 0 rgba(0, 0, 0, 0.35);
+  font-weight: 800;
   text-align: center;
   position: relative;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
 }
-.placa::before, .placa::after { content: ''; position: absolute; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: #b8901f; }
+.placa::before, .placa::after { content: ''; position: absolute; top: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--latao-o); }
 .placa::before { left: 6px; }
 .placa::after { right: 6px; }
-.placa-texto { line-height: 1.2; }
-.placa.revelada { animation: placa-entra 0.4s ease-out; }
-.placa.verdadeira { background: #f0997b; border-color: #fff3c4; color: #4a1b0c; }
-.placa-quem { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; font-size: 0.7em; margin-top: 4px; font-weight: 600; }
-.placa-autor { display: inline-flex; align-items: center; gap: 4px; }
-.placa-pontos { color: #2b6a2b; }
-.placa.verdadeira .placa-pontos { color: #4a1b0c; }
-.placa-bonecos { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; margin-top: 4px; }
+.placa-texto { line-height: 1.15; overflow-wrap: anywhere; }
+.placa-lado { position: absolute; left: 8px; top: 8px; }
+.placa-num { display: grid; place-items: center; width: 1.5em; height: 1.5em; border-radius: 50%; background: var(--bordo); color: var(--ouro-c); font-size: 0.85em; }
+.placa:has(.placa-lado) { padding-left: 2.3em; }
+
+/* revelação: dono no círculo, cor = falsa/verdadeira, pontos no canto, votos por baixo da linha */
+.placa.revelada { animation: placa-entra 0.4s ease-out; justify-content: flex-start; padding: 0.4em 0.5em 0.5em; }
+.placa.revelada:has(.placa-lado) { padding-left: 0.5em; }
+.placa.revelada .placa-lado { position: static; align-self: flex-start; }
+.placa.revelada .placa-texto { min-height: 2.3em; display: grid; place-items: center; }
+.placa.falsa { background: var(--falsa); border-color: var(--falsa-o); }
+.placa.verdadeira { background: var(--certa); border-color: var(--certa-o); border-width: 6px; box-shadow: 0 0 0 6px rgba(255, 246, 160, 0.5), 5px 7px 0 rgba(0, 0, 0, 0.35); }
+.placa.revelada::before, .placa.revelada::after { display: none; }
+.ml-medalha { position: relative; display: inline-grid; place-items: center; border-radius: 50%; background: #fffdf6; border: 3px solid var(--latao-o); padding: 3px; line-height: 0; }
+.placa.falsa .ml-medalha { border-color: var(--falsa-o); }
+.placa.verdadeira .ml-medalha { border-color: var(--certa-o); }
+.ml-medalha.ok { border-color: #3aa35a; }
+.ml-ok { position: absolute; right: -6px; top: -6px; width: 1.3em; height: 1.3em; border-radius: 50%; background: #3aa35a; color: #fff; border: 2px solid #000; font-style: normal; font-size: 0.7em; line-height: 1.2; display: grid; place-items: center; }
+.ml-casa { font-size: 1.6em; line-height: 1; }
+.placa-pontos { position: absolute; right: 8px; top: 8px; background: #3aa35a; color: #fff; border: 2px solid #000; border-radius: 999px; padding: 0 0.5em; font-size: 0.75em; }
+.placa.verdadeira .placa-pontos { background: var(--ouro-c); color: #4a1b0c; }
+.placa-bonecos { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px; border-top: 3px solid rgba(0, 0, 0, 0.18); padding-top: 6px; min-height: 52px; }
+.placa-bonecos.muitos { display: grid; grid-template-columns: repeat(5, max-content); gap: 2px 6px; }
+.placa-bonecos.muitos svg { width: 34px; height: 34px; }
+.placa-mais { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fffdf6; border: 2px solid #000; font-size: 15px; }
 @keyframes placa-entra { from { transform: translateY(-12px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* sala do museu (TV) */
-.museu { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: clamp(16px, 3cqw, 48px); align-items: center; margin-top: 16px; }
-.museu-obra { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+/* TV desenhar: uma moldura pequena por jogador */
+.ml-atelies { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(14px, 2.4cqw, 40px); margin-top: 2cqh; }
+.ml-atelie { display: flex; flex-direction: column; align-items: center; gap: 10px; width: clamp(120px, 14cqw, 260px); color: var(--ouro-c); font-size: clamp(20px, 2.2cqw, 40px); }
+.ml-atelie .ml-medalha svg { width: clamp(60px, 6.5cqw, 120px); height: auto; }
+.ml-atelies { margin-top: 6cqh !important; }
+.ml-mini { width: 100%; height: auto; filter: drop-shadow(6px 8px 0 rgba(0, 0, 0, 0.35)); }
+
+/* TV: obra + placas */
+.museu { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); gap: clamp(16px, 3cqw, 48px); align-items: center; flex: 1; }
+.museu-obra { position: relative; display: flex; flex-direction: column; gap: 12px; align-items: center; }
 .museu-obra .moldura { width: 100%; box-sizing: border-box; }
-.museu-autor { display: flex; align-items: center; gap: 10px; font-weight: 700; }
+.museu-autor { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--ouro-c); }
 .museu-lado { display: flex; flex-direction: column; gap: 16px; }
-.museu-titulo { margin: 0; text-align: center; }
-.museu-centro { display: flex; flex-direction: column; gap: 24px; align-items: center; margin-top: 8cqh; }
-.placas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.museu.compacto { grid-template-columns: 1fr; gap: 12px; }
-.museu.compacto .placas { grid-template-columns: 1fr; gap: 8px; }
+.placas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: clamp(8px, 1.2cqw, 18px); }
+.tv .placas .placa { min-height: 3.2em; font-size: clamp(22px, 2.5cqw, 46px); }
+.tv .ml-reveladas { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.tv .ml-reveladas .placa { font-size: clamp(20px, 2.1cqw, 40px); }
+.tv .ml-reveladas .ml-medalha svg { width: clamp(36px, 3.6cqw, 64px); height: auto; }
+.tv .placa-bonecos svg { width: clamp(36px, 3.4cqw, 60px); height: auto; }
+.tv .placa-bonecos.muitos svg, .tv .placa-mais { width: clamp(26px, 2.4cqw, 44px); height: auto; }
+.tv .ml-escritor { font-size: clamp(22px, 2.3cqw, 42px); }
+.tv .ml-escritor .ml-medalha svg { width: clamp(40px, 4cqw, 72px); height: auto; }
+.tv .museu-autor { font-size: clamp(20px, 2cqw, 36px); }
+.tv .museu-lado .estado { justify-content: center; }
+.ml-escritor { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 0.5em; min-height: 0 !important; }
+.ml-escritor .placa-lado { position: static; }
+.ml-escritor:has(.placa-lado) { padding-left: 0.5em; }
+.ml-nome { flex: 1; text-align: left; }
+.ml-rasc { display: flex; flex-direction: column; gap: 6px; color: var(--latao-o); font-size: 1.4em; }
+.ml-rasc i { display: block; width: 3em; height: 8px; border-radius: 4px; background: var(--latao-o); opacity: 0.45; }
+.ml-rasc i + i { width: 2em; }
+.ml-fim { display: flex; flex-direction: column; gap: clamp(12px, 3cqh, 32px); align-items: center; flex: 1; justify-content: center; }
+.ml-fim .linha { justify-content: center; }
+.tv .podio { color: #fff; }
 
 /* telemóvel */
-.mona-tel { display: flex; flex-direction: column; gap: 12px; }
-.mona-titulo { display: flex; align-items: center; gap: 8px; }
-.mona-titulo input { flex: 1; }
+.mona-tel { display: flex; flex-direction: column; gap: 10px; }
+.mona-titulo { display: flex; flex-direction: row; align-items: center; gap: 8px; padding: 8px 10px; font-size: 20px; }
+.mona-titulo::before, .mona-titulo::after { display: none; }
+.mona-titulo > span { color: var(--bordo); font-size: 15px; }
+.mona-titulo input { flex: 1; min-width: 0; }
+.mona-titulo .chip { background: #f0997b; color: #4a1b0c; }
+.mona-titulo .ml-letra { color: #f0a830; }
+.jogo-mona .editor canvas.tela { border: 6px solid #d4ad45; border-radius: 0; box-shadow: 0 0 0 2px #5a420a, inset 0 0 0 2px #5a420a; box-sizing: border-box; }
 .editor { display: flex; flex-direction: column; gap: 8px; user-select: none; -webkit-user-select: none; }
-.editor .tela { box-shadow: 0 0 0 2px #b8901f; }
 .ferramentas { display: flex; flex-direction: column; gap: 8px; }
 .cores { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; }
 .cor { aspect-ratio: 1; min-height: 36px; border-radius: 50%; border: 3px solid #f1efe8; padding: 0; cursor: pointer; }
@@ -63,33 +135,50 @@
 .ferr.on { border-color: #f0997b; }
 .ferr:disabled { opacity: 0.45; }
 .ferr .ponta { display: inline-block; border-radius: 50%; }
-.placas-tel { display: flex; flex-direction: column; gap: 10px; }
-.placas-tel .placa { box-sizing: border-box; font-size: 20px; padding: 14px 16px; min-height: 48px; width: 100%; cursor: pointer; font-family: inherit; }
-.placas-tel .placa.minha { background: #9a9890; border-color: #6f6d66; box-shadow: none; color: #3a3a38; cursor: not-allowed; }
-.placas-tel .placa.escolhida { background: #f0997b; color: #4a1b0c; }
+.ml-inventar { align-items: stretch; gap: 8px; padding: 14px; font-size: 18px; }
+.ml-inventar label { color: var(--bordo); }
+.ml-inventar .mini { color: #7a6040; text-align: right; }
+.ml-espera { display: flex; flex-direction: column; align-items: center; gap: 8px; font-weight: 800; color: #fff3c4; }
+.ml-espera .ml-mini { width: 60%; max-width: 220px; }
+.ml-espera p { margin: 0; font-size: 22px; }
+.ml-espera small { color: #d8d4f0; font-size: 17px; }
+.jogo-mona .cartao.centro:has(.ml-espera) { background: none; box-shadow: none; border: 0; }
+.placas-tel { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.placas-tel .placa { box-sizing: border-box; font-size: 17px; padding: 7px 10px; min-height: 52px; width: 100%; cursor: pointer; font-family: inherit; line-height: 1.15; }
+.placas-tel .placa.minha { background: #9a9890; border-color: #6f6d66; box-shadow: none; cursor: not-allowed; }
+.placas-tel .placa.minha .ml-letra { color: #c9c6bc; }
+.placas-tel .placa.escolhida { border-color: #f0997b; border-width: 5px; }
 .separadores { display: flex; gap: 6px; }
 .separadores button { flex: 1; min-height: 44px; border-radius: 12px; border: 0; background: rgba(241, 239, 232, 0.15); color: inherit; font: inherit; font-weight: 700; }
 .separadores button.on { background: #f1efe8; color: #26215c; }
+.jogo-mona > .moldura { padding: 6px; box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.35); align-self: center; }
+.jogo-mona > .moldura .tela { max-height: 22svh; width: auto; max-width: 100%; margin: 0 auto; display: block; }
+.jogo-mona h2.centro { font-size: 20px; margin: 0; }
 
-/* capturas (rota de demo): sem animações */
-.sem-anim *, .sem-anim *::before { animation: none !important; transition: none !important; }
-/* telemóvel sem scroll (360×640) */
-.placas-tel { gap: 6px; }
-.placas-tel .placa { font-size: 17px; padding: 7px 12px; min-height: 40px; }
-/* revelação no telemóvel: desenho pequeno e placas em 2 colunas, avatares mínimos */
-.museu.compacto { gap: 6px; margin-top: 0; }
+/* telemóvel sem TV: a galeria em compacto (desenho pequeno, placas em 2 colunas, bonecos mínimos) */
+.museu.compacto { grid-template-columns: 1fr; gap: 6px; margin-top: 0; }
 .museu.compacto .museu-obra { gap: 4px; }
-.museu.compacto .museu-obra .moldura { width: auto; max-width: 100%; }
+.museu.compacto .museu-obra .moldura { width: auto; max-width: 100%; padding: 6px; box-shadow: none; }
 .museu.compacto .museu-obra canvas, .museu.compacto .museu-obra svg.tela, .museu.compacto .museu-obra .tela { max-height: 20svh; width: auto; max-width: 100%; }
-.museu.compacto .museu-autor svg { width: 24px; height: 24px; }
+.museu.compacto .museu-autor { font-size: 14px; }
 .museu.compacto .museu-lado { gap: 6px; }
 .museu.compacto .placas { grid-template-columns: 1fr 1fr; gap: 6px; }
-.museu.compacto .placa { font-size: 13px; padding: 4px 6px; }
+.museu.compacto .placa { font-size: 13px; padding: 4px 6px; box-shadow: none; border-width: 3px; }
+.museu.compacto .placa:has(.placa-lado):not(.revelada) { padding-left: 1.9em; }
 .museu.compacto .placa::before, .museu.compacto .placa::after { display: none; }
-.museu.compacto .placa-quem { gap: 2px 4px; margin-top: 2px; }
-.museu.compacto .placa-quem svg, .museu.compacto .placa-bonecos svg { width: 18px; height: 18px; }
-.museu.compacto .placa-bonecos { gap: 1px; margin-top: 2px; }
-.jogo-mona .placas-tel { display: grid; grid-template-columns: 1fr 1fr; }
-.jogo-mona .placas-tel .placa { font-size: 15px; line-height: 1.15; }
-.jogo-mona > .moldura .tela { max-height: 30svh; width: auto; max-width: 100%; margin: 0 auto; display: block; }
-.jogo-mona h2.centro { font-size: 20px; margin: 0; }
+.museu.compacto .placa-lado { left: 4px; top: 4px; }
+.museu.compacto .placa-num { font-size: 11px; }
+.museu.compacto .ml-medalha { padding: 1px; border-width: 2px; }
+.museu.compacto .ml-medalha svg { width: 20px; height: 20px; }
+.museu.compacto .placa.revelada .placa-texto { min-height: 0; }
+.museu.compacto .placa-pontos { right: 4px; top: 4px; font-size: 11px; }
+.museu.compacto .placa-bonecos { min-height: 0; padding-top: 2px; gap: 1px; border-top-width: 2px; }
+.museu.compacto .placa-bonecos svg, .museu.compacto .placa-mais { width: 18px; height: 18px; font-size: 10px; }
+.museu.compacto .ml-escritor { font-size: 13px; gap: 4px; padding: 4px; }
+.museu.compacto .ml-rasc { font-size: 1em; }
+.museu.compacto .ml-rasc i { height: 5px; width: 2em; }
+.museu.compacto .estado svg { width: 28px; height: 28px; }
+
+/* capturas (rota de demo) e preferência do sistema: sem animações */
+.sem-anim *, .sem-anim *::before { animation: none !important; transition: none !important; }
+@media (prefers-reduced-motion: reduce) { .placa.revelada, .cair { animation: none !important; } }

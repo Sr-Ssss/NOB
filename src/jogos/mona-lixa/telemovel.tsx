@@ -5,7 +5,7 @@ import { Temporizador } from '../../ui/comuns';
 import { Tela } from '../../ui/tela';
 import type { Traco } from '../../ui/tracos';
 import { MAX_TITULO, type Titulo } from './regras';
-import { Moldura, Palco, PlacarMona, type PropsMona } from './comuns';
+import { fraseMona, Moldura, MolduraMini, Palco, PlacarMona, type PropsMona } from './comuns';
 import { Espera, Progresso } from '../../ui/ecraunico';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
@@ -26,12 +26,12 @@ function Desenhar({ sorteado, idioma, enviar, grupo }: { sorteado: Titulo | unde
   const [aviso, setAviso] = useState(false);
   return (
     <div class="mona-tel">
-      <div class="mona-titulo">
+      <div class="mona-titulo placa">
         <span>{t('mlDesenhe')}</span>
         {editar ? (
           <input value={titulo} maxLength={MAX_TITULO} onInput={(e) => setTitulo(e.currentTarget.value)} onBlur={() => setEditar(false)} autoFocus />
         ) : (
-          <b class="cresce">{titulo || original}</b>
+          <b class="cresce ml-letra">{titulo || original}</b>
         )}
         <button class="chip" aria-label={t('mlEditar')} onClick={() => setEditar(!editar)}>
           ✎
@@ -61,7 +61,7 @@ function Desenhar({ sorteado, idioma, enviar, grupo }: { sorteado: Titulo | unde
 function Inventar({ recusado, enviar, grupo }: { recusado: boolean; enviar: Enviar; grupo: string }) {
   const [texto, setTexto] = useRascunho(grupo, 'texto', '');
   return (
-    <div class="cartao mona-tel">
+    <div class="placa ml-inventar mona-tel">
       <label>{t('mlInventar')}</label>
       {recusado && <div class="aviso">{t('mlRecusado')}</div>}
       <input value={texto} maxLength={MAX_TITULO} onInput={(e) => setTexto(e.currentTarget.value)} />
@@ -82,7 +82,13 @@ function Eu({ sala, v, eu, tag, enviar }: Omit<PropsMona, 'agora'> & { eu: strin
   const chave = `${v.ronda}:${v.atual}`;
   const meu = escolha?.chave === chave ? escolha.i : null;
   // sem TV, à espera vê-se o que a TV mostraria (um só ecrã)
-  const espero = (txt: string) => <Espera semTv={sala.semTv} texto={txt} palco={<Palco sala={sala} v={v} compacto />} />;
+  const espero = (txt: string) => (
+    <Espera
+      semTv={sala.semTv}
+      texto={sala.semTv ? txt : <div class="ml-espera"><MolduraMini tapada /><p>{txt}</p><small>{t('mlOlheTv')}</small></div>}
+      palco={<Palco sala={sala} v={v} compacto />}
+    />
+  );
 
   if (v.fase === 'desenhar') {
     if (!participa) return espero(t('mlPlateia'));
@@ -122,7 +128,7 @@ function Eu({ sala, v, eu, tag, enviar }: Omit<PropsMona, 'agora'> & { eu: strin
                   jogo(enviar, { tipo: 'ml_escolher', i });
                 }}
               >
-                <div class="placa-texto">
+                <div class="placa-texto ml-letra">
                   {meu === i && '✓ '}
                   {o.texto}
                   {minha && <small> ({t('mlSua')})</small>}
@@ -165,10 +171,8 @@ export function TelemovelMona({ sala, v, agora, eu, tag, enviar }: PropsMona & {
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
       {fimOuPlacar ? (
         <>
-          {v.fase === 'fim' && <h1 class="pergunta">{t('fim')}</h1>}
-          <div class="cartao">
-            <PlacarMona sala={sala} v={v} tam={40} />
-          </div>
+          {v.fase === 'fim' && <h1 class="pergunta">{fraseMona(sala, v)}</h1>}
+          <PlacarMona sala={sala} v={v} />
           {v.fase === 'fim' && lider && (
             <div class="linha">
               <button class="botao cresce" onClick={() => enviar({ tipo: 'outra_vez', id: '' })}>
