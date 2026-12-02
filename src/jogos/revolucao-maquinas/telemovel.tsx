@@ -1,10 +1,11 @@
 import { useState } from 'preact/hooks';
 import type { AcaoSala, VistaSala } from '../../core/sala';
 import { t, type Chave } from '../../core/i18n';
-import { Avatar, Feito, Temporizador } from '../../ui/comuns';
+import { Avatar, Temporizador } from '../../ui/comuns';
+import { PodioEscada } from '../../ui/podio';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { equipaDe, type Carta, type PrivadoMaquinas, type VistaMaquinas } from './regras';
-import { COR, Consola, PlacarMaquinas, Segurar, nomePapel, narracao, type PropsMaquinas } from './comuns';
+import { Consola, ICONE_PAPEL, Postos, Segurar, Vigia, nomePapel, narracao, type PropsMaquinas } from './comuns';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { chaveSegurar } from '../../ui/acessibilidade';
 
@@ -12,6 +13,14 @@ type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
 
 const Frase = ({ texto }: { texto: string }) => <h2 class="rm-frase">{texto}</h2>;
+
+/** ecrã de espera: a frase + a vigia com o cometa (sem TV a consola já ocupa o resto do ecrã) */
+const Espera = ({ texto, semTv }: { texto: string; semTv: boolean }) => (
+  <>
+    <Frase texto={texto} />
+    {!semTv && <Vigia />}
+  </>
+);
 
 /** lista de jogadores para escolher (Piloto ou alvo de poder) + Confirmar */
 function Escolher({ sala, v, podem, tipo, enviar }: { sala: VistaSala; v: VistaMaquinas; podem: string[]; tipo: 'rm_piloto' | 'rm_poder'; enviar: Enviar }) {
@@ -56,16 +65,17 @@ function Cartas({ mao, tipo, enviar }: { mao: Carta[]; tipo: 'rm_descartar' | 'r
 
 function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu: string; p: PrivadoMaquinas | null; enviar: Enviar }) {
   // sem TV, a consola por baixo já conta o que se passa
-  if (!v.participantes.includes(eu)) return sala.semTv ? null : <Frase texto={t('rmOlheTv')} />;
-  if (!v.vivos.includes(eu)) return <div class="rm-ejetado"><h2>🚀</h2><p>{t('rmEjetado')}</p></div>;
+  if (!v.participantes.includes(eu)) return sala.semTv ? null : <Espera texto={t('rmOlheTv')} semTv={false} />;
+  if (!v.vivos.includes(eu)) return <Espera texto={'🚀 ' + t('rmEjetado')} semTv={sala.semTv} />;
+  const espera = (texto: string) => <Espera texto={texto} semTv={sala.semTv} />;
   const cmd = eu === v.comandante;
   const pil = eu === v.piloto;
   const nome = (id: string | null) => (id ? nomeDe(sala, id) : '');
   switch (v.fase) {
     case 'carta':
-      return <Frase texto={v.viram.includes(eu) ? t('rmEsperaVer') : t(chaveSegurar('rmCarta'))} />;
+      return espera(v.viram.includes(eu) ? t('rmEsperaVer') : t(chaveSegurar('rmCarta')));
     case 'nomear':
-      if (!cmd) return <Frase texto={t('rmNomear', { nome: nome(v.comandante) })} />;
+      if (!cmd) return espera(t('rmNomear', { nome: nome(v.comandante) }));
       return (
         <>
           <Frase texto={t('rmNomearEu')} />
@@ -79,6 +89,7 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
         <>
           <Frase texto={t('rmGoverno', { c: nome(v.comandante), p: nome(v.piloto) })} />
           <div class="rm-votar">
+            <p>{t('rmAprovas')}</p>
             <button class={'sim' + (voto === true ? ' on' : '')} disabled={voto !== undefined} onClick={() => jogo(enviar, { tipo: 'rm_votar', sim: true })}>
               {t('rmSim')}
             </button>
@@ -86,10 +97,13 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
               {t('rmNao')}
             </button>
           </div>
-          <p class="centro">
-            {t('rmVotaram', { n: v.votaram.length, t: vivos })} {v.vivos.map((id) => (
-              <Feito key={id} ok={v.votaram.includes(id)} />
-            ))}
+          <p class="centro rm-votaram">
+            {t('rmVotaram', { n: v.votaram.length, t: vivos })}
+            <span class="rm-leds">
+              {v.vivos.map((id) => (
+                <i key={id} class={v.votaram.includes(id) ? 'on' : ''} />
+              ))}
+            </span>
           </p>
         </>
       );
@@ -102,7 +116,7 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
             <Cartas key="d" mao={p.mao} tipo="rm_descartar" enviar={enviar} />
           </>
         );
-      return <Frase texto={'🤫 ' + t('rmEspera')} />;
+      return espera('🤫 ' + t('rmEspera'));
     case 'piloto':
       if (pil && p?.mao.length === 2)
         return (
@@ -116,9 +130,9 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
             )}
           </>
         );
-      return <Frase texto={'🤫 ' + t('rmEspera')} />;
+      return espera('🤫 ' + t('rmEspera'));
     case 'veto':
-      if (!cmd) return <Frase texto={t('rmVetoPedido')} />;
+      if (!cmd) return espera(t('rmVetoPedido'));
       return (
         <>
           <Frase texto={t('rmVetoPedido')} />
@@ -133,7 +147,7 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
         </>
       );
     case 'poder':
-      if (!cmd || !v.poder) return <Frase texto={narracao(sala, v)} />;
+      if (!cmd || !v.poder) return espera(narracao(sala, v));
       return (
         <>
           <Frase texto={t(('rmPoder_' + v.poder) as Chave)} />
@@ -148,7 +162,7 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
       );
     case 'ver': {
       const r = p?.resultado;
-      if (!cmd || !r) return <Frase texto={narracao(sala, v)} />;
+      if (!cmd || !r) return espera(narracao(sala, v));
       return (
         <>
           <Frase texto={t(chaveSegurar('rmVer'))} />
@@ -174,7 +188,7 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
     case 'discussao':
       return (
         <>
-          <Frase texto={narracao(sala, v)} />
+          <Espera texto={narracao(sala, v)} semTv={sala.semTv} />
           {sala.vipId === eu && (
             <button class="botao sec" onClick={() => jogo(enviar, { tipo: 'rm_seguir' })}>
               {t('rmSeguir')}
@@ -183,21 +197,39 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
         </>
       );
     default:
-      return <Frase texto={narracao(sala, v)} />;
+      return espera(narracao(sala, v));
   }
 }
 
 /** Identidade: bolinha de cor + papel; Amotinados veem aliados e a IA; IA (5–6) vê os Amotinados */
-function Identidade({ sala, p, aberta, aoMostrar }: { sala: VistaSala; p: PrivadoMaquinas | null; aberta?: boolean; aoMostrar?: () => void }) {
+function Identidade({ sala, eu, p, aberta, aoMostrar }: { sala: VistaSala; eu: string; p: PrivadoMaquinas | null; aberta?: boolean; aoMostrar?: () => void }) {
   if (!p) return null;
-  const nomes = (l: string[]) => l.map((id) => nomeDe(sala, id)).join(', ');
+  const outros = [...p.aliados.map((id) => [id, 'amotinado'] as const), ...(p.ia ? [[p.ia, 'ia'] as const] : [])];
   return (
     <Segurar rotulo={t('rmIdentidade')} aberta={aberta} aoMostrar={aoMostrar}>
-      <div class="rm-bola">{COR[p.papel]}</div>
-      <h2>{nomePapel(p.papel)}</h2>
-      <p class="mini">{t(('rmObj_' + p.papel) as Chave)}</p>
-      {p.aliados.length > 0 && <p>{t('rmAliados', { nomes: nomes(p.aliados) })}</p>}
-      {p.ia && <p>{t('rmIaE', { nome: nomeDe(sala, p.ia) })}</p>}
+      <div class={'rm-id eq-' + p.papel}>
+        <div class="rm-mon grande">
+          <div class="rm-ecra">
+            <Avatar n={avatarDe(sala, eu)} tam={110} />
+            <h2>{ICONE_PAPEL[p.papel] + ' ' + nomePapel(p.papel)}</h2>
+            <p>{t(('rmObj_' + p.papel) as Chave)}</p>
+          </div>
+          <span class="rm-mon-nome">{nomeDe(sala, eu)}</span>
+        </div>
+        {outros.length > 0 && (
+          <div class="rm-aliados">
+            <b>{t('rmAliadosTit')}</b>
+            <div>
+              {outros.map(([id, papel]) => (
+                <span key={id} class={'eq-' + papel}>
+                  <Avatar n={avatarDe(sala, id)} tam={44} />
+                  {ICONE_PAPEL[papel] + ' ' + nomeDe(sala, id)}
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </Segurar>
   );
 }
@@ -232,10 +264,14 @@ export function TelemovelMaquinas({ sala, v, agora, eu, privado, enviar, idAbert
               {ganhei ? t('rmGanhaste') : t('rmPerdeste')} · {t('rmPontos', { n: v.pontos[eu] ?? 0 })}
             </h1>
           )}
-          {sala.semTv ? <Consola sala={sala} v={v} compacto /> : <p class="centro">{t('rmOlheTv')}</p>}
-          <div class="cartao">
-            <PlacarMaquinas sala={sala} v={v} tam={36} />
-          </div>
+          {sala.semTv ? (
+            <div class="palco-tel">
+              <Postos sala={sala} v={v} compacto />
+            </div>
+          ) : (
+            <p class="centro">{t('rmOlheTv')}</p>
+          )}
+          <PodioEscada sala={sala} podio={v.podio} />
           {sala.vipId === eu && (
             <div class="linha">
               <button class="botao cresce" onClick={() => enviar({ tipo: 'outra_vez', id: '' })}>
@@ -259,7 +295,7 @@ export function TelemovelMaquinas({ sala, v, agora, eu, privado, enviar, idAbert
         </>
       )}
       {!fim && v.participantes.includes(eu) && v.fase !== 'ver' && (
-        <Identidade sala={sala} p={privado} aberta={idAberta} aoMostrar={() => v.fase === 'carta' && !v.viram.includes(eu) && jogo(enviar, { tipo: 'rm_vi' })} />
+        <Identidade sala={sala} eu={eu} p={privado} aberta={idAberta} aoMostrar={() => v.fase === 'carta' && !v.viram.includes(eu) && jogo(enviar, { tipo: 'rm_vi' })} />
       )}
     </div>
   );
