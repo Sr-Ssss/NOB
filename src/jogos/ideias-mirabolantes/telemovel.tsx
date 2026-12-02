@@ -78,12 +78,12 @@ function Inventar({ problema, enviar, grupo }: { problema: string; enviar: Envia
 }
 
 /** o inventor passa as etapas */
-function Comando({ etapa, enviar }: { etapa: number; enviar: Enviar }) {
+function Comando({ etapa, enviar, semTv }: { etapa: number; enviar: Enviar; semTv: boolean }) {
   const ultima = etapa >= ETAPAS - 1;
   return (
     <div class="im-tel">
       <h2 class="centro">{t('imSeuPitch')}</h2>
-      <Ficha class="im-patente im-passos">
+      <Ficha class={'im-patente im-passos' + (semTv ? ' so-num' : '')}>
         {ETAPAS_TXT.map((k, i) => (
           <span key={k} class={'im-passo' + (i <= etapa ? ' on' : '') + (i === etapa ? ' atual' : '')}>
             {t(k)}
@@ -195,7 +195,7 @@ function Eu({ sala, v, eu, tag, enviar }: Omit<PropsIdeias, 'agora'> & { eu: str
   }
   if (v.fase === 'pitch' && v.pitch) {
     // o inventor vê, por baixo dos botões, o que os outros estão a ver
-    if (v.pitch.inventor === eu) return <><Comando key={v.atual} etapa={v.etapa} enviar={enviar} />{sala.semTv && palco}</>;
+    if (v.pitch.inventor === eu) return <><Comando key={v.atual} etapa={v.etapa} enviar={enviar} semTv={sala.semTv} />{sala.semTv && palco}</>;
     return espero(t('imOuvir', { nome: nomeDe(sala, v.pitch.inventor) }));
   }
   if (v.fase === 'investir') {

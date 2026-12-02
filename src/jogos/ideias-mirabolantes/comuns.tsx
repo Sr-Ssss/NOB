@@ -110,7 +110,8 @@ export function Fichas({ sala, linhas, compacto = false }: { sala: VistaSala; li
         <div key={l.inventor} class="im-col">
           <Moedas n={Math.round(l.euros / VALOR_NOTA)} />
           <Ficha class="im-mini" estilo={rot(i)}>
-            {!compacto && <Planta tracos={l.tracos} />}
+            {/* as regras só enviam o desenho da vencedora */}
+            {!compacto && l.tracos.length > 0 && <Planta tracos={l.tracos} />}
             <b class="im-mini-nome">{l.nome}</b>
             <Inventor sala={sala} id={l.inventor} tam={compacto ? 22 : 36} />
             <b class="im-euros">{l.euros} €</b>
@@ -139,7 +140,7 @@ function FichaPatente({ sala, v, compacto }: { sala: VistaSala; v: VistaIdeias; 
         </>
       )}
       <label>{t('imCampoInventor')}</label>
-      <Inventor sala={sala} id={p.inventor} tam={compacto ? 28 : 64} />
+      <Inventor sala={sala} id={p.inventor} tam={compacto ? 28 : 96} />
       <div class="im-caixas">
         {ETAPAS_TXT.map((k, i) => (
           <span key={k} class={i <= v.etapa ? 'on' : ''}>
@@ -158,7 +159,7 @@ export function Palco({ sala, v, compacto = false }: Omit<PropsIdeias, 'agora'> 
       <div class={'im-jogadores' + (compacto ? ' compacto' : '')}>
         {v.espera.map((id, i) => (
           <Ficha key={id} class="im-jog" estilo={rot(i)}>
-            <Avatar n={avatarDe(sala, id)} tam={compacto ? 32 : 88} />
+            <Avatar n={avatarDe(sala, id)} tam={compacto ? 32 : 120} />
             <b>{nomeDe(sala, id)}</b>
             {v.enviaram.includes(id) ? <Carimbo txt={t('imEntregue')} /> : <span class="im-lapis" aria-hidden="true" />}
           </Ficha>
@@ -181,7 +182,7 @@ export function Palco({ sala, v, compacto = false }: Omit<PropsIdeias, 'agora'> 
         <div class="im-quem">
           {v.espera.map((id) => (
             <span key={id} class={'im-quem-1' + (v.enviaram.includes(id) ? ' ok' : '')}>
-              <Avatar n={avatarDe(sala, id)} tam={compacto ? 28 : 64} />
+              <Avatar n={avatarDe(sala, id)} tam={compacto ? 28 : 96} />
               <small>{nomeDe(sala, id)}</small>
             </span>
           ))}

@@ -3,7 +3,7 @@
 
 /* papel (ficha de patente) */
 .im-ficha { background: var(--papel); color: var(--tinta-i); border: 3px solid #000; box-shadow: 5px 7px 0 rgba(0, 0, 0, 0.3); padding: 10px 14px; transform: rotate(var(--rot, 0deg)); position: relative; }
-.im-ficha label, .im-ficha small, .im-num { display: block; font-size: 0.6em; letter-spacing: 0.06em; text-transform: uppercase; color: #7a7a7a; font-weight: 700; }
+.im-ficha label, .im-ficha small, .im-num { display: block; font-size: 0.65em; letter-spacing: 0.06em; text-transform: uppercase; color: #7a7a7a; font-weight: 700; }
 .im-num { color: var(--azul-p); font-size: 0.7em; border-bottom: 2px solid var(--azul-p); padding-bottom: 4px; margin-bottom: 6px; }
 .im-carimbo { display: inline-block; border: 4px solid currentColor; border-radius: 6px; padding: 0 10px; font-weight: 800; text-transform: uppercase; transform: rotate(-12deg); opacity: 0.85; }
 .im-carimbo.verde { color: var(--verde-i); }
@@ -34,23 +34,23 @@
 
 /* problema / inventar: uma ficha por jogador */
 .im-jogadores { display: flex; flex-wrap: wrap; gap: clamp(10px, 1.6cqw, 30px); justify-content: center; align-content: center; flex: 1; }
-.im-jog { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: clamp(110px, 10cqw, 200px); padding-bottom: 14px; }
-.im-jog b { font-size: clamp(18px, 1.6cqw, 32px); }
+.im-jog { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: clamp(110px, 12cqw, 240px); padding: 16px 14px 18px; }
+.im-jog b { font-size: clamp(18px, 2.2cqw, 44px); }
 .im-jog .im-carimbo { font-size: clamp(14px, 1.2cqw, 24px); }
 .im-lapis { width: 70%; height: 14px; background: linear-gradient(90deg, #e88 0 12%, #f3c64a 12% 88%, #f4dcb0 88%); border: 2px solid #000; transform: rotate(25deg); margin-top: 8px; }
 
 /* investir */
-.im-inv { display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 16cqw; text-align: center; }
+.im-inv { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 20cqw; text-align: center; font-size: clamp(14px, 1.5cqw, 30px); }
 .im-inv i { font-size: 0.8em; color: #5a4a30; }
-.im-mini-nome { color: var(--azul-p); font-size: clamp(16px, 1.5cqw, 30px); line-height: 1.1; }
+.im-mini-nome { color: var(--azul-p); font-size: clamp(16px, 2cqw, 40px); line-height: 1.1; }
 .im-quem { display: flex; gap: clamp(8px, 1.4cqw, 24px); justify-content: center; flex-wrap: wrap; }
-.im-quem-1 { display: flex; flex-direction: column; align-items: center; color: var(--papel); font-weight: 700; position: relative; }
+.im-quem-1 { display: flex; flex-direction: column; align-items: center; color: var(--papel); font-weight: 700; font-size: clamp(16px, 1.6cqw, 32px); position: relative; }
 .im-quem-1.ok::after { content: '✓'; position: absolute; top: -4px; right: -6px; width: 28px; height: 28px; border-radius: 50%; background: #3a9a4a; border: 2px solid #000; color: #fff; display: grid; place-items: center; font-size: 18px; }
 
 /* pitch: planta à esquerda, ficha de patente à direita */
 .im-pitch { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(16px, 3cqw, 48px); align-items: center; flex: 1; }
 .im-pitch > .planta { transform: rotate(-1deg); }
-.im-patente { display: flex; flex-direction: column; gap: 2px; font-size: clamp(16px, 1.6cqw, 32px); transform: rotate(1.2deg); }
+.im-patente { display: flex; flex-direction: column; gap: 2px; font-size: clamp(18px, 2.1cqw, 44px); transform: rotate(1.2deg); }
 .im-campo { font-weight: 700; border-bottom: 2px solid #c9c3b0; padding-bottom: 4px; margin-bottom: 6px; }
 .im-campo.im-nome { color: var(--azul-p); font-size: 1.8em; line-height: 1.05; }
 .im-campo.im-slogan { font-style: italic; }
@@ -64,7 +64,7 @@
 
 /* revelar: fichas + pilhas de moedas */
 .im-fichas { display: flex; gap: clamp(10px, 1.6cqw, 28px); justify-content: center; align-items: flex-end; flex: 1; }
-.im-col { display: flex; flex-direction: column; align-items: center; flex: 1; max-width: 16cqw; }
+.im-col { display: flex; flex-direction: column; align-items: center; flex: 1; max-width: 18cqw; }
 .im-moedas { display: flex; flex-direction: column-reverse; align-items: center; margin-bottom: 6px; }
 .im-moeda { width: clamp(50px, 6cqw, 110px); height: clamp(14px, 1.6cqw, 30px); margin-top: -4px; border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #f6d46a 55%, #c9962a 56%); border: 3px solid #000; animation: im-cai 0.4s ease-out both; }
 @keyframes im-cai { from { transform: translateY(-40px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -86,7 +86,7 @@
 .im-venc-planta .im-carimbo { position: absolute; top: 40%; left: 50%; translate: -50% -50%; font-size: clamp(22px, 2.4cqw, 48px); }
 .im-venc-prob { font-size: clamp(16px, 1.5cqw, 30px); font-weight: 700; text-align: center; transform: rotate(1deg); }
 .im-fim-lado { display: flex; flex-direction: column; gap: 12px; }
-.im-invest { transform: rotate(1.5deg); font-size: clamp(14px, 1.3cqw, 26px); }
+.im-invest { transform: rotate(1.5deg); font-size: clamp(16px, 1.7cqw, 34px); }
 .im-invest-l { display: flex; align-items: center; gap: 8px; font-weight: 700; }
 .im-invest-l b { color: #2c5a12; }
 
@@ -127,3 +127,11 @@
 @media (prefers-reduced-motion: reduce) { .im-moeda { animation: none; } }
 .sem-anim .im-moeda { animation: none; }
 .im-fichas.compacto { gap: 3px; } .im-fichas.compacto .im-col { min-width: 0; max-width: none; }
+/* sem TV o palco já mostra a ficha com as caixas: aqui só o passo atual */
+.im-passos.so-num { padding: 4px 10px; }
+.im-passos.so-num .im-passo:not(.atual) { display: none; }
+.im-passos.so-num small { display: none; }
+/* inventar: caber em 360×640 */
+.im-tel .im-campos { padding: 4px 6px; gap: 4px; }
+.jogo-ideias .im-tel:has(.editor) { gap: 4px; }
+.im-tel .editor .tela { max-height: 22svh; }
