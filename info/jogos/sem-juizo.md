@@ -69,3 +69,41 @@ Itens com (P) = proposta da sessão, aprovada com o resto.
 
 ## Por fazer
 - Ver "Estado".
+
+## Regras v2 (02/12, APROVADAS; substituem as de cima onde diferem)
+Pedidos do utilizador: tirar a ⭐; mais interação júri ↔ partes; o juiz decide, como num tribunal real; sem sentença; manter Testemunha; sem pergunta do júri.
+- **1 julgamento por partida.** Papéis: 1 acusador, 1 réu, 1 juiz, resto júri. Na sala o líder escolhe quem é o quê ou 🎲 Aleatório. "Jogar outra vez" volta à escolha.
+- **Caso**: o juiz vê o caso (com acusador e réu) e aprova; pode 🔄 trocar por outro à sorte (várias vezes) ou escrever o seu (frase curta, filtro de palavrões, sem desenho).
+- Provas: como antes (5 por lado, jogam 3; aleatórias ou dadas pelo júri).
+- 3 rondas: acusador e depois réu põem 1 prova e explicam em voz alta **25 s**; liga-se com linha a partir da 2.ª.
+- ✋ **Objeção** (2 por lado) → o juiz decide: aceite = prova do outro riscada (não conta); recusada = o outro +10 s.
+- 🐔 **Testemunha** (1 por lado): jurado à sorte fala 15 s a favor de quem chamou, no papel que este inventa. Continua a votar. Sem pontos extra.
+- Reações anónimas do júri na TV (😮 🤔 😂 👎).
+- 🔨 **Veredito**: júri por maioria em segredo; juiz só desempata (decide sozinho sem júri).
+- Revelação: CULPADO/INOCENTE + votos + pontos (sem sentença).
+- Pontos: 100 pelos votos do júri + 50 a quem ganha; juiz e júri sem pontos.
+- Saem: ⭐ estrela, ⚡ Contradição, sentença parva, voto do juiz ×2, vários julgamentos.
+- Estado atual capturado: `prints-montra/juizo-atual-tv.png`, `juizo-atual-tel.png` (`node prints-montra/prints-juizo.mjs tv|tel [fases]`).
+
+### Estado da sessão (02/12) — próximo passo
+- **Feito**: `regras.ts` reescrito com as Regras v2 (fases `caso` → [`provas`] → `escolher`/`explicar` ×6 (+ `objecao` → `objecao_res`, `testemunha`) → `juri` → [`desempate`] → `revelar` → `fim`; ações `sj_caso{trocar|texto}`, `sj_objecao`, `sj_decidir{aceite}`, `sj_testemunha`, `sj_reagir{r 0..3}`, `sj_votar`; `DefSemJuizo` com `acusador`/`reu`/`juiz` (vazio = à sorte); vista com `objecao`, `testemunha{id,quem}`, `empate`, `reacoes`; sem `julgamento`/`total`/estrelas/sentença). `regras.test.ts` reescrito: 20 verdes.
+- **Partido (por fazer)**: `tv.tsx`, `telemovel.tsx`, `comuns.tsx`, `demo.tsx` (fases antigas: contra_*, juiz, estrela; `v.julgamento`), `definicoes.tsx` (escolha de papéis pelo líder: 3 linhas ⚖️ Juiz / 👉 Acusador / 🙈 Réu com 🎲 + avatares; juiz só humanos; precisa de `sala` → mudar a linha em `src/jogos/ecras.tsx` e tirar `v.julgamento` de `vibrar`/`versaoPrivado`), i18n (textos de objeção/testemunha/reações/desempate/caso do juiz; tirar sjEstrela, contradição, protesto, sentença), `e2e/semjuizo.spec.ts` e listas de fases em `e2e/tel-scroll.spec.ts`/`tv-scroll.spec.ts` (novas: caso, provas, escolher, explicar, objecao, objecao_res, testemunha, juri, desempate, revelar, fim).
+- **Depois**: propostas de design da TV (`prints-montra/proposta-juizo-*.html` + `proposta-juizo.mjs`, ferramentas no brief), escolha do utilizador, aplicar. Estado antigo: `prints-montra/juizo-atual-tv.png`/`-tel.png` (fundo de madeira castanha, folha creme, mesa 3×2, bonecos de peruca; muito pequeno e vazio na TV).
+- Fim com 1 julgamento: só acusador e réu têm pontos → pensar em vencedor em vez de pódio (decidir com o utilizador).
+- **Design (02/12)**: rejeitadas A "sala de audiências" e B "balança" (`proposta-juizo-tv.html`) e C "sala de tribunal desenhada" (`proposta-juizo-sala.html`). Motivo da C: as pessoas estão **na mesma sala** (acusação de um lado, defesa do outro, juiz ao meio, TV na parede), por isso a TV não deve desenhar a sala nem as pessoas. Propostas novas em `proposta-juizo-monitor.html`: **D monitor de provas** (prova em jogo enorme ao centro, colunas esquerda vermelha = acusação, direita azul = defesa) e E dossiê aberto. Gerar: `node prints-montra/proposta-juizo.mjs <nome>`.
+- Pedido seguinte: combinar D/E com o ambiente de um tribunal real + uma ideia própria → `proposta-juizo-tribunal.html`: **F monitor do tribunal** (parede de madeira, brasão, placa de latão com o caso, estandartes vermelho/azul com as provas, ecrã de moldura dourada, balaustrada do júri com reações) e **G tribunal em direto** (canal de notícias: AO VIVO, oráculo com quem fala, rodapé "ÚLTIMA HORA" com reações). À espera da escolha.
+- Utilizador: "gostei mais do D, mas não passa vibe de tribunal (não precisa ser tudo madeira)" → `proposta-juizo-d2.html`: D + fachada de tribunal (frontão de mármore com ⚖️, friso com o caso, colunas, degraus) a emoldurar a prova; etiqueta "Nº 4" pendurada; provas dos lados em sacos de provas ("PROVA n"); boneco de peruca no topo de cada coluna. À espera de aprovação.
+- Utilizador: fachada não; o resto gostou; "cadê o juiz e o júri?" → `proposta-juizo-d3.html`: sem fachada; juiz em cima ao centro (peruca, martelo, púlpito azul-noite; anel dourado quando decide); caso numa faixa branca; júri numa fila (cápsula azul-noite) em baixo ao centro, reações ao lado dela. À espera de aprovação.
+
+## Design novo (02/12, D3 "Monitor de provas" — APROVADO e APLICADO)
+- Maquete: `prints-montra/proposta-juizo-d3.html` (+ `proposta-juizo-comum.js`; gerar `node prints-montra/proposta-juizo.mjs d3`).
+- TV = o ecrã na parede da sala (as pessoas estão lá: acusação de um lado, defesa do outro, juiz ao meio). Ecrã partido: **esquerda vermelha = acusação**, **direita azul = defesa** (fundo do menu na cor do lado; o lado que não fala esbatido).
+- Topo ao centro: **juiz** (boneco de peruca num púlpito azul-noite + martelo; anel dourado quando decide). Por baixo, o **caso** numa faixa branca.
+- Centro: **prova em jogo enorme** (orla da cor do lado), etiqueta amarela "Nº 4" pendurada por fio, "🔗 3" = a que liga.
+- Colunas laterais: boneco de peruca + nome no topo; provas desse lado em **sacos de provas** (faixa da cor, "PROVA n"); vazios tracejados; riscada = X vermelho.
+- Em baixo: frase em letra desenhada ("🗣️ Beto, explica!"), barra de tempo dourada, **júri** numa cápsula azul-noite com as reações ao lado; fichas ✋✋🐔 nos cantos.
+- Objeção: carimbo "✋ OBJEÇÃO!" por cima da prova + "🔨 Caio decide: aceite ou recusada?".
+- Rejeitadas: A/B (`proposta-juizo-tv`), C sala desenhada, E dossiê, F madeira, G canal de notícias, D2 fachada.
+- **Aplicado e aprovado (02/12, sem commit)**: `regras.ts` v2 (20 testes), `comuns.tsx` reescrito (`Letra`, `Circ` com peruca/anel/✓, `Saco`, `Poderes`, `Coluna`, `ProvaGrande`, `FolhaCaso`, `Juri`, `Reacoes`, `Barra` só transform, `Votos`, `Carimbo`, `Selo`, `narrar`, `REACOES`), `tv.tsx` (grelha coluna-acusação | centro | coluna-defesa; lado aceso; fim = `PodioEscada` com acusador e réu), `telemovel.tsx` (fundo da cor do papel: vermelho acusador, azul réu, menu juiz/júri; papel em letra grande; juiz: aprovar/🔄/✏️ caso, ✅/❌ objeção, desempate com votos; lados: escolher (3×2) + 🔗 ligar, ✋ objeção só contra o outro, 🐔; júri: 4 reações grandes e CULPADO/INOCENTE; selo ⚖️ nos ecrãs de espera), `semjuizo.css` reescrito, `definicoes.tsx` (papéis pelo líder) + `ecras.tsx`, `demo.tsx` (fases novas; papéis fixos Ana acusa, Beto réu, Caio juiz), i18n (bloco `sj*` reescrito + `sjProva`), e2e (`semjuizo.spec.ts`, listas em `tel-scroll`/`tv-scroll`). Lint 0, `npm test` 486 verdes, e2e tel/tv-scroll semjuizo 80/80. Falha à parte: `semjuizo.spec.ts` "sala de espera: galeria" (não encontra "Provas da galeria"; não mexido aqui). Capturas: `prints-montra/juizo-novo-tv.png`, `juizo-novo-tel.png`.
+- Fundo (02/12): textura do menu mais visível (traço branco a 16 % e 3.5 px, em vez de 5–6 %) nas cores dos lados; o mesmo no Wi-Fi.
+- Fundos mais escuros (02/12, aprovado): acusação `#c0393a→#9e2a2a→#7d1f20`, defesa `#2c63c4→#1f4ea6→#173c85` (o mesmo azul no Wi-Fi).

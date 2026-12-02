@@ -6,15 +6,16 @@ test.describe('Sem Juízo telemóvel', () => {
   test.use({ viewport: { width: 412, height: 915 } });
   for (const semtv of [0, 1])
     for (const [fase, papel, sel] of [
-      ['caso', 'reu', '.sj-folha'],
+      ['caso', 'juiz', '.sj-folha'],
       ['provas', 'juri', '.sj-carta'],
       ['escolher', 'acusador', '.sj-carta'],
-      ['explicar', 'reu', '.sj-poder'],
-      ['juri', 'juri', '.sj-voto'],
-      ['juiz', 'juiz', '.sj-votos-juri'],
-      ['estrela', 'juiz', '.sj-prova'],
+      ['explicar', 'reu', '.sj-acao'],
+      ['explicar', 'juri', '.sj-reagir'],
+      ['objecao', 'juiz', '.sj-acao'],
+      ['juri', 'juri', '.sj-acao.culpado'],
+      ['desempate', 'juiz', '.sj-votos-juri'],
       ['revelar', 'juri', '.sj-carimbo'],
-      ['fim', 'juri', '.placar'],
+      ['fim', 'juri', '.tel-semjuizo'],
     ])
       test(`${fase} ${papel} semtv=${semtv}`, async ({ page }) => {
         await page.goto(`/#/demo-semjuizo?fase=${fase}&ecra=tel&papel=${papel}&semtv=${semtv}`);
@@ -27,7 +28,7 @@ test.describe('Sem Juízo telemóvel', () => {
 
 test.describe('Sem Juízo TV', () => {
   test.use({ viewport: { width: 1920, height: 1080 } });
-  for (const fase of ['caso', 'explicar', 'contra_fala', 'juiz', 'revelar', 'fim'])
+  for (const fase of ['caso', 'explicar', 'objecao', 'testemunha', 'juri', 'revelar', 'fim'])
     test(fase, async ({ page }) => {
       await page.goto(`/#/demo-semjuizo?fase=${fase}&ecra=tv&n=10`);
       await expect(page.locator('.jogo-semjuizo')).toBeVisible();

@@ -6,11 +6,10 @@ import {
   MAO,
   T_EXPLICAR,
   aVotar,
-  contar,
   importanteSemJuizo,
   ladoDaVez,
   novoSemJuizo,
-  pesoJuiz,
+  objecoesPorGastar,
   privadoSemJuizo,
   quotaJurado,
   reduzSemJuizo,
@@ -32,69 +31,52 @@ function ate(e: EstadoSemJuizo, ok: (x: EstadoSemJuizo) => boolean) {
   return e;
 }
 const fase = (e: EstadoSemJuizo, f: FaseSemJuizo, mesa = 0) => ate(e, (x) => x.fase === f && x.mesa.length >= mesa);
-const votar = (e: EstadoSemJuizo, sim: boolean) => aVotar(e).reduce((s, id) => r(s, { tipo: 'sj_votar', id, sim }), e);
+const votar = (e: EstadoSemJuizo, sim: boolean | boolean[]) => aVotar(e).reduce((s, id, i) => r(s, { tipo: 'sj_votar', id, sim: Array.isArray(sim) ? sim[i] : sim }), e);
 const privado = (e: EstadoSemJuizo, id: string) => privadoSemJuizo(e, id, { semTv: false, bot: false })!;
 
-describe('Sem Juízo: julgamentos', () => {
-  it('3 a 10: metade dos jogadores em julgamentos, cada um com 1 papel, juiz fora do júri', () => {
+describe('Sem Juízo: papéis e caso', () => {
+  it('3 a 10: 1 julgamento; acusador, réu e juiz distintos, o resto é júri', () => {
     for (let n = 3; n <= 10; n++) {
-      let e = novo(n);
-      expect(e.total).toBe(Math.ceil(n / 2));
-      const papeis: string[] = [];
-      for (let k = 0; k < e.total; k++) {
-        expect(e.julgamento).toBe(k);
-        expect(new Set([e.reu, e.acusador, e.juiz, ...e.juri]).size).toBe(n);
-        expect(e.juri).toHaveLength(n - 3);
-        papeis.push(e.reu, e.acusador);
-        e = ate(e, (x) => x.julgamento > k);
-      }
-      expect(e.fase).toBe('fim');
-      expect(new Set(papeis).size).toBe(n);
-      expect(papeis).toHaveLength(2 * Math.ceil(n / 2));
+      const e = novo(n);
+      expect(new Set([e.reu, e.acusador, e.juiz, ...e.juri]).size).toBe(n);
+      expect(e.juri).toHaveLength(n - 3);
+      expect(ate(e, () => false).fase).toBe('fim');
     }
   });
 
-  it('ímpar: quem falta joga contra quem tem menos pontos, que faz o outro papel e conta o melhor', () => {
-    let e = ate(novo(5), (x) => x.julgamento === 1 && x.fase === 'revelar');
-    const antes = { ...e.papel };
-    const jogaram = Object.keys(antes);
-    const min = Math.min(...jogaram.map((id) => e.pontos[id]));
-    e = tempo(e);
-    expect(e.julgamento).toBe(2);
-    const rival = [e.reu, e.acusador].find((id) => jogaram.includes(id))!;
-    expect(e.pontos[rival]).toBe(min);
-    expect(e.reu === rival ? 'reu' : 'acusador').not.toBe(antes[rival]);
-    e = ate(e, (x) => x.fase === 'revelar');
-    expect(e.ganhos[rival]).toHaveLength(2);
-    expect(e.pontos[rival]).toBe(Math.max(...e.ganhos[rival]));
-  });
-
-  it('o juiz roda: ninguém repete enquanto há quem o foi menos', () => {
-    let e = novo(6);
-    const juizes: string[] = [];
-    for (let k = 0; k < 3; k++) {
-      juizes.push(e.juiz!);
-      e = ate(e, (x) => x.julgamento > k);
-    }
-    expect(new Set(juizes).size).toBe(3);
-  });
-
-  it('bots nunca são juiz nem júri; sem humanos que votem, acaba na mesma', () => {
-    let e = novoSemJuizo(['a', 'b', 'c', 'bot-1', 'bot-2'], {}, T, C);
-    for (let k = 0; k < 300 && e.fase !== 'fim'; k++) {
-      for (const id of [e.juiz, ...e.juri]) expect(id?.startsWith('bot-') ?? false).toBe(false);
-      e = tempo(e);
-    }
-    expect(e.fase).toBe('fim');
+  it('o líder escolhe os papéis; inválidos ou repetidos vão à sorte; o juiz é sempre humano', () => {
+    const e = novoSemJuizo(ids(5), { acusador: 'j3', reu: 'j1', juiz: 'j5' }, T, C);
+    expect([e.acusador, e.reu, e.juiz]).toEqual(['j3', 'j1', 'j5']);
+    const x = novoSemJuizo(ids(5), { acusador: 'j2', reu: 'j2', juiz: 'zz' }, T, C);
+    expect(x.acusador).toBe('j2');
+    expect(new Set([x.acusador, x.reu, x.juiz]).size).toBe(3);
+    const b = novoSemJuizo(['a', 'b', 'bot-1', 'bot-2'], { juiz: 'bot-1' }, T, C);
+    expect(['a', 'b']).toContain(b.juiz);
+    for (const id of b.juri) expect(id.startsWith('bot-')).toBe(false);
     expect(ate(novoSemJuizo(['a', 'bot-1', 'bot-2'], {}, T, C), () => false).fase).toBe('fim');
+  });
+
+  it('o juiz aprova, troca à sorte ou escreve o caso; só ele', () => {
+    const e = novo(4);
+    expect(r(e, { tipo: 'sj_caso', id: e.reu })).toBe(e);
+    const t = r(e, { tipo: 'sj_caso', id: e.juiz!, trocar: true });
+    expect([t.fase, t.caso.id !== e.caso.id]).toEqual(['caso', true]);
+    expect(r(e, { tipo: 'sj_caso', id: e.juiz! }).fase).toBe('escolher');
+    expect(r(e, { tipo: 'sj_caso', id: e.juiz!, texto: ' a ' })).toBe(e);
+    const w = r(e, { tipo: 'sj_caso', id: e.juiz!, texto: '  Roubou   o bolo da avó ' + 'x'.repeat(200) });
+    expect(w.fase).toBe('escolher');
+    expect(w.caso.pt.startsWith('Roubou o bolo da avó')).toBe(true);
+    expect(w.caso.pt.length).toBe(90);
+    expect(w.caso.cena).toEqual([]);
   });
 });
 
 describe('Sem Juízo: provas', () => {
-  it('cada lado recebe 5 e joga 3, alternado, ligadas a uma já jogada', () => {
+  it('cada lado recebe 5 e joga 3, alternado, ligadas a uma já jogada; 25 s cada', () => {
     let e = novo(4);
     expect(e.maos[e.reu]).toHaveLength(MAO);
     expect(e.maos[e.acusador]).toHaveLength(MAO);
+    expect(T_EXPLICAR).toBe(25);
     e = fase(e, 'juri');
     expect(e.mesa.map((m) => m.lado)).toEqual(['acusador', 'reu', 'acusador', 'reu', 'acusador', 'reu']);
     e.mesa.forEach((m, i) => (i ? expect(m.liga!).toBeLessThan(i) : expect(m.liga).toBeNull()));
@@ -131,16 +113,9 @@ describe('Sem Juízo: provas', () => {
     e = tempo(e);
     expect(e.maos[e.reu]).toHaveLength(MAO);
     expect(e.maos[e.acusador]).toHaveLength(MAO);
-    for (let n = 4; n <= 10; n++) {
-      let x = tempo(novo(n, 'juri'));
-      for (const id of x.juri) for (const lado of ['reu', 'acusador'] as const) for (let k = 0; k < quotaJurado(x.juri.length); k++) if (x.fase === 'provas') x = r(x, { tipo: 'sj_dar', id, prova: x.ofertas[id][0].id, lado });
-      x = fase(x, 'escolher');
-      expect(x.maos[x.reu]).toHaveLength(MAO);
-      expect(x.maos[x.acusador]).toHaveLength(MAO);
-    }
   });
 
-  it('a galeria entra no monte (no máx. 3 por julgamento) e nunca na vista', () => {
+  it('a galeria entra no monte (no máx. 3) e nunca na vista', () => {
     const e = novo(4, 'aleatorias', { j1: ['data:image/webp;base64,AAA1', 'data:image/webp;base64,AAA2'], j2: ['data:image/webp;base64,AAA3', 'data:image/webp;base64,AAA4'] });
     const fotos = [...e.maos[e.reu], ...e.maos[e.acusador]].filter((p) => p.foto);
     expect(fotos).toHaveLength(3);
@@ -153,95 +128,103 @@ describe('Sem Juízo: provas', () => {
 });
 
 describe('Sem Juízo: interrupções', () => {
-  it('protesto: troca a prova do outro, +10 s, uma vez, só na vez do outro', () => {
+  it('objeção: só contra o outro, o juiz decide; aceite risca a prova e passa à frente', () => {
     const e = fase(novo(4), 'explicar', 1);
-    expect(r(e, { tipo: 'sj_protesto', id: e.acusador })).toBe(e);
-    expect(r(e, { tipo: 'sj_protesto', id: e.juiz! })).toBe(e);
-    const s = r(e, { tipo: 'sj_protesto', id: e.reu });
-    expect(s.mesa[0].prova.id).not.toBe(e.mesa[0].prova.id);
-    expect(s.terminaEm).toBe(e.terminaEm + 10_000);
-    expect(r(s, { tipo: 'sj_protesto', id: e.reu })).toBe(s);
+    expect(r(e, { tipo: 'sj_objecao', id: e.acusador })).toBe(e);
+    expect(r(e, { tipo: 'sj_objecao', id: e.juiz! })).toBe(e);
+    const s = r(e, { tipo: 'sj_objecao', id: e.reu });
+    expect([s.fase, s.objecao]).toEqual(['objecao', { quem: 'reu', i: 0 }]);
+    expect(r(s, { tipo: 'sj_decidir', id: s.reu, aceite: true })).toBe(s);
+    const a = r(s, { tipo: 'sj_decidir', id: s.juiz!, aceite: true });
+    expect([a.fase, a.mesa[0].riscada, a.objecao!.aceite]).toEqual(['objecao_res', true, true]);
+    expect(tempo(a).fase).toBe('escolher');
+    expect(objecoesPorGastar(a, 'reu')).toBe(1);
   });
 
-  it('contradição: votada como o veredito; se falhar, a mais recente perde a estrela; a explicação retoma', () => {
-    const e = fase(novo(6), 'explicar', 4);
-    expect(r(e, { tipo: 'sj_contradicao', id: e.reu, a: 0, b: 1 })).toBe(e);
-    let s = r(e, { tipo: 'sj_contradicao', id: e.reu, a: 2, b: 0 }, e.terminaEm - 7000);
-    expect(s.fase).toBe('contra_fala');
-    expect(r(s, { tipo: 'sj_testemunha', id: s.acusador })).toBe(s); // uma de cada vez
-    s = votar(votar(tempo(s), true), true);
-    expect([s.fase, s.contra?.falhou]).toEqual(['contra_res', true]);
-    expect(s.mesa.map((m) => !!m.semEstrela)).toEqual([false, false, true, false]);
+  it('objeção recusada (ou sem decisão a tempo): +10 s a quem explicava; 2 por lado', () => {
+    const e = fase(novo(4), 'explicar', 1);
+    let s = r(e, { tipo: 'sj_objecao', id: e.reu }, e.terminaEm - 8000);
+    s = r(s, { tipo: 'sj_decidir', id: s.juiz!, aceite: false });
+    expect(s.mesa[0].riscada).toBeUndefined();
     const t = s.terminaEm;
     s = tempo(s);
-    expect([s.fase, s.terminaEm, s.votos]).toEqual(['explicar', t + 7000, {}]);
-    s = fase(s, 'estrela');
-    expect(r(s, { tipo: 'sj_estrela', id: s.juiz!, i: 2 })).toBe(s);
-    const safou = votar(votar(tempo(r(e, { tipo: 'sj_contradicao', id: e.reu, a: 0, b: 2 })), false), false);
-    expect(safou.mesa.some((m) => m.semEstrela)).toBe(false);
+    expect([s.fase, s.terminaEm]).toEqual(['explicar', t + 18_000]);
+    s = tempo(r(s, { tipo: 'sj_objecao', id: s.reu }));
+    expect(s.objecao!.aceite).toBe(false);
+    s = tempo(s);
+    expect(r(s, { tipo: 'sj_objecao', id: s.reu })).toBe(s);
   });
 
-  it('testemunha: juiz ou jurado à sorte, 15 s, continua a votar', () => {
+  it('testemunha: jurado à sorte, 15 s, a favor de quem chamou; 1 por lado; continua a votar', () => {
     const e = fase(novo(5), 'explicar', 1);
     let s = r(e, { tipo: 'sj_testemunha', id: e.acusador }, e.terminaEm - T_EXPLICAR * 500);
-    expect([s.juiz, ...s.juri]).toContain(s.testemunha);
+    expect(s.juri).toContain(s.testemunha!.id);
+    expect(s.testemunha!.quem).toBe('acusador');
     s = tempo(s);
     expect(s.fase).toBe('explicar');
     expect(r(s, { tipo: 'sj_testemunha', id: s.acusador })).toBe(s);
     s = fase(s, 'juri');
     expect(aVotar(s)).toEqual(s.juri);
+    // sem júri, testemunha o juiz
+    const t = fase(novo(3), 'explicar', 1);
+    expect(r(t, { tipo: 'sj_testemunha', id: t.reu }).testemunha!.id).toBe(t.juiz);
+  });
+
+  it('reações: só do júri, enquanto alguém fala, anónimas e com intervalo', () => {
+    const e = fase(novo(5), 'explicar', 1);
+    const [a] = e.juri;
+    expect(r(e, { tipo: 'sj_reagir', id: e.reu, r: 0 })).toBe(e);
+    expect(r(e, { tipo: 'sj_reagir', id: a, r: 9 })).toBe(e);
+    const s = r(e, { tipo: 'sj_reagir', id: a, r: 2 }, T + 1);
+    expect(vistaSemJuizo(s).reacoes).toEqual([{ k: 1, r: 2 }]);
+    expect(r(s, { tipo: 'sj_reagir', id: a, r: 1 }, T + 500)).toBe(s);
+    expect(r(s, { tipo: 'sj_reagir', id: a, r: 1 }, T + 2000).reacoes).toHaveLength(2);
+    expect(r(fase(e, 'juri'), { tipo: 'sj_reagir', id: a, r: 1 }).reacoes).toEqual([]);
   });
 });
 
 describe('Sem Juízo: veredito e pontos', () => {
-  it('peso do juiz da tabela: o total é sempre ímpar (nunca há empate)', () => {
-    expect([0, 1, 2, 3, 4, 5, 6, 7].map(pesoJuiz)).toEqual([1, 2, 1, 2, 1, 2, 1, 2]);
-    for (let j = 0; j <= 7; j++) expect((j + pesoJuiz(j)) % 2).toBe(1);
+  it('decide o júri por maioria; o juiz não vota', () => {
+    let e = fase(novo(6), 'juri');
+    expect(r(e, { tipo: 'sj_votar', id: e.juiz!, sim: true })).toBe(e);
+    e = votar(e, [true, true, false]);
+    expect(e.fase).toBe('revelar');
+    expect(e.resultado!.culpado).toBe(true);
+    expect(e.resultado!.desempate).toBe(false);
+    // acusador: 2/3 de 100 + 50; réu: 1/3
+    expect(e.resultado!.pontos).toEqual({ reu: 33, acusador: 117 });
+    expect(tempo(e).fase).toBe('fim');
   });
 
-  it('com 4, o juiz decide sempre; só ele vê os votos, e a vista não os leva', () => {
-    let e = votar(fase(novo(4), 'juri'), true);
-    expect(e.fase).toBe('juiz');
-    expect(privado(e, e.juiz!).votosJuri).toEqual({ [e.juri[0]]: true });
+  it('empate: o juiz desempata e só ele vê os votos; a vista não os leva', () => {
+    let e = votar(fase(novo(5), 'juri'), [true, false]);
+    expect(e.fase).toBe('desempate');
+    expect(vistaSemJuizo(e).empate).toEqual({ sim: 1, nao: 1 });
+    expect(privado(e, e.juiz!).votosJuri).toEqual({ [e.juri[0]]: true, [e.juri[1]]: false });
     for (const id of [e.reu, e.acusador, e.juri[0]]) expect(privado(e, id).votosJuri).toBeNull();
     expect(JSON.stringify(vistaSemJuizo(e))).not.toContain('"votos"');
-    expect(r(e, { tipo: 'sj_votar', id: e.juri[0], sim: false })).toBe(e);
     e = votar(e, false);
-    e = tempo(e);
-    expect(e.resultado!.culpado).toBe(false);
-    // réu: 2/3 de 100 + 50; acusador: 1/3
+    expect([e.resultado!.culpado, e.resultado!.desempate]).toEqual([false, true]);
     expect(e.resultado!.pontos).toEqual({ reu: 117, acusador: 33 });
   });
 
-  it('sem votos: jurado à sorte, juiz segue a maioria; 3 jogadores sem júri', () => {
-    const e = fase(novo(7), 'estrela');
-    const sim = e.juri.filter((id) => e.votos[id]).length;
-    if (sim * 2 !== e.juri.length) expect(e.votos[e.juiz!]).toBe(sim * 2 > e.juri.length);
-    const { total } = contar(e);
-    expect(total).toBe(5);
-    let t = fase(novo(3), 'juiz');
+  it('3 jogadores: sem júri, decide o juiz; sem voto a tempo, à sorte', () => {
+    let t = fase(novo(3), 'desempate');
     expect(t.juri).toEqual([]);
-    t = tempo(votar(t, true));
+    t = votar(t, true);
     expect(t.resultado!.pontos).toEqual({ reu: 0, acusador: 150 });
-    expect(Object.values(t.pontos).reduce((a, b) => a + b, 0)).toBe(150);
+    const s = tempo(fase(novo(3), 'desempate'));
+    expect(s.fase).toBe('revelar');
   });
 
   it('desligado não trava a votação: o voto dele vem à sorte', () => {
-    let e = fase(novo(5), 'juri');
+    let e = fase(novo(6), 'juri');
     const fora = e.juri[1];
-    e = r(e, { tipo: 'ligados', ids: ids(5).filter((x) => x !== fora) });
+    e = r(e, { tipo: 'ligados', ids: ids(6).filter((x) => x !== fora) });
     e = r(e, { tipo: 'sj_votar', id: e.juri[0], sim: true });
-    expect(e.fase).toBe('juiz');
+    e = r(e, { tipo: 'sj_votar', id: e.juri[2], sim: true });
     expect(fora in e.votos).toBe(true);
-  });
-
-  it('estrelas: +25 cada, máximo 50 por julgamento, 1 por pessoa', () => {
-    let e = fase(novo(10), 'estrela');
-    const base = { ...e, votos: { ...Object.fromEntries(e.juri.map((id) => [id, true])), [e.juiz!]: true } };
-    e = aVotar(base).reduce((s, id) => r(r(s, { tipo: 'sj_estrela', id, i: 0 }), { tipo: 'sj_estrela', id, i: 1 }), base as EstadoSemJuizo);
     expect(e.fase).toBe('revelar');
-    expect(e.resultado!.estrelas).toEqual([8, 0, 0, 0, 0, 0]);
-    expect(e.resultado!.pontos).toEqual({ reu: 0, acusador: 200 });
   });
 });
 
@@ -255,21 +238,20 @@ describe('Sem Juízo: saídas, pausa e conteúdo', () => {
     expect([v.terminaEm, v.pausaRestante]).toEqual([T + 905_000, null]);
   });
 
-  it('o réu saiu e o líder segue sem ele: o julgamento anula-se, sem pontos', () => {
+  it('o réu sai: o julgamento anula-se; o juiz sai: um jurado passa a juiz', () => {
     const e = fase(novo(6), 'explicar', 2);
     expect(importanteSemJuizo(e, e.reu)).toBe(true);
     expect(importanteSemJuizo(e, e.juiz!)).toBe(false);
     const s = sairSemJuizo(e, e.reu, T + 60_000);
-    expect([s.julgamento, s.fase]).toEqual([1, 'caso']);
+    expect(s.fase).toBe('fim');
     expect(Object.values(s.pontos).every((x) => x === 0)).toBe(true);
-    expect([s.juiz, ...s.juri]).not.toContain(e.reu);
-    // quem ainda ia jogar: o julgamento dele salta-se
-    const futuro = e.ordem[2];
-    const f = ate(sairSemJuizo(e, futuro, T), (x) => x.julgamento > 0);
-    expect(f.julgamento).toBe(2);
+    const j = sairSemJuizo(e, e.juiz!, T);
+    expect(e.juri).toContain(j.juiz);
+    expect(j.juri).toHaveLength(2);
+    expect(j.juri).not.toContain(j.juiz);
   });
 
-  it('pela sala: fotos só de humanos na sala de espera, com limites, fora da vista e das cópias; pausa quando o réu sai', () => {
+  it('pela sala: fotos só de humanos na sala de espera, com limites, fora da vista e das cópias; papéis do líder', () => {
     let s: EstadoSala = novaSala('ABCD', 'pt-BR');
     for (const id of ids(4)) s = reduzSala(s, { tipo: 'entrar', id, nome: id, avatar: 1, tag: id }, T);
     const url = 'data:image/webp;base64,UklGRmerdA';
@@ -279,19 +261,14 @@ describe('Sem Juízo: saídas, pausa e conteúdo', () => {
     expect(reduzSala(s, { tipo: 'sj_foto', id: 'j1', url: 'data:image/webp;base64,' + 'A'.repeat(60_000) }, T)).toBe(s);
     expect(reduzSala(s, { tipo: 'sj_foto', id: 'estranho', url }, T)).toBe(s);
     expect(vistaSala(s).nFotos).toEqual({ j2: 3 });
+    s = reduzSala(s, { tipo: 'definir_semjuizo', id: 'j1', def: { juiz: 'j4', reu: 'j2' } }, T);
     s = reduzSala(s, { tipo: 'comecar', id: 'j1', jogo: 'semjuizo' }, T);
+    expect([s.semjuizo!.juiz, s.semjuizo!.reu]).toEqual(['j4', 'j2']);
     expect(Object.keys(s.semjuizo!.fotos)).toHaveLength(3);
     expect(reduzSala(s, { tipo: 'sj_foto', id: 'j2', url: null }, T)).toBe(s);
     expect(JSON.stringify(vistaSala(s))).not.toContain('base64');
     expect(JSON.stringify(semFotos(s))).not.toContain('base64');
-    expect((privadoSala(s, s.semjuizo!.reu) as { mao: unknown[] }).mao).toHaveLength(MAO);
-    const reu = s.semjuizo!.reu;
-    s = reduzSala(s, { tipo: 'ligados', ids: ids(4).filter((x) => x !== reu) }, T + 1000);
-    s = reduzSala(s, { tipo: 'tick' }, T + 12_000);
-    expect(s.pausaSaida).toBe(true);
-    s = reduzSala(s, { tipo: 'ausente_seguir', id: s.vipId!, alvo: reu }, T + 13_000);
-    expect([s.pausaSaida, s.semjuizo!.julgamento, s.semjuizo!.pausaRestante]).toEqual([false, 1, null]);
-    expect(s.semjuizo!.terminaEm).toBe(T + 23_000);
+    expect((privadoSala(s, 'j2') as { mao: unknown[] }).mao).toHaveLength(MAO);
   });
 
   it('3 a 10 pela sala', () => {
@@ -302,10 +279,10 @@ describe('Sem Juízo: saídas, pausa e conteúdo', () => {
     }
   });
 
-  it('conteúdo: casos, sentenças e provas que chegam, com desenhos que existem', () => {
+  it('conteúdo: casos e provas que chegam, com desenhos que existem', () => {
     expect(C.casos.length).toBeGreaterThanOrEqual(20);
     expect(C.provas.length).toBeGreaterThanOrEqual(42);
-    for (const x of [...C.casos, ...C.culpado, ...C.inocente]) for (const c of x.cena) expect(PECAS_CENA).toContain(c);
+    for (const x of C.casos) for (const c of x.cena) expect(PECAS_CENA).toContain(c);
     expect(ladoDaVez({ fase: 'escolher', mesa: [] })).toBe('acusador');
   });
 });

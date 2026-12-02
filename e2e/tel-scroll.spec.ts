@@ -11,7 +11,7 @@ const F: Record<string, string[]> = {
   pirata: ['carta', 'noite', 'amanhecer', 'artilheiro', 'disparo', 'discussao', 'votar', 'resultado', 'fim'],
   maquinas: ['carta', 'nomear', 'votar', 'votos', 'comandante', 'piloto', 'poder', 'ver', 'discussao', 'fim'],
   rei: ['ir', 'carta', 'lider', 'ronda', 'refens', 'batata', 'votar', 'troca', 'aposta', 'fim'],
-  semjuizo: ['caso', 'provas', 'escolher', 'explicar', 'contra_fala', 'contra_juri', 'contra_juiz', 'contra_res', 'testemunha', 'juri', 'juiz', 'estrela', 'revelar', 'fim'],
+  semjuizo: ['caso', 'provas', 'escolher', 'explicar', 'objecao', 'objecao_res', 'testemunha', 'juri', 'desempate', 'revelar', 'fim'],
 };
 const EXTRA: Record<string, string[]> = {
   '5050': ['n=16&fase=votar', 'n=16&fase=fim', 'n=16&fase=placar'],
@@ -21,7 +21,7 @@ const EXTRA: Record<string, string[]> = {
   pirata: ['id=1&fase=noite', 'eu=j3&fase=noite'],
   maquinas: ['eu=j2&fase=comandante', 'eu=j3&fase=piloto'],
   rei: ['eu=j3&fase=refens', 'eu=j5&fase=votar'],
-  semjuizo: ['papel=juiz&fase=juiz', 'papel=reu&fase=explicar', 'papel=juri&fase=juri'],
+  semjuizo: ['papel=juiz&fase=caso', 'papel=juiz&fase=objecao', 'papel=juiz&fase=desempate', 'papel=reu&fase=explicar', 'papel=juri&fase=explicar', 'papel=juri&fase=juri', 'papel=juri&fase=provas', 'papel=acusador&fase=escolher&n=10', 'semtv=1&papel=juri&fase=revelar&n=10'],
 };
 
 /** fundo do conteúdo (sem o padding do `.pag` nem o que é fixo); acaba antes do código da sala e dos botões fixos (Identidade, Mostrar) */

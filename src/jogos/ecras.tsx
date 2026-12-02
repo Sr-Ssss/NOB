@@ -147,9 +147,9 @@ export const ECRAS: { [J in Registado as J['id']]: Ecras<EstadoDe<J>, VistaDe<J>
   semjuizo: {
     tv: (p) => <TvSemJuizo sala={p.sala} v={p.v} fotos={fotosMesa(p.g)} agora={p.agora} selFim={p.selFim} onOutraVez={p.onOutraVez} onMenu={p.onMenu} />,
     telemovel: (p) => <TelemovelSemJuizo key={p.eu} sala={p.sala} v={p.v} agora={p.agora} eu={p.eu} privado={(p.privado as PrivadoSemJuizo | null) ?? null} enviar={p.enviar} />,
-    opcoes: { nome: () => t('sjNome'), render: (p) => <DefinicoesSemJuizo def={p.def} mudar={p.mudar} /> },
-    vibrar: (v) => `sj:${v.fase}:${v.julgamento}:${v.mesa.length}`,
-    versaoPrivado: (v) => `${v.fase}:${v.julgamento}:${v.mesa.length}`,
+    opcoes: { nome: () => t('sjNome'), render: (p) => <DefinicoesSemJuizo def={p.def} sala={p.sala} mudar={p.mudar} /> },
+    vibrar: (v) => `sj:${v.fase}:${v.mesa.length}`,
+    versaoPrivado: (v) => `${v.fase}:${v.mesa.length}`,
   },
   ragerob: {
     tv: (p) => <TvRagerob g={p.g} v={p.v} sala={p.sala} agora={p.agora} selFim={p.selFim} onOutraVez={p.onOutraVez} onMenu={p.onMenu} acao={p.acao} />,

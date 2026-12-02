@@ -1,7 +1,23 @@
+import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
+import { Avatar } from '../../ui/comuns';
 import type { DefSemJuizo } from './regras';
 
-export function DefinicoesSemJuizo({ def, mudar }: { def: DefSemJuizo; mudar: (d: Partial<DefSemJuizo>) => void }) {
+type Papel = 'acusador' | 'reu' | 'juiz';
+const PAPEIS = [
+  ['juiz', '⚖️', 'sjJuiz'],
+  ['acusador', '👉', 'sjAcusador'],
+  ['reu', '🙈', 'sjReu'],
+] as const;
+
+/** provas + papéis escolhidos pelo líder (vazio = à sorte; o juiz é sempre humano) */
+export function DefinicoesSemJuizo({ def, sala, mudar }: { def: DefSemJuizo; sala: VistaSala; mudar: (d: Partial<DefSemJuizo>) => void }) {
+  const escolher = (p: Papel, id: string) => {
+    const d: Partial<DefSemJuizo> = { [p]: def[p] === id ? '' : id };
+    // a mesma pessoa só tem um papel
+    for (const [q] of PAPEIS) if (q !== p && def[q] === id && id) d[q] = '';
+    mudar(d);
+  };
   return (
     <div style={{ marginTop: 10 }}>
       <label>{t('sjProvas')}</label>
@@ -12,6 +28,25 @@ export function DefinicoesSemJuizo({ def, mudar }: { def: DefSemJuizo; mudar: (d
           </button>
         ))}
       </div>
+      <label>{t('sjPapeis')}</label>
+      {PAPEIS.map(([p, icone, nome]) => (
+        <div key={p} class="opcoes sj-def-papel">
+          <b>
+            {icone} {t(nome)}
+          </b>
+          <button class={'opcao' + (!def[p] ? ' on' : '')} aria-pressed={!def[p]} onClick={() => mudar({ [p]: '' })}>
+            {t('sjSorte')}
+          </button>
+          {sala.jogadores
+            .filter((j) => p !== 'juiz' || !j.id.startsWith('bot-'))
+            .map((j) => (
+              <button key={j.id} class={'opcao sj-def-pessoa' + (def[p] === j.id ? ' on' : '')} aria-pressed={def[p] === j.id} aria-label={j.nome} onClick={() => escolher(p, j.id)}>
+                <Avatar n={j.avatar} tam={26} />
+                {j.nome}
+              </button>
+            ))}
+        </div>
+      ))}
     </div>
   );
 }

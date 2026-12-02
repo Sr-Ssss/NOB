@@ -3,25 +3,52 @@ import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Temporizador } from '../../ui/comuns';
 import { AcabarPartida } from '../../ui/acabarPartida';
-import { Progresso } from '../../ui/ecraunico';
+import { PodioEscada } from '../../ui/podio';
 import { nomeDe } from '../5050/tv';
-import { FolhaCaso, FotoProva, ICONE, Martelos, Mesa, Partes, PlacarSj, ResultadoSj, aVotarFase, marcadasDe, narrar, nomeLado, txt, type PropsSemJuizo } from './comuns';
+import { Carimbo, FolhaCaso, FotoProva, Letra, ProvaGrande, REACOES, Saco, Selo, Votos, ladoAgora, narrar, type PropsSemJuizo } from './comuns';
 import { Martelo } from './desenhos';
-import { ladoDaVez, ladoDe, podeInterromper, type AcaoSemJuizo, type Lado, type Poder, type PrivadoSemJuizo } from './regras';
+import { MAX_CASO, ladoDe, objecoesPorGastar, podeInterromper, type AcaoSemJuizo, type Lado, type PrivadoSemJuizo } from './regras';
 
 type Jogar = (a: Extract<AcaoSemJuizo, { id: string }>) => void;
-type P = PropsSemJuizo & { privado: PrivadoSemJuizo; jogar: Jogar };
+type P = PropsSemJuizo & { privado: PrivadoSemJuizo; jogar: Jogar; eu: string };
+
+/** o juiz aprova, troca ou escreve o caso */
+function Caso({ sala, v, jogar }: P) {
+  const [escrever, setEscrever] = useState<string | null>(null);
+  if (escrever !== null)
+    return (
+      <>
+        <input class="sj-escrever" maxLength={MAX_CASO} value={escrever} placeholder={t('sjEscrevaCaso')} onInput={(e) => setEscrever((e.target as HTMLInputElement).value)} />
+        <button class="botao grande" disabled={escrever.trim().length < 3} onClick={() => jogar({ tipo: 'sj_caso', id: '', texto: escrever })}>
+          {t('sjUsar')}
+        </button>
+      </>
+    );
+  return (
+    <>
+      <FolhaCaso sala={sala} caso={v.caso} />
+      <button class="botao grande" onClick={() => jogar({ tipo: 'sj_caso', id: '' })}>
+        {t('sjAprovar')}
+      </button>
+      <div class="sj-acoes">
+        <button class="botao sec" onClick={() => jogar({ tipo: 'sj_caso', id: '', trocar: true })}>
+          {t('sjTrocar')}
+        </button>
+        <button class="botao sec" onClick={() => setEscrever('')}>
+          {t('sjEscrever')}
+        </button>
+      </div>
+    </>
+  );
+}
 
 /** o meu lado escolhe a prova e a ligação */
-function Escolher({ v, privado, jogar }: P) {
+function Escolher({ v, privado, jogar, lado }: P & { lado: Lado }) {
   const [prova, setProva] = useState<string | null>(null);
   const [liga, setLiga] = useState<number | null>(null);
   const precisaLiga = v.mesa.length > 0;
   return (
     <>
-      <p class="centro">
-        <b>{t('sjEscolha')}</b>
-      </p>
       <div class="sj-mao">
         {privado.mao.map((p) => (
           <button key={p.id} class={'sj-carta' + (prova === p.id ? ' on' : '')} aria-pressed={prova === p.id} onClick={() => setProva(p.id)}>
@@ -32,65 +59,34 @@ function Escolher({ v, privado, jogar }: P) {
       {precisaLiga && (
         <>
           <p class="centro">
-            <b>{t('sjLigar')}</b>
+            <b>🔗 {t('sjLigar')}</b>
           </p>
-          <Mesa v={v} fotos={privado.fotos} marcadas={liga === null ? [] : [liga]} tocar={setLiga} />
+          <div class="sj-ligas">
+            {v.mesa.map((m, i) => (
+              <Saco key={i} p={m.prova} n={i + 1} lado={m.lado} fotos={privado.fotos} riscada={m.riscada} on={liga === i} tocar={() => setLiga(i)} />
+            ))}
+          </div>
         </>
       )}
-      <button class="botao grande" disabled={!prova || (precisaLiga && liga === null)} onClick={() => prova && jogar({ tipo: 'sj_jogar', id: '', prova, liga })}>
-        {t('sjJogar')}
+      <button class={'botao grande sj-mostrar ' + lado} disabled={!prova || (precisaLiga && liga === null)} onClick={() => prova && jogar({ tipo: 'sj_jogar', id: '', prova, liga })}>
+        📺 {t('sjJogar')}
       </button>
     </>
   );
 }
 
-/** durante uma explicação: as interrupções do meu lado */
-function Interromper({ v, privado, jogar, lado }: P & { lado: Lado }) {
-  const [marcar, setMarcar] = useState<number[] | null>(null);
-  if (marcar) {
-    const tocar = (i: number) => {
-      const m = marcar.includes(i) ? marcar.filter((x) => x !== i) : [...marcar, i];
-      if (m.length === 2) {
-        jogar({ tipo: 'sj_contradicao', id: '', a: m[0], b: m[1] });
-        setMarcar(null);
-      } else setMarcar(m);
-    };
-    return (
-      <>
-        <p class="centro">
-          <b>{t('sjMarque')}</b>
-        </p>
-        <Mesa v={v} fotos={privado.fotos} marcadas={marcar} tocar={tocar} pode={(i) => v.mesa[i].lado !== lado} />
-        <button class="botao sec" onClick={() => setMarcar(null)}>
-          {t('sjCancelar')}
-        </button>
-      </>
-    );
-  }
-  const botao = (p: Poder, texto: string, aoTocar: () => void) => (
-    <button class="botao sec sj-poder" disabled={!podeInterromper(v, lado, p)} onClick={aoTocar}>
-      <i>{ICONE[p]}</i>
-      {texto}
-    </button>
-  );
-  return (
-    <div class="sj-interromper">
-      {botao('protesto', t('sjProtesto'), () => jogar({ tipo: 'sj_protesto', id: '' }))}
-      {botao('contradicao', t('sjContradicao'), () => setMarcar([]))}
-      {botao('testemunha', t('sjTestemunha'), () => jogar({ tipo: 'sj_testemunha', id: '' }))}
-    </div>
-  );
-}
-
 /** jurado: dá provas aos dois lados */
-function Dar({ privado, jogar }: P) {
+function Dar({ sala, v, privado, jogar }: P) {
   const [prova, setProva] = useState<string | null>(null);
   const d = privado.dadas;
   const dar = (lado: Lado) => {
     const cheio = !d || d[lado] >= privado.quota || (privado.maos?.[lado] ?? 0) >= 5;
     return (
-      <button class="botao" disabled={!prova || cheio} onClick={() => { if (prova) { jogar({ tipo: 'sj_dar', id: '', prova, lado }); setProva(null); } }}>
-        {nomeLado(lado)} {d?.[lado] ?? 0}/{privado.quota}
+      <button class={'sj-acao ' + (lado === 'acusador' ? 'culpado' : 'inocente')} disabled={!prova || cheio} onClick={() => { if (prova) { jogar({ tipo: 'sj_dar', id: '', prova, lado }); setProva(null); } }}>
+        {nomeDe(sala, lado === 'reu' ? v.reu : v.acusador)}
+        <small>
+          {d?.[lado] ?? 0}/{privado.quota}
+        </small>
       </button>
     );
   };
@@ -106,7 +102,7 @@ function Dar({ privado, jogar }: P) {
           </button>
         ))}
       </div>
-      <div class="sj-dois">
+      <div class="sj-acoes">
         {dar('acusador')}
         {dar('reu')}
       </div>
@@ -114,33 +110,61 @@ function Dar({ privado, jogar }: P) {
   );
 }
 
-/** martelos: culpado/inocente (na contradição: safou-se ou não) */
-function Votar({ sala, v, privado, jogar }: P) {
-  const contra = v.fase.startsWith('contra');
-  if (privado.voto !== null) return <div class="cartao centro">✅ {t('sjVotou')}</div>;
+/** durante as explicações: objeção (contra o outro) e testemunha */
+function Interromper({ v, jogar, lado }: P & { lado: Lado }) {
+  const obj = objecoesPorGastar(v, lado);
+  return (
+    <div class="sj-acoes">
+      {ladoAgora(v) !== lado && (
+      <button class="sj-acao grande" disabled={!podeInterromper(v, lado, 'objecao')} onClick={() => jogar({ tipo: 'sj_objecao', id: '' })}>
+        <i>✋</i>
+        {t('sjObjecao')}
+        <small>{'✋'.repeat(obj) || '—'}</small>
+      </button>
+      )}
+      <button class="sj-acao grande" disabled={!podeInterromper(v, lado, 'testemunha')} onClick={() => jogar({ tipo: 'sj_testemunha', id: '' })}>
+        <i>🐔</i>
+        {t('sjTestemunha')}
+      </button>
+    </div>
+  );
+}
+
+/** júri: reações enquanto alguém fala */
+function Reagir({ jogar }: P) {
+  return (
+    <div class="sj-reagir">
+      {REACOES.map((r, i) => (
+        <button key={r} aria-label={r} onClick={() => jogar({ tipo: 'sj_reagir', id: '', r: i })}>
+          {r}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** culpado / inocente (júri; juiz no desempate) */
+function Votar({ sala, privado, jogar }: P) {
+  if (privado.voto !== null) return <Selo>✅ {t('sjVotou')}</Selo>;
   const opcao = (sim: boolean) => (
-    <button class={'sj-voto ' + (sim ? 'culpado' : 'inocente')} onClick={() => jogar({ tipo: 'sj_votar', id: '', sim })}>
-      <Martelo tam={84} cor={sim ? '#c53b2c' : '#3f8f5a'} />
-      {t(contra ? (sim ? 'sjNao' : 'sjSim') : sim ? 'sjCulpado' : 'sjInocente')}
+    <button class={'sj-acao grande ' + (sim ? 'culpado' : 'inocente')} onClick={() => jogar({ tipo: 'sj_votar', id: '', sim })}>
+      <Martelo tam={72} cor={sim ? '#a82423' : '#1d4fb0'} />
+      {t(sim ? 'sjCulpado' : 'sjInocente')}
     </button>
   );
   return (
     <>
-      <p class="centro">
-        <b>{contra ? t('sjSafouse') : t(v.fase === 'juiz' ? 'sjJuizDecide' : 'sjJuriVota')}</b>
-        {v.fase.endsWith('juiz') && v.pesoJuiz > 1 ? ` · ${t('sjPeso', { n: v.pesoJuiz })}` : ''}
-      </p>
       {privado.votosJuri && Object.keys(privado.votosJuri).length > 0 && (
-        <div class="sj-folha sj-votos-juri">
+        <div class="sj-votos-juri">
           <b>🔒 {t('sjVotosJuri')}</b>
           {Object.entries(privado.votosJuri).map(([id, sim]) => (
             <span key={id}>
-              {nomeDe(sala, id)}: <b>{t(contra ? (sim ? 'sjNao' : 'sjSim') : sim ? 'sjCulpado' : 'sjInocente')}</b>
+              {nomeDe(sala, id)}: <b>{t(sim ? 'sjCulpado' : 'sjInocente')}</b>
             </span>
           ))}
         </div>
       )}
-      <div class="sj-dois">
+      <div class="sj-acoes">
         {opcao(true)}
         {opcao(false)}
       </div>
@@ -148,36 +172,102 @@ function Votar({ sala, v, privado, jogar }: P) {
   );
 }
 
-const VAZIO: PrivadoSemJuizo = { julgamento: -1, mao: [], oferta: [], dadas: null, maos: null, quota: 1, voto: null, estrela: null, votosJuri: null, fotos: {} };
+const VAZIO: PrivadoSemJuizo = { mao: [], oferta: [], dadas: null, maos: null, quota: 1, voto: null, votosJuri: null, fotos: {} };
 
 export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: PropsSemJuizo & { eu: string; enviar: (a: AcaoSala) => void; privado: PrivadoSemJuizo | null }) {
   const [ajuda, setAjuda] = useState(false);
-  const privado = pr && pr.julgamento === v.julgamento ? pr : VAZIO;
+  const privado = pr ?? VAZIO;
   const jogar: Jogar = (acao) => enviar({ tipo: 'jogo', acao });
-  const props: P = { sala, v, agora, privado, jogar };
+  const props: P = { sala, v, agora, privado, jogar, eu };
   const semTv = !!sala.semTv;
+  const f = v.fase;
   const lado = ladoDe(v, eu);
-  const votante = eu === v.juiz || v.juri.includes(eu);
-  const minhaVez = !!lado && ladoDaVez(v) === lado;
-  const euVoto = v.fase.endsWith('juri') ? v.juri.includes(eu) : v.fase.endsWith('juiz') && v.juiz === eu;
-  const chave = `${v.julgamento}:${v.fase}:${v.mesa.length}`;
-  const papel = lado ? t(lado === 'reu' ? 'sjEsReu' : 'sjEsAcusador') : eu === v.juiz ? t('sjEsJuiz') : v.juri.includes(eu) ? t('sjEsJuri') : t('sjAssiste');
-  const escolho = v.fase === 'escolher' && minhaVez;
-  const dou = v.fase === 'provas' && privado.oferta.length > 0 && !v.feitos.includes(eu);
-  const voto = aVotarFase(v) && euVoto;
-  const estrelo = v.fase === 'estrela' && votante && privado.estrela === null;
-  const fase = v.fase;
-  const emMesa = !['caso', 'provas', 'revelar', 'fim'].includes(fase);
+  const juiz = eu === v.juiz;
+  const jurado = v.juri.includes(eu);
+  const papel = lado ?? (juiz ? 'juiz' : jurado ? 'juri' : 'assiste');
+  const vez = ladoAgora(v);
+  const fala = ['explicar', 'objecao', 'objecao_res', 'testemunha'].includes(f);
+  const ultima = f.startsWith('objecao') && v.objecao ? v.objecao.i : v.mesa.length - 1;
+  const chave = `${f}:${v.mesa.length}`;
+  const titulo = t(({ acusador: 'sjPapelAcusador', reu: 'sjPapelReu', juiz: 'sjPapelJuiz', juri: 'sjPapelJuri', assiste: 'sjAssiste' } as const)[papel]);
+
+  // o que este telemóvel mostra no meio
+  let meio;
+  let frase = narrar(sala, v);
+  if (f === 'caso') meio = juiz ? <Caso key={v.caso.id} {...props} /> : <FolhaCaso sala={sala} caso={v.caso} />;
+  else if (f === 'provas') meio = jurado && privado.oferta.length > 0 && !v.feitos.includes(eu) ? <Dar {...props} /> : <Selo />;
+  else if (f === 'escolher' && lado === vez) {
+    frase = t('sjEscolha');
+    meio = <Escolher key={chave} {...props} lado={lado} />;
+  } else if (f === 'objecao' && juiz) {
+    frase = '🔨 ' + t('sjDecida', { nome: nomeDe(sala, v.objecao?.quem === 'reu' ? v.reu : v.acusador) });
+    meio = (
+      <>
+        <ProvaGrande v={v} i={ultima} fotos={privado.fotos} />
+        <div class="sj-acoes">
+          <button class="sj-acao grande" onClick={() => jogar({ tipo: 'sj_decidir', id: '', aceite: true })}>
+            <i>✅</i>
+            {t('sjAceite')}
+          </button>
+          <button class="sj-acao grande" onClick={() => jogar({ tipo: 'sj_decidir', id: '', aceite: false })}>
+            <i>❌</i>
+            {t('sjRecusada')}
+          </button>
+        </div>
+      </>
+    );
+  } else if (f === 'testemunha' && v.testemunha?.id === eu) {
+    frase = '🐔 ' + t('sjTestemunhaDica', { nome: nomeDe(sala, v.testemunha.quem === 'reu' ? v.reu : v.acusador) });
+    meio = <Selo />;
+  } else if (fala) {
+    if (f === 'explicar' && lado === vez) frase = '🗣️ ' + t('sjExplique');
+    const prova = (semTv || lado === vez || juiz) && v.mesa[ultima] ? <ProvaGrande v={v} i={ultima} fotos={privado.fotos} /> : null;
+    meio = (
+      <>
+        {prova}
+        {lado && f === 'explicar' && <Interromper key={chave} {...props} lado={lado} />}
+        {jurado && <Reagir {...props} />}
+        {!prova && !lado && !jurado && <Selo />}
+      </>
+    );
+  } else if ((f === 'juri' && jurado) || (f === 'desempate' && juiz)) {
+    if (f === 'desempate') frase = '⚖️ ' + t('sjDesempateTel');
+    meio = <Votar {...props} />;
+  } else if (f === 'revelar' && v.resultado) {
+    meio = (
+      <>
+        <Carimbo culpado={v.resultado.culpado} />
+        {semTv && <Votos sala={sala} v={v} tam={44} />}
+        {lado && <Letra cls="sj-papel">+{v.resultado.pontos[lado]}</Letra>}
+      </>
+    );
+  } else if (f === 'fim') {
+    meio = (
+      <>
+        <PodioEscada sala={sala} podio={v.podio.filter((p) => p.id === v.reu || p.id === v.acusador)} />
+        {sala.vipId === eu && (
+          <div class="linha">
+            <button class="botao cresce" onClick={() => enviar({ tipo: 'outra_vez', id: '' })}>
+              {t('jogarOutraVez')}
+            </button>
+            <button class="botao sec" onClick={() => enviar({ tipo: 'menu', id: '' })}>
+              {t('menu')}
+            </button>
+          </div>
+        )}
+      </>
+    );
+  } else meio = semTv && v.mesa.length ? <ProvaGrande v={v} i={v.mesa.length - 1} fotos={privado.fotos} /> : <Selo />;
 
   return (
-    <div class="pag tel-semjuizo">
+    <div class={'pag tel-semjuizo papel-' + papel}>
       <div class="topo">
-        <span>{fase === 'fim' ? t('sjNome') : t('sjJulgamento', { n: v.julgamento + 1, t: v.total })}</span>
+        <span>{t('sjNome')}</span>
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
           ⓘ
         </button>
         <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-        {fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        {f !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
       </div>
       {ajuda && (
         <div class="cartao" onClick={() => setAjuda(false)}>
@@ -185,70 +275,10 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
         </div>
       )}
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
-
-      {fase !== 'fim' && fase !== 'revelar' && <p class={'sj-papel ' + (lado ?? '')}>{papel}</p>}
-
-      {fase === 'caso' && (
-        <>
-          <FolhaCaso sala={sala} caso={v.caso} titulo={t('sjCrime')} />
-          {semTv && <Partes sala={sala} v={v} tam={64} />}
-        </>
-      )}
-
-      {fase === 'provas' && !dou && <FolhaCaso sala={sala} caso={v.caso} titulo={narrar(sala, v)} />}
-      {dou && <Dar {...props} />}
-
-      {emMesa && <p class="sj-caso-linha">{txt(v.caso, sala)}</p>}
-      {escolho && <Escolher key={chave} {...props} />}
-
-      {emMesa && !escolho && !voto && !estrelo && (
-        <>
-          <h2 class="sj-narra">
-            {fase === 'explicar' && minhaVez ? t('sjExplique') : fase === 'testemunha' && v.testemunha === eu ? t('sjTestemunhaDica') : narrar(sala, v)}
-          </h2>
-          {semTv && <Mesa v={v} fotos={privado.fotos} marcadas={marcadasDe(v)} />}
-          {semTv && aVotarFase(v) && <Martelos sala={sala} v={v} tam={44} />}
-          {!semTv && !lado && !aVotarFase(v) && <p class="centro mini">{t('olhaTv')}</p>}
-        </>
-      )}
-      {fase === 'explicar' && lado && <Interromper key={chave} {...props} lado={lado} />}
-
-      {voto && (
-        <>
-          {semTv && fase.startsWith('contra') && <Mesa v={v} fotos={privado.fotos} marcadas={marcadasDe(v)} />}
-          <Votar {...props} />
-        </>
-      )}
-
-      {estrelo && (
-        <>
-          <p class="centro">
-            <b>{t('sjEstrela')}</b>
-          </p>
-          <Mesa v={v} fotos={privado.fotos} tocar={(i) => jogar({ tipo: 'sj_estrela', id: '', i })} pode={(i) => !v.mesa[i].semEstrela} />
-        </>
-      )}
-      {fase === 'estrela' && <Progresso semTv={semTv} ids={[...(v.juiz ? [v.juiz] : []), ...v.juri]} feitos={v.feitos} />}
-
-      {fase === 'revelar' &&
-        (semTv ? <ResultadoSj sala={sala} v={v} fotos={privado.fotos} /> : <h1 class={'sj-carimbo ' + (v.resultado?.culpado ? 'culpado' : 'inocente')}>{t(v.resultado?.culpado ? 'sjCulpado' : 'sjInocente')}</h1>)}
-
-      {fase === 'fim' && (
-        <>
-          <h1 class="pergunta">{t('fim')}</h1>
-          <PlacarSj sala={sala} v={v} tam={40} />
-          {sala.vipId === eu && (
-            <div class="linha">
-              <button class="botao cresce" onClick={() => enviar({ tipo: 'outra_vez', id: '' })}>
-                {t('jogarOutraVez')}
-              </button>
-              <button class="botao sec" onClick={() => enviar({ tipo: 'menu', id: '' })}>
-                {t('menu')}
-              </button>
-            </div>
-          )}
-        </>
-      )}
+      {f !== 'fim' && <Letra cls="sj-papel">{titulo}</Letra>}
+      {f !== 'fim' && frase && <p class="sj-sub">{frase}</p>}
+      {f === 'caso' && !juiz && <p class="sj-sub">{t('sjAcusa', { a: nomeDe(sala, v.acusador), r: nomeDe(sala, v.reu) })}</p>}
+      {meio}
     </div>
   );
 }

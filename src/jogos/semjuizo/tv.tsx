@@ -1,8 +1,9 @@
 import { t } from '../../core/i18n';
-import { Temporizador } from '../../ui/comuns';
-import { Estado } from '../5050/tv';
-import { FolhaCaso, Martelos, Mesa, Partes, PlacarSj, ResultadoSj, aVotarFase, marcadasDe, narrar, txt, type PropsSemJuizo } from './comuns';
+import { PodioEscada } from '../../ui/podio';
+import { nomeDe } from '../5050/tv';
+import { Barra, Carimbo, Circ, Coluna, FolhaCaso, Juri, Letra, Poderes, ProvaGrande, Reacoes, Votos, ladoAgora, narrar, txt, type PropsSemJuizo } from './comuns';
 
+/** TV = o monitor de provas na parede do tribunal: acusação à esquerda (vermelho), defesa à direita (azul), juiz em cima, júri em baixo */
 export function TvSemJuizo({
   sala,
   v,
@@ -12,55 +13,91 @@ export function TvSemJuizo({
   onOutraVez,
   onMenu,
 }: PropsSemJuizo & { fotos: Record<string, string>; selFim?: number; onOutraVez: () => void; onMenu: () => void }) {
-  const comMesa = !['caso', 'provas', 'revelar', 'fim'].includes(v.fase);
+  const f = v.fase;
+  const comProva = ['explicar', 'objecao', 'objecao_res', 'testemunha'].includes(f);
+  const ultima = v.mesa.length - 1;
+  // o lado que fala fica aceso; no resultado e no fim, o vencedor
+  const vence = v.resultado ? (v.resultado.culpado ? 'acusador' : 'reu') : f === 'fim' ? ((v.pontos[v.acusador] ?? 0) >= (v.pontos[v.reu] ?? 0) ? 'acusador' : 'reu') : null;
+  const aceso = vence ?? (['escolher', 'explicar', 'objecao_res'].includes(f) ? ladoAgora(v) : f === 'objecao' ? v.objecao?.quem : f === 'testemunha' ? v.testemunha?.quem : null);
+  const juizDecide = f === 'caso' || f === 'objecao' || f === 'desempate';
   return (
-    <div class="pag tv jogo-semjuizo">
-      <div class="topo">
-        <span>{v.fase === 'fim' ? t('sjNome') : t('sjJulgamento', { n: v.julgamento + 1, t: v.total })}</span>
-        {v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-      </div>
+    <div class={'pag tv jogo-semjuizo' + (aceso ? ' aceso-' + aceso : '')}>
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
+      <Coluna sala={sala} v={v} lado="acusador" fotos={fotos} fala={aceso === 'acusador'} />
 
-      {(v.fase === 'caso' || v.fase === 'provas') && (
-        <>
-          <FolhaCaso sala={sala} caso={v.caso} titulo={t('sjCrime')} />
-          <Partes sala={sala} v={v} tam={150} />
-          {v.fase === 'provas' && (
+      <div class="sj-centro">
+        {v.juiz && (
+          <div class="sj-juiz">
+            <Circ sala={sala} id={v.juiz} tam={110} peruca fala={juizDecide} />
+            <span class={'sj-martelo' + (juizDecide ? ' alto' : '')} aria-hidden="true">
+              🔨
+            </span>
+          </div>
+        )}
+        {f !== 'caso' && f !== 'fim' && <p class="sj-caso">{txt(v.caso, sala)}</p>}
+
+        <div class="sj-palco">
+          {f === 'caso' && (
             <>
-              <h2 class="centro">{narrar(sala, v)}</h2>
-              <Estado sala={sala} ids={v.juri} feitos={v.feitos} tam={64} />
+              <FolhaCaso sala={sala} caso={v.caso} />
+              <Letra cls="sj-acusa">{t('sjAcusa', { a: nomeDe(sala, v.acusador), r: nomeDe(sala, v.reu) })}</Letra>
             </>
           )}
-        </>
-      )}
+          {(f === 'provas' || f === 'escolher') && (ultima >= 0 ? <ProvaGrande v={v} i={ultima} fotos={fotos} /> : <div class="sj-grande vazio">?</div>)}
+          {comProva && (
+            <ProvaGrande v={v} i={f.startsWith('objecao') && v.objecao ? v.objecao.i : ultima} fotos={fotos}>
+              {f === 'objecao' && <Letra cls="sj-objecao">✋ {t('sjObjecao')}</Letra>}
+              {f === 'testemunha' && v.testemunha && (
+                <span class="sj-testemunha">
+                  <Circ sala={sala} id={v.testemunha.id} tam={170} fala />
+                  <i aria-hidden="true">🐔</i>
+                </span>
+              )}
+            </ProvaGrande>
+          )}
+          {(f === 'juri' || f === 'desempate') && <Votos sala={sala} v={v} tam={120} />}
+          {f === 'revelar' && v.resultado && (
+            <>
+              <Carimbo culpado={v.resultado.culpado} />
+              <Votos sala={sala} v={v} tam={90} />
+            </>
+          )}
+          {f === 'fim' && (
+            <>
+              <PodioEscada sala={sala} podio={v.podio.filter((p) => p.id === v.reu || p.id === v.acusador)} tv />
+              <div class="linha">
+                <button class={'botao' + (selFim === 0 ? ' foco' : '')} onClick={onOutraVez}>
+                  {t('jogarOutraVez')}
+                </button>
+                <button class={'botao sec' + (selFim === 1 ? ' foco' : '')} onClick={onMenu}>
+                  {t('menu')}
+                </button>
+              </div>
+            </>
+          )}
+        </div>
 
-      {comMesa && (
-        <>
-          <p class="sj-caso-linha">{txt(v.caso, sala)}</p>
-          <div class="sj-tv-linha">
-            <Mesa v={v} fotos={fotos} marcadas={marcadasDe(v)} />
-            <Partes sala={sala} v={v} tam={110} />
+        {f !== 'fim' && (
+          <div class="sj-baixo">
+            <Letra cls="sj-narra">{narrar(sala, v)}</Letra>
+            <Barra v={v} agora={agora} />
+            <div class="sj-baixo-juri">
+              <Reacoes v={v} />
+              {f !== 'juri' && f !== 'desempate' && f !== 'revelar' && <Juri sala={sala} v={v} tam={76} />}
+            </div>
           </div>
-          <h1 class="sj-narra">{narrar(sala, v)}</h1>
-          {aVotarFase(v) && <Martelos sala={sala} v={v} tam={64} />}
-          {v.fase === 'estrela' && <Estado sala={sala} ids={[...(v.juiz ? [v.juiz] : []), ...v.juri]} feitos={v.feitos} tam={56} />}
-        </>
-      )}
+        )}
+      </div>
 
-      {v.fase === 'revelar' && <ResultadoSj sala={sala} v={v} fotos={fotos} />}
-
-      {v.fase === 'fim' && (
+      <Coluna sala={sala} v={v} lado="reu" fotos={fotos} fala={aceso === 'reu'} />
+      {f !== 'fim' && (
         <>
-          <h1 class="pergunta">{t('fim')}</h1>
-          <PlacarSj sala={sala} v={v} tam={56} />
-          <div class="linha">
-            <button class={'botao' + (selFim === 0 ? ' foco' : '')} onClick={onOutraVez}>
-              {t('jogarOutraVez')}
-            </button>
-            <button class={'botao sec' + (selFim === 1 ? ' foco' : '')} onClick={onMenu}>
-              {t('menu')}
-            </button>
-          </div>
+          <span class="sj-canto acusador">
+            <Poderes v={v} lado="acusador" />
+          </span>
+          <span class="sj-canto reu">
+            <Poderes v={v} lado="reu" />
+          </span>
         </>
       )}
     </div>
