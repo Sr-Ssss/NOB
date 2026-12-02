@@ -11,7 +11,7 @@ Itens com (P) = proposta da sessão, aprovada com o resto.
 
 ## Provas
 - Fotos da net e do telemóvel, como no Se Vira! (`apresentacao-surpresa.md`, "Imagens"): GIPHY (classificação G, selo obrigatório) / Pexels; galeria reduzida a WebP de 800 px (≤100 KB), nada guardado.
-- Galeria opcional na sala de espera: quem junta fotos aceita que apareçam a todos. Entram no monte, à sorte, com as da net (P).
+- Provas próprias (02/12): só dentro do jogo, na fase em que o juiz escolhe o caso. Réu e acusador juntam até 3 cada, da galeria ou da net (termo de busca); vão direto para a mão de quem as juntou e o resto vem do monte. Nada na sala de espera.
 - Se uma imagem falhar: outra fonte, depois emoji grande.
 - Cada lado recebe **5** e joga **3**.
 - Definição **Provas**: **Aleatórias** (padrão) ou **O júri escolhe**. Sem júri (3 jogadores) são sempre aleatórias.
@@ -63,7 +63,7 @@ Itens com (P) = proposta da sessão, aprovada com o resto.
 - Nome: pesquisa na net sem nenhum jogo "Sem Juízo" nem "Out of Order" (há outros de tribunal: Camera Court, Prove It, All Rise!).
 - **Programado**, com e sem TV: `src/jogos/semjuizo/` (`regras.ts`, `tv.tsx`, `telemovel.tsx`, `desenhos.tsx`, `galeria.tsx`…), id `semjuizo`. Demo `#/demo-semjuizo`. Capturas em `info/progresso/10-sem-juizo/`.
 - Conteúdo: lote inicial em `conteudo/sem-juizo.json`: 30 casos, 22 sentenças, 60 termos de prova (pt-BR + en, família).
-- Galeria: fotos na sala (`sj_foto`, `EstadoSala.fotos`), máx. 3 por pessoa e 35 KB cada, 3 por julgamento; vão pelo canal privado, nunca na vista, e **ficam fora da cópia da passagem do anfitrião** (`semFotos`, mensagens ≤256 KB): quem assume a party mostra o emoji no lugar delas.
+- Provas próprias: ação `sj_prova` (`foto` | `busca` | `tirar`) na fase `caso`, só réu/acusador, máx. 3 (`MAX_FOTOS`), fotos ≤35 KB em `EstadoSemJuizo.fotos`, ecrã `MinhasProvas` (`galeria.tsx`); as mãos completam-se ao sair do caso. A antiga `sj_foto`/`EstadoSala.fotos` saiu. As fotos vão pelo canal privado, nunca na vista, e **ficam fora da cópia da passagem do anfitrião** (`semFotos`, mensagens ≤256 KB): quem assume a party mostra o emoji no lugar delas.
 - Por ver em aparelhos a sério: Supabase com fotos da galeria; perucas em bonecos baixos ficam soltas.
 - Escolhas da sessão onde as regras não dizem (confirmadas pelo utilizador, 25/11): revelação 12 s, galeria com os limites acima, 15 s para escolher a prova (a explicação tem os seus 20 s), 15 s para a estrela, resultado da contradição 4 s, interrupções só durante uma explicação, sem juiz humano (só em testes com bots) o voto é à sorte.
 

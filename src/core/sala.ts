@@ -1,6 +1,5 @@
 import { MIN_LIGADOS } from '../jogos/5050/regras';
 import { LISTA, jogoEmCurso, jogoPorId, type AcaoDefinir, type AcaoJogo, type DefsJogos, type EstadosJogos, type JogoComum, type JogoQualquer, type VistasJogos } from './registo';
-import { MAX_FOTOS, MAX_URL_FOTO } from '../jogos/semjuizo/regras';
 import { marca } from './cripto';
 import { filtrarTextos } from './filtro';
 import { idAleatorio } from './ids';
@@ -78,13 +77,10 @@ export interface EstadoSala extends EstadosJogos, DefsJogos {
   /** modos (src/core/modos.ts): a roleta a girar e o torneio em curso */
   roleta?: Roleta | null;
   torneio?: Torneio | null;
-  /** Sem Juízo: fotos da galeria que cada um juntou na sala de espera (nunca na vista; fora das cópias: `semFotos`) */
-  fotos?: Record<string, string[]>;
 }
 
 export type AcaoSala =
   /** Sem Juízo: junta uma foto (a lista limpa-se com `url: null`) */
-  | { tipo: 'sj_foto'; id: string; url: string | null }
   | { tipo: 'entrar'; id: string; nome: string; avatar: number; tag: string }
   | { tipo: 'ligados'; ids: string[] }
   /** opções de um jogo: 'definir' (50/50), 'definir_pensa'… (ver `definir` no registo) */
@@ -232,7 +228,7 @@ export function jogoAtivo(s: EstadoSala | VistaSala): JogoComum | null {
 function comecar(s: EstadoSala, j: JogoQualquer, agora: number, usadas: string[]): EstadoSala {
   const n = ligados(s).length;
   if ((j.soTv && s.semTv) || n < j.min || (j.max !== undefined && n > j.max)) return s;
-  return com(s, j.chave, j.novo(ligados(s), opcoesDe(s, j), agora, usadas, s.idioma, s.fotos ?? {}));
+  return com(s, j.chave, j.novo(ligados(s), opcoesDe(s, j), agora, usadas, s.idioma));
 }
 
 /** começa o jogo pedido (desconhecido = o 50/50) */
@@ -310,8 +306,8 @@ export function assumirSemTv(s: EstadoSala, agora: number): EstadoSala {
   return jogoEmCurso(r)?.j.soTv || (r.tutorial && jogoPorId(r.tutorial.jogo)?.soTv) ? reduzSala({ ...r, tutorial: null }, { tipo: 'acabar', id: ID_TV }, agora) : r;
 }
 
-/** sem as fotos da galeria: cópias ao herdeiro (limite do canal); quem assume mostra o emoji no lugar delas */
-export const semFotos = (s: EstadoSala): EstadoSala => ({ ...s, fotos: {}, ...(s.semjuizo ? { semjuizo: { ...s.semjuizo, fotos: {} } } : {}) });
+/** sem as fotos da galeria do Sem Juízo: cópias ao herdeiro (limite do canal); quem assume mostra o emoji no lugar delas */
+export const semFotos = (s: EstadoSala): EstadoSala => ({ ...s, ...(s.semjuizo ? { semjuizo: { ...s.semjuizo, fotos: {} } } : {}) });
 
 const igual = (x: string, y: string) => x.trim().toLowerCase() === y.trim().toLowerCase();
 
@@ -480,13 +476,6 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       // durante a barra, "saltar" tira só o tutorial (a barra pré-carrega o jogo)
       if (s.tutorial.fase === 'carregar') return s.tutorial.ver ? { ...s, tutorial: { ...s.tutorial, ver: false } } : s;
       return reduzSala({ ...s, tutorial: { ...s.tutorial, ate: agora } }, { tipo: 'tick' }, agora);
-    case 'sj_foto': {
-      if (jogoAtivo(s) || !s.jogadores.some((j) => j.id === a.id && !j.bot)) return s;
-      const minhas = s.fotos?.[a.id] ?? [];
-      if (a.url === null) return minhas.length ? { ...s, fotos: { ...s.fotos, [a.id]: [] } } : s;
-      if (minhas.length >= MAX_FOTOS || typeof a.url !== 'string' || !/^data:image\/(webp|jpeg);base64,/.test(a.url) || a.url.length > MAX_URL_FOTO) return s;
-      return { ...s, fotos: { ...s.fotos, [a.id]: [...minhas, a.url] } };
-    }
     case 'comando':
       return s;
     case 'pronto': {
@@ -587,8 +576,6 @@ export interface VistaSala extends VistasJogos {
   fechada?: boolean;
   barrados?: string[];
   expulsos?: string[];
-  /** Sem Juízo: quantas fotos cada um juntou */
-  nFotos?: Record<string, number>;
 }
 
 /**
@@ -639,7 +626,6 @@ export function vistaSala(s: EstadoSala): VistaSala {
     fechada: !!s.fechada,
     barrados: s.barrados ?? [],
     expulsos: s.expulsos ?? [],
-    nFotos: Object.fromEntries(Object.entries(s.fotos ?? {}).map(([id, l]) => [id, l.length])),
   };
 }
 

@@ -136,8 +136,7 @@ export interface DefJogo<I extends string, C extends string, CD extends string, 
   max?: number;
   /** só com TV (info/arquitetura.md → Modo sem TV) */
   soTv?: boolean;
-  /** `fotos`: as da galeria que cada um juntou na sala de espera (só o Sem Juízo as usa) */
-  novo(ids: string[], def: D, agora: number, usadas: string[], idioma: Idioma, fotos: Record<string, string[]>): G;
+  novo(ids: string[], def: D, agora: number, usadas: string[], idioma: Idioma): G;
   reduz(g: G, a: A, agora: number): G;
   aceita(a: { tipo: string }): boolean;
   soLider?: readonly string[];
@@ -303,7 +302,7 @@ export const JOGOS = [
     padrao: DEF_PADRAO_SEMJUIZO,
     min: MIN_SEMJUIZO,
     max: MAX_SEMJUIZO,
-    novo: (ids, def, agora, usadas, _idioma, fotos) => novoSemJuizo(ids, def, agora, conteudoSemJuizo(), fotos, usadas),
+    novo: (ids, def, agora, usadas) => novoSemJuizo(ids, def, agora, conteudoSemJuizo(), usadas),
     reduz: reduzSemJuizo,
     aceita: de(TIPOS_SEMJUIZO),
     vista: (g) => vistaSemJuizo(g),

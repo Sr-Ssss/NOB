@@ -462,8 +462,8 @@
   "rmObj_tripulacao": "Fix the engine (5 🔧) or eject the AI.",
   "rmObj_amotinado": "Sabotage the ship (6 💥) or get the AI elected Pilot with 3+ 💥.",
   "rmObj_ia": "Stay hidden. Become Pilot with 3+ 💥 and win.",
-  "rmAliados": "Mutineers: {nomes}",
-  "rmIaE": "The AI is: {nome}",
+  "rmAliadosTit": "Your team",
+  "rmAprovas": "Approve this government?",
   "rmIdentidade": "Identity",
   "rmSegurando": "Hold…",
   "rmCarta": "Hold 3 s to see who you are",
@@ -812,6 +812,7 @@
   "sjProvas": "Exhibits",
   "sjAleatorias": "Random",
   "sjJuriEscolhe": "The jury picks",
-  "sjGaleria": "Gallery exhibits · Out of Order",
-  "sjGaleriaAviso": "Optional. Photos you add may be shown to everyone in Out of Order. They are not stored."
+  "sjMinhasProvas": "Your exhibits",
+  "sjBuscaNet": "Search the web (e.g. cat)",
+  "sjGaleriaAviso": "Optional, while the judge picks the case. Everyone may see them. They are not stored."
 }

@@ -462,8 +462,8 @@
   "rmObj_tripulacao": "Repare o motor (5 🔧) ou ejete a IA.",
   "rmObj_amotinado": "Sabote a nave (6 💥) ou faça a IA virar Piloto com 3+ 💥.",
   "rmObj_ia": "Esconda-se. Vire Piloto com 3+ 💥 e ganha.",
-  "rmAliados": "Amotinados: {nomes}",
-  "rmIaE": "A IA é: {nome}",
+  "rmAliadosTit": "Sua equipe",
+  "rmAprovas": "Aprova este governo?",
   "rmIdentidade": "Identidade",
   "rmSegurando": "Segure…",
   "rmCarta": "Segure 3 s para ver quem você é",
@@ -812,6 +812,7 @@
   "sjProvas": "Provas",
   "sjAleatorias": "Aleatórias",
   "sjJuriEscolhe": "O júri escolhe",
-  "sjGaleria": "Provas da galeria · Sem Juízo",
-  "sjGaleriaAviso": "Opcional. As fotos que você juntar podem aparecer a todos no Sem Juízo. Não ficam guardadas."
+  "sjMinhasProvas": "Suas provas",
+  "sjBuscaNet": "Buscar na net (ex.: gato)",
+  "sjGaleriaAviso": "Opcional, enquanto o juiz escolhe o caso. Podem aparecer a todos. Não ficam guardadas."
 }

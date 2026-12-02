@@ -7,6 +7,7 @@ import { PodioEscada } from '../../ui/podio';
 import { nomeDe } from '../5050/tv';
 import { Carimbo, FolhaCaso, FotoProva, Letra, ProvaGrande, REACOES, Saco, Selo, Votos, ladoAgora, narrar, type PropsSemJuizo } from './comuns';
 import { Martelo } from './desenhos';
+import { MinhasProvas } from './galeria';
 import { MAX_CASO, ladoDe, objecoesPorGastar, podeInterromper, type AcaoSemJuizo, type Lado, type PrivadoSemJuizo } from './regras';
 
 type Jogar = (a: Extract<AcaoSemJuizo, { id: string }>) => void;
@@ -194,7 +195,15 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
   // o que este telemóvel mostra no meio
   let meio;
   let frase = narrar(sala, v);
-  if (f === 'caso') meio = juiz ? <Caso key={v.caso.id} {...props} /> : <FolhaCaso sala={sala} caso={v.caso} />;
+  if (f === 'caso')
+    meio = juiz ? (
+      <Caso key={v.caso.id} {...props} />
+    ) : (
+      <>
+        <FolhaCaso sala={sala} caso={v.caso} />
+        {lado && <MinhasProvas privado={privado} jogar={jogar} />}
+      </>
+    );
   else if (f === 'provas') meio = jurado && privado.oferta.length > 0 && !v.feitos.includes(eu) ? <Dar {...props} /> : <Selo />;
   else if (f === 'escolher' && lado === vez) {
     frase = t('sjEscolha');

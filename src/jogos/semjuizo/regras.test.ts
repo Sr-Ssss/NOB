@@ -23,7 +23,7 @@ import {
 const T = 1_000_000;
 const C = conteudoSemJuizo();
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `j${i + 1}`);
-const novo = (n: number, provas: 'aleatorias' | 'juri' = 'aleatorias', fotos = {}) => novoSemJuizo(ids(n), { provas }, T, C, fotos);
+const novo = (n: number, provas: 'aleatorias' | 'juri' = 'aleatorias') => novoSemJuizo(ids(n), { provas }, T, C);
 const r = (e: EstadoSemJuizo, a: AcaoSemJuizo, t = e.terminaEm - 1) => reduzSemJuizo(e, a, t);
 const tempo = (e: EstadoSemJuizo) => reduzSemJuizo(e, { tipo: 'tick' }, e.terminaEm);
 function ate(e: EstadoSemJuizo, ok: (x: EstadoSemJuizo) => boolean) {
@@ -73,7 +73,7 @@ describe('Sem Juízo: papéis e caso', () => {
 
 describe('Sem Juízo: provas', () => {
   it('cada lado recebe 5 e joga 3, alternado, ligadas a uma já jogada; 25 s cada', () => {
-    let e = novo(4);
+    let e = tempo(novo(4));
     expect(e.maos[e.reu]).toHaveLength(MAO);
     expect(e.maos[e.acusador]).toHaveLength(MAO);
     expect(T_EXPLICAR).toBe(25);
@@ -115,14 +115,31 @@ describe('Sem Juízo: provas', () => {
     expect(e.maos[e.acusador]).toHaveLength(MAO);
   });
 
-  it('a galeria entra no monte (no máx. 3) e nunca na vista', () => {
-    const e = novo(4, 'aleatorias', { j1: ['data:image/webp;base64,AAA1', 'data:image/webp;base64,AAA2'], j2: ['data:image/webp;base64,AAA3', 'data:image/webp;base64,AAA4'] });
-    const fotos = [...e.maos[e.reu], ...e.maos[e.acusador]].filter((p) => p.foto);
-    expect(fotos).toHaveLength(3);
+  it('provas próprias: só réu/acusador, na fase do caso, no máx. 3, galeria ou net; vão para a mão e nunca para a vista', () => {
+    let e = novo(4);
+    const foto = 'data:image/webp;base64,AAA1';
+    expect(e.maos[e.reu]).toHaveLength(0);
+    for (let k = 0; k < 4; k++) e = r(e, { tipo: 'sj_prova', id: e.reu, foto });
+    expect(e.maos[e.reu]).toHaveLength(3);
+    expect(r(e, { tipo: 'sj_prova', id: e.juiz!, foto })).toBe(e);
+    expect(r(e, { tipo: 'sj_prova', id: e.acusador, foto: 'https://x.pt/a.png' })).toBe(e);
+    expect(r(e, { tipo: 'sj_prova', id: e.acusador, foto: 'data:image/webp;base64,' + 'A'.repeat(60_000) })).toBe(e);
+    expect(r(e, { tipo: 'sj_prova', id: e.acusador, busca: ' ' })).toBe(e);
+    e = r(e, { tipo: 'sj_prova', id: e.acusador, busca: '  gato   preto ' });
+    expect(e.maos[e.acusador][0]).toMatchObject({ busca: 'gato preto', emoji: '🌐' });
+    const tirada = e.maos[e.reu][0];
+    e = r(e, { tipo: 'sj_prova', id: e.reu, tirar: tirada.id });
+    expect(e.maos[e.reu]).toHaveLength(2);
+    expect(Object.keys(e.fotos)).toHaveLength(2);
+    expect(Object.keys(privado(e, e.reu).fotos)).toHaveLength(2);
+    expect(JSON.stringify(vistaSemJuizo(e))).not.toContain('base64');
+    e = tempo(e);
+    expect(e.fase).toBe('escolher');
+    expect(e.maos[e.reu]).toHaveLength(MAO);
+    expect(e.maos[e.reu].filter((p) => p.foto)).toHaveLength(2);
+    expect(r(e, { tipo: 'sj_prova', id: e.reu, foto })).toBe(e);
     const f = fase(e, 'juri');
     expect(JSON.stringify(vistaSemJuizo(f))).not.toContain('base64');
-    const naMesa = f.mesa.filter((m) => m.prova.foto).length;
-    expect(Object.keys(privado(f, f.juiz!).fotos)).toHaveLength(naMesa);
     expect(privadoSemJuizo(f, f.reu, { semTv: true, bot: true })!.fotos).toEqual({});
   });
 });
@@ -251,24 +268,18 @@ describe('Sem Juízo: saídas, pausa e conteúdo', () => {
     expect(j.juri).not.toContain(j.juiz);
   });
 
-  it('pela sala: fotos só de humanos na sala de espera, com limites, fora da vista e das cópias; papéis do líder', () => {
+  it('pela sala: provas próprias durante o jogo, fora da vista e das cópias; papéis do líder', () => {
     let s: EstadoSala = novaSala('ABCD', 'pt-BR');
     for (const id of ids(4)) s = reduzSala(s, { tipo: 'entrar', id, nome: id, avatar: 1, tag: id }, T);
     const url = 'data:image/webp;base64,UklGRmerdA';
-    for (let k = 0; k < 5; k++) s = reduzSala(s, { tipo: 'sj_foto', id: 'j2', url }, T);
-    expect(s.fotos?.j2).toEqual([url, url, url]);
-    expect(reduzSala(s, { tipo: 'sj_foto', id: 'j1', url: 'https://x.pt/a.png' }, T)).toBe(s);
-    expect(reduzSala(s, { tipo: 'sj_foto', id: 'j1', url: 'data:image/webp;base64,' + 'A'.repeat(60_000) }, T)).toBe(s);
-    expect(reduzSala(s, { tipo: 'sj_foto', id: 'estranho', url }, T)).toBe(s);
-    expect(vistaSala(s).nFotos).toEqual({ j2: 3 });
     s = reduzSala(s, { tipo: 'definir_semjuizo', id: 'j1', def: { juiz: 'j4', reu: 'j2' } }, T);
     s = reduzSala(s, { tipo: 'comecar', id: 'j1', jogo: 'semjuizo' }, T);
     expect([s.semjuizo!.juiz, s.semjuizo!.reu]).toEqual(['j4', 'j2']);
-    expect(Object.keys(s.semjuizo!.fotos)).toHaveLength(3);
-    expect(reduzSala(s, { tipo: 'sj_foto', id: 'j2', url: null }, T)).toBe(s);
+    s = reduzSala(s, { tipo: 'jogo', acao: { tipo: 'sj_prova', id: 'j2', foto: url } }, T);
+    expect(Object.keys(s.semjuizo!.fotos)).toHaveLength(1);
     expect(JSON.stringify(vistaSala(s))).not.toContain('base64');
     expect(JSON.stringify(semFotos(s))).not.toContain('base64');
-    expect((privadoSala(s, 'j2') as { mao: unknown[] }).mao).toHaveLength(MAO);
+    expect((privadoSala(s, 'j2') as { mao: unknown[] }).mao).toHaveLength(1);
   });
 
   it('3 a 10 pela sala', () => {

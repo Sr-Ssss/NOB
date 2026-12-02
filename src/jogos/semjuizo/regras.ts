@@ -40,13 +40,12 @@ export const N_REACOES = 4;
 const GUARDA_REACOES = 12;
 const MS_REACAO = 1200;
 
-/** galeria da sala de espera */
+/** provas próprias de cada lado (galeria ou net), juntadas enquanto o juiz escolhe o caso */
 export const MAX_FOTOS = 3;
+export const MAX_BUSCA = 40;
 /** WebP de 800 px reduzido a isto (o limite do jogo é 100 KB): várias cabem numa mensagem cifrada do canal */
 export const BYTES_FOTO = 35_000;
 export const MAX_URL_FOTO = 50_000;
-/** fotos da galeria no julgamento (pelo mesmo motivo) */
-export const FOTOS_POR_JULGAMENTO = 3;
 
 export interface Txt {
   id: string;
@@ -153,6 +152,8 @@ export interface EstadoSemJuizo {
 
 export type AcaoSemJuizo =
   | { tipo: 'sj_caso'; id: string; trocar?: boolean; texto?: string }
+  /** réu/acusador, na fase do caso: junta uma prova sua (foto da galeria ou busca na net) ou tira uma (`tirar` = id) */
+  | { tipo: 'sj_prova'; id: string; foto?: string; busca?: string; tirar?: string }
   | { tipo: 'sj_dar'; id: string; prova: string; lado: Lado }
   | { tipo: 'sj_jogar'; id: string; prova: string; liga: number | null }
   | { tipo: 'sj_objecao'; id: string }
@@ -164,7 +165,7 @@ export type AcaoSemJuizo =
   | { tipo: 'ligados'; ids: string[] }
   | { tipo: 'tick' };
 
-export const TIPOS_SEMJUIZO = ['sj_caso', 'sj_dar', 'sj_jogar', 'sj_objecao', 'sj_decidir', 'sj_testemunha', 'sj_reagir', 'sj_votar'];
+export const TIPOS_SEMJUIZO = ['sj_caso', 'sj_prova', 'sj_dar', 'sj_jogar', 'sj_objecao', 'sj_decidir', 'sj_testemunha', 'sj_reagir', 'sj_votar'];
 
 const ehBot = (id: string) => id.startsWith('bot-');
 export const pausado = (e: EstadoSemJuizo) => e.pausaRestante !== null;
@@ -207,11 +208,9 @@ function papeis(ids: string[], def: DefSemJuizo, seed: number): { acusador: stri
   return { acusador, reu, juiz };
 }
 
-export function novoSemJuizo(ids: string[], def0: Partial<DefSemJuizo>, agora: number, conteudo: Conteudo, fotos: Record<string, string[]> = {}, usadas: string[] = []): EstadoSemJuizo {
+export function novoSemJuizo(ids: string[], def0: Partial<DefSemJuizo>, agora: number, conteudo: Conteudo, usadas: string[] = []): EstadoSemJuizo {
   const seed = (agora ^ (ids.length * 2654435761)) >>> 0;
   const def = { ...DEF_PADRAO_SEMJUIZO, ...def0 };
-  const lista: Record<string, string> = {};
-  for (const id of ids) (fotos[id] ?? []).forEach((url, i) => (lista[`${id}/${i}`] = url));
   const { acusador, reu, juiz } = papeis(ids, def, seed);
   let e: EstadoSemJuizo = {
     def,
@@ -241,7 +240,7 @@ export function novoSemJuizo(ids: string[], def0: Partial<DefSemJuizo>, agora: n
     pontos: Object.fromEntries(ids.map((id) => [id, 0])),
     reacoes: [],
     ultimaReacao: {},
-    fotos: lista,
+    fotos: {},
     conteudo,
     usadas: [...usadas],
     seed,
@@ -249,17 +248,9 @@ export function novoSemJuizo(ids: string[], def0: Partial<DefSemJuizo>, agora: n
   };
   e = sortearCaso(e);
 
-  // o monte: as da net + até 3 da galeria, à sorte, nas primeiras (as que saem de certeza)
+  // o monte: as da net à sorte (as próprias de cada lado entram na mão durante o caso)
   const netsS = sorteio(e, e.conteudo.provas);
-  e = netsS[0];
-  const chavesS = sorteio(e, Object.keys(e.fotos));
-  e = chavesS[0];
-  const galeria: Prova[] = chavesS[1].slice(0, FOTOS_POR_JULGAMENTO).map((foto, i) => ({ id: `g${i}`, busca: '', emoji: '🖼️', foto }));
-  const net: Prova[] = netsS[1].map((p, i) => ({ id: `n${i}`, busca: p.en, emoji: p.emoji }));
-  const primeiras = 2 * MAO - galeria.length;
-  const mS = sorteio(e, [...net.slice(0, primeiras), ...galeria]);
-  e = { ...mS[0], monte: [...mS[1], ...net.slice(primeiras)] };
-  if (!juriEscolhe(e)) e = completarMaos(e);
+  e = { ...netsS[0], monte: netsS[1].map((p, i) => ({ id: `n${i}`, busca: p.en, emoji: p.emoji })) };
   return irPara(e, 'caso', T_CASO, agora);
 }
 
@@ -374,7 +365,7 @@ function revelar(e: EstadoSemJuizo, agora: number): EstadoSemJuizo {
 function avancar(e: EstadoSemJuizo, agora: number): EstadoSemJuizo {
   switch (e.fase) {
     case 'caso':
-      return juriEscolhe(e) ? abrirProvas(e, agora) : aEscolher(e, agora);
+      return juriEscolhe(e) ? abrirProvas(e, agora) : aEscolher(completarMaos(e), agora);
     case 'provas':
       return aEscolher({ ...completarMaos(e), ofertas: {} }, agora);
     case 'escolher':
@@ -450,6 +441,30 @@ export function reduzSemJuizo(e: EstadoSemJuizo, acao: AcaoSemJuizo, agora: numb
         return avancar({ ...e, caso: { id: 'juiz', pt: t, en: t, cena: [] } }, agora);
       }
       return avancar(e, agora);
+    }
+    case 'sj_prova': {
+      if (e.fase !== 'caso' || !lado) return e;
+      const minhas = e.maos[acao.id] ?? [];
+      if (typeof acao.tirar === 'string') {
+        const p = minhas.find((x) => x.id === acao.tirar);
+        if (!p) return e;
+        const fotos = { ...e.fotos };
+        if (p.foto) delete fotos[p.foto];
+        return { ...e, fotos, maos: { ...e.maos, [acao.id]: minhas.filter((x) => x !== p) } };
+      }
+      if (minhas.length >= MAX_FOTOS) return e;
+      const id = `p${e.n}`;
+      if (typeof acao.foto === 'string') {
+        if (!/^data:image\/(webp|jpeg);base64,/.test(acao.foto) || acao.foto.length > MAX_URL_FOTO) return e;
+        const chave = `${acao.id}/${id}`;
+        return { ...e, n: e.n + 1, fotos: { ...e.fotos, [chave]: acao.foto }, maos: { ...e.maos, [acao.id]: [...minhas, { id, busca: '', emoji: '🖼️', foto: chave }] } };
+      }
+      if (typeof acao.busca === 'string') {
+        const b = acao.busca.replace(/\s+/g, ' ').trim().slice(0, MAX_BUSCA);
+        if (b.length < 2) return e;
+        return { ...e, n: e.n + 1, maos: { ...e.maos, [acao.id]: [...minhas, { id, busca: b, emoji: '🌐' }] } };
+      }
+      return e;
     }
     case 'sj_dar': {
       if (e.fase !== 'provas' || !e.juri.includes(acao.id) || (acao.lado !== 'reu' && acao.lado !== 'acusador')) return e;

@@ -38,11 +38,11 @@ test.describe('Sem Juízo TV', () => {
 });
 
 test.use({ locale: 'pt-BR' });
-test('sala de espera: galeria opcional com aviso', async ({ page }) => {
+test('sala de espera: sem provas do Sem Juízo (só dentro do jogo)', async ({ page }) => {
   await page.setViewportSize({ width: 412, height: 915 });
   await page.goto('/#/criar');
   await page.fill('input', 'Ana');
   await page.click('text=Entrar');
-  await page.click('text=Provas da galeria');
-  await expect(page.locator('.popup')).toContainText('podem aparecer a todos');
+  await expect(page.locator('text=Pronto').first()).toBeVisible();
+  await expect(page.locator('text=Suas provas')).toHaveCount(0);
 });
