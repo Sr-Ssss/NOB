@@ -1,8 +1,9 @@
 import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
-import { Estado } from '../5050/tv';
-import { Cripto, Fichas, PlacarWifi, Resultado, Router, Tempo, faseTexto, nomeEquipa, rondaTexto } from './comuns';
-import { LADOS, textoPalavra, type Lado, type VistaWifi } from './regras';
+import { nomeDe } from '../5050/tv';
+import { PodioEscada } from '../../ui/podio';
+import { Campos, Circulo, Fichas, Letra, Relogio, Resultado, nomeEquipa, palavrasDe, rondaTexto, textoPista } from './comuns';
+import { LADOS, type Lado, type VistaWifi } from './regras';
 
 export interface PropsWifi {
   sala: VistaSala;
@@ -10,65 +11,74 @@ export interface PropsWifi {
   agora: () => number;
 }
 
-/** metade de uma equipa: fichas + router com os post-its */
-export function Metade({ v, l }: { v: VistaWifi; l: Lado }) {
+/** metade de uma equipa (a cor diz qual): Criptógrafo + fichas, campos de senha com as pistas e o momento da ronda */
+export function Metade({ sala, v, l }: { sala: VistaSala; v: VistaWifi; l: Lado }) {
   const r = v.revelacao?.lado === l ? v.revelacao : null;
+  const emJogo = (v.fase === 'responder' || v.fase === 'revelar') && v.turno === l;
+  const apagada = (v.fase === 'responder' || v.fase === 'revelar') && v.turno !== l;
+  const pistas = v.pistas[l];
   return (
-    <section class="wifi-metade">
-      <div class="wifi-metade-cab">
-        <span>{nomeEquipa(l)}</span>
+    <section class={'wf-metade eq-' + l + (apagada ? ' apagada' : '')} aria-label={nomeEquipa(l)}>
+      <div class="wf-cab">
+        {v.criptografos[l] && <Circulo sala={sala} id={v.criptografos[l]} tam={110} chave ok={v.fase === 'pistas' && v.enviaram.includes(l)} />}
         <Fichas f={v.fichas[l]} />
       </div>
-      <Router lado={l} historico={v.historico[l]} acesas={r?.codigo} novo={r ? v.ronda : undefined} />
+      <Campos historico={v.historico[l]} acesas={r?.codigo} novo={r ? v.ronda : undefined} />
+      {v.fase === 'responder' && emJogo && pistas && (
+        <div class="wf-agora">
+          {pistas.map((p, i) => (
+            <div key={i} class="wf-agora-pista">
+              <b>?</b> {textoPista(p)}
+            </div>
+          ))}
+          <div class="wf-quem">
+            {v.respondentes.map((id) => (
+              <Circulo key={id} sala={sala} id={id} tam={64} ok={v.resposta.confirmados.includes(id)} />
+            ))}
+          </div>
+        </div>
+      )}
+      {r && (
+        <div class="wf-revela">
+          <Letra cls="wf-codigo">{r.codigo.join(' · ')}</Letra>
+          <Resultado v={v} />
+        </div>
+      )}
     </section>
   );
 }
 
-/**
- * os 2 routers + centro (TV e Painel sem TV).
- * No telemóvel (`tel`) não repete o que o topo já diz (ronda, tempo, fase); com `semRes`, nem o resultado/"Confirmaram" que a parte do jogador mostra.
- */
-export function Palco({ sala, v, agora, tel = false, semRes = false }: PropsWifi & { tel?: boolean; semRes?: boolean }) {
+/** as 2 metades + relógio e ronda ao centro (TV; também a audiência sem TV no telemóvel) */
+export function Palco({ sala, v, agora }: PropsWifi) {
   return (
-    <div class="wifi-palco">
-      <Metade v={v} l="b" />
-      <div class="wifi-centro">
-        {!tel && (
-          <>
-            <div class="wifi-ronda">{t('swRonda')} {rondaTexto(v)}</div>
-            <Tempo v={v} agora={agora} />
-            {faseTexto(v) && <div class="wifi-fase">{faseTexto(v)}</div>}
-          </>
-        )}
-        {v.fase === 'revelar' ? (
-          !semRes && <Resultado v={v} />
-        ) : (
-          <>
-            <div class="mini">{t('swCriptografos')}</div>
-            {LADOS.map((l) => (
-              <Cripto key={l} sala={sala} v={v} l={l} />
-            ))}
-          </>
-        )}
-        {v.fase === 'responder' && !semRes && (
-          <div class="wifi-res">
-            {t('swConfirmaram', { n: v.resposta.confirmados.length, t: v.precisa })}
-          </div>
-        )}
+    <div class="wf-palco">
+      <Metade sala={sala} v={v} l="b" />
+      <Metade sala={sala} v={v} l="p" />
+      <div class="wf-centro">
+        <Relogio v={v} agora={agora} />
+        <Letra cls="wf-ronda">{rondaTexto(v)}</Letra>
       </div>
-      <Metade v={v} l="p" />
     </div>
   );
 }
 
+/** equipas / palavras: cada metade com os seus bonecos (✓ = pronto) */
 function Equipas({ sala, v, prontos }: { sala: VistaSala; v: VistaWifi; prontos?: boolean }) {
   return (
-    <div class="wifi-dois">
+    <div class="wf-palco">
       {LADOS.map((l) => (
-        <div key={l} class="cartao">
-          <h2>{nomeEquipa(l)}</h2>
-          <Estado sala={sala} ids={v.equipas[l]} feitos={prontos ? v.prontos : v.equipas[l]} tam={72} />
-        </div>
+        <section key={l} class={'wf-metade eq-' + l} aria-label={nomeEquipa(l)}>
+          <Letra cls="wf-nome">{nomeEquipa(l)}</Letra>
+          <div class="wf-membros">
+            {v.equipas[l].map((id) => (
+              <div key={id} class="wf-membro">
+                <Circulo sala={sala} id={id} tam={130} ok={prontos && v.prontos.includes(id)} />
+                <span>{nomeDe(sala, id)}</span>
+              </div>
+            ))}
+          </div>
+          {prontos && <Campos historico={[]} />}
+        </section>
       ))}
     </div>
   );
@@ -79,48 +89,25 @@ export function TvWifi({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: Props
     <div class="pag tv jogo-wifi">
       {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
-      {v.fase === 'equipas' && (
+      {(v.fase === 'equipas' || v.fase === 'palavras') && (
         <>
-          <h1 class="pergunta">{t('swLiderMonta')}</h1>
-          <Equipas sala={sala} v={v} />
-        </>
-      )}
-      {v.fase === 'palavras' && (
-        <>
-          <div class="topo">
-            <span>{t('swOpcoesNome')}</span>
-            <Tempo v={v} agora={agora} />
-          </div>
-          <h1 class="pergunta">{t('swPalavrasTitulo')}</h1>
-          <Equipas sala={sala} v={v} prontos />
+          <Letra cls="wf-titulo">{v.fase === 'equipas' ? t('swLiderMonta') : t('swPalavrasTitulo')}</Letra>
+          <Equipas sala={sala} v={v} prontos={v.fase === 'palavras'} />
+          {v.fase === 'palavras' && <Relogio v={v} agora={agora} />}
         </>
       )}
       {(v.fase === 'pistas' || v.fase === 'responder' || v.fase === 'revelar') && <Palco sala={sala} v={v} agora={agora} />}
       {v.fase === 'fim' && (
-        <>
-          <h1 class="pergunta">{v.vencedor ? t('swGanharam', { eq: nomeEquipa(v.vencedor) }) : t('fim')}</h1>
-          {/* palavras e placar lado a lado: cabe tudo num ecrã (fase 3) */}
-          <div class="wifi-fim">
-          <div class="wifi-dois">
+        <div class="wf-fim">
+          <Letra cls={'wf-titulo' + (v.vencedor ? ' eq-txt-' + v.vencedor : '')}>{v.vencedor ? t('swGanharam', { eq: nomeEquipa(v.vencedor) }) : t('fim')}</Letra>
+          <PodioEscada sala={sala} podio={v.podio} tv />
+          <div class="wf-fim-palavras">
             {LADOS.map((l) => (
-              <div key={l} class="cartao">
-                <div class="wifi-metade-cab">
-                  <span>{nomeEquipa(l)}</span>
-                  <Fichas f={v.fichas[l]} />
-                </div>
-                <div class="minhas" style={{ marginTop: 10 }}>
-                  {(v.palavrasFim?.[l] ?? []).map((w, i) => (
-                    <div key={w.id} class="postit">
-                      <b>{i + 1}</b> {textoPalavra(w, sala.idioma)}
-                    </div>
-                  ))}
-                </div>
+              <div key={l} class={'wf-faixa eq-' + l}>
+                <Fichas f={v.fichas[l]} />
+                <Campos historico={[]} palavras={palavrasDe(v, l, sala.idioma)} />
               </div>
             ))}
-          </div>
-          <div class="cartao">
-            <PlacarWifi sala={sala} v={v} tam={64} />
-          </div>
           </div>
           <div class="linha">
             <button class={'botao' + (selFim === 0 ? ' foco' : '')} onClick={onOutraVez}>
@@ -130,7 +117,7 @@ export function TvWifi({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: Props
               {t('menu')}
             </button>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

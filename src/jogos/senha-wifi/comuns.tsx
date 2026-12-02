@@ -1,86 +1,86 @@
+import type { ComponentChildren } from 'preact';
 import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Avatar, Temporizador } from '../../ui/comuns';
-import { avatarDe, nomeDe } from '../5050/tv';
-import { MAX_RONDAS, type Entrada, type Lado, type VistaWifi } from './regras';
+import { avatarDe } from '../5050/tv';
+import { MAX_RONDAS, textoPalavra, type Entrada, type Lado, type VistaWifi } from './regras';
 import './wifi.css';
 
-export const SIMBOLO: Record<Lado, string> = { b: '○', p: '●' };
+/* visual "Campos de senha" v2: equipas Azuis × Laranjas (info/jogos/encriptado.md → Design novo) */
 
 export function nomeEquipa(l: Lado): string {
-  return `${SIMBOLO[l]} ${l === 'b' ? t('swBrancos') : t('swPretos')}`;
+  return l === 'b' ? t('swBrancos') : t('swPretos');
 }
-
-/** inclinação fixa por post-it (só decoração, nada mexe) */
-const inclina = (k: number) => `rotate(${[-3, 2, -1.5, 3, -2.5, 1][k % 6]}deg)`;
 
 export function textoPista(p: string): string {
   return p || t('swSemPista');
 }
 
-/** 2 lugares 🎯 + 2 lugares "sem sinal"; vazio tracejado, ganho coral */
+/** o próximo Criptógrafo da equipa (roda a cada ronda; só para mostrar) */
+export function proximoCripto(v: VistaWifi, l: Lado): string {
+  const eq = v.equipas[l];
+  return eq.length ? eq[v.ronda % eq.length] : '';
+}
+
+/** letra grande "desenhada": branca com contorno preto */
+export function Letra({ children, cls = '' }: { children: ComponentChildren; cls?: string }) {
+  return <div class={'wf-letra ' + cls}>{children}</div>;
+}
+
+/** boneco num círculo branco; ✓ = feito; 🔑 = Criptógrafo */
+export function Circulo({ sala, id, tam, ok, chave }: { sala: VistaSala; id: string; tam: number; ok?: boolean; chave?: boolean }) {
+  return (
+    <span class="wf-circ" style={{ width: tam, height: tam }}>
+      <Avatar n={avatarDe(sala, id)} tam={Math.round(tam * 0.76)} />
+      {ok && <i class="wf-ok">✓</i>}
+      {chave && (
+        <i class="wf-chave" aria-label={t('swCriptografo')}>
+          🔑
+        </i>
+      )}
+    </span>
+  );
+}
+
+/** 2 lugares 🎯 + 2 lugares ✖; vazio tracejado, ganho = círculo branco */
 export function Fichas({ f }: { f: { alvo: number; erro: number } }) {
   return (
-    <div class="fichas">
+    <div class="wf-fichas">
       {[0, 1].map((i) => (
-        <span key={'a' + i} class={'ficha' + (f.alvo > i ? ' ganha' : '')} aria-label={t('swIntercecao')}>
+        <span key={'a' + i} class={'wf-ficha' + (f.alvo > i ? ' ganha' : '')} aria-label={t('swIntercecao')}>
           🎯
         </span>
       ))}
       {[0, 1].map((i) => (
-        <span key={'e' + i} class={'ficha sinal' + (f.erro > i ? ' ganha' : '')} aria-label={t('swErro')}>
-          📶
+        <span key={'e' + i} class={'wf-ficha erro' + (f.erro > i ? ' ganha' : '')} aria-label={t('swErro')}>
+          ✖
         </span>
       ))}
     </div>
   );
 }
 
-/** router com 4 luzes = 4 colunas do histórico; por baixo, os post-its das pistas */
-export function Router({ lado, historico, acesas, novo }: { lado: Lado; historico: Entrada[]; acesas?: number[]; novo?: number }) {
+/** 4 campos de senha numerados ("••••" ou a palavra) e, por baixo de cada um, as pistas dessa palavra */
+export function Campos({ historico, acesas, novo, palavras }: { historico: Entrada[]; acesas?: number[]; novo?: number; palavras?: string[] }) {
   return (
-    <div class={'router ' + lado}>
-      <div class="luzes">
-        {[1, 2, 3, 4].map((n) => {
-          const o = acesas?.indexOf(n) ?? -1;
-          return (
-            <div key={n} class={'luz' + (o >= 0 ? ' acesa o' + o : '')}>
-              <i />
-              <span>{n}</span>
-            </div>
-          );
-        })}
-      </div>
-      <div class="colunas">
-        {[1, 2, 3, 4].map((n) => (
-          <div key={n} class="coluna">
-            {historico.flatMap((h, hi) =>
-              h.codigo.map((c, k) =>
-                c === n ? (
-                  <div key={hi + ':' + k} class={'postit' + (h.pistas[k] ? '' : ' vazio') + (novo === h.ronda ? ' novo' : '')} style={{ transform: inclina(hi + n + k) }}>
-                    {textoPista(h.pistas[k])}
-                    <small>{h.ronda}</small>
-                  </div>
-                ) : null,
-              ),
-            )}
+    <div class="wf-campos">
+      {[1, 2, 3, 4].map((n) => (
+        <div key={n} class="wf-col">
+          <div class={'wf-campo' + (acesas?.includes(n) ? ' aceso' : '')}>
+            <b>{n}</b>
+            <span class={palavras ? 'palavra' : ''}>{palavras ? palavras[n - 1] : '••••'}</span>
           </div>
-        ))}
-      </div>
-    </div>
-  );
-}
-
-export function Cripto({ sala, v, l, tam = 56 }: { sala: VistaSala; v: VistaWifi; l: Lado; tam?: number }) {
-  const id = v.criptografos[l];
-  if (!id) return null;
-  return (
-    <div class="wifi-cripto">
-      <Avatar n={avatarDe(sala, id)} tam={tam} />
-      <span>
-        {nomeDe(sala, id)} <span class="wifi-simbolo">{SIMBOLO[l]}</span>
-        {v.fase === 'pistas' && <span> {v.enviaram.includes(l) ? '✅' : '✍️'}</span>}
-      </span>
+          {historico.flatMap((h, hi) =>
+            h.codigo.map((c, k) =>
+              c === n ? (
+                <div key={hi + ':' + k} class={'wf-pista' + (h.pistas[k] ? '' : ' vazia') + (novo === h.ronda ? ' nova' : '')}>
+                  {textoPista(h.pistas[k])}
+                </div>
+              ) : null,
+            ),
+          )}
+        </div>
+      ))}
     </div>
   );
 }
@@ -89,47 +89,34 @@ export function rondaTexto(v: VistaWifi): string {
   return v.ronda > MAX_RONDAS ? t('swRondaExtra') : `${v.ronda}/${MAX_RONDAS}`;
 }
 
-export function faseTexto(v: VistaWifi): string {
-  if (v.fase === 'pistas') return t('swFasePistas');
-  if (v.fase === 'responder') return v.passo === 'intercetar' ? t('swFaseIntercetar', { eq: nomeEquipa(v.turno === 'b' ? 'p' : 'b') }) : t('swFaseResponder', { eq: nomeEquipa(v.turno) });
-  if (v.fase === 'revelar') return t('swFaseRevelar');
-  return '';
-}
-
 export function Tempo({ v, agora }: { v: VistaWifi; agora: () => number }) {
   if (!v.terminaEm && v.restante === null) return null;
   return <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />;
 }
 
-/** o que aconteceu na revelação */
+export function Relogio({ v, agora }: { v: VistaWifi; agora: () => number }) {
+  if (!v.terminaEm && v.restante === null) return null;
+  return (
+    <div class="wf-relogio">
+      <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />
+    </div>
+  );
+}
+
+/** o que aconteceu na revelação (texto curto com ícone) */
 export function Resultado({ v }: { v: VistaWifi }) {
   const r = v.revelacao;
   if (!r) return null;
   const o: Lado = r.lado === 'b' ? 'p' : 'b';
   return (
-    <>
-      <div class="wifi-codigo">{r.codigo.join(' · ')}</div>
-      {r.intercecao && <div class="wifi-res">{r.intercetou ? t('swIntercetou', { eq: nomeEquipa(o) }) : t('swNaoIntercetou', { eq: nomeEquipa(o) })}</div>}
-      <div class="wifi-res">{r.errou ? t('swErrou', { eq: nomeEquipa(r.lado) }) : t('swAcertou', { eq: nomeEquipa(r.lado) })}</div>
-    </>
+    <div class="wf-resultado">
+      {r.intercecao && <div class={'eq-txt-' + o}>{r.intercetou ? t('swIntercetou', { eq: nomeEquipa(o) }) : t('swNaoIntercetou', { eq: nomeEquipa(o) })}</div>}
+      <div class={'eq-txt-' + r.lado}>{r.errou ? t('swErrou', { eq: nomeEquipa(r.lado) }) : t('swAcertou', { eq: nomeEquipa(r.lado) })}</div>
+    </div>
   );
 }
 
-export function PlacarWifi({ sala, v, tam = 48 }: { sala: VistaSala; v: VistaWifi; tam?: number }) {
-  return (
-    <div class="placar">
-      <ol>
-        {v.podio.map((p) => (
-          <li key={p.id}>
-            <span class="lugar">{p.lugar}º</span>
-            <Avatar n={avatarDe(sala, p.id)} tam={tam} />
-            <span class="cresce">
-              {nomeDe(sala, p.id)} <span class="wifi-simbolo">{SIMBOLO[v.equipas.b.includes(p.id) ? 'b' : 'p']}</span>
-            </span>
-            <span>{p.pontos}</span>
-          </li>
-        ))}
-      </ol>
-    </div>
-  );
+/** as palavras de uma equipa (fim) */
+export function palavrasDe(v: VistaWifi, l: Lado, idioma: string): string[] {
+  return (v.palavrasFim?.[l] ?? []).map((w) => textoPalavra(w, idioma));
 }

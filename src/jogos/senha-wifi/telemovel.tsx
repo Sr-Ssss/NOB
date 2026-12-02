@@ -2,25 +2,37 @@ import { useState } from 'preact/hooks';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { nomeDe } from '../5050/tv';
-import { Fichas, PlacarWifi, Resultado, Router, Tempo, faseTexto, nomeEquipa, rondaTexto, textoPista } from './comuns';
+import { Campos, Circulo, Fichas, Letra, Resultado, nomeEquipa, palavrasDe, proximoCripto, rondaTexto, Tempo, textoPista } from './comuns';
 import { MAX_PISTA, outro, pistaBloqueada, textoPalavra, type Lado, type PrivadoWifi } from './regras';
 import { Palco, type PropsWifi } from './tv';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
-import { Feito } from '../../ui/comuns';
+import { PodioEscada } from '../../ui/podio';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
 
-/** as 4 palavras da equipa em post-its numerados (🔄 só na preparação) */
+/** o papel do jogador, em letra grande no topo */
+function Papel({ ic, txt, sub }: { ic: string; txt: string; sub?: string }) {
+  return (
+    <div class="wf-papel">
+      <Letra>
+        {ic} {txt}
+      </Letra>
+      {sub && <div class="wf-sub">{sub}</div>}
+    </div>
+  );
+}
+
+/** as 4 palavras da equipa (🔄 só na preparação) */
 function Palavras({ sala, p, trocar }: { sala: PropsWifi['sala']; p: PrivadoWifi; trocar?: (i: number) => void }) {
   return (
-    <div class="minhas">
+    <div class="wf-minhas">
       {p.palavras.map((w, i) => (
-        <div key={w.id} class="postit" style={{ transform: `rotate(${[-2, 1.5, 1, -1.5][i]}deg)` }}>
-          <b>{i + 1}</b> {textoPalavra(w, sala.idioma)}
+        <div key={w.id} class="wf-minha">
+          <b>{i + 1}</b> <span>{textoPalavra(w, sala.idioma)}</span>
           {trocar && !p.trocadas[i] && (
-            <button class="trocar" aria-label={t('swTrocar')} onClick={() => trocar(i)}>
+            <button class="wf-trocar" aria-label={t('swTrocar')} onClick={() => trocar(i)}>
               🔄
             </button>
           )}
@@ -30,34 +42,33 @@ function Palavras({ sala, p, trocar }: { sala: PropsWifi['sala']; p: PrivadoWifi
   );
 }
 
-function Historico({ v, l }: { v: PropsWifi['v']; l: Lado }) {
+/** ecrã vazio: campo de senha com "? ? ?" */
+function Imagem() {
   return (
-    <div>
-      <div class="linha" style={{ justifyContent: 'space-between' }}>
-        <b>{t('swHistorico', { eq: nomeEquipa(l) })}</b>
-        <Fichas f={v.fichas[l]} />
-      </div>
-      <Router lado={l} historico={v.historico[l]} acesas={v.revelacao?.lado === l ? v.revelacao.codigo : undefined} />
+    <div class="wf-imagem" aria-hidden="true">
+      <b>? ? ?</b>
+      <span>••••</span>
     </div>
   );
 }
 
-/** os históricos (routers) não cabem no ecrã do telemóvel: um botão por equipa abre-os num popup */
+/** sem TV: os históricos abrem-se num popup (não cabem no ecrã) */
 function BotoesHistorico({ v, lados }: { v: PropsWifi['v']; lados: Lado[] }) {
   const [aberto, setAberto] = useState<Lado | null>(null);
   return (
     <>
-      <div class="linha">
+      <div class="wf-hist-botoes">
         {lados.map((l) => (
-          <button key={l} class="botao sec cresce" aria-label={t('swHistorico', { eq: nomeEquipa(l) })} onClick={() => setAberto(l)}>
+          <button key={l} class={'eq-' + l} aria-label={t('swHistorico', { eq: nomeEquipa(l) })} onClick={() => setAberto(l)}>
             📶 {nomeEquipa(l)}
           </button>
         ))}
       </div>
       {aberto && (
         <div class="popup" onClick={() => setAberto(null)}>
-          <div class="cartao tel-wifi">
-            <Historico v={v} l={aberto} />
+          <div class={'wf-hist-pop eq-' + aberto}>
+            <Fichas f={v.fichas[aberto]} />
+            <Campos historico={v.historico[aberto]} acesas={v.revelacao?.lado === aberto ? v.revelacao.codigo : undefined} />
           </div>
         </div>
       )}
@@ -65,43 +76,35 @@ function BotoesHistorico({ v, lados }: { v: PropsWifi['v']; lados: Lado[] }) {
   );
 }
 
-/** ecrã do Criptógrafo: código grande + 3 campos (número → pista) */
+/** Criptógrafo: código grande + 3 campos (número → pista) */
 function Criptografo({ sala, v, p, enviar }: { sala: PropsWifi['sala']; v: PropsWifi['v']; p: PrivadoWifi; enviar: Enviar }) {
   // o rascunho sobrevive a remontar (passagem do anfitrião, recarregar): src/ui/rascunho.ts
   const [pistas, setPistas] = useRascunho(`${sala.codigo}:wifi:${v.ronda}`, 'pistas', ['', '', ''], (x) => Array.isArray(x) && x.length === 3);
   const codigo = p.codigo!;
   const mal = pistas.map((x) => pistaBloqueada(x, p.palavras, sala.idioma));
   const ok = pistas.every((x) => x.trim()) && mal.every((m) => !m);
-  const o = outro(p.lado);
   return (
-    <div class="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-      <div class="meu-codigo" aria-label={t('swTeuCodigo')}>{codigo.join(' · ')}</div>
+    <>
+      <Letra cls="wf-codigo">
+        <span aria-label={t('swTeuCodigo')}>{codigo.join(' · ')}</span>
+      </Letra>
       {codigo.map((n, i) => (
-        <div key={i}>
-          <div class="campo-pista">
-            <span class="num">{n}</span>
-            <input
-              class={mal[i] ? 'mal' : ''}
-              value={pistas[i]}
-              maxLength={MAX_PISTA}
-              placeholder={`${t('swPista')} → ${textoPalavra(p.palavras[n - 1], sala.idioma)}`}
-              onInput={(e) => setPistas(pistas.map((x, k) => (k === i ? e.currentTarget.value : x)))}
-            />
-          </div>
-          {mal[i] && <div class="mudou">⚠ {t('swBloqueada', { p: textoPalavra(mal[i]!, sala.idioma) })}</div>}
-        </div>
+        <label key={i} class={'wf-campo-pista' + (mal[i] ? ' mal' : '')}>
+          <b>{n}</b>
+          <span class="wf-cp">
+            <small>{mal[i] ? '⚠ ' + t('swBloqueada', { p: textoPalavra(mal[i]!, sala.idioma) }) : textoPalavra(p.palavras[n - 1], sala.idioma)}</small>
+            <input value={pistas[i]} maxLength={MAX_PISTA} placeholder={t('swPista') + '…'} onInput={(e) => setPistas(pistas.map((x, k) => (k === i ? e.currentTarget.value : x)))} />
+          </span>
+        </label>
       ))}
-      <button class="botao" disabled={!ok} onClick={() => jogo(enviar, { tipo: 'pistas', pistas })}>
+      <button class="botao wf-botao" disabled={!ok} onClick={() => jogo(enviar, { tipo: 'pistas', pistas })}>
         {t('enviar')}
       </button>
-      <div class="centro mini">
-        {t('swCriptografo')} {nomeEquipa(o)}: <Feito ok={v.enviaram.includes(o)} />
-      </div>
-    </div>
+    </>
   );
 }
 
-/** resposta partilhada: cada pista com botões 1–4 */
+/** resposta partilhada: cada pista com botões 1–4 (na cor de quem deu as pistas) */
 function RespostaPartilhada({ sala, v, eu, enviar }: { sala: PropsWifi['sala']; v: PropsWifi['v']; eu: string; enviar: Enviar }) {
   const pistas = v.pistas[v.turno] ?? [];
   const r = v.resposta;
@@ -109,17 +112,14 @@ function RespostaPartilhada({ sala, v, eu, enviar }: { sala: PropsWifi['sala']; 
   const confirmei = r.confirmados.includes(eu);
   const quem = v.respondentes.filter((id) => sala.jogadores.find((j) => j.id === id)?.ligado);
   return (
-    <div class="cartao wifi-resp" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-      <b class="centro">{v.passo === 'intercetar' ? t('swIntercetar', { eq: nomeEquipa(v.turno) }) : t('swDescodificar')}</b>
+    <>
       {pistas.map((pista, linha) => (
-        <div key={linha} class="linha-resp">
-          <div class="pista">
-            <div class="postit" style={{ transform: `rotate(${linha % 2 ? 1 : -1.5}deg)` }}>
-              {textoPista(pista)}
-            </div>
-            {r.mudouPor[linha] && r.mudouPor[linha] !== eu && <span class="mudou">{t('swMudou', { nome: nomeDe(sala, r.mudouPor[linha]!) })}</span>}
+        <div key={linha} class={'wf-linha eq-' + v.turno}>
+          <div class="wf-linha-cab">
+            <span>{textoPista(pista)}</span>
+            {r.mudouPor[linha] && r.mudouPor[linha] !== eu && <small>{t('swMudou', { nome: nomeDe(sala, r.mudouPor[linha]!) })}</small>}
           </div>
-          <div class="botoes14">
+          <div class="wf-14">
             {[1, 2, 3, 4].map((n) => {
               const on = r.nums[linha] === n;
               const usado = !on && r.nums.some((x, k) => k !== linha && x === n);
@@ -132,34 +132,30 @@ function RespostaPartilhada({ sala, v, eu, enviar }: { sala: PropsWifi['sala']; 
           </div>
         </div>
       ))}
-      <button class="botao" disabled={!completa || confirmei} onClick={() => jogo(enviar, { tipo: 'confirmar' })}>
-        {confirmei ? '✅ ' : ''}
+      <button class="botao wf-botao" disabled={!completa || confirmei} onClick={() => jogo(enviar, { tipo: 'confirmar' })}>
+        {confirmei ? '✓ ' : ''}
         {t('swConfirmar')}
       </button>
-      <div class="confirmaram">
-        <b>
-          {r.confirmados.length}/{v.precisa}
-        </b>
+      <div class="wf-quem" aria-label={t('swConfirmaram', { n: r.confirmados.length, t: v.precisa })}>
         {quem.map((id) => (
-          <span key={id}>
-            <Feito ok={r.confirmados.includes(id)} /> {nomeDe(sala, id)}
-          </span>
+          <Circulo key={id} sala={sala} id={id} tam={36} ok={r.confirmados.includes(id)} />
         ))}
       </div>
-    </div>
+    </>
   );
 }
 
 function Eu({ sala, v, eu, privado: p, enviar }: PropsWifi & { eu: string; privado: PrivadoWifi | null; enviar: Enviar }) {
   const lider = sala.vipId === eu;
+  const olhe = sala.semTv ? t('swEsperaPistas') : t('mlOlheTv');
 
   if (v.fase === 'equipas') {
     if (!lider)
       return (
         <>
-          <p class="centro">{t('swLiderMonta')}</p>
+          <Papel ic="⏳" txt={t('swLiderMonta')} />
           {(['b', 'p'] as Lado[]).map((l) => (
-            <div key={l} class="cartao">
+            <div key={l} class={'wf-faixa eq-' + l}>
               <b>{nomeEquipa(l)}</b>: {v.equipas[l].map((id) => nomeDe(sala, id)).join(', ')}
             </div>
           ))}
@@ -173,8 +169,8 @@ function Eu({ sala, v, eu, privado: p, enviar }: PropsWifi & { eu: string; priva
           <div key={id} class="item">
             <span class="cresce">{nomeDe(sala, id)}</span>
             {(['b', 'p'] as Lado[]).map((l) => (
-              <button key={l} class={v.equipas[l].includes(id) ? 'on' : ''} aria-label={nomeEquipa(l)} onClick={() => jogo(enviar, { tipo: 'mover', jogador: id, lado: l })}>
-                {l === 'b' ? '○' : '●'}
+              <button key={l} class={'eq-' + l + (v.equipas[l].includes(id) ? ' on' : '')} aria-label={nomeEquipa(l)} onClick={() => jogo(enviar, { tipo: 'mover', jogador: id, lado: l })}>
+                {v.equipas[l].includes(id) ? '✓' : ''}
               </button>
             ))}
           </div>
@@ -187,64 +183,89 @@ function Eu({ sala, v, eu, privado: p, enviar }: PropsWifi & { eu: string; priva
     );
   }
 
-  if (!p) {
-    // audiência: só vê os históricos
-    return (
-      <>
-        <p class="centro">{t('audiencia')}</p>
-        {/* sem TV os routers por baixo já mostram os históricos */}
-        {v.fase !== 'palavras' && !sala.semTv && <BotoesHistorico v={v} lados={['b', 'p']} />}
-      </>
-    );
-  }
+  // audiência: olha para a TV (sem TV, o palco aparece por baixo)
+  if (!p) return <Papel ic="👀" txt={sala.semTv ? t('audiencia') : t('mlOlheTv')} />;
 
   const o = outro(p.lado);
   const souCripto = v.criptografos[p.lado] === eu;
   const respondo = v.fase === 'responder' && v.respondentes.includes(eu);
-  const intercetar = respondo && v.passo === 'intercetar';
+  const historico = sala.semTv && v.fase !== 'palavras' && <BotoesHistorico v={v} lados={[p.lado, o]} />;
 
-  return (
-    <>
-      <div class="linha" style={{ justifyContent: 'space-between' }}>
-        <b>{nomeEquipa(p.lado)}</b>
-        {v.fase !== 'palavras' && <Fichas f={v.fichas[p.lado]} />}
-      </div>
-      {/* interceção: por cima, o histórico da outra equipa em vez das palavras */}
-      {!intercetar && <Palavras sala={sala} p={p} trocar={v.fase === 'palavras' && !v.prontos.includes(eu) ? (i) => jogo(enviar, { tipo: 'trocar', i }) : undefined} />}
-
-      {v.fase === 'palavras' &&
-        (v.prontos.includes(eu) ? (
-          <div class="cartao centro">✅ {t('swEsperaProntos')}</div>
+  if (v.fase === 'palavras')
+    return (
+      <>
+        <Papel ic="🤫" txt={t('swPapelPalavras')} />
+        <Palavras sala={sala} p={p} trocar={!v.prontos.includes(eu) ? (i) => jogo(enviar, { tipo: 'trocar', i }) : undefined} />
+        {v.prontos.includes(eu) ? (
+          <>
+            <Imagem />
+            <div class="wf-sub">✓ {t('swEsperaProntos')}</div>
+          </>
         ) : (
-          <button class="botao grande" onClick={() => jogo(enviar, { tipo: 'prontas' })}>
+          <button class="botao wf-botao" onClick={() => jogo(enviar, { tipo: 'prontas' })}>
             {t('pronto')}
           </button>
-        ))}
+        )}
+      </>
+    );
 
-      {v.fase === 'pistas' &&
-        (souCripto && p.codigo && !v.enviaram.includes(p.lado) ? (
-          <Criptografo key={v.ronda} sala={sala} v={v} p={p} enviar={enviar} />
-        ) : (
-          <div class="cartao centro">{souCripto ? '✅ ' + t('enviado') : t('swEsperaPistas')}</div>
-        ))}
+  if (v.fase === 'pistas' && souCripto && p.codigo && !v.enviaram.includes(p.lado))
+    return (
+      <>
+        <Papel ic="🔑" txt={t('swPapelCripto')} sub={t('swSoVoce')} />
+        <Criptografo key={v.ronda} sala={sala} v={v} p={p} enviar={enviar} />
+      </>
+    );
 
-      {respondo && <RespostaPartilhada sala={sala} v={v} eu={eu} enviar={enviar} />}
-      {v.fase === 'responder' && !respondo && (
-        <div class="cartao centro">
-          {souCripto && v.turno === p.lado && v.passo === 'descodificar' ? t('swCriptoVe') + ' · ' : ''}
-          {t('swEsperaResp', { eq: nomeEquipa(v.passo === 'intercetar' ? outro(v.turno) : v.turno) })}
-          <div>{t('swConfirmaram', { n: v.resposta.confirmados.length, t: v.precisa })}</div>
+  if (respondo && v.passo === 'intercetar')
+    return (
+      <>
+        <Papel ic="🕵️" txt={t('swPapelRoubar')} sub={t('swHistorico', { eq: nomeEquipa(o) })} />
+        <div class={'wf-hist-mini eq-' + o}>
+          <Campos historico={v.historico[o]} />
         </div>
-      )}
+        <RespostaPartilhada sala={sala} v={v} eu={eu} enviar={enviar} />
+      </>
+    );
 
-      {v.fase === 'revelar' && (
-        <div class="cartao centro">
-          <Resultado v={v} />
-        </div>
-      )}
+  if (respondo)
+    return (
+      <>
+        <Papel ic="🤔" txt={t('swDescodificar')} sub={t('swPistasDe', { nome: nomeDe(sala, v.criptografos[p.lado]) })} />
+        <Palavras sala={sala} p={p} />
+        <RespostaPartilhada sala={sala} v={v} eu={eu} enviar={enviar} />
+        {historico}
+      </>
+    );
 
-      {/* sem TV também: os routers não cabem por baixo, abrem-se pelo botão */}
-      {v.fase !== 'palavras' && <BotoesHistorico v={v} lados={[o, p.lado]} />}
+  if (v.fase === 'revelar') {
+    const prox = proximoCripto(v, p.lado);
+    return (
+      <>
+        {v.revelacao && <Letra cls="wf-codigo">{v.revelacao.codigo.join(' · ')}</Letra>}
+        <Resultado v={v} />
+        <Palavras sala={sala} p={p} />
+        {prox && (
+          <div class="wf-prox">
+            <Letra>{t('swProximo')}</Letra>
+            <Circulo sala={sala} id={prox} tam={52} chave />
+            <b>{prox === eu ? t('swEu') : nomeDe(sala, prox)}</b>
+          </div>
+        )}
+        {historico}
+      </>
+    );
+  }
+
+  // à espera (pistas dos outros, a outra equipa a responder, Criptógrafo a assistir)
+  const assiste = v.fase === 'responder' && souCripto && v.turno === p.lado && v.passo === 'descodificar';
+  const sub = v.fase === 'pistas' ? (souCripto ? '✓ ' + t('enviado') : t('swEsperaPistas')) : assiste ? t('swCriptoVe') : t('swEsperaResp', { eq: nomeEquipa(v.passo === 'intercetar' ? outro(v.turno) : v.turno) });
+  return (
+    <>
+      {assiste ? <Papel ic="🤐" txt={t('swPapelAssista')} sub={sub} /> : v.fase === 'pistas' ? <Papel ic="✍️" txt={t('swPapelEspera')} sub={sub} /> : <Papel ic="👀" txt={olhe} sub={sub} />}
+      <Palavras sala={sala} p={p} />
+      <Imagem />
+      {historico}
     </>
   );
 }
@@ -255,26 +276,21 @@ export function TelemovelWifi({ sala, v, agora, eu, privado, enviar }: PropsWifi
   const lider = sala.vipId === eu;
   const p = privado;
   useSoRascunho(v.fase === 'pistas' ? `${sala.codigo}:wifi:${v.ronda}` : null);
+  const cls = 'pag tel-wifi' + (p ? ' eq-' + p.lado : '');
 
   if (v.fase === 'fim') {
     return (
-      <div class="pag tel-wifi">
-        <h1 class="pergunta">
-          {p && v.vencedor ? (v.vencedor === p.lado ? '🏆 ' : '📶❌ ') : ''}
+      <div class={cls}>
+        <Letra cls="wf-titulo">
+          {p && v.vencedor ? (v.vencedor === p.lado ? '🏆 ' : '') : ''}
           {v.vencedor ? t('swGanharam', { eq: nomeEquipa(v.vencedor) }) : t('fim')}
-        </h1>
+        </Letra>
+        <PodioEscada sala={sala} podio={v.podio} />
         {(['b', 'p'] as Lado[]).map((l) => (
-          <div key={l} class="cartao">
-            <div class="linha" style={{ justifyContent: 'space-between' }}>
-              <b>{nomeEquipa(l)}</b>
-              <Fichas f={v.fichas[l]} />
-            </div>
-            <div class="mini">{(v.palavrasFim?.[l] ?? []).map((w, i) => `${i + 1}. ${textoPalavra(w, sala.idioma)}`).join(' · ')}</div>
+          <div key={l} class={'wf-faixa eq-' + l}>
+            {palavrasDe(v, l, sala.idioma).map((w, i) => `${i + 1}. ${w}`).join(' · ')}
           </div>
         ))}
-        <div class="cartao">
-          <PlacarWifi sala={sala} v={v} tam={24} />
-        </div>
         {lider ? (
           <div class="linha">
             <button class="botao cresce" onClick={() => enviar({ tipo: 'outra_vez', id: '' })}>
@@ -292,10 +308,10 @@ export function TelemovelWifi({ sala, v, agora, eu, privado, enviar }: PropsWifi
   }
 
   return (
-    <div class="pag tel-wifi">
+    <div class={cls}>
       <div class="topo">
-        <span>{v.ronda ? `${t('swRonda')} ${rondaTexto(v)}` : t('swOpcoesNome')}</span>
-        <span class="mini">{faseTexto(v)}</span>
+        <span>{v.ronda ? rondaTexto(v) : t('swOpcoesNome')}</span>
+        {p && v.fase !== 'palavras' && v.fase !== 'equipas' && <Fichas f={v.fichas[p.lado]} />}
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
           ⓘ
         </button>
@@ -310,10 +326,10 @@ export function TelemovelWifi({ sala, v, agora, eu, privado, enviar }: PropsWifi
       {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
       <Eu sala={sala} v={v} agora={agora} eu={eu} privado={privado} enviar={enviar} />
-      {/* sem TV, a audiência vê os 2 routers (o que a TV mostraria) por baixo; os jogadores abrem-nos pelos botões 📶 */}
+      {/* sem TV, a audiência vê as 2 metades (o que a TV mostraria) por baixo */}
       {sala.semTv && !p && v.ronda > 0 && (
         <div class="palco-tel">
-          <Palco sala={sala} v={v} agora={agora} tel semRes={!!p} />
+          <Palco sala={sala} v={v} agora={agora} />
         </div>
       )}
     </div>
