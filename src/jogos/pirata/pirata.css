@@ -75,7 +75,11 @@
 .pr-fim .podio.tv .d2 .podio-bloco { height: 19cqh; }
 .pr-fim .podio.tv .d3 .podio-bloco { height: 14cqh; }
 .pr-fim .podio.tv .podio-bloco b { font-size: clamp(28px, 3cqw, 54px); }
-.pr-fim .podio.tv .podio-resto { display: none; }
+/* restantes: lugar + pontos, compactos (pedido 02/12: todos os placares mostram lugar e pontos) */
+.pr-fim .podio.tv { gap: 1cqh; }
+.pr-fim .podio.tv .podio-resto { max-width: none; grid-template-columns: 1fr 1fr; gap: 0.5cqh 0.6cqw; }
+.pr-fim .podio.tv .podio-resto li { gap: 0.5cqw; font-size: clamp(12px, 1.2cqw, 24px); padding: 0.2cqh 0.7cqw; white-space: nowrap; overflow: hidden; }
+.pr-fim .podio.tv .podio-resto .boneco18 { width: 3cqh; height: 3cqh; flex: none; }
 .pr-botoes { display: flex; align-items: center; gap: 1.5cqw; margin-left: auto; }
 .pr-hist { position: relative; padding: 1.4em 1.2em 1em; display: flex; flex-direction: column; gap: 0.2em; font-weight: 700; font-size: clamp(14px, 1.25cqw, 24px); transform: rotate(-2deg); filter: drop-shadow(5px 7px 0 rgba(0, 0, 0, 0.3)); }
 .pr-hist b { color: var(--castanho); text-align: center; font-size: 1.3em; }
