@@ -1,8 +1,7 @@
 import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
-import { Avatar, Temporizador } from '../../ui/comuns';
-import { Estado, avatarDe, nomeDe } from '../5050/tv';
-import { PlacarSevira, SlideBranco } from './comuns';
+import { nomeDe } from '../5050/tv';
+import { Circulo, PlacarSevira, Relogio, SlideBranco, fraseSevira } from './comuns';
 import type { Reacao, VistaSevira } from './regras';
 
 export interface PropsSevira {
@@ -11,12 +10,12 @@ export interface PropsSevira {
   agora: () => number;
 }
 
-/** reações a voar por baixo do slide (também no telemóvel, sem TV) */
-export function Reacoes({ lista }: { lista: Pick<Reacao, 'n' | 'r'>[] }) {
+/** reações a voar (na TV sobem pelas margens, ao lado do slide; no telemóvel, por cima do slide) */
+export function Reacoes({ lista, margens = false }: { lista: Pick<Reacao, 'n' | 'r'>[]; margens?: boolean }) {
   return (
-    <div class="sv-reacoes" aria-hidden="true">
+    <div class={'sv-reacoes' + (margens ? ' margens' : '')} aria-hidden="true">
       {lista.map((r) => (
-        <span key={r.n} class="sv-voa" style={{ left: `${5 + ((r.n * 37) % 90)}%` }}>
+        <span key={r.n} class="sv-voa" style={{ left: margens ? (r.n % 2 ? `${0.5 + ((r.n * 7) % 3)}%` : `${94.5 - ((r.n * 5) % 3)}%`) : `${5 + ((r.n * 37) % 90)}%` }}>
           {r.r}
         </span>
       ))}
@@ -24,6 +23,7 @@ export function Reacoes({ lista }: { lista: Pick<Reacao, 'n' | 'r'>[] }) {
   );
 }
 
+/** Se Vira!: visual "Projetor" — o slide quase em ecrã cheio, nada em volta (info/jogos/apresentacao-surpresa.md → Design novo) */
 export function TvSevira({
   sala,
   v,
@@ -35,65 +35,90 @@ export function TvSevira({
 }: PropsSevira & { extra: { imagem: string | null; reacoes: Reacao[] }; selFim?: number; onOutraVez: () => void; onMenu: () => void }) {
   const a = v.apresentador;
   const nome = a ? nomeDe(sala, a) : '';
+  const ligados = (ids: string[]) => ids.filter((id) => sala.jogadores.some((j) => j.id === id && j.ligado));
   return (
-    <div class="pag tv jogo-sevira">
-      <div class="topo">
-        <span>{a ? `${t('svReuniao')} · ${nome}` : t('svOpcoesNome')}</span>
-        {v.fase === 'apresentar' && <span>{t('svSlideDe', { n: v.slide + 1, t: v.nSlides })}</span>}
-        {v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-      </div>
+    <div class="pag tv jogo-sevira sv-proj">
+      <Relogio v={v} agora={agora} />
       {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
 
       {v.fase === 'preparar' && (
-        <div class="sv-centro">
-          <h1 class="pergunta">{t('svPreparar')}</h1>
-          <p class="centro">{t('svPrepararDica')}</p>
-          <Estado sala={sala} ids={v.participantes} feitos={v.enviaram} tam={96} />
+        <div class="sv-ecra">
+          <h1 class="sv-letra">{t('svPreparar')}</h1>
+          <div class="sv-decks">
+            {v.participantes.map((id) => {
+              const ok = v.enviaram.includes(id);
+              return (
+                <div key={id} class={'sv-deck' + (ok ? ' ok' : '')}>
+                  <div class="sv-mini">
+                    {ok ? (
+                      <>
+                        <i class="sv-mini-img" />
+                        <i class="sv-mini-l" />
+                        <i class="sv-mini-l curta" />
+                      </>
+                    ) : (
+                      <b>…</b>
+                    )}
+                    {ok && <i class="sv-ok">✓</i>}
+                  </div>
+                  <div class="sv-deck-nome">
+                    <Circulo sala={sala} id={id} tam={110} />
+                    <span>{nomeDe(sala, id)}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
       )}
 
       {v.fase === 'tema' && a && (
-        <div class="sv-centro">
-          <div class="sv-slide sv-capa">
-            <div class="sv-slide-cab">
-              <span>{t('svReuniao')}</span>
-              <span>NOB Corp.</span>
-            </div>
-            <div class="sv-slide-corpo">
-              <h1 class="sv-titulo">{v.titulo}</h1>
-              <div class="sv-orador">
-                <Avatar n={avatarDe(sala, a)} tam={96} />
-                <span>{nome}</span>
-              </div>
-            </div>
-          </div>
+        <div class="sv-ecra">
+          <p class="sv-agora">{t('svVaiApresentar')}</p>
+          <Circulo sala={sala} id={a} tam={240} />
+          <p class="sv-nome-grande">{nome}</p>
+          <hr class="sv-risca" />
+          <h1 class="sv-letra sv-tema">{v.titulo}</h1>
         </div>
       )}
 
       {v.fase === 'apresentar' && v.slideAtual && (
-        <div class="sv-centro">
-          <SlideBranco sala={sala} titulo={v.titulo ?? ''} s={v.slideAtual} imagem={extra.imagem} n={v.slide + 1} total={v.nSlides} chave={`${a}:${v.slide}`} />
-          <Reacoes lista={extra.reacoes} />
+        <div class="sv-palco">
+          <div class="sv-ecra-slide">
+            <SlideBranco sala={sala} titulo={v.titulo ?? ''} s={v.slideAtual} imagem={extra.imagem} n={v.slide + 1} total={v.nSlides} chave={`${a}:${v.slide}`} />
+            {a && (
+              <span class="sv-orador-canto">
+                <Circulo sala={sala} id={a} tam={120} />
+              </span>
+            )}
+            <span class="sv-pilula sv-contador">
+              {v.slide + 1} / {v.nSlides}
+            </span>
+          </div>
+          <Reacoes lista={extra.reacoes} margens />
         </div>
       )}
 
       {v.fase === 'nota' && a && (
-        <div class="sv-centro">
-          <h1 class="pergunta">{t('svNotaPara', { nome })}</h1>
-          <div class="sv-orador">
-            <Avatar n={avatarDe(sala, a)} tam={140} />
+        <div class="sv-ecra">
+          <h1 class="sv-letra">{t('svNotaPara', { nome })}</h1>
+          <Circulo sala={sala} id={a} tam={300} />
+          <p class="sv-estrelas-tv" aria-hidden="true">
+            ★★★★★
+          </p>
+          <div class="sv-votantes">
+            {ligados([...v.participantes, ...v.audiencia].filter((id) => id !== a)).map((id) => (
+              <Circulo key={id} sala={sala} id={id} tam={124} ok={v.deram.includes(id)} />
+            ))}
           </div>
-          <Estado sala={sala} ids={[...v.participantes, ...v.audiencia].filter((id) => id !== a && sala.jogadores.some((j) => j.id === id && j.ligado))} feitos={v.deram} tam={72} />
         </div>
       )}
 
       {v.fase === 'fim' && (
-        <>
-          <h1 class="pergunta">{t('fim')}</h1>
-          <div class="cartao">
-            <PlacarSevira sala={sala} v={v} tam={80} />
-          </div>
+        <div class="sv-ecra sv-fim">
+          <h1 class="sv-letra">{fraseSevira(sala, v)}</h1>
+          <PlacarSevira sala={sala} v={v} tv />
           <div class="linha">
             <button class={'botao' + (selFim === 0 ? ' foco' : '')} onClick={onOutraVez}>
               {t('jogarOutraVez')}
@@ -102,7 +127,7 @@ export function TvSevira({
               {t('menu')}
             </button>
           </div>
-        </>
+        </div>
       )}
     </div>
   );

@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks';
 import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
-import { Avatar } from '../../ui/comuns';
+import { Avatar, Temporizador } from '../../ui/comuns';
+import { PodioEscada } from '../../ui/podio';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { useFoto } from './imagens';
 import type { Slide, Txt, Visual, VistaSevira } from './regras';
@@ -9,7 +10,7 @@ import './sevira.css';
 
 export const txt = (x: Txt | undefined, sala: Pick<VistaSala, 'idioma'>): string => (x ? (sala.idioma === 'en' ? x.en : x.pt) : '');
 
-const CORES = ['#3E63DD', '#E5484D', '#30A46C', '#F0997B'];
+const CORES = ['#3E63DD', '#E5484D', '#30A46C', '#F0A830'];
 
 function Selo() {
   return <span class="sv-giphy">{t('svPowered')}</span>;
@@ -71,7 +72,7 @@ function Grafico({ s, sala }: { s: Extract<Slide, { tipo: 'grafico' }>; sala: Vi
         {s.valores.map((v, i) => (
           <div key={i} class="sv-barra">
             <b>{v}</b>
-            <div style={{ height: `${(v / max) * 100}%`, background: v === max ? CORES[1] : CORES[0] }} />
+            <div style={{ height: `${(v / max) * 100}%`, background: v === max ? CORES[1] : '#26215C' }} />
             <span>{nomes[i]}</span>
           </div>
         ))}
@@ -80,7 +81,7 @@ function Grafico({ s, sala }: { s: Extract<Slide, { tipo: 'grafico' }>; sala: Vi
   );
 }
 
-/** um slide branco "de empresa" (cantos retos, letra limpa) */
+/** um slide branco (cantos retos, letra limpa; cabeçalho azul-noite) */
 export function SlideBranco({ sala, titulo, s, imagem, n, total, chave }: { sala: VistaSala; titulo: string; s: Slide; imagem?: string | null; n: number; total: number; chave: string }) {
   return (
     <div class="sv-slide">
@@ -99,7 +100,7 @@ export function SlideBranco({ sala, titulo, s, imagem, n, total, chave }: { sala
         // imagem à esquerda, texto à direita
         <div class="sv-slide-corpo sv-duo">
           <ImagemSlide v={s.visual} imagem={imagem} chave={chave} />
-          <div class="sv-texto">
+          <div class={`sv-texto t-${s.tipo}`}>
             {s.tipo === 'grafico' && <Grafico s={s} sala={sala} />}
             {s.tipo === 'citacao' && <blockquote class="sv-citacao">{txt(s.texto, sala)}</blockquote>}
             {s.tipo === 'lista' && (
@@ -113,24 +114,60 @@ export function SlideBranco({ sala, titulo, s, imagem, n, total, chave }: { sala
           </div>
         </div>
       )}
-      <div class="sv-slide-pe">NOB Corp. · {t('svReuniao')}</div>
     </div>
   );
 }
 
-export function PlacarSevira({ sala, v, tam = 48 }: { sala: VistaSala; v: VistaSevira; tam?: number }) {
+export function PlacarSevira({ sala, v, tv = false }: { sala: VistaSala; v: VistaSevira; tv?: boolean }) {
+  return <PodioEscada sala={sala} podio={v.podio} tv={tv} />;
+}
+
+/** "Fim! X venceu!" (ou só "Fim de jogo!" sem pódio) */
+export function fraseSevira(sala: VistaSala, v: VistaSevira): string {
+  const p = v.podio[0];
+  return p ? t('mlVenceu', { nome: nomeDe(sala, p.id) }) : t('fim');
+}
+
+/** boneco num círculo branco (+ ✓ opcional) */
+export function Circulo({ sala, id, tam, ok }: { sala: VistaSala; id: string; tam: number; ok?: boolean }) {
   return (
-    <div class="placar">
-      <ol>
-        {v.podio.map((p) => (
-          <li key={p.id}>
-            <span class="lugar">{p.lugar}º</span>
-            <Avatar n={avatarDe(sala, p.id)} tam={tam} />
-            <span class="cresce">{nomeDe(sala, p.id)}</span>
-            <span>{p.pontos}</span>
-          </li>
-        ))}
-      </ol>
+    <span class="sv-circulo" style={{ width: tam, height: tam }}>
+      <Avatar n={avatarDe(sala, id)} tam={Math.round(tam * 0.76)} />
+      {ok && <i class="sv-ok">✓</i>}
+    </span>
+  );
+}
+
+/** relógio redondo (canto da TV) */
+export function Relogio({ v, agora }: { v: VistaSevira; agora: () => number }) {
+  if (v.fase === 'fim') return null;
+  return (
+    <div class="sv-relogio">
+      <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />
     </div>
+  );
+}
+
+/** ecrã de espera do telemóvel: um projetor a projetar um slide */
+export function Projetor() {
+  return (
+    <svg class="sv-projetor" viewBox="0 0 280 260" aria-hidden="true">
+      <defs>
+        <radialGradient id="sv-luz" cx=".5" cy=".5" r=".6">
+          <stop offset="0" stop-color="#fff8c4" stop-opacity=".5" />
+          <stop offset="1" stop-color="#fff8c4" stop-opacity="0" />
+        </radialGradient>
+      </defs>
+      <path d="M140 228 L10 50 L270 50 Z" fill="url(#sv-luz)" />
+      <rect x="20" y="4" width="240" height="135" fill="#fff" stroke="#000" stroke-width="4" />
+      <rect x="20" y="4" width="240" height="14" fill="#26215c" />
+      <rect x="34" y="30" width="96" height="96" fill="#bfe3f7" stroke="#000" stroke-width="3" />
+      <rect x="34" y="96" width="96" height="30" fill="#9ccf6a" />
+      <circle cx="82" cy="72" r="22" fill="#f0a830" stroke="#000" stroke-width="3" />
+      <rect x="146" y="58" width="96" height="10" rx="5" fill="#26215c" />
+      <rect x="146" y="78" width="70" height="10" rx="5" fill="#26215c" />
+      <rect x="100" y="214" width="80" height="44" rx="10" fill="#444" stroke="#000" stroke-width="4" />
+      <circle cx="140" cy="226" r="13" fill="#fff8c4" stroke="#000" stroke-width="3" />
+    </svg>
   );
 }

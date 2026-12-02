@@ -55,6 +55,23 @@ export function DemoSevira() {
     aliases: {},
   };
   const v = vistaSevira(e, (id) => 'tag-' + id);
+  // `&tipo=foto|barras|pizza|citacao|lista|conclusao`: força o tipo do slide atual (para ver todos os desenhos)
+  const tipo = p.get('tipo');
+  if (tipo && v.slideAtual) {
+    const c = conteudoSevira();
+    const visual = v.slideAtual.visual;
+    const valores = [14, 91, 72, 53];
+    v.slideAtual =
+      tipo === 'foto'
+        ? { visual, tipo: 'foto', legenda: c.legendas[0] }
+        : tipo === 'barras' || tipo === 'pizza'
+          ? { visual, tipo: 'grafico', forma: tipo, rotulo: c.rotulos[0], valores }
+          : tipo === 'citacao'
+            ? { visual, tipo: 'citacao', texto: c.citacoes[0] }
+            : tipo === 'lista'
+              ? { visual, tipo: 'lista', itens: [c.topicos[0]] }
+              : { visual, tipo: 'conclusao', palavra: c.conclusoes[0] };
+  }
   const nada = () => {};
   // o Edge headless não desce abaixo de 500 px: o zoom simula um ecrã de 412 px
   const z = Number(p.get('zoom') ?? 1);

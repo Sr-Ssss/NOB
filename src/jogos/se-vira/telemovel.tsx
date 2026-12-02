@@ -1,9 +1,9 @@
 import { useRef, useState } from 'preact/hooks';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
-import { Avatar, Temporizador } from '../../ui/comuns';
-import { avatarDe, nomeDe } from '../5050/tv';
-import { PlacarSevira, SlideBranco, txt } from './comuns';
+import { Temporizador } from '../../ui/comuns';
+import { nomeDe } from '../5050/tv';
+import { Circulo, PlacarSevira, Projetor, SlideBranco, fraseSevira, txt } from './comuns';
 import { buscarGiphy, reduzirGaleria, temGiphy } from './imagens';
 import { MAX_IMAGENS, MAX_LINK, MAX_TITULO, REACOES, type Imagem, type PrivadoSevira } from './regras';
 import { Reacoes, type PropsSevira } from './tv';
@@ -103,6 +103,16 @@ function Escolher({ aoEscolher, fechar, links }: { aoEscolher: (img: Imagem) => 
   );
 }
 
+/** ecrã de espera: o projetor + uma frase em letra desenhada */
+function Espera({ texto }: { texto: string }) {
+  return (
+    <div class="sv-espera">
+      <Projetor />
+      <h2 class="sv-letra">{texto}</h2>
+    </div>
+  );
+}
+
 function Preparar({ sala, v, tag, eu, enviar }: Pick<PropsSevira, 'sala' | 'v'> & { tag: string; eu: string; enviar: Enviar }) {
   const sorteado = txt(v.temas[tag], sala);
   // o rascunho sobrevive a remontar (passagem do anfitrião, recarregar): src/ui/rascunho.ts
@@ -111,7 +121,7 @@ function Preparar({ sala, v, tag, eu, enviar }: Pick<PropsSevira, 'sala' | 'v'> 
   const [editar, setEditar] = useState(false);
   const [imgs, setImgs] = useRascunho<(Imagem | null)[]>(g, 'imgs', () => Array(MAX_IMAGENS).fill(null), (x) => Array.isArray(x) && x.length === MAX_IMAGENS);
   const [aberto, setAberto] = useState<number | null>(null);
-  if (v.enviaram.includes(eu)) return <div class="cartao centro">✅ {t('svEnviado')}</div>;
+  if (v.enviaram.includes(eu)) return <Espera texto={`✅ ${t('svEnviado')}`} />;
   const mudar = (i: number, img: Imagem | null) => {
     setImgs(imgs.map((x, k) => (k === i ? img : x)));
     jogo(enviar, { tipo: 'sv_imagem', id: '', i, img });
@@ -119,6 +129,7 @@ function Preparar({ sala, v, tag, eu, enviar }: Pick<PropsSevira, 'sala' | 'v'> 
   return (
     <div class="sv-preparar">
       <label class="mini">{t('svTeuTema')}</label>
+      <div class="sv-deck-tel">
       {editar ? (
         <input class="sv-titulo-tel" value={titulo} maxLength={MAX_TITULO} autoFocus onInput={(e) => setTitulo(e.currentTarget.value)} onBlur={() => setEditar(false)} />
       ) : (
@@ -146,6 +157,7 @@ function Preparar({ sala, v, tag, eu, enviar }: Pick<PropsSevira, 'sala' | 'v'> 
         {temGiphy() ? ` · ${t('svGiphy')}` : ''}
         {v.def.links ? ` · ${t('svLink')}` : ''}
       </p>
+      </div>
       {/* com "8 sorteados", nem todos os decks chegam à TV (não se diz qual: quem apresenta o quê é segredo) */}
       {v.apresentadores.length < v.participantes.length && <p class="aviso">⚠ {t('svTalvezNao', { n: v.apresentadores.length, t: v.participantes.length })}</p>}
       <button class="botao grande" onClick={() => jogo(enviar, { tipo: 'sv_enviar', id: '', titulo: titulo.trim() && titulo.trim() !== sorteado ? titulo : null })}>
@@ -212,7 +224,7 @@ export function SliderNota({ valor, mudar }: { valor: number; mudar: (n: number)
 function Nota({ enviar }: { enviar: Enviar }) {
   const [n, setN] = useState(3);
   const [foi, setFoi] = useState(false);
-  if (foi) return <div class="cartao centro">✅ {t('svNotaEnviada')}</div>;
+  if (foi) return <Espera texto={`✅ ${t('svNotaEnviada')}`} />;
   return (
     <>
       <SliderNota valor={n} mudar={setN} />
@@ -249,7 +261,7 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
   const lider = sala.vipId === eu;
   const [ajuda, setAjuda] = useState(false);
   return (
-    <div class="pag tel-sevira">
+    <div class="pag tel-sevira jogo-sevira">
       <div class="topo">
         <span>{t('svOpcoesNome')}</span>
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
@@ -267,17 +279,20 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
 
       {v.fase === 'preparar' &&
-        (v.participantes.includes(eu) ? <Preparar key={tag} sala={sala} v={v} tag={tag} eu={eu} enviar={enviar} /> : <p class="centro">{t(semTv ? 'svEsperaPreparar' : 'olhaTv')}</p>)}
+        (v.participantes.includes(eu) ? <Preparar key={tag} sala={sala} v={v} tag={tag} eu={eu} enviar={enviar} /> : <Espera texto={t(semTv ? 'svEsperaPreparar' : 'mlOlheTv')} />)}
 
       {v.fase === 'tema' && a && (
-        <div class="cartao centro">
+        <div class="sv-espera">
           {souEu ? (
-            <h2>{t(semTv ? 'svEsTuSemTv' : 'svEsTu')}</h2>
+            <>
+              {!semTv && <Projetor />}
+              <h2 class="sv-letra">{t(semTv ? 'svEsTuSemTv' : 'svEsTu')}</h2>
+            </>
           ) : (
             <>
-              <p>{t('svVaiApresentar')}</p>
-              <Avatar n={avatarDe(sala, a)} tam={96} />
-              <h2>{nomeDe(sala, a)}</h2>
+              <p class="sv-agora">{t('svVaiApresentar')}</p>
+              <Circulo sala={sala} id={a} tam={140} />
+              <h2 class="sv-letra">{nomeDe(sala, a)}</h2>
             </>
           )}
           {/* sem TV, a capa (o tema) vê-se aqui */}
@@ -290,7 +305,9 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
       {v.fase === 'apresentar' &&
         (souEu ? (
           <div class={'sv-comando' + (semTv ? ' sem-tv' : '')}>
-            <p class="sv-slide-de">{t('svSlideDe', { n: v.slide + 1, t: v.nSlides })}</p>
+            <p class="sv-slide-de">
+              <span class="sv-pilula">{t('svSlideDe', { n: v.slide + 1, t: v.nSlides })}</span>
+            </p>
             <div class="sv-setas">
               <button class="botao sec" disabled={v.slide === 0} onClick={() => jogo(enviar, { tipo: 'sv_slide', id: '', dir: -1 })} aria-label="◀">
                 ◀
@@ -310,10 +327,10 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
           </div>
         ) : (
           <>
-            <p class="centro">{t('svReaja')}</p>
+            <h2 class="sv-letra centro">{t('svReaja')}</h2>
             <div class={'sv-reagir' + (semTv ? ' sem-tv' : '')}>
               {REACOES.map((r) => (
-                <button key={r} class="botao sec" aria-label={NOME_REACAO[r] ?? r} onClick={() => jogo(enviar, { tipo: 'sv_reagir', id: '', r })}>
+                <button key={r} class="sv-reacao" aria-label={NOME_REACAO[r] ?? r} onClick={() => jogo(enviar, { tipo: 'sv_reagir', id: '', r })}>
                   {r}
                 </button>
               ))}
@@ -324,20 +341,21 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
       {v.fase === 'nota' &&
         a &&
         (souEu ? (
-          <p class="cartao centro">{t('svPlateiaNota')}</p>
+          <Espera texto={t('svPlateiaNota')} />
         ) : (
           <>
-            <h2 class="centro">{t('svNotaPara', { nome: nomeDe(sala, a) })}</h2>
+            <div class="sv-nota-cab">
+              <Circulo sala={sala} id={a} tam={64} />
+              <h2 class="sv-letra">{t('svNotaPara', { nome: nomeDe(sala, a) })}</h2>
+            </div>
             <Nota key={a} enviar={enviar} />
           </>
         ))}
 
       {v.fase === 'fim' && (
         <>
-          <h1 class="pergunta">{t('fim')}</h1>
-          <div class="cartao">
-            <PlacarSevira sala={sala} v={v} tam={40} />
-          </div>
+          <h1 class="sv-letra centro">{fraseSevira(sala, v)}</h1>
+          <PlacarSevira sala={sala} v={v} />
           {lider && (
             <div class="linha">
               <button class="botao cresce" onClick={() => enviar({ tipo: 'outra_vez', id: '' })}>

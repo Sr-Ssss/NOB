@@ -1,65 +1,133 @@
-/* Se Vira! — "reunião de escritório": fundo azul-noite da app, slide branco sério */
+/* Se Vira! — "Projetor": o slide quase em ecrã cheio, nada em volta (info/jogos/apresentacao-surpresa.md → Design novo) */
 .jogo-sevira { min-height: 100cqh; box-sizing: border-box; }
-.sv-centro { display: flex; flex-direction: column; align-items: center; gap: 20px; position: relative; }
+.tel-sevira { background: var(--fundo); }
 
+/* letra desenhada: branca com contorno preto */
+.sv-letra {
+  --c: max(1.5px, 0.07em);
+  color: #fff;
+  margin: 0;
+  text-align: center;
+  line-height: 1.1;
+  letter-spacing: 0.02em;
+  word-spacing: 0.12em;
+  overflow-wrap: anywhere;
+  text-shadow: calc(-1 * var(--c)) calc(-1 * var(--c)) 0 #000, var(--c) calc(-1 * var(--c)) 0 #000, calc(-1 * var(--c)) var(--c) 0 #000, var(--c) var(--c) 0 #000, 0 calc(-1 * var(--c)) 0 #000, 0 var(--c) 0 #000, calc(-1 * var(--c)) 0 0 #000, var(--c) 0 0 #000;
+}
+.sv-circulo { position: relative; flex: none; display: inline-grid; place-items: center; background: #fff; border: 4px solid #000; border-radius: 50%; box-sizing: border-box; }
+.sv-ok { position: absolute; top: -4%; right: -4%; width: 34%; aspect-ratio: 1; min-width: 22px; display: grid; place-items: center; border-radius: 50%; background: #3aa35a; color: #fff; border: 3px solid #000; font-style: normal; font-weight: 800; font-size: clamp(12px, 1.4cqw, 26px); line-height: 1; box-sizing: border-box; }
+.sv-pilula { display: inline-block; background: #fff; color: #26215c; border: 4px solid #000; border-radius: 999px; padding: 0.05em 0.8em; font-weight: 800; }
+.sv-agora { margin: 0; color: #f0a830; font-weight: 800; font-size: clamp(20px, 2.8cqw, 52px); text-align: center; }
+
+/* TV: fundo escuro com brilho de projetor */
+.pag.tv.sv-proj { padding: clamp(10px, 2cqh, 28px) clamp(14px, 3cqw, 48px); background: radial-gradient(ellipse at center, #4a43a0 0%, #1d1850 60%, #0e0b24 100%); position: relative; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+.sv-relogio { position: absolute; top: clamp(8px, 1.6cqh, 20px); right: clamp(8px, 1.4cqw, 24px); z-index: 3; background: #fbf7ea; color: #b23a2a; border: 4px solid #000; border-radius: 50%; width: clamp(52px, 4.6cqw, 92px); aspect-ratio: 1; display: grid; place-items: center; font-weight: 800; font-size: clamp(20px, 2cqw, 40px); }
+.sv-relogio > * { background: none !important; color: inherit !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; min-width: 0 !important; font-size: inherit !important; }
+.sv-ecra { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2.6cqh, 32px); flex: 1; }
+.sv-ecra > h1.sv-letra { font-size: clamp(34px, 5cqw, 96px); }
+.sv-nome-grande { margin: 0; color: #fff; font-weight: 800; font-size: clamp(26px, 3.4cqw, 64px); }
+.sv-risca { width: 46%; border: 0; border-top: 4px solid rgba(255, 255, 255, 0.3); margin: 0; }
+.sv-ecra > h1.sv-tema { font-size: clamp(40px, 6cqw, 116px); max-width: 90%; }
+
+/* preparar: um slide pequeno por jogador (tracejado = a preparar; pronto + ✓ = enviou) */
+.sv-decks { display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(160px, 18cqw, 300px), 1fr)); gap: clamp(30px, 5cqh, 60px) clamp(20px, 4cqw, 80px); width: min(100%, 1400px); }
+.sv-deck { display: flex; flex-direction: column; align-items: center; }
+.sv-mini { position: relative; width: 100%; aspect-ratio: 16 / 9; max-height: 17cqh; background: rgba(255, 255, 255, 0.85); border: 4px dashed #fff; box-sizing: border-box; display: grid; place-items: center; color: #26215c; }
+.sv-mini b { font-size: clamp(32px, 4cqw, 72px); line-height: 0.6; }
+.sv-deck.ok .sv-mini { background: #fff; border: 0; border-top: 12px solid #26215c; padding: 5% 6%; grid-template-columns: 42% 1fr; grid-template-rows: 1fr auto auto 1fr; column-gap: 8%; row-gap: 12%; place-items: stretch; }
+.sv-mini-img { grid-row: 1 / 5; background: linear-gradient(#bfe3f7 70%, #9ccf6a 70%); border: 3px solid #000; }
+.sv-mini-l { grid-column: 2; aspect-ratio: 8 / 1; border-radius: 9px; background: #26215c; }
+.sv-mini-l:first-of-type { grid-row: 2; }
+.sv-mini-l.curta { grid-row: 3; width: 70%; }
+.sv-mini .sv-ok { width: auto; height: clamp(30px, 3cqw, 54px); top: -18px; right: -18px; }
+.sv-deck-nome { display: flex; align-items: center; gap: 10px; margin: -26px 0 0 -12px; align-self: flex-start; color: #fff; font-weight: 800; font-size: clamp(20px, 2.4cqw, 44px); }
+.sv-deck-nome > span:last-child { margin-top: 22px; text-shadow: 0 3px 0 #000; }
+
+/* apresentar: o slide quase em ecrã cheio, com auréola suave */
+.sv-palco { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; }
+.sv-ecra-slide { position: relative; width: min(88cqw, calc((100cqh - 9cqh) * 16 / 9)); }
+.sv-ecra-slide .sv-slide { width: 100%; box-shadow: 0 0 0 clamp(10px, 1.6cqw, 24px) rgba(255, 255, 255, 0.08), 0 0 90px rgba(130, 120, 255, 0.35); }
+.sv-orador-canto { position: absolute; right: -2.5%; bottom: -5%; width: clamp(70px, 9cqw, 170px); }
+.sv-orador-canto .sv-circulo { width: 100% !important; height: auto !important; aspect-ratio: 1; }
+.sv-orador-canto .sv-circulo svg { width: 76%; height: auto; }
+.sv-contador { position: absolute; left: 2%; bottom: -3.5%; font-size: clamp(18px, 2cqw, 38px); }
+
+/* nota */
+.sv-estrelas-tv { margin: 0; color: #f0a830; font-size: clamp(40px, 5cqw, 90px); letter-spacing: 0.3em; line-height: 1; }
+.sv-votantes { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 2cqw, 36px); }
+.sv-fim .linha { justify-content: center; }
+.tv .sv-fim .podio { color: #fff; }
+
+/* telemóvel: espera com o projetor */
+.sv-espera { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; flex: 1; padding: 8px 0; }
+.sv-espera h2.sv-letra { font-size: 28px; }
+.sv-projetor { width: min(76%, 280px); height: auto; }
+.sv-nota-cab { display: flex; align-items: center; justify-content: center; gap: 10px; }
+.sv-nota-cab h2.sv-letra { font-size: 26px; }
+
+/* o slide em si: "Corporativo exagerado" (cabeçalho azul-noite, imagem a ocupar a metade esquerda inteira, risca laranja, texto grande) */
 .sv-slide {
   background: #fff;
-  color: #1d1d1f;
-  font-family: 'Segoe UI', Helvetica, Arial, sans-serif;
+  color: #26215c;
+  font-family: 'Baloo 2', system-ui, sans-serif;
+  font-weight: 800;
   border-radius: 0;
-  border-top: 10px solid #26215c;
   width: min(100%, calc((100cqh - 230px) * 16 / 9));
   aspect-ratio: 16 / 9;
   display: flex;
   flex-direction: column;
-  padding: 2.2% 3%;
+  padding: 0;
   box-sizing: border-box;
+  overflow: hidden;
   box-shadow: 0 14px 0 rgba(0, 0, 0, 0.25);
 }
-.sv-slide-cab { display: flex; justify-content: space-between; font-size: clamp(14px, 1.3cqw, 24px); color: #6b6b70; border-bottom: 2px solid #e3e3e6; padding-bottom: 0.6%; gap: 16px; }
+.sv-slide-cab { flex: none; display: flex; align-items: center; justify-content: space-between; font-size: clamp(14px, 1.5cqw, 28px); color: #fff; background: #26215c; padding: 0.9% 2.2%; gap: 16px; line-height: 1.2; }
 .sv-slide-cab span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.sv-slide-corpo { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2%; min-height: 0; padding: 2% 0; }
-.sv-slide-pe { font-size: clamp(11px, 0.9cqw, 16px); color: #9a9aa0; text-align: right; }
+.sv-slide-cab span:first-child::before { content: ''; display: inline-block; width: 0.8em; height: 0.8em; border-radius: 50%; background: #f0a830; margin-right: 0.6em; vertical-align: -0.05em; }
+.sv-slide-cab span:last-child { color: #f0a830; flex: none; }
+.sv-slide-corpo { flex: 1; display: flex; flex-direction: column; min-height: 0; position: relative; }
 
-.sv-titulo { font-size: clamp(32px, 4.4cqw, 84px); font-weight: 700; text-align: center; line-height: 1.1; margin: 0; overflow-wrap: anywhere; }
-.sv-orador { display: flex; flex-direction: column; align-items: center; font-weight: 700; font-size: clamp(18px, 2cqw, 34px); }
-
-.sv-foto { position: relative; flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; }
-.sv-foto img { max-width: 100%; max-height: 100%; object-fit: contain; }
+/* a imagem ocupa o espaço todo (cortada, sem margens) */
+.sv-foto { position: relative; flex: 1; min-height: 0; width: 100%; display: flex; align-items: center; justify-content: center; background: #e9e7f7; overflow: hidden; }
+.sv-foto img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .sv-emoji { font-size: clamp(80px, 14cqw, 260px); line-height: 1; }
-.sv-sem { color: #9a9aa0; font-size: clamp(16px, 1.6cqw, 28px); }
-.sv-giphy { position: absolute; right: 6px; bottom: 6px; background: #000; color: #fff; font: 700 12px/1 Arial, sans-serif; padding: 5px 8px; letter-spacing: 0.5px; }
+.sv-sem { color: #6b6890; font-size: clamp(16px, 1.6cqw, 28px); }
+.sv-giphy { position: absolute; right: 6px; bottom: 6px; background: #000; color: #fff; font: 700 12px/1 Arial, sans-serif; padding: 5px 8px; letter-spacing: 0.5px; z-index: 1; }
 .sv-escolher .sv-giphy { position: static; display: inline-block; margin-top: 8px; }
-.sv-legenda-foto { margin: 0; font-size: clamp(18px, 2cqw, 38px); font-style: italic; text-align: center; }
+/* foto: faixa azul-noite por cima da imagem, com a legenda branca grande */
+.sv-legenda-foto { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 1.6% 3%; background: rgba(38, 33, 92, 0.92); color: #fff; font-size: clamp(22px, 2.6cqw, 50px); line-height: 1.15; text-align: center; }
+.sv-slide-corpo:has(.sv-legenda-foto) .sv-giphy { bottom: auto; top: 6px; }
 
 .sv-grafico { width: 100%; height: 100%; display: flex; flex-direction: column; }
-.sv-grafico h2 { margin: 0 0 2%; font-size: clamp(22px, 2.6cqw, 48px); text-align: center; }
-.sv-barras { flex: 1; display: flex; align-items: flex-end; gap: 6%; padding: 0 10%; border-bottom: 3px solid #1d1d1f; min-height: 0; }
+.sv-grafico h2 { margin: 0 0 2%; font-size: clamp(22px, 2.6cqw, 48px); text-align: center; color: #26215c; }
+.sv-barras { flex: 1; display: flex; align-items: flex-end; gap: 6%; padding: 0 10%; border-bottom: 3px solid #26215c; min-height: 0; }
 .sv-barra { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
 .sv-barra > div { width: 100%; }
 .sv-barra b { font-size: clamp(14px, 1.4cqw, 26px); }
-.sv-barra span { position: absolute; bottom: -1.6em; font-size: clamp(14px, 1.3cqw, 24px); color: #6b6b70; }
+.sv-barra span { position: absolute; bottom: -1.6em; font-size: clamp(14px, 1.3cqw, 24px); }
 .sv-pizza-linha { flex: 1; display: flex; align-items: center; justify-content: center; gap: 6%; min-height: 0; }
 .sv-pizza { height: 90%; aspect-ratio: 1; border-radius: 50%; }
 .sv-legenda { list-style: none; padding: 0; margin: 0; font-size: clamp(16px, 1.7cqw, 30px); }
 .sv-legenda i { display: inline-block; width: 0.8em; height: 0.8em; margin-right: 0.3em; }
 
-.sv-citacao { margin: 0 8%; font-size: clamp(26px, 3.4cqw, 64px); font-family: Georgia, 'Times New Roman', serif; font-style: italic; text-align: center; line-height: 1.25; }
-.sv-lista { font-size: clamp(24px, 2.8cqw, 54px); line-height: 1.5; margin: 0; padding-left: 1.2em; align-self: flex-start; margin-left: 8%; }
-.sv-conclusao { font-size: clamp(64px, 11cqw, 220px); font-weight: 900; letter-spacing: -2px; text-align: center; overflow-wrap: anywhere; line-height: 1; }
+.sv-citacao { margin: 0 8%; font-size: clamp(26px, 3.4cqw, 64px); text-align: center; line-height: 1.2; }
+.sv-lista { list-style: none; font-size: clamp(24px, 2.8cqw, 54px); line-height: 1.15; margin: 0; padding: 0; }
+.sv-lista li { position: relative; padding-left: 1.2em; }
+.sv-lista li::before { content: ''; position: absolute; left: 0; top: 0.25em; width: 0.6em; height: 0.6em; background: #e5484d; }
+.sv-conclusao { font-size: clamp(64px, 11cqw, 220px); font-weight: 900; text-align: center; overflow-wrap: anywhere; line-height: 1; color: #f0a830; }
 
-/* imagem + texto lado a lado (todos os slides menos "foto"): tem de caber no 16:9 sem scroll */
-.sv-duo { flex-direction: row; align-items: stretch; gap: 3%; }
-.sv-duo > .sv-foto { flex: 0 0 42%; width: auto; }
-.sv-duo > .sv-foto img { max-height: 100%; }
-.sv-texto { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+/* imagem + texto lado a lado (todos menos "foto"): a imagem ocupa a metade esquerda inteira, risca laranja, texto à direita */
+.sv-duo { flex-direction: row; align-items: stretch; }
+.sv-duo > .sv-foto { flex: 0 0 46%; width: auto; border-right: clamp(6px, 0.8cqw, 14px) solid #f0a830; }
+.sv-texto { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; overflow: hidden; padding: 3% 4%; }
+.sv-texto.t-conclusao { background: #26215c; align-items: center; }
 .sv-duo .sv-emoji { font-size: clamp(64px, 10cqw, 200px); }
 .sv-duo .sv-grafico h2 { font-size: clamp(18px, 2cqw, 40px); }
 .sv-duo .sv-barras { padding: 0 4%; margin-bottom: 1.8em; }
 .sv-duo .sv-pizza { height: auto; width: 45%; }
 .sv-duo .sv-legenda { font-size: clamp(14px, 1.4cqw, 26px); }
-.sv-duo .sv-citacao { margin: 0 2%; font-size: clamp(20px, 2.4cqw, 48px); text-align: left; }
-.sv-duo .sv-lista { font-size: clamp(24px, 3cqw, 58px); line-height: 1.25; margin: 0; padding-left: 1em; align-self: stretch; font-weight: 600; }
+.sv-duo .sv-citacao { margin: 0 2%; font-size: clamp(22px, 2.6cqw, 50px); }
+.sv-duo .sv-lista { font-size: clamp(26px, 3.4cqw, 66px); }
 .sv-duo .sv-conclusao { font-size: clamp(44px, 6.5cqw, 140px); }
 
 /* reações a voar por baixo */
@@ -70,13 +138,24 @@
   15% { opacity: 1; }
   100% { transform: translateY(-110px) scale(1.2); opacity: 0; }
 }
+.sv-reacoes.margens { inset: 0; height: auto; }
+.sv-reacoes.margens .sv-voa { bottom: 4%; animation-name: sv-sobe; animation-duration: 3s; }
+@keyframes sv-sobe {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  12% { opacity: 1; }
+  100% { transform: translateY(-60cqh) scale(1.2); opacity: 0; }
+}
 @media (prefers-reduced-motion: reduce) { .sv-voa { animation-duration: 1.2s; } }
+.sem-anim .sv-voa { animation: none; opacity: 0; }
 
 /* telemóvel */
 .sv-preparar { display: flex; flex-direction: column; gap: 10px; }
-.sv-titulo-tel { background: var(--creme); color: var(--tinta); border-radius: 16px; padding: 14px; font-weight: 800; font-size: 22px; text-align: left; width: 100%; box-sizing: border-box; }
+.sv-deck-tel { background: #fff; border: 4px solid #000; border-top: 18px solid #26215c; padding: 10px 12px 8px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.3); }
+.sv-deck-tel .mini { color: #6b6890; margin: 0; }
+.sv-titulo-tel { background: none; color: #26215c; border: 0; border-radius: 8px; padding: 4px; font-weight: 800; font-size: 24px; line-height: 1.15; text-align: center; width: 100%; box-sizing: border-box; }
+input.sv-titulo-tel { background: #f0eefc; }
 .sv-quadrados { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.sv-quadrado { aspect-ratio: 1; border: 3px dashed var(--coral); border-radius: 16px; background: var(--noite-2); color: var(--coral); font-size: 48px; font-weight: 800; position: relative; overflow: hidden; padding: 0; }
+.sv-quadrado { aspect-ratio: 1; border: 3px dashed #9b97c9; border-radius: 10px; background: #f0eefc; color: var(--coral); font-size: 48px; font-weight: 800; position: relative; overflow: hidden; padding: 0; }
 .sv-quadrado.cheio { border-style: solid; }
 .sv-quadrado img { width: 100%; height: 100%; object-fit: cover; }
 .sv-quadrado span { position: absolute; top: 4px; right: 6px; font-size: 18px; background: var(--tinta); color: var(--creme); border-radius: 50%; width: 26px; height: 26px; line-height: 26px; }
@@ -87,19 +166,19 @@
 .sv-gifs img { width: 100%; height: 100%; object-fit: cover; }
 
 .sv-comando { display: flex; flex-direction: column; gap: 16px; }
-.sv-slide-de { text-align: center; font-size: 30px; font-weight: 800; margin: 0; }
+.sv-slide-de { text-align: center; font-size: 24px; margin: 0; }
 .sv-setas { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 .sv-setas .botao { font-size: 96px; padding: 0; height: 52cqh; max-height: 480px; }
 .sv-setas .sv-terminar { font-size: 72px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; }
 .sv-terminar span { font-size: 22px; line-height: 1.15; padding: 0 8px; }
 .sv-reagir { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-.sv-reagir .botao { font-size: 72px; aspect-ratio: 1; padding: 0; }
+.sv-reacao { font-size: 72px; aspect-ratio: 1; padding: 0; border-radius: 50%; background: #fff; border: 5px solid #000; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35); width: min(100%, 160px); justify-self: center; line-height: 1; }
+.sv-reacao:active { transform: translateY(4px); box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
 
 /* sem TV: o slide no telemóvel (letra em cqw do próprio slide, nas mesmas proporções da TV) */
 .sv-tel-slide { container-type: inline-size; position: relative; margin: 0 0 10px; }
-.sv-tel-slide .sv-slide { width: 100%; border-top-width: 4px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); }
-.sv-tel-slide .sv-slide-cab { font-size: max(9px, 1.5cqw); gap: 6px; border-bottom-width: 1px; }
-.sv-tel-slide .sv-slide-pe { font-size: max(7px, 1.1cqw); }
+.sv-tel-slide .sv-slide { width: 100%; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.25); }
+.sv-tel-slide .sv-slide-cab { font-size: max(9px, 2cqw); gap: 6px; }
 .sv-tel-slide .sv-emoji { font-size: 16cqw; }
 .sv-tel-slide .sv-sem { font-size: max(9px, 1.8cqw); }
 .sv-tel-slide .sv-giphy { font-size: 8px; padding: 3px 5px; right: 3px; bottom: 3px; }
@@ -109,13 +188,13 @@
 .sv-tel-slide .sv-barra b, .sv-tel-slide .sv-barra span { font-size: max(7px, 1.5cqw); }
 .sv-tel-slide .sv-legenda { font-size: max(8px, 2cqw); }
 .sv-tel-slide .sv-citacao { font-size: 3.9cqw; }
-.sv-tel-slide .sv-lista { font-size: 3.2cqw; }
+.sv-tel-slide .sv-lista { font-size: 3.4cqw; }
 .sv-tel-slide .sv-conclusao { font-size: 12.5cqw; letter-spacing: -1px; }
 .sv-tel-slide .sv-duo .sv-emoji { font-size: 11.5cqw; }
 .sv-tel-slide .sv-duo .sv-grafico h2 { font-size: max(8px, 2.3cqw); }
 .sv-tel-slide .sv-duo .sv-legenda { font-size: max(7px, 1.6cqw); }
-.sv-tel-slide .sv-duo .sv-citacao { font-size: 2.8cqw; }
-.sv-tel-slide .sv-duo .sv-lista { font-size: 3.4cqw; }
+.sv-tel-slide .sv-duo .sv-citacao { font-size: 3cqw; }
+.sv-tel-slide .sv-duo .sv-lista { font-size: 3.8cqw; }
 .sv-tel-slide .sv-duo .sv-conclusao { font-size: 7.5cqw; }
 .sv-tel-slide .sv-reacoes { bottom: 0; height: 100%; }
 .sv-tel-slide .sv-voa { font-size: 32px; }
@@ -125,7 +204,7 @@
 .sv-comando.sem-tv .sv-setas .botao { height: 24cqh; min-height: 120px; font-size: 64px; }
 .sv-comando.sem-tv .sv-setas .sv-terminar { font-size: 44px; gap: 4px; }
 .sv-reagir.sem-tv { grid-template-columns: repeat(4, 1fr); gap: 8px; }
-.sv-reagir.sem-tv .botao { font-size: 38px; }
+.sv-reagir.sem-tv .sv-reacao { font-size: 38px; border-width: 3px; }
 
 /* nota: slider vertical, estrelas à esquerda */
 .sv-nota { display: flex; justify-content: center; gap: 22px; height: 52cqh; max-height: 460px; padding: 14px 0; }
