@@ -13,7 +13,7 @@ Itens com (P) = proposta da sessão, aprovada com o resto.
 - Fotos da net e do telemóvel, como no Se Vira! (`apresentacao-surpresa.md`, "Imagens"): GIPHY (classificação G, selo obrigatório) / Pexels; galeria reduzida a WebP de 800 px (≤100 KB), nada guardado.
 - Provas próprias (02/12): só dentro do jogo, na fase em que o juiz escolhe o caso. Réu e acusador juntam até 3 cada, da galeria ou da net (termo de busca); vão direto para a mão de quem as juntou e o resto vem do monte. Nada na sala de espera.
 - Se uma imagem falhar: outra fonte, depois emoji grande.
-- Cada lado recebe **5** e joga **3**.
+- Cada lado recebe **6** (03/12: era 5; 6 enche a grelha 3×2 do telemóvel) e joga **3**.
 - Definição **Provas**: **Aleatórias** (padrão) ou **O júri escolhe**. Sem júri (3 jogadores) são sempre aleatórias.
 - O júri escolhe: 20 s; os jurados enviam provas aos dois lados em partes iguais; o que faltar vem à sorte (P).
 

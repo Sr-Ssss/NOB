@@ -8,7 +8,7 @@ import { nomeDe } from '../5050/tv';
 import { Carimbo, FolhaCaso, FotoProva, Letra, ProvaGrande, REACOES, Saco, Selo, Votos, ladoAgora, narrar, type PropsSemJuizo } from './comuns';
 import { Martelo } from './desenhos';
 import { MinhasProvas } from './galeria';
-import { MAX_CASO, ladoDe, objecoesPorGastar, podeInterromper, type AcaoSemJuizo, type Lado, type PrivadoSemJuizo } from './regras';
+import { MAX_CASO, ladoDe, objecoesPorGastar, podeInterromper, MAO, type AcaoSemJuizo, type Lado, type PrivadoSemJuizo } from './regras';
 
 type Jogar = (a: Extract<AcaoSemJuizo, { id: string }>) => void;
 type P = PropsSemJuizo & { privado: PrivadoSemJuizo; jogar: Jogar; eu: string };
@@ -43,6 +43,27 @@ function Caso({ sala, v, jogar }: P) {
   );
 }
 
+/** mão de provas: a escolhida aparece em grande por cima (as miniaturas são pequenas) e fica marcada com ✓ */
+function MaoProvas({ provas, fotos, sel, escolher }: { provas: PrivadoSemJuizo['mao']; fotos: Record<string, string>; sel: string | null; escolher: (id: string) => void }) {
+  const vista = provas.find((p) => p.id === sel);
+  return (
+    <>
+      {vista && (
+        <div class="sj-ver">
+          <FotoProva p={vista} fotos={fotos} />
+        </div>
+      )}
+      <div class={'sj-mao' + (vista ? ' com-sel' : '')}>
+        {provas.map((p) => (
+          <button key={p.id} class={'sj-carta' + (sel === p.id ? ' on' : '')} aria-pressed={sel === p.id} onClick={() => escolher(p.id)}>
+            <FotoProva p={p} fotos={fotos} />
+          </button>
+        ))}
+      </div>
+    </>
+  );
+}
+
 /** o meu lado escolhe a prova e a ligação */
 function Escolher({ v, privado, jogar, lado }: P & { lado: Lado }) {
   const [prova, setProva] = useState<string | null>(null);
@@ -50,13 +71,7 @@ function Escolher({ v, privado, jogar, lado }: P & { lado: Lado }) {
   const precisaLiga = v.mesa.length > 0;
   return (
     <>
-      <div class="sj-mao">
-        {privado.mao.map((p) => (
-          <button key={p.id} class={'sj-carta' + (prova === p.id ? ' on' : '')} aria-pressed={prova === p.id} onClick={() => setProva(p.id)}>
-            <FotoProva p={p} fotos={privado.fotos} />
-          </button>
-        ))}
-      </div>
+      <MaoProvas provas={privado.mao} fotos={privado.fotos} sel={prova} escolher={setProva} />
       {precisaLiga && (
         <>
           <p class="centro">
@@ -81,7 +96,7 @@ function Dar({ sala, v, privado, jogar }: P) {
   const [prova, setProva] = useState<string | null>(null);
   const d = privado.dadas;
   const dar = (lado: Lado) => {
-    const cheio = !d || d[lado] >= privado.quota || (privado.maos?.[lado] ?? 0) >= 5;
+    const cheio = !d || d[lado] >= privado.quota || (privado.maos?.[lado] ?? 0) >= MAO;
     return (
       <button class={'sj-acao ' + (lado === 'acusador' ? 'culpado' : 'inocente')} disabled={!prova || cheio} onClick={() => { if (prova) { jogar({ tipo: 'sj_dar', id: '', prova, lado }); setProva(null); } }}>
         {nomeDe(sala, lado === 'reu' ? v.reu : v.acusador)}
@@ -96,13 +111,7 @@ function Dar({ sala, v, privado, jogar }: P) {
       <p class="centro">
         <b>{t('sjDar')}</b>
       </p>
-      <div class="sj-mao">
-        {privado.oferta.map((p) => (
-          <button key={p.id} class={'sj-carta' + (prova === p.id ? ' on' : '')} aria-pressed={prova === p.id} onClick={() => setProva(p.id)}>
-            <FotoProva p={p} fotos={privado.fotos} />
-          </button>
-        ))}
-      </div>
+      <MaoProvas provas={privado.oferta} fotos={privado.fotos} sel={prova} escolher={setProva} />
       <div class="sj-acoes">
         {dar('acusador')}
         {dar('reu')}

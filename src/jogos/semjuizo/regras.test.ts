@@ -72,7 +72,7 @@ describe('Sem Juízo: papéis e caso', () => {
 });
 
 describe('Sem Juízo: provas', () => {
-  it('cada lado recebe 5 e joga 3, alternado, ligadas a uma já jogada; 25 s cada', () => {
+  it('cada lado recebe 6 e joga 3, alternado, ligadas a uma já jogada; 25 s cada', () => {
     let e = tempo(novo(4));
     expect(e.maos[e.reu]).toHaveLength(MAO);
     expect(e.maos[e.acusador]).toHaveLength(MAO);
@@ -80,7 +80,7 @@ describe('Sem Juízo: provas', () => {
     e = fase(e, 'juri');
     expect(e.mesa.map((m) => m.lado)).toEqual(['acusador', 'reu', 'acusador', 'reu', 'acusador', 'reu']);
     e.mesa.forEach((m, i) => (i ? expect(m.liga!).toBeLessThan(i) : expect(m.liga).toBeNull()));
-    expect(e.maos[e.reu]).toHaveLength(2);
+    expect(e.maos[e.reu]).toHaveLength(MAO - 3);
   });
 
   it('só quem tem a vez joga, com prova da mão e ligação válida', () => {
@@ -97,7 +97,7 @@ describe('Sem Juízo: provas', () => {
   });
 
   it('o júri escolhe: partes iguais, o resto vem à sorte; com 3 são sempre aleatórias', () => {
-    expect([1, 2, 3, 5, 7].map(quotaJurado)).toEqual([5, 2, 1, 1, 1]);
+    expect([1, 2, 3, 5, 7].map(quotaJurado)).toEqual([6, 3, 2, 1, 1]);
     expect(tempo(novo(3, 'juri')).fase).toBe('escolher');
     let e = tempo(novo(5, 'juri'));
     expect(e.fase).toBe('provas');
@@ -105,10 +105,11 @@ describe('Sem Juízo: provas', () => {
     const dar = (id: string, lado: 'reu' | 'acusador') => (e = r(e, { tipo: 'sj_dar', id, prova: e.ofertas[id][0].id, lado }));
     dar(a, 'reu');
     dar(a, 'reu');
+    dar(a, 'reu');
     const s = e;
     expect(dar(a, 'reu')).toBe(s); // a parte dele acabou
     expect(r(e, { tipo: 'sj_dar', id: e.reu, prova: e.ofertas[a][0].id, lado: 'reu' })).toBe(e);
-    expect(privado(e, b).oferta).toHaveLength(6);
+    expect(privado(e, b).oferta).toHaveLength(8);
     expect(JSON.stringify(vistaSemJuizo(e))).not.toContain(JSON.stringify(e.ofertas[b][0]));
     e = tempo(e);
     expect(e.maos[e.reu]).toHaveLength(MAO);

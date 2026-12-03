@@ -65,18 +65,19 @@ describe('Ideias Mirabolantes', () => {
     expect(vistaIdeias(e, (id) => 't' + id).recebidos['t' + quem]).toBe(e.sorteados.j2.pt);
   });
 
-  it('inventar: sem desenho ou sem nome não conta; nome cortado; quem não envia não apresenta', () => {
+  it('inventar: vazio não conta; sem nome fica "???"; nome cortado; quem não envia não apresenta', () => {
     let e = fim(novoIdeias(ids(4), {}, 0, P));
     e = ap(e, [
-      { tipo: 'im_invencao', id: 'j1', tracos: [], nome: 'x', slogan: '' },
+      { tipo: 'im_invencao', id: 'j1', tracos: [], nome: '  ', slogan: 'S' },
       { tipo: 'im_invencao', id: 'j2', tracos: TR, nome: '   ', slogan: '' },
       { tipo: 'im_invencao', id: 'j3', tracos: TR, nome: 'N'.repeat(99), slogan: 'S' },
     ]);
-    expect(Object.keys(e.invencoes)).toEqual(['j3']);
+    expect(Object.keys(e.invencoes).sort()).toEqual(['j2', 'j3']);
+    expect(e.invencoes.j2.nome).toBe('???');
     expect(e.invencoes.j3.nome).toHaveLength(MAX_NOME);
     e = fim(e);
     expect(e.fase).toBe('pitch');
-    expect(e.ordem).toEqual(['j3']);
+    expect([...e.ordem].sort()).toEqual(['j2', 'j3']);
   });
 
   it('ninguém inventa: salta para a revelação sem pontos', () => {

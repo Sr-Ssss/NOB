@@ -9,6 +9,7 @@ import { MAX_IMAGENS, MAX_LINK, MAX_TITULO, REACOES, type Imagem, type PrivadoSe
 import { Reacoes, type PropsSevira } from './tv';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
+import { useEnviarNoFim } from '../../ui/enviarNoFim';
 
 /** nome das reações para leitores de ecrã */
 const NOME_REACAO: Record<string, string> = { '😂': 'Hahaha', '👏': 'Palmas', '🤯': 'Uau', '😴': 'Zzz' };
@@ -113,7 +114,7 @@ function Espera({ texto }: { texto: string }) {
   );
 }
 
-function Preparar({ sala, v, tag, eu, enviar }: Pick<PropsSevira, 'sala' | 'v'> & { tag: string; eu: string; enviar: Enviar }) {
+function Preparar({ sala, v, agora, tag, eu, enviar }: Pick<PropsSevira, 'sala' | 'v' | 'agora'> & { tag: string; eu: string; enviar: Enviar }) {
   const sorteado = txt(v.temas[tag], sala);
   // o rascunho sobrevive a remontar (passagem do anfitrião, recarregar): src/ui/rascunho.ts
   const g = `${sala.codigo}:sevira:p`;
@@ -121,6 +122,11 @@ function Preparar({ sala, v, tag, eu, enviar }: Pick<PropsSevira, 'sala' | 'v'> 
   const [editar, setEditar] = useState(false);
   const [imgs, setImgs] = useRascunho<(Imagem | null)[]>(g, 'imgs', () => Array(MAX_IMAGENS).fill(null), (x) => Array.isArray(x) && x.length === MAX_IMAGENS);
   const [aberto, setAberto] = useState<number | null>(null);
+  const entregar = () => jogo(enviar, { tipo: 'sv_enviar', id: '', titulo: titulo.trim() && titulo.trim() !== sorteado ? titulo : null });
+  // tempo a acabar: entrega as imagens já escolhidas e o título (se houver alguma coisa)
+  useEnviarNoFim(v.terminaEm, v.restante, agora, () => {
+    if (!v.enviaram.includes(eu) && (imgs.some(Boolean) || (titulo.trim() && titulo.trim() !== sorteado))) entregar();
+  });
   if (v.enviaram.includes(eu)) return <Espera texto={`✅ ${t('svEnviado')}`} />;
   const mudar = (i: number, img: Imagem | null) => {
     setImgs(imgs.map((x, k) => (k === i ? img : x)));
@@ -160,7 +166,7 @@ function Preparar({ sala, v, tag, eu, enviar }: Pick<PropsSevira, 'sala' | 'v'> 
       </div>
       {/* com "8 sorteados", nem todos os decks chegam à TV (não se diz qual: quem apresenta o quê é segredo) */}
       {v.apresentadores.length < v.participantes.length && <p class="aviso">⚠ {t('svTalvezNao', { n: v.apresentadores.length, t: v.participantes.length })}</p>}
-      <button class="botao grande" onClick={() => jogo(enviar, { tipo: 'sv_enviar', id: '', titulo: titulo.trim() && titulo.trim() !== sorteado ? titulo : null })}>
+      <button class="botao grande" onClick={entregar}>
         {t('enviar')}
       </button>
       {aberto !== null && (
@@ -279,7 +285,7 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
 
       {v.fase === 'preparar' &&
-        (v.participantes.includes(eu) ? <Preparar key={tag} sala={sala} v={v} tag={tag} eu={eu} enviar={enviar} /> : <Espera texto={t(semTv ? 'svEsperaPreparar' : 'mlOlheTv')} />)}
+        (v.participantes.includes(eu) ? <Preparar key={tag} sala={sala} v={v} agora={agora} tag={tag} eu={eu} enviar={enviar} /> : <Espera texto={t(semTv ? 'svEsperaPreparar' : 'mlOlheTv')} />)}
 
       {v.fase === 'tema' && a && (
         <div class="sv-espera">

@@ -9,21 +9,27 @@ import { fraseMona, Moldura, MolduraMini, Palco, PlacarMona, type PropsMona } fr
 import { Espera, Progresso } from '../../ui/ecraunico';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
+import { useEnviarNoFim } from '../../ui/enviarNoFim';
 
 type Enviar = (a: AcaoSala) => void;
+type FimTempo = { terminaEm: number; restante: number | null; agora: () => number };
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
 
 /** rascunhos (src/ui/rascunho.ts): o desenho é por ronda, o título falso por obra */
 const grupoMona = (codigo: string, v: PropsMona['v'], qual: 'd' | 'i') => (qual === 'd' ? `${codigo}:mona:${v.ronda}:d` : `${codigo}:mona:${v.ronda}:${v.atual}:i`);
 
 /** tela branca 4:3 + título sorteado (editável) + Enviar */
-function Desenhar({ sorteado, idioma, enviar, grupo }: { sorteado: Titulo | undefined; idioma: string; enviar: Enviar; grupo: string }) {
+function Desenhar({ sorteado, idioma, enviar, grupo, fim }: { sorteado: Titulo | undefined; idioma: string; enviar: Enviar; grupo: string; fim: FimTempo }) {
   const original = sorteado ? (idioma === 'en' ? sorteado.en : sorteado.pt) : '';
   // o rascunho sobrevive a remontar (passagem do anfitrião, recarregar): src/ui/rascunho.ts
   const [tracos, setTracos] = useRascunho<Traco[]>(grupo, 'tracos', []);
   const [titulo, setTitulo] = useRascunho(grupo, 'titulo', original);
   const [editar, setEditar] = useState(false);
   const [aviso, setAviso] = useState(false);
+  // tempo a acabar: entrega o desenho como está (título vazio = o sorteado)
+  useEnviarNoFim(fim.terminaEm, fim.restante, fim.agora, () => {
+    if (tracos.length) jogo(enviar, { tipo: 'ml_desenho', tracos, titulo: titulo.trim() || original });
+  });
   return (
     <div class="mona-tel">
       <div class="mona-titulo placa">
@@ -58,8 +64,11 @@ function Desenhar({ sorteado, idioma, enviar, grupo }: { sorteado: Titulo | unde
   );
 }
 
-function Inventar({ recusado, enviar, grupo }: { recusado: boolean; enviar: Enviar; grupo: string }) {
+function Inventar({ recusado, enviar, grupo, fim }: { recusado: boolean; enviar: Enviar; grupo: string; fim: FimTempo }) {
   const [texto, setTexto] = useRascunho(grupo, 'texto', '');
+  useEnviarNoFim(fim.terminaEm, fim.restante, fim.agora, () => {
+    if (texto.trim()) jogo(enviar, { tipo: 'ml_falso', texto });
+  });
   return (
     <div class="placa ml-inventar mona-tel">
       <label>{t('mlInventar')}</label>
@@ -75,12 +84,13 @@ function Inventar({ recusado, enviar, grupo }: { recusado: boolean; enviar: Envi
   );
 }
 
-function Eu({ sala, v, eu, tag, enviar }: Omit<PropsMona, 'agora'> & { eu: string; tag: string; enviar: Enviar }) {
+function Eu({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: string; enviar: Enviar }) {
   const [escolha, setEscolha] = useState<{ chave: string; i: number } | null>(null);
   const participa = v.participantes.includes(eu);
   const souAutor = v.autorTag === tag;
   const chave = `${v.ronda}:${v.atual}`;
   const meu = escolha?.chave === chave ? escolha.i : null;
+  const fim: FimTempo = { terminaEm: v.terminaEm, restante: v.restante, agora };
   // sem TV, à espera vê-se o que a TV mostraria (um só ecrã)
   const espero = (txt: string) => (
     <Espera
@@ -93,7 +103,7 @@ function Eu({ sala, v, eu, tag, enviar }: Omit<PropsMona, 'agora'> & { eu: strin
   if (v.fase === 'desenhar') {
     if (!participa) return espero(t('mlPlateia'));
     if (v.enviaram.includes(eu)) return espero('✅ ' + t('mlEnviado'));
-    return <><Progresso semTv={sala.semTv} ids={v.espera} feitos={v.enviaram} /><Desenhar key={v.ronda} grupo={grupoMona(sala.codigo, v, 'd')} sorteado={v.sorteados[tag]} idioma={sala.idioma} enviar={enviar} /></>;
+    return <><Progresso semTv={sala.semTv} ids={v.espera} feitos={v.enviaram} /><Desenhar key={v.ronda} grupo={grupoMona(sala.codigo, v, 'd')} sorteado={v.sorteados[tag]} idioma={sala.idioma} enviar={enviar} fim={fim} /></>;
   }
   if (v.fase === 'inventar' || v.fase === 'escolher') {
     const obra = sala.semTv && <Moldura v={v} animar={false} />;
@@ -105,7 +115,7 @@ function Eu({ sala, v, eu, tag, enviar }: Omit<PropsMona, 'agora'> & { eu: strin
         <>
           {obra}
           <Progresso semTv={sala.semTv} ids={v.espera} feitos={v.enviaram} />
-          <Inventar key={chave} grupo={grupoMona(sala.codigo, v, 'i')} recusado={v.recusados.includes(tag)} enviar={enviar} />
+          <Inventar key={chave} grupo={grupoMona(sala.codigo, v, 'i')} recusado={v.recusados.includes(tag)} enviar={enviar} fim={fim} />
         </>
       );
     }
@@ -185,7 +195,7 @@ export function TelemovelMona({ sala, v, agora, eu, tag, enviar }: PropsMona & {
           )}
         </>
       ) : (
-        <Eu sala={sala} v={v} eu={eu} tag={tag} enviar={enviar} />
+        <Eu sala={sala} v={v} agora={agora} eu={eu} tag={tag} enviar={enviar} />
       )}
     </div>
   );

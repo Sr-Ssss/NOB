@@ -8,6 +8,7 @@ import { Balanca, Cabecalho, Placar, Premios, nomeDe, type PropsJogo } from './t
 import { Progresso } from '../../ui/ecraunico';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
+import { useEnviarNoFim } from '../../ui/enviarNoFim';
 
 interface Frase {
   id: string;
@@ -48,7 +49,7 @@ function RespostaEditavel({ valor, mudar, lado }: { valor: string; mudar: (s: st
   );
 }
 
-function Escrever({ sala, v, enviar }: Pick<PropsJogo, 'sala' | 'v'> & { enviar: (a: AcaoSala) => void }) {
+function Escrever({ sala, v, agora, enviar }: Pick<PropsJogo, 'sala' | 'v' | 'agora'> & { enviar: (a: AcaoSala) => void }) {
   const frases: Frase[] = useMemo(() => {
     const itens: Item[] = conteudoDe('5050', reserva);
     const todas = itens.map((i) => ({ id: i.id, tema: i.tags[0] ?? '', texto: textoEm(i, sala.idioma) }));
@@ -73,6 +74,21 @@ function Escrever({ sala, v, enviar }: Pick<PropsJogo, 'sala' | 'v'> & { enviar:
   const completar = modo === 'completar';
   const texto = completar ? `${antes}${lacuna.trim()}${depois ?? ''}` : minha;
   const pronto = completar ? lacuna.trim().length > 0 : minha.trim().length > 0;
+
+  const mandar = () =>
+    enviar({
+      tipo: 'jogo',
+      acao: {
+        tipo: 'enviar',
+        id: '',
+        texto,
+        a: completar ? a : minhaA,
+        b: completar ? b : minhaB,
+        fraseId: completar ? frase.id : undefined,
+      },
+    });
+  // tempo a acabar: envia o que estiver escrito
+  useEnviarNoFim(v.terminaEm, v.restante, agora, () => pronto && mandar());
 
   const trocar = () => {
     const ja = [...vistas, frase.id];
@@ -127,19 +143,7 @@ function Escrever({ sala, v, enviar }: Pick<PropsJogo, 'sala' | 'v'> & { enviar:
       <button
         class="botao grande enviar"
         disabled={!pronto}
-        onClick={() =>
-          enviar({
-            tipo: 'jogo',
-            acao: {
-              tipo: 'enviar',
-              id: '',
-              texto,
-              a: completar ? a : minhaA,
-              b: completar ? b : minhaB,
-              fraseId: completar ? frase.id : undefined,
-            },
-          })
-        }
+        onClick={mandar}
       >
         {t('enviar')}
       </button>
@@ -210,7 +214,7 @@ export function Telemovel5050({
         ) : (
           <>
             <Progresso semTv={sala.semTv} ids={v.participantes} feitos={v.enviaram} />
-            <Escrever key={v.ronda} sala={sala} v={v} enviar={enviar} />
+            <Escrever key={v.ronda} sala={sala} v={v} agora={agora} enviar={enviar} />
           </>
         ))}
 

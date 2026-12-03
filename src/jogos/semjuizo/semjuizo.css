@@ -138,10 +138,18 @@
 .tel-semjuizo .sj-grande .sj-emoji { font-size: 96px; }
 .sj-mao { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 0 12px; }
 .sj-carta { position: relative; aspect-ratio: 3 / 4; border: 3px solid #000; border-radius: 10px; overflow: hidden; background: var(--creme); padding: 0; }
-.sj-carta.on { outline: 4px solid var(--ouro); outline-offset: 1px; }
-.sj-ligas { display: flex; gap: 6px; justify-content: center; }
-.sj-ligas .sj-saco { width: 56px; height: 72px; font-size: 11px; }
-.sj-ligas .sj-emoji { font-size: 26px; }
+.sj-carta { transition: transform 0.12s, opacity 0.12s; }
+/* escolhida: moldura dourada grossa + ✓; as outras esbatem */
+.sj-carta.on { border: 6px solid var(--ouro); box-shadow: 0 0 0 3px #000, 0 6px 0 #0006; transform: scale(1.06); z-index: 1; overflow: visible; }
+.sj-carta.on > .sj-foto { border-radius: 4px; }
+.sj-carta.on::after { content: '✓'; position: absolute; top: -12px; right: -12px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: var(--ouro); color: #000; border: 3px solid #000; font-weight: 900; font-size: 18px; z-index: 2; }
+.sj-mao.com-sel .sj-carta:not(.on) { opacity: 0.5; }
+/* a escolhida em grande, para se ver bem */
+.sj-ver { position: relative; width: calc(100% - 24px); margin: 0 auto; aspect-ratio: 4 / 3; border: 6px solid var(--ouro); border-radius: 14px; box-shadow: 0 0 0 3px #000, 0 6px 0 #0006; overflow: hidden; background: var(--creme); }
+.sj-ver .sj-emoji { font-size: 110px; }
+.sj-ligas { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.sj-ligas .sj-saco { width: 76px; height: 98px; font-size: 12px; }
+.sj-ligas .sj-emoji { font-size: 34px; }
 .sj-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .sj-acao { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px; border-radius: 18px; border: 3px solid #000; background: #fff; color: var(--tinta); font-weight: 800; font-size: 18px; box-shadow: 0 5px 0 #0006; }
 .sj-acao i { font-style: normal; font-size: 40px; line-height: 1; }

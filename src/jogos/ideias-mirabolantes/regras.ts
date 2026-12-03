@@ -281,9 +281,11 @@ export function reduzIdeias(e: EstadoIdeias, acao: AcaoIdeias, agora: number): E
     case 'im_invencao': {
       if (e.fase !== 'inventar' || pausadoIdeias(e) || !e.apresentadores.includes(acao.id)) return e;
       const tracos = limparTracos(acao.tracos);
-      const nome = String(acao.nome ?? '').trim().slice(0, MAX_NOME);
+      const nomeDado = String(acao.nome ?? '').trim().slice(0, MAX_NOME);
       const slogan = String(acao.slogan ?? '').trim().slice(0, MAX_SLOGAN);
-      if (!tracos.length || !nome) return e;
+      // entrega automática no fim do tempo: basta desenho ou nome; sem nome fica "???"
+      if (!tracos.length && !nomeDado) return e;
+      const nome = nomeDado || '???';
       const s = { ...e, invencoes: { ...e.invencoes, [acao.id]: { tracos, nome, slogan } } };
       return todosResponderam(s) ? avancar(s, agora) : s;
     }

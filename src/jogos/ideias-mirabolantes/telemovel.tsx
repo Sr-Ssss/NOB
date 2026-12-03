@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Avatar, Temporizador } from '../../ui/comuns';
+import { useEnviarNoFim } from '../../ui/enviarNoFim';
 import { Tela } from '../../ui/tela';
 import type { Traco } from '../../ui/tracos';
 import { avatarDe, nomeDe } from '../5050/tv';
@@ -13,13 +14,18 @@ import { AcabarPartida } from '../../ui/acabarPartida';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 
 type Enviar = (a: AcaoSala) => void;
+type FimTempo = { terminaEm: number; restante: number | null; agora: () => number };
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
 
 /** problema sorteado, editável */
-function EscreverProblema({ sorteado, idioma, enviar, grupo }: { sorteado: Problema | undefined; idioma: string; enviar: Enviar; grupo: string }) {
+function EscreverProblema({ sorteado, idioma, enviar, grupo, fim }: { sorteado: Problema | undefined; idioma: string; enviar: Enviar; grupo: string; fim: FimTempo }) {
   const original = sorteado ? (idioma === 'en' ? sorteado.en : sorteado.pt) : '';
   // o rascunho sobrevive a remontar (passagem do anfitrião, recarregar): src/ui/rascunho.ts
   const [texto, setTexto] = useRascunho(grupo, 'texto', original);
+  // tempo a acabar: se o problema foi mudado, envia-o (sem mudanças o anfitrião já usa o sorteado)
+  useEnviarNoFim(fim.terminaEm, fim.restante, fim.agora, () => {
+    if (texto.trim() && texto.trim() !== original) jogo(enviar, { tipo: 'im_problema', texto: texto.trim() });
+  });
   return (
     <div class="im-tel">
       <Ficha class="im-patente">
@@ -40,11 +46,15 @@ function EscreverProblema({ sorteado, idioma, enviar, grupo }: { sorteado: Probl
 }
 
 /** canvas sobre papel quadriculado + nome + slogan */
-function Inventar({ problema, enviar, grupo }: { problema: string; enviar: Enviar; grupo: string }) {
+function Inventar({ problema, enviar, grupo, fim }: { problema: string; enviar: Enviar; grupo: string; fim: FimTempo }) {
   const [tracos, setTracos] = useRascunho<Traco[]>(grupo, 'tracos', []);
   const [nome, setNome] = useRascunho(grupo, 'nome', '');
   const [slogan, setSlogan] = useRascunho(grupo, 'slogan', '');
   const [aviso, setAviso] = useState(false);
+  // tempo a acabar: entrega o que houver (sem nome, o anfitrião põe "???")
+  useEnviarNoFim(fim.terminaEm, fim.restante, fim.agora, () => {
+    if (tracos.length || nome.trim()) jogo(enviar, { tipo: 'im_invencao', tracos, nome, slogan });
+  });
   return (
     <div class="im-tel">
       <Ficha class="im-problema">
@@ -166,7 +176,7 @@ function Investir({ sala, v, eu, enviar }: Omit<PropsIdeias, 'agora'> & { eu: st
   );
 }
 
-function Eu({ sala, v, eu, tag, enviar }: Omit<PropsIdeias, 'agora'> & { eu: string; tag: string; enviar: Enviar }) {
+function Eu({ sala, v, agora, eu, tag, enviar }: PropsIdeias & { eu: string; tag: string; enviar: Enviar }) {
   const participa = v.participantes.includes(eu);
   // sem TV, à espera vê-se o que a TV mostraria (um só ecrã)
   const palco = <Palco sala={sala} v={v} compacto />;
@@ -186,12 +196,12 @@ function Eu({ sala, v, eu, tag, enviar }: Omit<PropsIdeias, 'agora'> & { eu: str
   if (v.fase === 'problema') {
     if (!participa) return espero(t('imPlateia'));
     if (v.enviaram.includes(eu)) return espero('✅ ' + t('imEnviado'));
-    return <>{progresso}<EscreverProblema grupo={`${sala.codigo}:ideias:p`} sorteado={v.sorteados[tag]} idioma={sala.idioma} enviar={enviar} /></>;
+    return <>{progresso}<EscreverProblema grupo={`${sala.codigo}:ideias:p`} sorteado={v.sorteados[tag]} idioma={sala.idioma} enviar={enviar} fim={{ terminaEm: v.terminaEm, restante: v.restante, agora }} /></>;
   }
   if (v.fase === 'inventar') {
     if (!v.apresentadores.includes(eu)) return espero(participa ? t('imNaoApresenta') : t('imPlateia'));
     if (v.enviaram.includes(eu)) return espero('✅ ' + t('imEnviado'));
-    return <>{progresso}<Inventar grupo={`${sala.codigo}:ideias:i`} problema={v.recebidos[tag] ?? '?'} enviar={enviar} /></>;
+    return <>{progresso}<Inventar grupo={`${sala.codigo}:ideias:i`} problema={v.recebidos[tag] ?? '?'} enviar={enviar} fim={{ terminaEm: v.terminaEm, restante: v.restante, agora }} /></>;
   }
   if (v.fase === 'pitch' && v.pitch) {
     // o inventor vê, por baixo dos botões, o que os outros estão a ver
@@ -271,7 +281,7 @@ export function TelemovelIdeias({ sala, v, agora, eu, tag, enviar }: PropsIdeias
           )}
         </>
       ) : (
-        <Eu sala={sala} v={v} eu={eu} tag={tag} enviar={enviar} />
+        <Eu sala={sala} v={v} agora={agora} eu={eu} tag={tag} enviar={enviar} />
       )}
     </div>
   );

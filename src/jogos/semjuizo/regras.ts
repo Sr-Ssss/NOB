@@ -14,7 +14,7 @@ export const DEF_PADRAO_SEMJUIZO: DefSemJuizo = { provas: 'aleatorias', acusador
 
 export const MIN_JOGADORES = 3;
 export const MAX_JOGADORES = 10;
-export const MAO = 5;
+export const MAO = 6;
 export const RONDAS = 3;
 /** o juiz aprova, troca ou escreve o caso */
 export const T_CASO = 30;
