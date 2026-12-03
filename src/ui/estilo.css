@@ -293,6 +293,12 @@ details summary { cursor: pointer; min-height: 32px; }
 
 /* 50/50 — telemóvel */
 .tel-5050 .topo > .topo { flex: 1; }
+/* centralização (src/ui/centralizar.ts): topo em cima, o resto ao meio do espaço visível (com teclado: do que sobra); não cabe → encosta em cima */
+.centralizar, .tel-5050 { min-height: var(--alt-visivel, 100dvh); box-sizing: border-box; }
+.centralizar > .topo + *, .tel-5050 > .topo + * { margin-top: auto !important; }
+.centralizar > :last-child, .tel-5050 > :last-child { margin-bottom: auto !important; }
+.centralizar > .enviar:not(:last-child), .tel-5050 > .enviar:not(:last-child) { margin-top: 0; }
+.centralizar > .enviar:last-child, .tel-5050 > .enviar:last-child { margin-top: 0 !important; }
 .alternar { display: grid; grid-template-columns: 1fr 1fr; background: var(--noite-2); border-radius: 999px; padding: 4px; }
 .alternar button { background: none; color: var(--creme); border-radius: 999px; padding: 10px; font-weight: 800; min-height: 48px; }
 .alternar button.on { background: var(--creme); color: var(--tinta); }

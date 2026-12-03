@@ -39,6 +39,7 @@ import { Montra } from './montra/Montra';
 import { NpnTeste } from './npn/Npn';
 import { Avatar } from './ui/comuns';
 import { CHAVE_AVISO } from './core/ligacao';
+import { ligarCentralizar } from './ui/centralizar';
 
 function rota(): string {
   return location.hash.replace(/^#/, '').split('?')[0] || '/';
@@ -188,4 +189,5 @@ function ecraDaRota(r: string, idioma: Idioma, mudar: (i: Idioma) => void) {
 }
 
 aplicarTextoGrande(); // Definições → Acessibilidade
+ligarCentralizar();
 render(<App />, document.getElementById('app')!);

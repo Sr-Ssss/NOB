@@ -1,5 +1,12 @@
 ﻿# Próxima sessão
 
+## 03/12/2026 — "Centralização" (a testar no 50/50)
+- Nome dado pelo utilizador. Telemóvel: topo em cima, o resto ao meio do espaço visível; com teclado, ao meio do que sobra por cima dele; não cabe → encosta em cima e a caixa de escrever fica à vista.
+- Peças: `src/ui/centralizar.ts` (`--alt-visivel` pela visualViewport, iPhone), `interactive-widget=resizes-content` no `index.html` (Android), CSS "centralização" em `src/ui/estilo.css` (classe `.centralizar`; o 50/50 entra por `.tel-5050`).
+- Para outro jogo: pôr a classe `centralizar` no `.pag` do telemóvel (só quando o utilizador pedir a "centralização" nesse jogo).
+- Pedido em espera: opção "sem tempo" em todos os jogos (a preparação só acaba quando todos concluírem; apresentações mantêm o tempo).
+- Prints de todos os ecrãs: `node prints-montra/prints-todos.mjs` → `prints-montra/todos/` (a montra `#/montra` faz o mesmo ao vivo).
+
 ## 25/11/2026 — Sem Juízo (jogo 10) programado, por commitar
 - Estado, escolhas por confirmar e o que falta ver: `info/jogos/sem-juizo.md` → Estado. Testes: `src/jogos/semjuizo/regras.test.ts`, `e2e/semjuizo.spec.ts`. 460 vitest, tsc e lint a 0.
 - Partilhados mexidos: `sala.ts` (`sj_foto`, `fotos`, `nFotos`, `semFotos`), `ligacao.ts` (cópias sem fotos), `registo.ts` (`novo` recebe `fotos`), `ia.ts`, `jogos.ts`, `i18n`, `ecras.tsx`, `main.tsx`, `Jogar.tsx` (botão da galeria no lobby).
