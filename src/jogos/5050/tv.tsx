@@ -202,8 +202,8 @@ export function Balanca({
         <linearGradient id="b5-mad" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f0bf86" /><stop offset=".45" stop-color="#d4945a" /><stop offset="1" stop-color="#9c6533" /></linearGradient>
         <linearGradient id="b5-madV" x1="0" x2="1"><stop offset="0" stop-color="#a86d38" /><stop offset=".35" stop-color="#e3a86c" /><stop offset=".6" stop-color="#d0904f" /><stop offset="1" stop-color="#8f5a2b" /></linearGradient>
         <linearGradient id="b5-lat" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#fff1b8" /><stop offset=".3" stop-color="#f5c542" /><stop offset=".75" stop-color="#c98a1c" /><stop offset="1" stop-color="#8a5a0e" /></linearGradient>
-        <radialGradient id="b5-a" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#ff8f8f" /><stop offset=".5" stop-color={COR_SIM} /><stop offset="1" stop-color="#9c2d31" /></radialGradient>
-        <radialGradient id="b5-b" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#8fb0ff" /><stop offset=".5" stop-color={COR_NAO} /><stop offset="1" stop-color="#26408f" /></radialGradient>
+        <radialGradient id="b5-a" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#8fb0ff" /><stop offset=".5" stop-color={COR_SIM} /><stop offset="1" stop-color="#26408f" /></radialGradient>
+        <radialGradient id="b5-b" cx=".35" cy=".25" r=".9"><stop offset="0" stop-color="#ff8f8f" /><stop offset=".5" stop-color={COR_NAO} /><stop offset="1" stop-color="#9c2d31" /></radialGradient>
         <radialGradient id="b5-mostr" cx=".4" cy=".35" r=".8"><stop offset="0" stop-color="#fff" /><stop offset=".7" stop-color="#F1EFE8" /><stop offset="1" stop-color="#cfcabb" /></radialGradient>
       </defs>
       {/* base e coluna de madeira polida (com anel de latão) */}

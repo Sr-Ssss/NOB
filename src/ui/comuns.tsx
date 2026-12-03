@@ -6,8 +6,8 @@ import { Boneco18 } from './bonecos';
 
 export const CORAL = '#F0997B';
 /** cores do 50/50: SIM vermelho, NÃO azul */
-export const COR_SIM = '#E5484D';
-export const COR_NAO = '#3E63DD';
+export const COR_SIM = '#3E63DD';
+export const COR_NAO = '#E5484D';
 
 /** boneco da party (um dos 18) */
 export function Avatar({ n, tam = 64 }: { n: number; tam?: number }) {

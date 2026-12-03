@@ -200,7 +200,7 @@ label { font-weight: 700; display: block; margin-bottom: 4px; }
 .pisca > .bn-fechado { visibility: visible; }
 
 /* ===== v2: decisões de design (info/arquitetura.md → Ecrãs, Bonecos; meio-a-meio.md → Visual) ===== */
-:root { --sim: #E5484D; --nao: #3E63DD; --traco: #1d1b26; }
+:root { --sim: #3E63DD; --nao: #E5484D; --traco: #1d1b26; }
 .foco { outline: 5px solid #fff !important; outline-offset: 4px; }
 .link { background: none; color: var(--creme); font-weight: 700; text-decoration: none; padding: 12px 8px; min-height: 48px; display: inline-flex; align-items: center; }
 
@@ -288,13 +288,14 @@ details summary { cursor: pointer; min-height: 32px; }
 .cair { animation: cair 0.5s cubic-bezier(.4, 0, .6, 1.4) both; }
 @keyframes cair { from { transform: translateY(-420px); opacity: 0; } 60% { opacity: 1; } to { transform: translateY(0); } }
 .autor-revelado { font-size: 1.1em; font-weight: 700; }
-.lado.sim { background: var(--sim); color: #fff; box-shadow: 0 4px 0 #a83236; }
-.lado.nao { background: var(--nao); color: #fff; box-shadow: 0 4px 0 #2a479f; }
+.lado.sim { background: var(--sim); color: #fff; box-shadow: 0 4px 0 #2a479f; }
+.lado.nao { background: var(--nao); color: #fff; box-shadow: 0 4px 0 #a83236; }
 
 /* 50/50 — telemóvel */
 .tel-5050 .topo > .topo { flex: 1; }
 /* centralização (src/ui/centralizar.ts): topo em cima, o resto ao meio do espaço visível (com teclado: do que sobra); não cabe → encosta em cima */
-.centralizar, .tel-5050 { min-height: var(--alt-visivel, 100dvh); box-sizing: border-box; }
+/* adapta-se ao aparelho: tudo cresce/encolhe com --esc (telemóvel pequeno → tablet); a altura volta a ser a do ecrã */
+.centralizar, .tel-5050 { zoom: var(--esc, 1); min-height: calc(var(--alt-visivel, 100dvh) / var(--esc, 1)); box-sizing: border-box; }
 .centralizar > .topo + *, .tel-5050 > .topo + * { margin-top: auto !important; }
 .centralizar > :last-child, .tel-5050 > :last-child { margin-bottom: auto !important; }
 .centralizar > .enviar:not(:last-child), .tel-5050 > .enviar:not(:last-child) { margin-top: 0; }
@@ -308,8 +309,8 @@ details summary { cursor: pointer; min-height: 32px; }
 .respostas { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .resposta { border-radius: 20px; padding: 18px 10px; font-size: 26px; font-weight: 800; color: #fff; text-align: center; min-height: 96px; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; }
 .resposta small { font-size: 13px; font-weight: 600; opacity: 0.85; }
-.resposta.sim { background: var(--sim); box-shadow: 0 5px 0 #a83236; }
-.resposta.nao { background: var(--nao); box-shadow: 0 5px 0 #2a479f; }
+.resposta.sim { background: var(--sim); box-shadow: 0 5px 0 #2a479f; }
+.resposta.nao { background: var(--nao); box-shadow: 0 5px 0 #a83236; }
 input.resposta { font-size: 22px; }
 .formulario { display: flex; flex-direction: column; gap: 6px; }
 .enviar { margin-top: auto; }

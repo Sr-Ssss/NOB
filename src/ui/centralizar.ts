@@ -10,9 +10,16 @@ export function ligarCentralizar(): void {
   const vv = window.visualViewport;
   if (!vv) return;
   const raiz = document.documentElement.style;
+  let largura = 0;
   const atualizar = () => {
     if (Math.abs(vv.scale - 1) > 0.01) return; // zoom com os dedos: não mexe
     raiz.setProperty('--alt-visivel', `${Math.round(vv.height)}px`);
+    // escala do ecrã (telemóvel de referência 390×844): só muda com a largura (rodar, outro aparelho), nunca com o teclado
+    if (window.innerWidth !== largura) {
+      largura = window.innerWidth;
+      const esc = Math.min(largura / 390, window.innerHeight / 844);
+      raiz.setProperty('--esc', String(Math.round(Math.max(0.78, Math.min(1.6, esc)) * 100) / 100));
+    }
     const el = document.activeElement as HTMLElement | null;
     if (el && /^(INPUT|TEXTAREA)$/.test(el.tagName) && el.closest(ALVO)) el.scrollIntoView({ block: 'nearest' });
   };
