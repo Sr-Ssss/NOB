@@ -321,7 +321,7 @@ export function BatalhaTel(p: PropsBatalha) {
       <>
         <div class="cartao">
           {nova && <BatalhaOuUltima sala={sala} v={v} desenhos={desenhos} tam={40} eu={eu} />}
-          <Classificacao sala={sala} v={v} tam={40} />
+          <Classificacao sala={sala} v={v} />
         </div>
         {sala.vipId === eu && (
           <div class="linha">
@@ -383,7 +383,8 @@ export function BatalhaTel(p: PropsBatalha) {
         <Vez key={`${v.volta}:${v.magos[eu].dados.length}:${v.ultimo?.n}`} {...p} />
       ) : v.fase === 'lobo' && cria(v, v.lobo ?? undefined)?.dono === eu ? (
         <Lobo {...p} />
-      ) : (
+      ) : luta ? null : (
+        // durante a luta só a luta fica à vista (cabe em 360×640 sem scroll)
         <SoVer {...p} />
       )}
     </>

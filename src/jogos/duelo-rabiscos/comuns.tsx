@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { VistaSala } from '../../core/sala';
 import { Boneco18 } from '../../ui/bonecos';
+import { PodioEscada } from '../../ui/podio';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { ENCAIXE, Mago } from './artes/magos';
-import { MOSTRAR_BATALHA, Sinal, Retrato, indice } from './colmeia';
+import { CORES_MAGO, MOSTRAR_BATALHA, Sinal, Retrato, indice } from './colmeia';
+import { CUSTO, MAGOS_PODERES } from './criaturas';
 import { Dado, DadoRola, type FaceDado } from './artes/dados';
 import { MarcaGolpe, type Marca } from './artes/icones';
 import { ICONES_STATUS } from './artes/carta';
 import { Arte } from './artes/lapis';
 import { faceAcao, facesLado, total } from './jogadas';
-import { NOME_DADO, TEXTO_CRIATURA, TXT } from './textos';
+import { NOME_DADO, NOME_MAGO, TEXTO_CRIATURA, TEXTO_PODER, TXT } from './textos';
 import { classificacao, cria, feitosPreparacao, foraDuelo, type Batalha, type Cria, type Desenhos, type VistaDuelo } from './regras';
 import { somDados, somGolpe } from './sons';
 import './duelo.css';
@@ -208,48 +210,112 @@ export function useBatalhaNova(v: VistaDuelo, som = false): boolean {
   return mostra;
 }
 
-/** fim: quem ganhou e a classificação */
-export function Classificacao({ sala, v, tam }: Omit<PropsDuelo, 'agora'> & { tam: number }) {
+/** fim: quem ganhou e o pódio (escadinha de todos os jogos) */
+export function Classificacao({ sala, v, tv = false }: Omit<PropsDuelo, 'agora'> & { tv?: boolean }) {
   const l = classificacao(v);
   const primeiros = l.filter((p) => p.lugar === 1);
   return (
     <>
       <h1 class="pergunta">{primeiros.length === 1 ? '🏆 ' + TXT.venceu(nomeDe(sala, primeiros[0].id)) : TXT.empate}</h1>
-      <ol class="placar dr-placar">
-        {l.map((p) => (
-          <li key={p.id}>
-            <span>{p.lugar}.º</span>
-            <Boneco18 n={avatarDe(sala, p.id)} tam={tam} />
-            <NomeMago sala={sala} v={v} id={p.id} tam={tam / 2} />
-          </li>
-        ))}
-      </ol>
+      <PodioEscada sala={sala} podio={l} tv={tv} />
     </>
   );
 }
 
-/** mago no seu canto: roupa, nome, gemas, criaturas e dados por gastar */
-export function CantoMago({ sala, v, id }: Omit<PropsDuelo, 'agora'> & { id: string }) {
+/** TV: o mago numa carta grande (roupa e cara, nome, gemas, criaturas, dados e os 2 poderes com o custo); a de quem joga brilha */
+export function CartaMago({ sala, v, id }: Omit<PropsDuelo, 'agora'> & { id: string }) {
   const m = v.magos[id];
   const n = v.criaturas.filter((c) => c.dono === id).length;
   const fora = foraDuelo(v, id);
+  const on = (v.fase === 'vez' && v.vez === id) || (v.fase === 'lobo' && cria(v, v.lobo ?? undefined)?.dono === id);
   return (
-    <div class={'dr-canto' + (v.fase === 'vez' && v.vez === id ? ' on' : '') + (fora ? ' fora' : '')}>
-      {m.roupa && (
-        <Mago roupa={m.roupa}>
-          <Boneco18 n={avatarDe(sala, id)} tam={ENCAIXE.tam} />
-        </Mago>
-      )}
-      <NomeMago sala={sala} v={v} id={id} tam={36} />
-      <span class="dr-canto-linha">
-        <Gemas n={m.gemas} tam={40} /> <span>{fora ? TXT.eliminado : TXT.nCriaturas(n)}</span>
-      </span>
+    <div class={'dr-carta-mago' + (on ? ' on' : '') + (fora ? ' fora' : '')} style={{ '--cor': CORES_MAGO[indice(v, id)] }}>
+      <div class="dr-cm-topo">
+        <div class="dr-cm-img">
+          {m.roupa && (
+            <Mago roupa={m.roupa}>
+              <Boneco18 n={avatarDe(sala, id)} tam={ENCAIXE.tam} />
+            </Mago>
+          )}
+        </div>
+        <div class="dr-cm-nome">
+          <NomeMago sala={sala} v={v} id={id} tam={26} />
+          {m.roupa && <small>{NOME_MAGO[m.roupa]}</small>}
+          <span class="dr-cm-stats">
+            <Gemas n={m.gemas} tam={30} />
+            <span>{fora ? TXT.eliminado : TXT.nCriaturas(n)}</span>
+          </span>
+        </div>
+      </div>
       <span class="dr-dados">
         {m.dados.map((f, i) => (
-          <DadoRola key={i} face={faceAcao(f)} tam={44} />
+          <DadoRola key={i} face={faceAcao(f)} tam={48} />
         ))}
+        {v.fase === 'rodar' && !fora && <b>{m.pronto ? '✅' : '…'}</b>}
       </span>
-      {v.fase === 'rodar' && !fora && <span>{m.pronto ? '✅ ' + TXT.pronto : '…'}</span>}
+      {m.roupa && (
+        <ul class="dr-cm-poderes">
+          {MAGOS_PODERES[m.roupa].map((pd) => (
+            <li key={pd} class={m.gemas < CUSTO[pd] ? 'caro' : ''}>
+              <span>{TEXTO_PODER[pd].nome}</span>
+              <Gemas n={CUSTO[pd]} tam={20} />
+            </li>
+          ))}
+        </ul>
+      )}
     </div>
+  );
+}
+
+/** TV: as últimas jogadas, tiradas das mudanças da vista (só visual; quem entra a meio começa vazio) */
+export interface Jogada {
+  k: number;
+  dono: string;
+  texto: string;
+}
+const MAX_HISTORICO = 6;
+export function useHistorico(sala: VistaSala, v: VistaDuelo): Jogada[] {
+  const antes = useRef<VistaDuelo | null>(null);
+  const lista = useRef<Jogada[]>([]);
+  const k = useRef(0);
+  const a = antes.current;
+  if (a && a !== v) {
+    const novas: Omit<Jogada, 'k'>[] = [];
+    const nomeC = (c: Pick<Cria, 'tipo'>) => TEXTO_CRIATURA[c.tipo].nome;
+    if ((v.ultimo?.n ?? 0) !== (a.ultimo?.n ?? 0) && v.ultimo) {
+      const u = v.ultimo;
+      novas.push({ dono: u.quemAtacou.dono, texto: '⚔️ ' + TXT.hLuta(nomeC(u.quemAtacou), nomeC(u.quemDefendeu)) });
+      if (u.morreu) novas.push({ dono: u.quemDefendeu.dono, texto: '💥 ' + TXT.hCaiu(nomeC(u.quemDefendeu)) });
+      if (u.morreuQuemAtacou) novas.push({ dono: u.quemAtacou.dono, texto: '💥 ' + TXT.hCaiu(nomeC(u.quemAtacou)) });
+    }
+    for (const c of v.criaturas) {
+      const velha = a.criaturas.find((x) => x.id === c.id);
+      if (!velha) {
+        if (a.fase !== 'desenhar' && !PREP_HIST.includes(a.fase)) novas.push({ dono: c.dono, texto: '✨ ' + TXT.hNova(nomeC(c)) });
+      } else if (velha.casa !== c.casa) novas.push({ dono: c.dono, texto: '🐾 ' + TXT.hAndou(nomeC(c)) });
+    }
+    if (a.volta === v.volta)
+      for (const id of v.participantes) if (v.magos[id].gemas < a.magos[id].gemas && !(v.batalha || v.ultimo?.n !== a.ultimo?.n)) novas.push({ dono: id, texto: '🪄 ' + TXT.hPoder });
+    if (novas.length) lista.current = [...novas.reverse().map((x) => ({ ...x, k: ++k.current })), ...lista.current].slice(0, MAX_HISTORICO);
+  }
+  antes.current = v;
+  void sala;
+  return lista.current;
+}
+const PREP_HIST = ['mago', 'exercito', 'desenhar'];
+
+export function Historico({ sala, v, lista }: Omit<PropsDuelo, 'agora'> & { lista: Jogada[] }) {
+  return (
+    <section class="dr-historico" aria-label={TXT.historico}>
+      <h3>📜 {TXT.historico}</h3>
+      {lista.length === 0 && <p class="dr-h-vazio">{TXT.hNada}</p>}
+      <ol>
+        {lista.map((j) => (
+          <li key={j.k}>
+            <b style={{ background: CORES_MAGO[indice(v, j.dono)] }}>{nomeDe(sala, j.dono)}</b> {j.texto}
+          </li>
+        ))}
+      </ol>
+    </section>
   );
 }

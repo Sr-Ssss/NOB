@@ -14,6 +14,7 @@ const DEMOS: Record<string, string[]> = {
   rei: ['ir', 'carta', 'lider', 'ronda', 'refens', 'batata', 'votar', 'troca', 'aposta', 'fim'],
   semjuizo: ['caso', 'provas', 'escolher', 'explicar', 'objecao', 'objecao_res', 'testemunha', 'juri', 'desempate', 'revelar', 'fim'].map((f) => f + '&n=10'),
   ragerob: ['montar', 'loja', 'aposta', 'instalar', 'combate', 'resultado', 'fim'],
+  duelo: ['mago', 'exercito', 'desenhar', 'rodar', 'vez', 'batalha', 'lobo', 'fim'],
 };
 const EXTRA: Record<string, string[]> = {
   sevira: ['fase=apresentar&slide=1', 'fase=apresentar&slide=2', 'fase=apresentar&slide=3', 'fase=apresentar&slide=4', 'fase=apresentar&slide=5'],

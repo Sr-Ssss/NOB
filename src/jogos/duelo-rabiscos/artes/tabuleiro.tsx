@@ -1,5 +1,4 @@
-import type { ComponentChildren } from 'preact';
-import { Riscos, type Camada } from './lapis';
+import type { Camada } from './lapis';
 
 /** hexágono de bico para cima, centrado em (0,0), raio ~50 */
 export const PASSO_X = 88;
@@ -18,28 +17,5 @@ export type EstadoHex = keyof typeof HEXAGONOS;
 /** as camadas do hexágono, com outra cor de fundo (`cor`: casa ocupada) */
 export const camadasHex = (estado: EstadoHex, cor?: string): Camada[] => (cor ? HEXAGONOS[estado].map((l, i) => (i ? l : ([l[0], cor, l[2], l[3]] as Camada))) : HEXAGONOS[estado]);
 
-export function Hexagono({ estado = 'normal', x = 0, y = 0, cor, children }: { estado?: EstadoHex; x?: number; y?: number; cor?: string; children?: ComponentChildren }) {
-  return (
-    <g class={`dr-hex dr-hex-${estado}`} transform={`translate(${x} ${y})`}>
-      <Riscos c={camadasHex(estado, cor)} />
-      {children}
-    </g>
-  );
-}
-
 /** centro de um hexágono (linhas ímpares meio passo à direita) */
 export const centroHex = (col: number, lin: number) => ({ x: 46 + col * PASSO_X + (lin % 2) * (PASSO_X / 2), y: 52 + lin * PASSO_Y });
-
-type Casa<T> = (col: number, lin: number) => T;
-export function Colmeia({ colunas = 8, linhas = 8, estado, dentro }: { colunas?: number; linhas?: number; estado?: Casa<EstadoHex>; dentro?: Casa<ComponentChildren> }) {
-  const casas = Array.from({ length: colunas * linhas }, (_, i) => [i % colunas, Math.floor(i / colunas)]);
-  return (
-    <svg class="dr-colmeia" viewBox={`0 0 ${92 + (colunas - 0.5) * PASSO_X} ${104 + (linhas - 1) * PASSO_Y}`} width="100%" aria-hidden="true">
-      {casas.map(([c, l]) => (
-        <Hexagono key={`${c}-${l}`} estado={estado?.(c, l)} {...centroHex(c, l)}>
-          {dentro?.(c, l)}
-        </Hexagono>
-      ))}
-    </svg>
-  );
-}

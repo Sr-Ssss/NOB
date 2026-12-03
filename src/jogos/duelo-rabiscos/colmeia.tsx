@@ -4,14 +4,14 @@ import { CORES, GROSSURAS, type Traco } from '../../ui/tracos';
 import { ICONES_CLASSE, MARCAS } from './artes/icones';
 import { Riscos, type Camada } from './artes/lapis';
 import { MOLDES } from './artes/moldes';
-import { Obstaculo } from './artes/obstaculos';
-import { ARTE_PLANA, Barreira, ESTRUTURAS_POR_TAMANHO, Estrutura, type TipoEstrutura } from './estruturas';
-import { Hexagono, camadasHex, centroHex, type EstadoHex } from './artes/tabuleiro';
+import { Barreira, ESTRUTURAS_POR_TAMANHO, Estrutura, type TipoEstrutura } from './estruturas';
+import { camadasHex, centroHex, type EstadoHex } from './artes/tabuleiro';
 import { CRIATURAS, type Classe, type Criatura } from './criaturas';
 import type { Cria, Desenhos, VistaDuelo } from './regras';
 import { distancia, ler, vizinhas, type Casa } from './tabuleiro';
 import { TEXTO_CRIATURA, TXT } from './textos';
 import { EfeitosPeca } from './artes/efeitos';
+import { Arbusto, DefsRabisco, Folhosa, Pinheiro } from './artes/papel';
 
 /** cor e forma de cada mago, pela ordem da mesa */
 export const CORES_MAGO = ['#2f6fd0', '#d9571e', '#2c8a4b', '#8a3fb0'];
@@ -87,8 +87,8 @@ function Figura({ criatura, tracos, larg, alt, pe = false }: { criatura: Criatur
   return (
     <g transform={`scale(${k}) translate(${-(x?.cx ?? 200)} ${-cy})`} fill="none" stroke-linecap="round" stroke-linejoin="round">
       {/* de pé, como autocolante recortado: borda branca e espessura de cartão */}
-      {pe && <path d={fundo} transform={`translate(${3 / k} ${2 / k})`} fill="#b9ad98" stroke="#b9ad98" stroke-width={14 / k} />}
-      {pe && <path d={fundo} fill="#fff" stroke="#fff" stroke-width={14 / k} />}
+      {pe && <path d={fundo} transform={`translate(${3 / k} ${2 / k})`} fill="#b9ad98" stroke="#b9ad98" stroke-width={6 / k} />}
+      {pe && <path d={fundo} fill="#fff" stroke="#fff" stroke-width={6 / k} />}
       {riscos(0)}
     </g>
   );
@@ -141,11 +141,10 @@ function clara(hex: string, k = 0.68): string {
   const m = (v: number) => Math.round(v + (255 - v) * k);
   return `rgb(${m(n >> 16)}, ${m((n >> 8) & 255)}, ${m(n & 255)})`;
 }
-const CHAO_OBSTACULO = '#cfccc4';
+/** em perspetiva (TV e telemóvel): casas em verde de papel impresso e terra debaixo dos obstáculos */
+const CHAO_PLACA = '#e7f1d6';
+const CHAO_OBSTACULO_PLACA = '#c9b48e';
 
-
-/** colmeia vista de lado/cima (aprovada a 26/11); `3d=0` no endereço mostra a vista de cima (só para comparar) */
-export const perspetivaLigada = () => !(typeof location !== 'undefined' && /[?&]3d=0/.test(location.hash));
 /** tamanho no tabuleiro, por classe (só no tabuleiro) */
 const TAMANHO: Record<Classe, number> = { lacaio: 0.72, batedor: 0.85, pescador: 0.88, arqueiro: 0.88, guardiao: 1, duelista: 1, barbaro: 1.15 };
 /** inclinação do chão (0 = visto de cima) e distância da "câmara" (em alturas da colmeia) */
@@ -244,16 +243,18 @@ interface Props {
   nome?: (id: string) => string;
   /** a criatura a andar, meio transparente, na casa escolhida (antes do 2.º toque) */
   fantasma?: { c: Cria; casa: Casa };
+  /** TV: a colmeia numa placa de cartão, com árvores de papel nas margens */
+  placa?: boolean;
 }
 
 /** a colmeia toda; com `aoTocar`, as casas acesas são botões */
-export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, nome = (x) => x, fantasma }: Props) {
-  const p3 = perspetivaLigada();
+export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, nome = (x) => x, fantasma, placa: comPlaca = false }: Props) {
+  const placa = comPlaca;
   const fumo = useFumo(v);
   const planos = v.tabuleiro.casas.map((c) => ({ c, ...centroHex(...ler(c)) }));
   const p = projecao(planos);
   // com perspetiva, de trás para a frente: o que está à frente tapa o de trás
-  const centros = planos.map((q) => ({ ...q, ...(p3 ? p(q.x, q.y) : { f: 1 }), ox: q.x, oy: q.y })).sort((a, b) => a.y - b.y);
+  const centros = planos.map((q) => ({ ...q, ...p(q.x, q.y), ox: q.x, oy: q.y })).sort((a, b) => a.y - b.y);
   // cada grupo de obstáculos colados é do mesmo tipo (um bosque, um monte de pedras, uma ruína…), um recorte por casa
   const tipoDe = new Map<Casa, TipoEstrutura>();
   const estruturas = new Map<Casa, { tipo: TipoEstrutura; g: Casa[]; semente: number }>();
@@ -288,17 +289,24 @@ export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, nome
       barreiras.push(g);
     }
   }
-  const xs = centros.flatMap((q) => [q.x - (p3 ? 62 : 47) * q.f, q.x + (p3 ? 62 : 47) * q.f]);
-  const ys = centros.flatMap((q) => [q.y - (p3 ? 130 : 54) * q.f, q.y + 54 * q.f]);
+  const xs = centros.flatMap((q) => [q.x - 62 * q.f, q.x + 62 * q.f]);
+  const ys = centros.flatMap((q) => [q.y - 130 * q.f, q.y + 54 * q.f]);
+  const mesa = placa ? Placa({ planos, p }) : null;
+  if (mesa) {
+    xs.push(...mesa.xs);
+    ys.push(...mesa.ys);
+  }
   const [x0, y0] = [Math.min(...xs), Math.min(...ys)];
   const dica = (casa: Casa, cr: Cria | undefined) => {
     const [col, lin] = ler(casa);
     return TXT.casa(lin + 1, col + 1) + (cr ? `: ${TEXTO_CRIATURA[cr.tipo].nome}, ${nome(cr.dono)}${cr.ferimentos ? ', ' + TXT.ferimentos(cr.ferimentos) : ''}` : '');
   };
   // perspetiva: primeiro o chão todo, depois o que está de pé, de trás para a frente (senão o chão de uma casa tapava uma estrutura)
-  const objetos: { y: number; el: JSX.Element }[] = [];
+  const objetos: { y: number; el: JSX.Element }[] = mesa ? [...mesa.arvores] : [];
   return (
     <svg class="dr-colmeia" viewBox={`${x0} ${y0} ${Math.max(...xs) - x0} ${Math.max(...ys) - y0}`} role="group" aria-label={TXT.colmeia}>
+      <DefsRabisco />
+      {mesa?.chao}
       {centros.map(({ c, x, y, f, ox, oy }) => {
         const cr = v.criaturas.find((k) => k.casa === c);
         const muro = v.muralhas.some((m) => m.casa === c);
@@ -307,12 +315,9 @@ export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, nome
         // a mira por trás do desenho confunde: o alvo com criatura é só o contorno vermelho
         const estado = cr && alvo ? 'normal' : muro ? 'bloqueado' : (acesas?.get(c) ?? 'normal');
         const toca = aoTocar && acesas?.has(c);
-        const [col, lin] = ler(c);
-        const tipo = tipoDe.get(c) ?? 'pedra';
-        const obstaculo = pedra && <Obstaculo tipo={ARTE_PLANA[tipo]} versao={col + lin} />;
-        const peca = cr && <Peca c={cr} i={indice(v, cr.dono)} tracos={desenhos[cr.dono]?.[cr.tipo]} pe={p3} />;
-        // casa ocupada: cinzenta (obstáculo) ou da cor do dono, bem clarinha (tropa)
-        const cor = estado !== 'normal' ? undefined : pedra ? CHAO_OBSTACULO : cr ? clara(CORES_MAGO[indice(v, cr.dono)]) : undefined;
+        const peca = cr && <Peca c={cr} i={indice(v, cr.dono)} tracos={desenhos[cr.dono]?.[cr.tipo]} pe />;
+        // casa ocupada: terra (obstáculo) ou da cor do dono, bem clarinha (tropa)
+        const cor = estado !== 'normal' ? undefined : pedra ? CHAO_OBSTACULO_PLACA : cr ? clara(CORES_MAGO[indice(v, cr.dono)]) : CHAO_PLACA;
         const tam = cr ? TAMANHO[CRIATURAS[cr.tipo].classe] : 1;
         return (
           <g
@@ -334,8 +339,7 @@ export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, nome
                 : undefined
             }
           >
-            {p3 ? (
-              <>
+            <>
                 <NoChao c={[...camadasHex(estado, cor), ...(marcadas.includes(c) ? [MARCADA] : []), ...(alvo ? [ALVO] : [])]} ox={ox} oy={oy} p={p} />
                 {/* o que está de pé vai numa camada por cima de todo o chão (ver `objetos`) */}
                 {(() => {
@@ -360,20 +364,11 @@ export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, nome
                     });
                   return null;
                 })()}
-              </>
-            ) : (
-              <Hexagono estado={estado} x={x} y={y} cor={cor}>
-                {obstaculo}
-                {peca}
-                {marcadas.includes(c) && <path d={MARCADA[0]} fill="none" stroke="#1b1b1b" stroke-width="8" stroke-dasharray="14 7" />}
-                {alvo && <path d={ALVO[0]} fill="#ff5a4a" fill-opacity="0.22" stroke="#c22f3c" stroke-width="9" />}
-              </Hexagono>
-            )}
+            </>
           </g>
         );
       })}
-      {p3 &&
-        barreiras.map((g) => {
+      {barreiras.map((g) => {
           const pontos = g.map((x) => {
             const q = centroHex(...ler(x));
             return p(q.x, q.y);
@@ -385,13 +380,13 @@ export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, nome
       {fantasma &&
         (() => {
           const q = centroHex(...ler(fantasma.casa));
-          const o = p3 ? p(q.x, q.y) : { ...q, f: 1 };
+          const o = p(q.x, q.y);
           const tam = TAMANHO[CRIATURAS[fantasma.c.tipo].classe];
           objetos.push({
             y: o.y + 0.02,
             el: (
-              <g key="fantasma" class="dr-fantasma-peca" style={{ transform: `translate(${o.x}px, ${o.y + (p3 ? 6 * o.f : 0)}px) scale(${p3 ? o.f * EM_PE * tam : 1})` }}>
-                <Peca c={{ ...fantasma.c, casa: fantasma.casa }} i={indice(v, fantasma.c.dono)} tracos={desenhos[fantasma.c.dono]?.[fantasma.c.tipo]} pe={p3} />
+              <g key="fantasma" class="dr-fantasma-peca" style={{ transform: `translate(${o.x}px, ${o.y + 6 * o.f}px) scale(${o.f * EM_PE * tam})` }}>
+                <Peca c={{ ...fantasma.c, casa: fantasma.casa }} i={indice(v, fantasma.c.dono)} tracos={desenhos[fantasma.c.dono]?.[fantasma.c.tipo]} pe />
               </g>
             ),
           });
@@ -400,11 +395,60 @@ export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, nome
       {fumo &&
         fumo.casas.map((c) => {
           const q = centroHex(...ler(c));
-          const o = p3 ? p(q.x, q.y) : { ...q, f: 1 };
+          const o = p(q.x, q.y);
           objetos.push({ y: 1e6, el: <Fumo key={'f' + fumo.k + c} x={o.x} y={o.y} f={o.f} /> });
           return null;
         })}
       {objetos.sort((a, b) => a.y - b.y).map((o) => o.el)}
     </svg>
   );
+}
+
+/** placa de cartão quadrada à volta da colmeia (mesma perspetiva), com espessura e árvores de papel de pé nas margens */
+function Placa({ planos, p }: { planos: { x: number; y: number }[]; p: Proj }) {
+  const M = 150;
+  const xsP = planos.map((q) => q.x);
+  const ysP = planos.map((q) => q.y);
+  const [ax, bx, ay, by] = [Math.min(...xsP) - M, Math.max(...xsP) + M, Math.min(...ysP) - M, Math.max(...ysP) + M];
+  const cantos = [p(ax, ay), p(bx, ay), p(bx, by), p(ax, by)];
+  const pts = (l: { x: number; y: number }[]) => l.map((q) => `${q.x},${q.y}`).join(' ');
+  const esp = 22 * cantos[2].f;
+  const friso = (k: number) => pts([p(ax + k, ay + k), p(bx - k, ay + k), p(bx - k, by - k), p(ax + k, by - k)]);
+  const chao = (
+    <g class="dr-placa" aria-hidden="true">
+      <polygon points={pts(cantos.map((q) => ({ x: q.x + 14, y: q.y + 22 })))} fill="#0005" />
+      <polygon points={pts([cantos[3], cantos[2], { x: cantos[2].x, y: cantos[2].y + esp }, { x: cantos[3].x, y: cantos[3].y + esp }])} fill="#d9c9a3" stroke="#2b2a33" stroke-width="3" />
+      <polygon points={pts(cantos)} fill="#b6d093" stroke="#2b2a33" stroke-width="4" />
+      <polygon points={friso(36)} fill="none" stroke="#7a5a3a" stroke-width="5" />
+      <polygon points={friso(52)} fill="none" stroke="#7a5a3a" stroke-width="2" stroke-dasharray="10 6" />
+    </g>
+  );
+  // árvores numa grelha solta nas margens (fora das casas); à frente só arbustos baixos nos cantos, para não taparem a colmeia
+  const arvores: { y: number; el: JSX.Element }[] = [];
+  const meio = (ax + bx) / 2;
+  let k = 0;
+  for (let y = ay + 40; y <= by - 30; y += 92) {
+    for (let x = ax + 40 + (Math.round(y / 92) % 2) * 50; x <= bx - 30; x += 118) {
+      k++;
+      const jx = x + ((k * 37) % 23) - 11;
+      if (planos.some((q) => Math.hypot(q.x - jx, q.y - y) < 100)) continue;
+      const frente = y > by - M;
+      if (frente && (Math.abs(jx - meio) < (bx - ax) * 0.3 || k % 3 === 0)) continue;
+      const q = p(jx, y);
+      const pinho = !frente && k % 5 < 3;
+      arvores.push({
+        y: q.y,
+        el:
+          frente || k % 7 === 3 ? (
+            <Arbusto key={'a' + k} x={q.x} y={q.y} f={q.f * (frente ? 0.8 : 0.95)} semente={k} />
+          ) : pinho ? (
+            <Pinheiro key={'a' + k} x={q.x} y={q.y} f={q.f} alto={140 + ((k * 29) % 50)} />
+          ) : (
+            <Folhosa key={'a' + k} x={q.x} y={q.y} f={q.f} alto={130 + ((k * 13) % 40)} semente={k} />
+          ),
+      });
+    }
+  }
+  const topo = Math.min(cantos[0].y, ...arvores.map((a) => a.y)) - 190 * cantos[0].f;
+  return { chao, arvores, xs: cantos.map((q) => q.x), ys: [topo, cantos[2].y + esp + 24] };
 }

@@ -3,8 +3,11 @@
  * ruína (muros partidos e colunas), sebe, tronco caído com cepo, monte de pedras, bosque e lago.
  * Tudo em coordenadas do ecrã (já projetadas): `f` = escala da perspetiva nesse ponto.
  */
+import { Arbusto, COR, Folhosa, Marcador, Pedras, Pinheiro, tom } from './artes/papel';
 import type { JSX } from 'preact';
-import { Recorte, type TipoObstaculo } from './artes/obstaculos';
+
+/** obstáculos de uma casa só (os outros tipos são estruturas de várias casas) */
+type TipoObstaculo = 'pedra' | 'arvore' | 'poca' | 'arbusto' | 'tronco' | 'ruina';
 
 export interface Ponto {
   x: number;
@@ -13,22 +16,15 @@ export interface Ponto {
 }
 
 const TINTA = '#2b2a33';
-const CARTAO = '#b9ad98';
+const CARTAO = '#c9bb9f';
 const meio = (a: Ponto, b: Ponto): Ponto => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, f: (a.f + b.f) / 2 });
 const lerp = (a: Ponto, b: Ponto, t: number): Ponto => ({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, f: a.f + (b.f - a.f) * t });
 /** número "ao acaso" mas sempre igual para a mesma semente */
 const sorte = (s: number, k: number) => ((Math.sin(s * 12.9898 + k * 78.233) * 43758.5453) % 1 + 1) % 1;
 
-/** uma forma de cartão: espessura por trás, borda branca e o traço de lápis */
+/** uma forma de cartão pintada a marcador (estilo rabisco em standee) */
 function Folha({ d, cor, f, linhas }: { d: string; cor: string; f: number; linhas?: string }) {
-  return (
-    <g stroke-linejoin="round" stroke-linecap="round">
-      <path d={d} transform={`translate(${3 * f} ${2 * f})`} fill={CARTAO} stroke={CARTAO} stroke-width={12 * f} />
-      <path d={d} fill="#fff" stroke="#fff" stroke-width={12 * f} />
-      <path d={d} fill={cor} stroke={TINTA} stroke-width={3 * f} />
-      {linhas && <path d={linhas} fill="none" stroke={TINTA} stroke-width={2 * f} opacity="0.75" />}
-    </g>
-  );
+  return <Marcador d={d} cor={cor} f={f} linhas={linhas} />;
 }
 
 const pts = (l: [number, number][]) => l.map(([x, y], i) => `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`).join('') + 'Z';
@@ -58,7 +54,7 @@ function Ruina({ p, ligacoes, s }: { p: Ponto[]; ligacoes: [number, number][]; s
         return `M${q.x} ${q.y - alto * q.f * h[0]}L${q.x} ${q.y - alto * q.f * h[1]}`;
       }))
       .join('');
-    els.push({ y: (a.y + b.y) / 2, el: <Folha key={`m${k}`} d={muro(a, b, alto, topo)} cor="#dcd2c2" f={a.f} linhas={tijolos} /> });
+    els.push({ y: (a.y + b.y) / 2, el: <Folha key={`m${k}`} d={muro(a, b, alto, topo)} cor={COR.pedra} f={a.f} linhas={tijolos} /> });
   });
   // colunas nas pontas (casas com só uma ligação), de alturas diferentes
   p.forEach((q, i) => {
@@ -66,7 +62,7 @@ function Ruina({ p, ligacoes, s }: { p: Ponto[]; ligacoes: [number, number][]; s
     const h = (44 + 14 * sorte(s, i + 9)) * q.f;
     const w = 9 * q.f;
     const d = pts([[q.x - w, q.y], [q.x + w, q.y], [q.x + w, q.y - h], [q.x + w * 1.4, q.y - h], [q.x + w * 1.4, q.y - h - 8 * q.f], [q.x - w * 1.4, q.y - h - 8 * q.f], [q.x - w * 1.4, q.y - h], [q.x - w, q.y - h]]);
-    els.push({ y: q.y + 0.1, el: <Folha key={`c${i}`} d={d} cor="#e3dacb" f={q.f} linhas={`M${q.x - w / 3} ${q.y - 4 * q.f}L${q.x - w / 3} ${q.y - h + 4 * q.f}M${q.x + w / 3} ${q.y - 4 * q.f}L${q.x + w / 3} ${q.y - h + 4 * q.f}`} /> });
+    els.push({ y: q.y + 0.1, el: <Folha key={`c${i}`} d={d} cor={COR.pedra} f={q.f} linhas={`M${q.x - w / 3} ${q.y - 4 * q.f}L${q.x - w / 3} ${q.y - h + 4 * q.f}M${q.x + w / 3} ${q.y - 4 * q.f}L${q.x + w / 3} ${q.y - h + 4 * q.f}`} /> });
   });
   return <>{els.sort((x, y) => x.y - y.y).map((x) => x.el)}</>;
 }
@@ -78,12 +74,10 @@ function Sebe({ p, ligacoes }: { p: Ponto[]; ligacoes: [number, number][] }) {
         .map(([i, j]) => (p[i].y <= p[j].y ? [p[i], p[j]] : [p[j], p[i]]))
         .sort((x, y) => x[0].y + x[1].y - y[0].y - y[1].y)
         .map(([a, b], k) => (
-          <Folha key={k} d={muro(a, b, 44, (t) => 0.75 + 0.25 * Math.abs(Math.sin(t * Math.PI * 5)), 20)} cor="#b8d99a" f={a.f} linhas={[0.25, 0.5, 0.75].map((t) => { const q = lerp(a, b, t); return `M${q.x - 5 * q.f} ${q.y - 18 * q.f}q5 -5 10 0`; }).join('')} />
+          <Folha key={k} d={muro(a, b, 44, (t) => 0.75 + 0.25 * Math.abs(Math.sin(t * Math.PI * 5)), 20)} cor={COR.arbusto} f={a.f} linhas={[0.25, 0.5, 0.75].map((t) => { const q = lerp(a, b, t); return `M${q.x - 5 * q.f} ${q.y - 18 * q.f}q5 -5 10 0`; }).join('')} />
         ))}
       {p.map((q, i) => (
-        <g key={`f${i}`} transform={`translate(${q.x} ${q.y + 4 * q.f}) scale(${q.f * 0.95})`}>
-          <Recorte tipo="arbusto" versao={i} />
-        </g>
+        <Arbusto key={`f${i}`} x={q.x} y={q.y + 4 * q.f} f={q.f * 0.62} semente={i} />
       ))}
     </>
   );
@@ -111,9 +105,9 @@ function Tronco({ p, ligacoes }: { p: Ponto[]; ligacoes: [number, number][] }) {
   return (
     <>
       {cepos.filter((q) => q.y < b0.y).map((q, k) => <Cepo key={`a${k}`} q={q} />)}
-      <Folha d={ramo} cor="#cfa77e" f={m.f} />
-      <Folha d={corpo} cor="#d8b48c" f={b.f} linhas={casca} />
-      <Folha d={ponta} cor="#f2dcbc" f={b.f} linhas={anel} />
+      <Folha d={ramo} cor={COR.tabua} f={m.f} />
+      <Folha d={corpo} cor={COR.madeira} f={b.f} linhas={casca} />
+      <Folha d={ponta} cor={COR.tabua} f={b.f} linhas={anel} />
       {cepos.filter((q) => q.y >= b0.y).map((q, k) => <Cepo key={`b${k}`} q={q} />)}
     </>
   );
@@ -125,8 +119,8 @@ function Cepo({ q }: { q: Ponto }) {
   const topo = `M${q.x - w} ${q.y - h}a${w} ${6 * q.f} 0 1 0 ${2 * w} 0a${w} ${6 * q.f} 0 1 0 ${-2 * w} 0Z`;
   return (
     <>
-      <Folha d={corpo} cor="#d8b48c" f={q.f} linhas={`M${q.x - w / 2} ${q.y - h + 6 * q.f}L${q.x - w / 2} ${q.y - 2 * q.f}`} />
-      <Folha d={topo} cor="#f2dcbc" f={q.f} linhas={`M${q.x - w / 2} ${q.y - h}a${w / 2} ${3 * q.f} 0 1 0 ${w} 0`} />
+      <Folha d={corpo} cor={COR.madeira} f={q.f} linhas={`M${q.x - w / 2} ${q.y - h + 6 * q.f}L${q.x - w / 2} ${q.y - 2 * q.f}`} />
+      <Folha d={topo} cor={COR.tabua} f={q.f} linhas={`M${q.x - w / 2} ${q.y - h}a${w / 2} ${3 * q.f} 0 1 0 ${w} 0`} />
     </>
   );
 }
@@ -136,11 +130,14 @@ function Lago({ p, ligacoes, achata }: { p: Ponto[]; ligacoes: [number, number][
   const elipse = ({ q, r }: { q: Ponto; r: number }) => `M${q.x - r * q.f} ${q.y}a${r * q.f} ${r * q.f * achata} 0 1 0 ${2 * r * q.f} 0a${r * q.f} ${r * q.f * achata} 0 1 0 ${-2 * r * q.f} 0Z`;
   const d = bolhas.map(elipse).join('');
   const f = p[0].f;
-  // contorno por baixo e água por cima: as bolhas juntam-se numa só
+  // margem de areia por baixo e água por cima: as bolhas juntam-se numa só
   return (
-    <g>
-      <path d={d} fill={TINTA} stroke={TINTA} stroke-width={6 * f} />
-      <path d={d} fill="#b7dcf2" />
+    <g stroke-linejoin="round">
+      <path d={d} fill={COR.areia} stroke={TINTA} stroke-width={16 * f} />
+      <path d={d} fill={COR.areia} stroke={COR.areia} stroke-width={11 * f} />
+      <path d={d} fill={tom(COR.agua, 0.75)} stroke={TINTA} stroke-width={2 * f} />
+      <path d={d} transform={`translate(${-3 * f} ${-2 * f})`} fill={COR.agua} />
+      <ellipse cx={p[0].x + 16 * f} cy={p[0].y - 6 * f} rx={7 * f} ry={3.5 * f} fill={COR.arbusto} stroke={TINTA} stroke-width={1.6 * f} />
       {p.map((q, k) => (
         <path key={k} d={`M${q.x - 14 * q.f} ${q.y}q7 ${-5 * q.f * achata} ${14 * q.f} 0q7 ${5 * q.f * achata} ${14 * q.f} 0`} fill="none" stroke="#fff" stroke-width={3 * q.f} stroke-linecap="round" />
       ))}
@@ -156,11 +153,16 @@ function Soltos({ tipo, p, ligacoes, s, meioTipo }: { tipo: TipoObstaculo; p: Po
   ].sort((a, b) => a.q.y - b.q.y);
   return (
     <>
-      {coisas.map((c, i) => (
-        <g key={i} transform={`translate(${c.q.x} ${c.q.y}) scale(${c.q.f * c.k})`}>
-          <Recorte tipo={c.tipo} versao={c.v} vira={c.vira} />
-        </g>
-      ))}
+      {coisas.map((c, i) =>
+        // árvores e arbustos: os mesmos das margens da placa, mais pequenos (à escala de uma criatura)
+        c.tipo === 'arvore' ? (
+          c.v % 3 === 1 ? <Pinheiro key={i} x={c.q.x} y={c.q.y + 4 * c.q.f} f={c.q.f * c.k * 0.62} alto={130} /> : <Folhosa key={i} x={c.q.x} y={c.q.y + 4 * c.q.f} f={c.q.f * c.k * 0.62} alto={120} semente={c.v} />
+        ) : c.tipo === 'arbusto' ? (
+          <Arbusto key={i} x={c.q.x} y={c.q.y + 4 * c.q.f} f={c.q.f * c.k * 0.7} semente={c.v} />
+        ) : (
+          <Pedras key={i} x={c.q.x} y={c.q.y + 4 * c.q.f} f={c.q.f * c.k * 0.7} vira={c.vira} />
+        ),
+      )}
     </>
   );
 }
@@ -181,15 +183,15 @@ function Casa({ p, ligacoes, s }: { p: Ponto[]; ligacoes: [number, number][]; s:
       const [q0, q1] = [lerp(a, b, t0), lerp(a, b, t1)];
       return pts([[q0.x, q0.y - alto * q0.f * h0], [q1.x, q1.y - alto * q1.f * h0], [q1.x, q1.y - alto * q1.f * h1], [q0.x, q0.y - alto * q0.f * h1]]);
     };
-    els.push(<Folha key={'p' + k} d={muro(a, b, alto, topo)} cor="#f1e3c8" f={a.f} linhas={jan(0.15, 0.32, 0, 0.62) + jan(0.5, 0.68, 0.38, 0.72) + `M${a.x} ${a.y - 6 * a.f}L${b.x} ${b.y - 6 * b.f}`} />);
+    els.push(<Folha key={'p' + k} d={muro(a, b, alto, topo)} cor={COR.parede} f={a.f} linhas={jan(0.15, 0.32, 0, 0.62) + jan(0.5, 0.68, 0.38, 0.72) + `M${a.x} ${a.y - 6 * a.f}L${b.x} ${b.y - 6 * b.f}`} />);
   });
   // empena (o bico da parede) na ponta de trás, de pé
   const [a] = paredes[0] ?? [p[0]];
   const e = 46 * a.f;
-  els.unshift(<Folha key="emp" d={pts([[a.x - 22 * a.f, a.y - e], [a.x + 22 * a.f, a.y - e], [a.x, a.y - e - 18 * a.f]])} cor="#f1e3c8" f={a.f} linhas={`M${a.x - 4 * a.f} ${a.y - e - 8 * a.f}l${8 * a.f} 0l0 ${-8 * a.f}l${-8 * a.f} 0Z`} />);
+  els.unshift(<Folha key="emp" d={pts([[a.x - 22 * a.f, a.y - e], [a.x + 22 * a.f, a.y - e], [a.x, a.y - e - 18 * a.f]])} cor={COR.parede} f={a.f} linhas={`M${a.x - 4 * a.f} ${a.y - e - 8 * a.f}l${8 * a.f} 0l0 ${-8 * a.f}l${-8 * a.f} 0Z`} />);
   // telhado caído na casa da frente
   const q = p.reduce((m, x) => (x.y > m.y ? x : m));
-  els.push(<Folha key="tel" d={pts([[q.x - 30 * q.f, q.y + 2 * q.f], [q.x + 18 * q.f, q.y - 4 * q.f], [q.x + 30 * q.f, q.y - 20 * q.f], [q.x - 16 * q.f, q.y - 16 * q.f]])} cor="#d9785b" f={q.f} linhas={[0.25, 0.5, 0.75].map((t) => `M${q.x - 30 * q.f + 48 * t * q.f} ${q.y + 2 * q.f - 6 * t * q.f}l${12 * q.f} ${-18 * q.f}`).join('')} />);
+  els.push(<Folha key="tel" d={pts([[q.x - 30 * q.f, q.y + 2 * q.f], [q.x + 18 * q.f, q.y - 4 * q.f], [q.x + 30 * q.f, q.y - 20 * q.f], [q.x - 16 * q.f, q.y - 16 * q.f]])} cor={COR.telhado} f={q.f} linhas={[0.25, 0.5, 0.75].map((t) => `M${q.x - 30 * q.f + 48 * t * q.f} ${q.y + 2 * q.f - 6 * t * q.f}l${12 * q.f} ${-18 * q.f}`).join('')} />);
   return <>{els}</>;
 }
 
@@ -219,12 +221,13 @@ function Montanha({ p, achata }: { p: Ponto[]; achata: number }) {
   return (
     <g stroke-linejoin="round">
       {/* borda branca e espessura de cartão à volta de tudo */}
-      <path d={fora} transform={`translate(${3 * c.f} ${2 * c.f})`} fill={CARTAO} stroke={CARTAO} stroke-width={12 * c.f} />
-      <path d={fora} fill="#fff" stroke="#fff" stroke-width={12 * c.f} />
+      <path d={fora} transform={`translate(${3 * c.f} ${2 * c.f})`} fill={CARTAO} stroke={CARTAO} stroke-width={5 * c.f} />
+      <path d={fora} fill="#fff" stroke="#fff" stroke-width={5 * c.f} />
       {faces.map(({ a, b, luz }, k) => (
         <g key={k}>
-          <path d={pts([a, b, bico])} fill={luz ? '#b9b4c4' : '#9d97ad'} stroke={TINTA} stroke-width={2.5 * c.f} />
-          <path d={neve(a, b)} fill="#fff" stroke={TINTA} stroke-width={2 * c.f} />
+          <path d={pts([a, b, bico])} fill={luz ? tom(COR.pedra, 1.15) : tom(COR.pedra, 0.75)} stroke={TINTA} stroke-width={2.5 * c.f} />
+          {!luz && <path d={pts([a, b, bico])} fill="url(#dr-trac)" />}
+          <path d={neve(a, b)} fill={luz ? '#fff' : COR.neve} stroke={TINTA} stroke-width={2 * c.f} />
         </g>
       ))}
     </g>
@@ -258,9 +261,9 @@ function Cerca({ p, ligacoes }: { p: Ponto[]; ligacoes: [number, number][] }) {
         const regua = (h: number) => pts([[a.x, a.y - h * a.f], [b.x, b.y - h * b.f], [b.x, b.y - (h + 6) * b.f], [a.x, a.y - (h + 6) * a.f]]);
         return (
           <g key={k}>
-            <Folha d={regua(12) + regua(26)} cor="#cfa77e" f={a.f} />
+            <Folha d={regua(12) + regua(26)} cor={COR.tabua} f={a.f} />
             {estacas.map((d, i) => (
-              <Folha key={i} d={d} cor="#d8b48c" f={a.f} />
+              <Folha key={i} d={d} cor={COR.madeira} f={a.f} />
             ))}
           </g>
         );
@@ -281,9 +284,9 @@ function Carroca({ p, ligacoes }: { p: Ponto[]; ligacoes: [number, number][] }) 
   const caida = p.find((x) => x !== a && x !== b) ?? lerp(a, b, 0.3);
   return (
     <>
-      <Folha d={caixa} cor="#cfa77e" f={a.f} linhas={[0.33, 0.66].map((t) => { const q = lerp(q0, q1, t); return `M${q.x} ${q.y - 12 * q.f}l0 ${-alt * q.f}`; }).join('') + `M${q0.x} ${q0.y - (12 + alt / 2) * q0.f}L${q1.x} ${q1.y - (12 + alt / 2) * q1.f}`} />
-      <Folha d={roda(r1, 20)} cor="#d8b48c" f={r1.f} linhas={raios(r1, 20)} />
-      <path d={`M${caida.x - 16 * caida.f} ${caida.y}a${16 * caida.f} ${7 * caida.f} 0 1 0 ${32 * caida.f} 0a${16 * caida.f} ${7 * caida.f} 0 1 0 ${-32 * caida.f} 0Z`} fill="#d8b48c" stroke={TINTA} stroke-width={3 * caida.f} />
+      <Folha d={caixa} cor={COR.tabua} f={a.f} linhas={[0.33, 0.66].map((t) => { const q = lerp(q0, q1, t); return `M${q.x} ${q.y - 12 * q.f}l0 ${-alt * q.f}`; }).join('') + `M${q0.x} ${q0.y - (12 + alt / 2) * q0.f}L${q1.x} ${q1.y - (12 + alt / 2) * q1.f}`} />
+      <Folha d={roda(r1, 20)} cor={COR.madeira} f={r1.f} linhas={raios(r1, 20)} />
+      <path d={`M${caida.x - 16 * caida.f} ${caida.y}a${16 * caida.f} ${7 * caida.f} 0 1 0 ${32 * caida.f} 0a${16 * caida.f} ${7 * caida.f} 0 1 0 ${-32 * caida.f} 0Z`} fill={COR.tabua} stroke={TINTA} stroke-width={3 * caida.f} />
     </>
   );
 }
@@ -298,8 +301,6 @@ export const ESTRUTURAS_POR_TAMANHO: Record<number, TipoEstrutura[]> = {
   // bloco de 4 (losango): lago grande ou montanha larga
   4: ['poca', 'montanha'],
 };
-/** a arte de um só hexágono, para a colmeia vista de cima */
-export const ARTE_PLANA: Record<TipoEstrutura, TipoObstaculo> = { ruina: 'ruina', arbusto: 'arbusto', tronco: 'tronco', poca: 'poca', pedra: 'pedra', arvore: 'arvore', casa: 'ruina', montanha: 'pedra', cerca: 'tronco', carroca: 'tronco' };
 
 /** a estrutura de um grupo de obstáculos; `p`: o centro de cada casa (projetado), `ligacoes`: casas coladas */
 export function Estrutura({ tipo, p, ligacoes, semente, achata }: { tipo: TipoEstrutura; p: Ponto[]; ligacoes: [number, number][]; semente: number; achata: number }) {
@@ -354,7 +355,7 @@ export function Barreira({ p, ligacoes }: { p: Ponto[]; ligacoes: [number, numbe
         });
         return (
           <g key={k}>
-            <Folha d={muro(a, b, alto, (t) => 0.9 + 0.1 * Math.abs(Math.sin(t * Math.PI * 3)))} cor="#c9c3dc" f={a.f} linhas={fiadas + juntas} />
+            <Folha d={muro(a, b, alto, (t) => 0.9 + 0.1 * Math.abs(Math.sin(t * Math.PI * 3)))} cor={COR.magia} f={a.f} linhas={fiadas + juntas} />
             {brilho.map((d, i) => (
               <path key={i} d={d} fill="#ffe27a" stroke={TINTA} stroke-width={1.5 * a.f} stroke-linejoin="round" />
             ))}

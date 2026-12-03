@@ -13,13 +13,13 @@ import { CartaMago, ICONES_STATUS } from './artes/carta';
 import { CartaJogo } from './artes/cartaJogo';
 import { IconeClasse } from './artes/icones';
 import { Arte } from './artes/lapis';
-import { ENCAIXE } from './artes/magos';
+import { ENCAIXE, Mago } from './artes/magos';
 import { Molde } from './artes/moldes';
 import { Palco, type PropsDuelo } from './comuns';
 import { BatalhaTel } from './batalhaTel';
-import { CRIATURAS, MAGOS_PODERES, MAX_CLASSES, custoExercito, exercitosProntos, motivoNaoSomar, mudarExercito, validarExercito, type Criatura, type Exercito, type RoupaMago } from './criaturas';
+import { CRIATURAS, CUSTO, MAGOS_PODERES, MAX_CLASSES, custoExercito, exercitosProntos, motivoNaoSomar, mudarExercito, validarExercito, type Criatura, type Exercito, type RoupaMago } from './criaturas';
 import { MAX_BYTES_DESENHO, PREPARACAO, feitosPreparacao, type Desenhos } from './regras';
-import { MOTIVO, NOME_MAGO, TEXTO_CRIATURA, TXT } from './textos';
+import { MOTIVO, NOME_MAGO, TEXTO_CRIATURA, TEXTO_PODER, TXT } from './textos';
 import '../mona-lixa/mona.css';
 import './artes/carta.css';
 
@@ -32,10 +32,12 @@ const ANTES_DO_FIM = 1_500;
 const ESPERA_ENVIO = 1_500;
 
 function EscolherMago({ sala, v, eu, enviar }: Props) {
+  // cabe em 360×640: grelha 3×2 só com o nome e o mago; os poderes do escolhido vão por baixo
+  const minha = v.magos[eu]?.roupa;
   return (
     <>
       <h2 class="centro">{TXT.mago}</h2>
-      <div class="dr-cartas">
+      <div class="dr-cartas dr-magos-tel">
         {(Object.keys(MAGOS_PODERES) as RoupaMago[]).map((r) => {
           const dono = v.participantes.find((id) => v.magos[id].roupa === r);
           const meu = dono === eu;
@@ -56,6 +58,21 @@ function EscolherMago({ sala, v, eu, enviar }: Props) {
           );
         })}
       </div>
+      {minha && (
+        <div class="dr-mago-poderes" aria-live="polite">
+          {MAGOS_PODERES[minha].map((p) => (
+            <div key={p} class="dr-carta-poder">
+              <span class="dr-valor dr-valor-gema">
+                <Arte c={ICONES_STATUS.gema} tam={24} />
+                <b>{CUSTO[p]}</b>
+              </span>
+              <p>
+                <b>{TEXTO_PODER[p].nome}</b> {TEXTO_PODER[p].efeito}
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
     </>
   );
 }
@@ -111,7 +128,7 @@ function EscolherExercito({ v, sala, agora, enviar }: Props) {
             {(Object.entries(s) as [Criatura, number][]).map(([c, n]) => `${n}× ${TEXTO_CRIATURA[c].nome}`).join(' · ')}
           </button>
         ))}
-      <div class="dr-cartas">
+      <div class="dr-cartas dr-ex-tel">
         {(Object.keys(CRIATURAS) as Criatura[]).map((c) => {
           const n = x[c] ?? 0;
           const motivo = motivoNaoSomar(x, c, tinta);
@@ -234,7 +251,23 @@ function Desenhar({ v, sala, eu, agora, enviar }: Props) {
 
 function Eu(p: Props) {
   const { sala, v, eu } = p;
-  const espero = (txt: string) => <Espera semTv={sala.semTv} texto={txt} palco={<Palco sala={sala} v={v} />} />;
+  // à espera, com TV: o teu mago (ou uma criatura, se só vês) para o ecrã não ficar vazio
+  const roupa = v.magos[eu]?.roupa;
+  const espero = (txt: string) =>
+    sala.semTv ? (
+      <Espera semTv texto={txt} palco={<Palco sala={sala} v={v} />} />
+    ) : (
+      <div class="cartao centro dr-espera-tel" role="status">
+        {roupa ? (
+          <Mago roupa={roupa} tam={130}>
+            <Boneco18 n={avatarDe(sala, eu)} tam={ENCAIXE.tam} />
+          </Mago>
+        ) : (
+          <Molde criatura="duende" tam={170} cheio />
+        )}
+        <p>{txt}</p>
+      </div>
+    );
   if (!PREPARACAO.includes(v.fase)) return <BatalhaTel sala={sala} v={v} agora={p.agora} eu={eu} desenhos={p.privado ?? {}} enviar={p.enviar} />;
   if (!v.participantes.includes(eu)) return espero(TXT.soVer);
   const feitos = feitosPreparacao(v);
