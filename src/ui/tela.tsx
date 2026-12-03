@@ -298,8 +298,11 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
           <button class="ferr" aria-label={t('telaLimpar')} disabled={!tracos.length} onClick={() => mudar([])}>
             🗑
           </button>
-          <button class={'ferr' + (lupa ? ' on' : '')} aria-label={textoLupa()} aria-pressed={lupa} onClick={trocarLupa}>
-            🔍
+          <button class={'ferr ed-btn-lupa' + (lupa ? ' on' : '')} aria-label={textoLupa()} aria-pressed={lupa} onClick={trocarLupa}>
+            <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+              <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6" />
+              <path d="M15 15 L21 21" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+            </svg>
           </button>
         </div>
         <canvas ref={lupaRef} class="ed-lupa" width={240} height={240} aria-hidden="true" />
