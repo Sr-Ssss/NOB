@@ -100,8 +100,8 @@ export const ECRAS: { [J in Registado as J['id']]: Ecras<EstadoDe<J>, VistaDe<J>
     tv: (p) => <TvWifi sala={p.sala} v={p.v} agora={p.agora} selFim={p.selFim} onOutraVez={p.onOutraVez} onMenu={p.onMenu} />,
     telemovel: (p) => <TelemovelWifi key={p.eu} sala={p.sala} v={p.v} agora={p.agora} eu={p.eu} privado={(p.privado as PrivadoWifi | null) ?? null} enviar={p.enviar} />,
     opcoes: { nome: () => t('swOpcoesNome'), render: (p) => <DefinicoesWifi def={p.def} idioma={p.sala.idioma} mudar={p.mudar} /> },
-    vibrar: (v) => `w:${v.fase}:${v.ronda}:${v.turno}:${v.passo}`,
-    versaoPrivado: (v) => `${v.fase}:${v.ronda}`,
+    vibrar: (v) => `w:${v.fase}:${v.ronda}:${v.turno}`,
+    versaoPrivado: (v) => `${v.fase}:${v.ronda}:${v.turno}`,
   },
   sevira: {
     tv: (p) => <TvSevira sala={p.sala} v={p.v} extra={extraTv(p.g)} agora={p.agora} selFim={p.selFim} onOutraVez={p.onOutraVez} onMenu={p.onMenu} />,

@@ -14,9 +14,18 @@ export interface PropsWifi {
 /** metade de uma equipa (a cor diz qual): Criptógrafo + fichas, campos de senha com as pistas e o momento da ronda */
 export function Metade({ sala, v, l }: { sala: VistaSala; v: VistaWifi; l: Lado }) {
   const r = v.revelacao?.lado === l ? v.revelacao : null;
-  const emJogo = (v.fase === 'responder' || v.fase === 'revelar') && v.turno === l;
-  const apagada = (v.fase === 'responder' || v.fase === 'revelar') && v.turno !== l;
+  // a responder, as duas equipas jogam: a dona das pistas descodifica, a outra rouba (ronda 1: cada uma as suas)
+  const emJogo = v.fase === 'responder' && v.passos[l] === 'descodificar';
+  const apagada = v.fase === 'revelar' && v.turno !== l;
   const pistas = v.pistas[l];
+  const quem = v.fase === 'responder' && (
+    <div class="wf-quem">
+      {v.passos[l] === 'intercetar' && <span class="wf-roubam">🕵️</span>}
+      {v.respondentes[l].map((id) => (
+        <Circulo key={id} sala={sala} id={id} tam={64} ok={v.confirmados[l].includes(id)} />
+      ))}
+    </div>
+  );
   return (
     <section class={'wf-metade eq-' + l + (apagada ? ' apagada' : '')} aria-label={nomeEquipa(l)}>
       <div class="wf-cab">
@@ -24,19 +33,17 @@ export function Metade({ sala, v, l }: { sala: VistaSala; v: VistaWifi; l: Lado 
         <Fichas f={v.fichas[l]} />
       </div>
       <Campos historico={v.historico[l]} acesas={r?.codigo} novo={r ? v.ronda : undefined} />
-      {v.fase === 'responder' && emJogo && pistas && (
+      {emJogo && pistas ? (
         <div class="wf-agora">
           {pistas.map((p, i) => (
             <div key={i} class="wf-agora-pista">
               <b>?</b> {textoPista(p)}
             </div>
           ))}
-          <div class="wf-quem">
-            {v.respondentes.map((id) => (
-              <Circulo key={id} sala={sala} id={id} tam={64} ok={v.resposta.confirmados.includes(id)} />
-            ))}
-          </div>
+          {quem}
         </div>
+      ) : (
+        quem
       )}
       {r && (
         <div class="wf-revela">

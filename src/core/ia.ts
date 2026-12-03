@@ -103,8 +103,8 @@ export const BOT_PENSA: BotJogo<EstadoPensa, AcaoPensa> = {
 };
 
 export const BOT_WIFI: BotJogo<EstadoWifi, AcaoWifi> = {
-  jogadas: (e, _id, r) => {
-    const nums = e.resposta.nums;
+  jogadas: (e, id, r) => {
+    const nums = e.respostas[e.equipas.b.includes(id) ? 'b' : 'p'].nums;
     const livre = nums.findIndex((n) => n === null);
     const usados = nums.filter((n): n is number => n !== null);
     const resta = [1, 2, 3, 4].filter((n) => !usados.includes(n));
@@ -115,7 +115,10 @@ export const BOT_WIFI: BotJogo<EstadoWifi, AcaoWifi> = {
       ...(livre >= 0 && resta.length ? [{ tipo: 'resposta' as const, linha: livre, num: umDe(resta, r) }] : [{ tipo: 'confirmar' as const }]),
     ];
   },
-  chave: (e) => `${e.fase}:${e.terminaEm}:${e.resposta.nums.join(',')}:${e.resposta.confirmados.length}`,
+  chave: (e, id) => {
+    const res = e.respostas[e.equipas.b.includes(id) ? 'b' : 'p'];
+    return `${e.fase}:${e.terminaEm}:${res.nums.join(',')}:${res.confirmados.length}`;
+  },
 };
 
 export const BOT_SEVIRA: BotJogo<EstadoSevira, AcaoSevira> = {

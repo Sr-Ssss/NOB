@@ -113,6 +113,7 @@
 .wf-14 button.on { background: var(--amarelo); }
 .wf-14 button:disabled { opacity: 0.35; }
 .wf-quem { display: flex; justify-content: center; gap: 6px; font-size: 28px; }
+.wf-roubam { font-size: 48px; align-self: center; }
 .wf-hist-mini { background: var(--eq); border: 3px solid #000; border-radius: 12px; padding: 6px; font-size: 13px; }
 .wf-hist-mini .wf-campos { gap: 4px; }
 .wf-hist-mini .wf-campo { padding: 0; }
@@ -144,7 +145,8 @@
 .tel-wifi .palco-tel .wf-cab .wf-circ { font-size: 28px; }
 .tel-wifi .palco-tel .wf-fichas { font-size: 10px; }
 .tel-wifi .palco-tel .wf-centro { display: none; }
-.tel-wifi .palco-tel .wf-agora .wf-quem { display: none; }
+.tel-wifi .palco-tel .wf-agora .wf-quem,
+.tel-wifi .palco-tel .wf-metade > .wf-quem { display: none; }
 .tel-wifi .palco-tel .wf-revela .wf-codigo { font-size: 26px; }
 /* TV: pistas um pouco menores para palavras inteiras caberem na coluna */
 .jogo-wifi .wf-pista { font-size: 0.68em; padding: 0.15em 0.1em; overflow-wrap: normal; word-break: normal; }

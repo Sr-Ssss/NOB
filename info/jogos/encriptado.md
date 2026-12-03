@@ -20,12 +20,12 @@ Nomes genéricos (nada de "Decrypto" nem do aspeto visual dele).
 ## Ronda (as duas equipas ao mesmo tempo)
 1. O Criptógrafo recebe um código de 3 números diferentes entre 1 e 4.
 2. Escreve 3 pistas pela ordem do código. A app bloqueia a própria palavra ou uma palavra que a contenha. Enviar + ✅/❌.
-3. Pistas dos ⚪:
-   - (ronda ≥2) os ⚫ tentam intercetar primeiro;
-   - depois os ⚪ tentam acertar no próprio código.
-   - Resposta partilhada da equipa (qualquer membro a altera); fecha quando metade da equipa carrega em Confirmar.
+3. Pistas dos ⚪ (ronda ≥2): **ao mesmo tempo** os ⚪ tentam acertar no próprio código (sem o Criptógrafo) e os ⚫ tentam intercetar (a equipa toda, Criptógrafo incluído). Cada equipa responde em segredo.
+   - Resposta partilhada da equipa (qualquer membro a altera; vai pelo canal privado, a outra equipa não a vê); cada equipa fecha quando metade carrega em Confirmar; a fase fecha quando as duas fecharam (ou acaba o tempo).
+   - Ronda 1 (nada para roubar): as duas equipas descodificam as suas pistas ao mesmo tempo; depois revela-se ⚪ e logo a seguir ⚫.
 4. Revelar: um erro no próprio código dá ❌ ficha de Erro; acertar no código dos outros dá 🎯 ficha de Interceção.
 5. O mesmo para as pistas dos ⚫.
+- Ritmo em simultâneo (03/12, pedido: acabar com esperas): ronda ≥2 passa de ~5 min 46 s para ~3 min 46 s (tempos padrão); só se espera nas pistas. Código: `passoDe`/`alvoDe`/`respondentesDe` em `regras.ts`, `respostas: Record<Lado, Resposta>`; vista só leva `passos`/`respondentes`/`confirmados`/`precisa` por equipa; TV mostra 🕵️ + quem rouba na metade da outra equipa. Botões 1–4 acendem logo no toque (pendente local até a TV confirmar; recusado = volta ao fim de 2 s).
 6. As pistas entram no histórico público (tabela por equipa, colunas 1–4).
 
 ## Vitória

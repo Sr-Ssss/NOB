@@ -6,14 +6,16 @@ import {
   MAX_RONDAS,
   novoCodigo,
   novoWifi,
-  outro,
   pistaBloqueada,
   reduzWifi,
-  respondentes,
+  alvoDe,
+  passoDe,
+  respondentesDe,
   sortearEquipas,
   privadoWifi,
   vistaWifi,
   type AcaoWifi,
+  SEM_PISTA,
   type EstadoWifi,
   type Lado,
   type Palavra,
@@ -33,12 +35,12 @@ function arrancar(n: number, def = {}): EstadoWifi {
 
 const pistasDe = (e: EstadoWifi, l: Lado): AcaoWifi => ({ tipo: 'pistas', id: criptografo(e, l), pistas: ['sol', 'mar', 'lua'] });
 
-/** a equipa que responde agora mete `nums` e confirma (metade chega) */
-function responder(e: EstadoWifi, nums: number[]): EstadoWifi {
-  const r = respondentes(e);
+/** a equipa l mete `nums` e confirma (metade chega) */
+function responder(e: EstadoWifi, l: Lado, nums: number[]): EstadoWifi {
+  const r = respondentesDe(e, l);
   let s = e;
   nums.forEach((n, linha) => (s = reduzWifi(s, { tipo: 'resposta', id: r[0], linha, num: n }, T)));
-  for (const id of r) if (s.fase === 'responder' && s.resposta.confirmados.length < r.length && respondentes(s).includes(id)) s = reduzWifi(s, { tipo: 'confirmar', id }, T);
+  for (const id of r) if (s.fase === 'responder' && !s.respostas[l].confirmados.includes(id)) s = reduzWifi(s, { tipo: 'confirmar', id }, T);
   return s;
 }
 
@@ -48,11 +50,17 @@ const errado = (c: number[]) => [c[1], c[2], c[0]];
 function ronda(e: EstadoWifi, acertam: Record<Lado, boolean>, intercetam: Record<Lado, boolean> = { b: false, p: false }): EstadoWifi {
   let s = ap(e, [pistasDe(e, 'b'), pistasDe(e, 'p')]);
   for (const l of ['b', 'p'] as Lado[]) {
-    expect(s.turno).toBe(l);
-    const c = s.codigos[l];
-    if (s.passo === 'intercetar') s = responder(s, intercetam[outro(l)] ? c : errado(c));
-    s = responder(s, acertam[l] ? c : errado(c));
+    // as duas equipas respondem ao mesmo tempo (ronda 1: cada uma às suas; depois, uma descodifica e a outra interceta)
+    if (s.fase === 'responder') {
+      expect(s.turno).toBe(l);
+      for (const m of ['b', 'p'] as Lado[]) {
+        const alvo = alvoDe(s, m);
+        const c = s.codigos[alvo];
+        s = responder(s, m, (alvo === m ? acertam[m] : intercetam[m]) ? c : errado(c));
+      }
+    }
     expect(s.fase).toBe('revelar');
+    expect(s.revelacao?.lado).toBe(l);
     s = reduzWifi(s, { tipo: 'tick' }, s.terminaEm);
   }
   return s;
@@ -131,8 +139,10 @@ describe('Senha do Wi-Fi', () => {
     expect(pistaBloqueada('popcorn', w, 'en')).not.toBeNull();
     const e = arrancar(4);
     const c = criptografo(e, 'b');
-    const mal = reduzWifi(e, { tipo: 'pistas', id: c, pistas: [e.palavras.b[0].pt + 's', 'x', 'y'] }, T);
-    expect(mal.pistas.b).toBeNull();
+    // bloqueada ou vazia vira a de recurso; todas inválidas não conta
+    const mal = reduzWifi(e, { tipo: 'pistas', id: c, pistas: [e.palavras.b[0].pt + 's', 'x', ' '] }, T);
+    expect(mal.pistas.b).toEqual([SEM_PISTA, 'x', SEM_PISTA]);
+    expect(reduzWifi(e, { tipo: 'pistas', id: c, pistas: [e.palavras.b[0].pt, '', ''] }, T).pistas.b).toBeNull();
     expect(reduzWifi(e, { tipo: 'pistas', id: e.equipas.b.find((x) => x !== c)!, pistas: ['a', 'b', 'c'] }, T).pistas.b).toBeNull();
   });
 
@@ -152,40 +162,57 @@ describe('Senha do Wi-Fi', () => {
     expect(v.pistas.b).toBeNull();
   });
 
-  it('ronda 1 sem interceção: só a própria equipa responde', () => {
+  it('ronda 1: as duas equipas descodificam as suas ao mesmo tempo; depois, uma descodifica enquanto a outra interceta', () => {
     let e = arrancar(4);
     e = ap(e, [pistasDe(e, 'b'), pistasDe(e, 'p')]);
     expect(e.fase).toBe('responder');
-    expect(e.passo).toBe('descodificar');
-    expect(respondentes(e)).toEqual(e.equipas.b.filter((x) => x !== criptografo(e, 'b')));
+    for (const l of ['b', 'p'] as Lado[]) {
+      expect(passoDe(e, l)).toBe('descodificar');
+      expect(alvoDe(e, l)).toBe(l);
+      expect(respondentesDe(e, l)).toEqual(e.equipas[l].filter((x) => x !== criptografo(e, l)));
+    }
     e = ronda(arrancar(4), { b: true, p: true });
     expect(e.ronda).toBe(2);
     e = ap(e, [pistasDe(e, 'b'), pistasDe(e, 'p')]);
-    expect(e.passo).toBe('intercetar');
-    expect(respondentes(e)).toEqual(e.equipas.p);
+    expect(passoDe(e, 'b')).toBe('descodificar');
+    expect(passoDe(e, 'p')).toBe('intercetar');
+    expect(alvoDe(e, 'p')).toBe('b');
+    expect(respondentesDe(e, 'p')).toEqual(e.equipas.p); // o Criptógrafo dos Laranjas também rouba
+  });
+
+  it('a resposta de cada equipa só vai para ela (privado), nunca para a vista', () => {
+    let e = ronda(arrancar(4), { b: true, p: true });
+    e = ap(e, [pistasDe(e, 'b'), pistasDe(e, 'p')]);
+    const rb = respondentesDe(e, 'b')[0];
+    e = ap(e, [{ tipo: 'resposta', id: rb, linha: 0, num: 3 }]);
+    expect(privadoWifi(e, rb)!.resposta!.nums).toEqual([3, null, null]);
+    expect(privadoWifi(e, e.equipas.p[0])!.resposta!.nums).toEqual([null, null, null]);
+    expect(JSON.stringify(vistaWifi(e))).not.toContain('nums');
   });
 
   it('resposta partilhada: sem repetidos, mudar limpa as confirmações, fecha com metade', () => {
     let e = arrancar(8); // 4 + 4: descodificam 3, precisa 2
     e = ap(e, [pistasDe(e, 'b'), pistasDe(e, 'p')]);
-    const [a, b2] = respondentes(e);
+    const [a, b2] = respondentesDe(e, 'b');
     e = ap(e, [
       { tipo: 'resposta', id: a, linha: 0, num: 1 },
       { tipo: 'resposta', id: a, linha: 1, num: 1 },
     ]);
-    expect(e.resposta.nums).toEqual([1, null, null]);
+    expect(e.respostas.b.nums).toEqual([1, null, null]);
     e = ap(e, [{ tipo: 'confirmar', id: a }]);
-    expect(e.resposta.confirmados).toEqual([]); // incompleta
+    expect(e.respostas.b.confirmados).toEqual([]); // incompleta
     e = ap(e, [
       { tipo: 'resposta', id: a, linha: 1, num: 2 },
       { tipo: 'resposta', id: b2, linha: 2, num: 3 },
       { tipo: 'confirmar', id: a },
     ]);
-    expect(e.resposta.confirmados).toEqual([a]);
-    expect(e.resposta.mudouPor[2]).toBe(b2);
+    expect(e.respostas.b.confirmados).toEqual([a]);
+    expect(e.respostas.b.mudouPor[2]).toBe(b2);
     e = ap(e, [{ tipo: 'resposta', id: b2, linha: 2, num: 4 }]);
-    expect(e.resposta.confirmados).toEqual([]);
+    expect(e.respostas.b.confirmados).toEqual([]);
     e = ap(e, [{ tipo: 'confirmar', id: a }, { tipo: 'confirmar', id: b2 }]);
+    expect(e.fase).toBe('responder'); // falta a outra equipa
+    e = responder(e, 'p', e.codigos.p);
     expect(e.fase).toBe('revelar');
   });
 
@@ -238,15 +265,14 @@ describe('Senha do Wi-Fi', () => {
     e = reduzWifi(e, { tipo: 'tick' }, e.terminaEm);
     expect(e.fase).toBe('responder');
     expect(e.pistas.p).toEqual(['', '', '']);
-    // Brancos não respondem: errado
+    // Laranjas metem o código certo mas ninguém confirma: vale; Brancos não respondem: errado
+    const r = respondentesDe(e, 'p');
+    e = ap(e, e.codigos.p.map((num, linha) => ({ tipo: 'resposta' as const, id: r[0], linha, num })));
     e = reduzWifi(e, { tipo: 'tick' }, e.terminaEm);
     expect(e.fase).toBe('revelar');
     expect(e.revelacao?.errou).toBe(true);
     e = reduzWifi(e, { tipo: 'tick' }, e.terminaEm);
-    // Pretos metem o código certo mas ninguém confirma: vale
-    const r = respondentes(e);
-    e = ap(e, e.codigos.p.map((num, linha) => ({ tipo: 'resposta' as const, id: r[0], linha, num })));
-    e = reduzWifi(e, { tipo: 'tick' }, e.terminaEm);
+    expect(e.revelacao?.lado).toBe('p');
     expect(e.revelacao?.errou).toBe(false);
     expect(e.fichas).toEqual({ b: { alvo: 0, erro: 1 }, p: { alvo: 0, erro: 0 } });
   });
@@ -267,10 +293,12 @@ describe('Senha do Wi-Fi', () => {
   it('confirmar conta só ligados: com 3 a descodificar e 1 desligado, basta 1', () => {
     let e = arrancar(8);
     e = ap(e, [pistasDe(e, 'b'), pistasDe(e, 'p')]);
-    const r = respondentes(e);
+    const r = respondentesDe(e, 'b');
     e = reduzWifi(e, { tipo: 'ligados', ids: e.participantes.filter((x) => x !== r[2]) }, T);
     e = ap(e, e.codigos.b.map((num, linha) => ({ tipo: 'resposta' as const, id: r[0], linha, num })));
     e = ap(e, [{ tipo: 'confirmar', id: r[0] }]);
+    expect(e.respostas.b.confirmados).toEqual([r[0]]);
+    e = responder(e, 'p', e.codigos.p);
     expect(e.fase).toBe('revelar');
   });
 });
