@@ -57,5 +57,8 @@ Maquetes: `prints-montra/proposta-sevira-limpo.html` (D/E/F; **escolhida E**); r
 - **Slides em si (02/12, escolhido A "Corporativo exagerado")**: maquete `prints-montra/proposta-sevira-slides.html` (recusados B cartolina, C keynote). Cabeçalho azul-noite com bolinha laranja + título branco + "n/t" laranja; **foto** = imagem a ocupar o slide todo + faixa azul-noite em baixo com a legenda branca grande; restantes = imagem a ocupar a **metade esquerda inteira** (cortada, sem margens) + risca laranja + texto grande azul-noite à direita; barras azul-noite (a maior vermelha); tópico com quadrado vermelho; conclusão = painel azul-noite com a palavra laranja gigante. Demo: `&tipo=foto|barras|pizza|citacao|lista|conclusao`. **Aplicado 02/12** (`sevira.css` bloco "o slide em si", `comuns.tsx` classe `t-<tipo>` no texto; as imagens passam a `object-fit: cover`); lint 0, testes verdes, e2e sevira 35/35. Capturas: `prints-montra/sevira-slides.png`, `sevira-slides-tel.png`.
 - Diferença da maquete: com TV, o telemóvel do apresentador **não** mostra a miniatura do slide (as imagens da galeria só chegam à TV, e os GIFs automáticos fariam pesquisas extra em cada telemóvel); fica só "Slide N de M" + ◀ ▶.
 
+## Revisão de ecrãs (03/12)
+- Aprovados sem mudanças. Fim do tempo: o telemóvel envia sozinho o que já escolheu (`useEnviarNoFim`); as imagens já vão para a TV à medida que se escolhem.
+
 ## Conteúdo
 - 150 títulos família, 200 legendas, 150 tópicos, 80 citações, 120 rótulos de gráfico.
