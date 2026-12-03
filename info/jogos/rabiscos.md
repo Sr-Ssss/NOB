@@ -31,8 +31,8 @@ Desenha algo secreto; os outros inventam títulos falsos; todos tentam adivinhar
 - Traços simplificados (≤ 30 KB). A TV redesenha com animação.
 
 ## Revisão de ecrãs (03/12)
-- Telemóvel de pé: tela na largura toda e as 12 cores numa fila por baixo (`mona.css`); 390 px de largura → tela de 358×269 (antes 296×222).
-- Lupa 🔍 na Tela partilhada (`src/ui/tela.tsx`/`tela.css`; também Ideias e Duelo): liga/desliga, fica lembrada (`localStorage nob:lupa`), desligada no início. Ao desenhar, um círculo por cima do dedo (por baixo junto ao topo) mostra a zona ampliada 2× com uma mira; some ao levantar o dedo. À espera de o utilizador testar no telemóvel.
+- Telemóvel de pé: tela na largura toda e as 12 cores numa fila por baixo (cores em `src/ui/tela.css`, para todos os jogos de desenhar; largura toda da Mona em `mona.css`); 390 px de largura → tela de 358×269 (antes 296×222).
+- Lupa 🔍 na Tela partilhada (`src/ui/tela.tsx`/`tela.css`; também Ideias e Duelo): liga/desliga, fica lembrada (`localStorage nob:lupa`), desligada no início. Ao desenhar, um círculo por cima do dedo (por baixo junto ao topo) mostra a zona ampliada 2× com uma mira; some ao levantar o dedo. Ícone em traço (cor dos outros símbolos), botão laranja quando ligada. Aprovado.
 
 ## Visual — "museu"
 - **TV**: fundo nas cores da app; o desenho aparece numa **moldura dourada** como obra-prima; os títulos aparecem como **placas de museu**; na revelação, os bonecos ficam junto à placa que escolheram.

@@ -8,6 +8,12 @@
 .editor .ed-linha > canvas.tela { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 62px); }
 .editor .ed-cores { display: grid; grid-template-columns: repeat(2, 24px); grid-template-rows: repeat(6, 24px); grid-auto-flow: column; gap: 5px; flex: none; }
 .editor .ed-cores .cor { width: 24px; height: 24px; min-height: 0; aspect-ratio: 1; border-width: 2px; outline-offset: 1px; }
+/* de pé (todos os jogos de desenhar): a tela pode usar a largura toda e as cores vão numa fila por baixo; deitado fica como abaixo */
+@media not ((orientation: landscape) and (max-height: 520px)) {
+  .editor .ed-linha > canvas.tela { max-width: 100%; }
+  .editor .ed-cores { flex: 1 0 100%; grid-template-columns: repeat(12, 1fr); grid-template-rows: none; grid-auto-flow: row; gap: 4px; }
+  .editor .ed-cores .cor { width: 100%; height: auto; max-width: 34px; justify-self: center; }
+}
 .editor .ed-acoes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; flex: 1 0 100%; order: 3; }
 
 /* telemóvel deitado: ferramentas em coluna à esquerda e a tela limitada à altura do ecrã (sem scroll) */
