@@ -110,6 +110,19 @@ export function Quadro({ tracos, animar = false, ms = 2500, class: c = '', plant
   return <canvas ref={ref} class={'tela ' + c} width={LARGURA * 2} height={ALTURA * 2} />;
 }
 
+const CHAVE_LUPA = 'nob:lupa';
+const LUPA_ZOOM = 2;
+/** distância entre o dedo e a lupa (px) */
+const LUPA_DIST = 46;
+function lerLupa(): boolean {
+  try {
+    return localStorage.getItem(CHAVE_LUPA) === '1';
+  } catch {
+    return false;
+  }
+}
+
+const textoLupa = () => (document.documentElement.lang === 'en' ? 'Magnifier' : 'Lupa');
 const textoBalde = () => (document.documentElement.lang === 'en' ? 'Paint bucket' : 'Balde de tinta');
 
 /** ícone do balde de tinta (como o do Paint), na cor escolhida */
@@ -136,6 +149,59 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
   /** o que já está desenhado (com os baldes feitos), para não repetir o enchimento a cada movimento */
   const base = useRef<HTMLCanvasElement | null>(null);
   const cheio = bytesTracos(tracos) > MAX_BYTES - 400;
+  /** lupa (liga/desliga, fica lembrada): círculo por cima do dedo com o que está por baixo dele ampliado */
+  const [lupa, setLupa] = useState(() => lerLupa());
+  const lupaRef = useRef<HTMLCanvasElement>(null);
+  const ultimo = useRef<[number, number] | null>(null);
+  const trocarLupa = () => {
+    const v = !lupa;
+    setLupa(v);
+    try {
+      localStorage.setItem(CHAVE_LUPA, v ? '1' : '0');
+    } catch {
+      /* sem armazenamento: fica só nesta tela */
+    }
+  };
+  /** desenha a lupa no ponto (x, y) da tela (coordenadas LARGURA×ALTURA); null esconde */
+  const verLupa = (p: [number, number] | null) => {
+    const l = lupaRef.current;
+    const cv = ref.current;
+    if (!l || !cv) return;
+    if (!lupa || !p) {
+      l.style.display = 'none';
+      return;
+    }
+    const w = cv.offsetWidth;
+    const cx = cv.offsetLeft + cv.clientLeft + (p[0] / LARGURA) * cv.clientWidth;
+    const cy = cv.offsetTop + cv.clientTop + (p[1] / ALTURA) * cv.clientHeight;
+    const d = Math.round(Math.min(130, Math.max(90, w * 0.34)));
+    // por cima do dedo; se não houver espaço em cima, por baixo
+    const acima = cy - LUPA_DIST - d > cv.offsetTop - d * 0.6;
+    l.style.display = 'block';
+    l.style.width = l.style.height = d + 'px';
+    l.style.left = Math.round(Math.min(Math.max(cx - d / 2, cv.offsetLeft - d * 0.25), cv.offsetLeft + w - d * 0.75)) + 'px';
+    l.style.top = Math.round(acima ? cy - LUPA_DIST - d : cy + LUPA_DIST) + 'px';
+    const ctx = l.getContext('2d');
+    if (!ctx) return;
+    const k = cv.width / LARGURA;
+    const lado = (d / LUPA_ZOOM) * (cv.width / Math.max(1, cv.clientWidth));
+    ctx.fillStyle = planta ? PLANTA.fundo : '#fff';
+    ctx.fillRect(0, 0, l.width, l.height);
+    ctx.drawImage(cv, p[0] * k - lado / 2, p[1] * k - lado / 2, lado, lado, 0, 0, l.width, l.height);
+    const m = l.width / 2;
+    ctx.strokeStyle = planta ? '#fff' : '#26215c';
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(m - 14, m);
+    ctx.lineTo(m - 5, m);
+    ctx.moveTo(m + 5, m);
+    ctx.lineTo(m + 14, m);
+    ctx.moveTo(m, m - 14);
+    ctx.lineTo(m, m - 5);
+    ctx.moveTo(m, m + 5);
+    ctx.lineTo(m, m + 14);
+    ctx.stroke();
+  };
 
   useEffect(() => {
     const cv = ref.current;
@@ -155,6 +221,7 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
     if (!base.current) return pintar(cv, [...lista.current, a], Infinity, planta);
     ctx.drawImage(base.current, 0, 0);
     traco(ctx, cv, a, a.p.length / 2, planta);
+    verLupa(ultimo.current);
   };
 
   const ponto = (e: PointerEvent): [number, number] => {
@@ -171,12 +238,14 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
     }
     ref.current!.setPointerCapture?.(e.pointerId);
     atual.current = { c: cor, g, p: ponto(e) };
+    ultimo.current = ponto(e);
     mostrar(atual.current);
   };
   const mover = (e: PointerEvent) => {
     const a = atual.current;
     if (!a) return;
     const [x, y] = ponto(e);
+    ultimo.current = [x, y];
     const n = a.p.length;
     if (Math.hypot(x - a.p[n - 2], y - a.p[n - 1]) < 2) return;
     a.p.push(x, y);
@@ -185,6 +254,8 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
   const cima = () => {
     const a = atual.current;
     atual.current = null;
+    ultimo.current = null;
+    verLupa(null);
     if (!a) return;
     const novo = [...lista.current, { ...a, p: simplificar(a.p) }];
     if (bytesTracos(novo) <= MAX_BYTES) mudar(novo);
@@ -227,7 +298,11 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
           <button class="ferr" aria-label={t('telaLimpar')} disabled={!tracos.length} onClick={() => mudar([])}>
             🗑
           </button>
+          <button class={'ferr' + (lupa ? ' on' : '')} aria-label={textoLupa()} aria-pressed={lupa} onClick={trocarLupa}>
+            🔍
+          </button>
         </div>
+        <canvas ref={lupaRef} class="ed-lupa" width={240} height={240} aria-hidden="true" />
       </div>
       {cheio && <div class="mini centro">{t('telaCheia')}</div>}
     </div>

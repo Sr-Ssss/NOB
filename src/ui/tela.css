@@ -1,10 +1,12 @@
 /* editor de desenho partilhado (Tela): tela + cores em bolinhas ao lado; ferramentas por baixo (de pé) ou à esquerda (deitado) */
-.editor .ed-linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; }
+.editor .ed-linha { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: center; position: relative; }
+/* lupa: por cima do dedo enquanto desenha (posição em tela.tsx) */
+.editor .ed-lupa { display: none; position: absolute; z-index: 5; border-radius: 50%; border: 4px solid #26215c; box-shadow: 0 0 0 3px #fff, 0 6px 16px rgba(0, 0, 0, .45); background: #fff; pointer-events: none; box-sizing: border-box; }
 /* deixa 2 colunas de bolinhas (53px) + espaço ao lado; a largura em si continua a ser a de cada jogo */
 .editor .ed-linha > canvas.tela { flex: 0 1 auto; min-width: 0; max-width: calc(100% - 62px); }
 .editor .ed-cores { display: grid; grid-template-columns: repeat(2, 24px); grid-template-rows: repeat(6, 24px); grid-auto-flow: column; gap: 5px; flex: none; }
 .editor .ed-cores .cor { width: 24px; height: 24px; min-height: 0; aspect-ratio: 1; border-width: 2px; outline-offset: 1px; }
-.editor .ed-acoes { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; flex: 1 0 100%; order: 3; }
+.editor .ed-acoes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; flex: 1 0 100%; order: 3; }
 
 /* telemóvel deitado: ferramentas em coluna à esquerda e a tela limitada à altura do ecrã (sem scroll) */
 @media (orientation: landscape) and (max-height: 520px) {

@@ -124,6 +124,12 @@
 .mona-titulo input { flex: 1; min-width: 0; }
 .mona-titulo .chip { background: #f0997b; color: #4a1b0c; }
 .mona-titulo .ml-letra { color: #f0a830; }
+/* de pé: tela na largura toda e as cores numa fila por baixo (deitado fica como em tela.css) */
+@media not ((orientation: landscape) and (max-height: 520px)) {
+  .jogo-mona .editor .ed-linha > canvas.tela { width: 100%; max-width: 100%; }
+  .jogo-mona .editor .ed-cores { flex: 1 0 100%; grid-template-columns: repeat(12, 1fr); grid-template-rows: none; grid-auto-flow: row; gap: 4px; }
+  .jogo-mona .editor .ed-cores .cor { width: 100%; height: auto; max-width: 34px; justify-self: center; }
+}
 .jogo-mona .editor canvas.tela { border: 6px solid #d4ad45; border-radius: 0; box-shadow: 0 0 0 2px #5a420a, inset 0 0 0 2px #5a420a; box-sizing: border-box; }
 .editor { display: flex; flex-direction: column; gap: 8px; user-select: none; -webkit-user-select: none; }
 .ferramentas { display: flex; flex-direction: column; gap: 8px; }

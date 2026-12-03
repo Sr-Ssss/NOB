@@ -30,6 +30,10 @@ Desenha algo secreto; os outros inventam títulos falsos; todos tentam adivinhar
 - 8 cores, 2 grossuras, desfazer e limpar. Formato 4:3.
 - Traços simplificados (≤ 30 KB). A TV redesenha com animação.
 
+## Revisão de ecrãs (03/12)
+- Telemóvel de pé: tela na largura toda e as 12 cores numa fila por baixo (`mona.css`); 390 px de largura → tela de 358×269 (antes 296×222).
+- Lupa 🔍 na Tela partilhada (`src/ui/tela.tsx`/`tela.css`; também Ideias e Duelo): liga/desliga, fica lembrada (`localStorage nob:lupa`), desligada no início. Ao desenhar, um círculo por cima do dedo (por baixo junto ao topo) mostra a zona ampliada 2× com uma mira; some ao levantar o dedo. À espera de o utilizador testar no telemóvel.
+
 ## Visual — "museu"
 - **TV**: fundo nas cores da app; o desenho aparece numa **moldura dourada** como obra-prima; os títulos aparecem como **placas de museu**; na revelação, os bonecos ficam junto à placa que escolheram.
 - **Telemóvel**: desenhar = tela branca 4:3 com as ferramentas em baixo; inventar = caixa de texto + Enviar; escolher = **placas de museu grandes** em lista (a própria a cinzento). Cores da app, código em baixo.
