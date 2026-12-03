@@ -137,9 +137,7 @@ function Investir({ sala, v, eu, enviar }: Omit<PropsIdeias, 'agora'> & { eu: st
       <h2 class="centro">{t('imInvestir')}</h2>
       <div class="notas">
         {Array.from({ length: NOTAS }, (_, i) => (
-          <span key={i} class={'nota' + (i < usadas ? ' usada' : '')}>
-            {VALOR_NOTA}
-          </span>
+          <span key={i} class={'nota' + (i < usadas ? ' usada' : '')} />
         ))}
       </div>
       {v.cartoes.map((c) => {
@@ -160,7 +158,11 @@ function Investir({ sala, v, eu, enviar }: Omit<PropsIdeias, 'agora'> & { eu: st
                 <button class="botao sec" aria-label="−100 €" disabled={!n} onClick={() => mudar(c.inventor, -1)}>
                   −
                 </button>
-                <b>{n * VALOR_NOTA} €</b>
+                <span class="investe-moedas" aria-label={`${n * VALOR_NOTA} €`}>
+                  {Array.from({ length: n }, (_, i) => (
+                    <span key={i} class="nota" />
+                  ))}
+                </span>
                 <button class="botao sec" aria-label="+100 €" disabled={usadas >= NOTAS} onClick={() => mudar(c.inventor, 1)}>
                   +
                 </button>

@@ -110,7 +110,6 @@ export function Fichas({ sala, linhas, compacto = false }: { sala: VistaSala; li
         <div key={l.inventor} class="im-col">
           <Moedas n={Math.round(l.euros / VALOR_NOTA)} />
           <Ficha class="im-mini" estilo={rot(i)}>
-            {/* as regras só enviam o desenho da vencedora */}
             {!compacto && l.tracos.length > 0 && <Planta tracos={l.tracos} />}
             <b class="im-mini-nome">{l.nome}</b>
             <Inventor sala={sala} id={l.inventor} tam={compacto ? 22 : 36} />
@@ -128,26 +127,22 @@ function FichaPatente({ sala, v, compacto }: { sala: VistaSala; v: VistaIdeias; 
   const p = v.pitch!;
   return (
     <Ficha class="im-patente">
-      <small class="im-num">{t('imPatenteN', { n: String(v.atual + 1).padStart(3, '0') })}</small>
       <label>{t('imCampoProblema')}</label>
       <div class="im-campo">{p.problema}</div>
       <label>{t('imCampoInvencao')}</label>
       <div class="im-campo im-nome">{p.nome ?? '…'}</div>
-      {!compacto && (
-        <>
-          <label>{t('imCampoSlogan')}</label>
-          <div class="im-campo im-slogan">{p.slogan ? `“${p.slogan}”` : '…'}</div>
-        </>
+      {!compacto && p.slogan && <div class="im-campo im-slogan">“{p.slogan}”</div>}
+      {/* sem TV não há título com o nome do inventor */}
+      {compacto && sala.semTv && <Inventor sala={sala} id={p.inventor} tam={28} />}
+      {compacto && (
+        <div class="im-caixas">
+          {ETAPAS_TXT.map((k, i) => (
+            <span key={k} class={i <= v.etapa ? 'on' : ''}>
+              {t(k)}
+            </span>
+          ))}
+        </div>
       )}
-      <label>{t('imCampoInventor')}</label>
-      <Inventor sala={sala} id={p.inventor} tam={compacto ? 28 : 96} />
-      <div class="im-caixas">
-        {ETAPAS_TXT.map((k, i) => (
-          <span key={k} class={i <= v.etapa ? 'on' : ''}>
-            {t(k)}
-          </span>
-        ))}
-      </div>
     </Ficha>
   );
 }
@@ -172,11 +167,13 @@ export function Palco({ sala, v, compacto = false }: Omit<PropsIdeias, 'agora'> 
       <>
         <div class={'im-jogadores im-invs' + (compacto ? ' compacto' : '')}>
           {v.cartoes.map((c, i) => (
-            <Ficha key={c.inventor} class="im-inv" estilo={rot(i)}>
-              <b class="im-mini-nome">{c.nome}</b>
-              {c.slogan && !compacto && <i>“{c.slogan}”</i>}
-              <Inventor sala={sala} id={c.inventor} tam={compacto ? 22 : 40} />
-            </Ficha>
+            <div key={c.inventor} class="im-inv-col">
+              <Ficha class="im-inv" estilo={rot(i)}>
+                <b class="im-mini-nome">{c.nome}</b>
+                <Inventor sala={sala} id={c.inventor} tam={compacto ? 22 : 48} />
+              </Ficha>
+              {!compacto && c.tracos.length > 0 && <Planta tracos={c.tracos} />}
+            </div>
           ))}
         </div>
         <div class="im-quem">

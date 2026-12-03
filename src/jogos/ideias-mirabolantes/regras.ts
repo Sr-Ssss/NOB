@@ -324,6 +324,7 @@ export interface CartaoInvencao {
   nome: string;
   slogan: string;
   problema: string;
+  tracos: Traco[];
 }
 
 export interface LinhaRanking extends CartaoInvencao {
@@ -331,7 +332,6 @@ export interface LinhaRanking extends CartaoInvencao {
   vencedora: boolean;
   /** autor do problema */
   autor: string;
-  tracos: Traco[];
 }
 
 /** vista pública (sem os investimentos antes da revelação) */
@@ -378,7 +378,7 @@ export function vistaIdeias(e: EstadoIdeias, tagDe: (id: string) => string | und
     enviaram = e.confirmados;
   }
   const inv = inventorAtual(e);
-  const cartao = (id: string): CartaoInvencao => ({ inventor: id, nome: e.invencoes[id].nome, slogan: e.invencoes[id].slogan, problema: problemaDe(e, e.recebeu[id]) });
+  const cartao = (id: string): CartaoInvencao => ({ inventor: id, nome: e.invencoes[id].nome, slogan: e.invencoes[id].slogan, problema: problemaDe(e, e.recebeu[id]), tracos: e.invencoes[id].tracos });
   const d = e.fase === 'revelar' || e.fase === 'fim' ? dinheiro(e) : {};
   const venc = e.fase === 'revelar' || e.fase === 'fim' ? vencedoras(e) : [];
   return {
@@ -410,7 +410,7 @@ export function vistaIdeias(e: EstadoIdeias, tagDe: (id: string) => string | und
     ranking:
       e.fase === 'revelar' || e.fase === 'fim'
         ? e.ordem
-            .map((id) => ({ ...cartao(id), euros: d[id] ?? 0, vencedora: venc.includes(id), autor: e.recebeu[id], tracos: venc.includes(id) ? e.invencoes[id].tracos : [] }))
+            .map((id) => ({ ...cartao(id), euros: d[id] ?? 0, vencedora: venc.includes(id), autor: e.recebeu[id] }))
             .sort((x, y) => y.euros - x.euros)
         : [],
     pontos: e.pontos,

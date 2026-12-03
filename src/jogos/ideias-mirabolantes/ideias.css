@@ -40,8 +40,10 @@
 .im-lapis { width: 70%; height: 14px; background: linear-gradient(90deg, #e88 0 12%, #f3c64a 12% 88%, #f4dcb0 88%); border: 2px solid #000; transform: rotate(25deg); margin-top: 8px; }
 
 /* investir */
-.im-inv { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 20cqw; text-align: center; font-size: clamp(14px, 1.5cqw, 30px); }
-.im-inv i { font-size: 0.8em; color: #5a4a30; }
+.im-inv-col { display: flex; flex-direction: column; align-items: center; gap: 2cqh; width: 16cqw; }
+.im-inv-col > .planta { width: 100%; box-sizing: border-box; }
+.im-inv { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; text-align: center; font-size: clamp(16px, 2cqw, 40px); }
+.im-inv .im-mini-nome { font-size: clamp(20px, 2.6cqw, 52px); }
 .im-mini-nome { color: var(--azul-p); font-size: clamp(16px, 2cqw, 40px); line-height: 1.1; }
 .im-quem { display: flex; gap: clamp(8px, 1.4cqw, 24px); justify-content: center; flex-wrap: wrap; }
 .im-quem-1 { display: flex; flex-direction: column; align-items: center; color: var(--papel); font-weight: 700; font-size: clamp(16px, 1.6cqw, 32px); position: relative; }
@@ -50,9 +52,10 @@
 /* pitch: planta à esquerda, ficha de patente à direita */
 .im-pitch { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: clamp(16px, 3cqw, 48px); align-items: center; flex: 1; }
 .im-pitch > .planta { transform: rotate(-1deg); }
-.im-patente { display: flex; flex-direction: column; gap: 2px; font-size: clamp(18px, 2.1cqw, 44px); transform: rotate(1.2deg); }
+.im-patente { display: flex; flex-direction: column; gap: 2px; font-size: clamp(22px, 2.9cqw, 60px); transform: rotate(1.2deg); padding: 16px 22px; }
+.im-patente label { font-size: 0.5em; }
 .im-campo { font-weight: 700; border-bottom: 2px solid #c9c3b0; padding-bottom: 4px; margin-bottom: 6px; }
-.im-campo.im-nome { color: var(--azul-p); font-size: 1.8em; line-height: 1.05; }
+.im-campo.im-nome { color: var(--azul-p); font-size: 1.5em; line-height: 1.05; }
 .im-campo.im-slogan { font-style: italic; }
 .im-caixas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; font-size: 0.8em; font-weight: 700; }
 .im-caixas span { display: inline-flex; align-items: center; gap: 6px; color: #9a9a9a; }
@@ -100,7 +103,7 @@
 .im-tel .im-campos { display: flex; flex-direction: column; gap: 6px; padding: 8px; }
 .im-tel .editor .tela { max-height: 25svh; width: auto; max-width: 100%; margin: 0 auto; }
 .im-enrolada { width: min(70vw, 260px); height: auto; margin: 0 auto; display: block; }
-.im-espera { display: flex; flex-direction: column; align-items: center; gap: 8px; margin-top: 4svh; }
+.im-espera { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .im-espera p { margin: 0; opacity: 0.8; }
 .im-passos { gap: 10px; padding: 14px 18px; }
 .im-passo { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 700; color: #9a9a9a; padding: 6px; border: 3px solid transparent; border-radius: 8px; }
@@ -109,7 +112,15 @@
 .im-passo.on::before { content: '✓'; }
 .im-passo.atual { border-color: #f0957a; }
 .notas { display: flex; gap: 8px; justify-content: center; }
-.nota { width: 48px; height: 22px; border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #f6d46a 55%, #c9962a 56%); border: 2px solid #000; color: #8a6420; font-size: 11px; font-weight: 800; display: grid; place-items: center; }
+/* moeda: aro mais escuro, anel em relevo, brilho e € gravado */
+.nota { flex: none; width: 40px; height: 40px; box-sizing: border-box; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fff6c4 0 8%, transparent 30%), linear-gradient(135deg, #ffe27a, #e9b739 50%, #b9861d);
+  border: 2px solid #6b4a0c; box-shadow: inset 0 0 0 3px #d9a52e, inset 0 0 0 4px #8a6114, inset 0 0 0 6px rgba(255, 236, 150, 0.6), 1px 2px 0 rgba(0, 0, 0, 0.35); }
+.nota::after { content: '€'; font: 900 20px/1 sans-serif; color: #9a6c10; text-shadow: 1px 1px 0 #ffe9a0, -1px -1px 0 #7a540c; }
+.investe-moedas { display: flex; align-items: center; justify-content: center; min-width: 64px; }
+.investe-moedas .nota { width: 30px; height: 30px; }
+.investe-moedas .nota::after { font-size: 15px; }
+.investe-moedas .nota + .nota { margin-left: -12px; }
 .nota.usada { filter: grayscale(1); opacity: 0.45; }
 .investe { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 8px; align-items: center; padding: 4px 8px; font-size: 15px; line-height: 1.2; transform: none; box-shadow: 3px 4px 0 rgba(0, 0, 0, 0.3); }
 .investe.minha { opacity: 0.55; }
@@ -122,7 +133,9 @@
 .im-jogadores.compacto .im-jog { min-width: 64px; padding: 4px 6px; font-size: 12px; }
 .im-jogadores.compacto .im-jog b { font-size: 12px; }
 .im-jogadores.compacto .im-carimbo { font-size: 10px; border-width: 2px; }
-.im-jogadores.compacto .im-inv { max-width: 40%; font-size: 12px; }
+.im-jogadores.compacto .im-inv-col { width: auto; max-width: 40%; }
+.im-jogadores.compacto .im-inv { font-size: 12px; }
+.im-jogadores.compacto .im-inv .im-mini-nome { font-size: 13px; }
 
 @media (prefers-reduced-motion: reduce) { .im-moeda { animation: none; } }
 .sem-anim .im-moeda { animation: none; }

@@ -148,7 +148,7 @@ describe('Ideias Mirabolantes', () => {
     expect(r.map((x) => x.inventor)).toEqual(['j2', 'j1', 'j3']);
     expect(r[0].vencedora).toBe(true);
     expect(r[0].tracos).toEqual(TR);
-    expect(r[1].tracos).toEqual([]);
+    expect(r[1].tracos).toEqual(TR);
   });
 
   it('empate: todos os empatados ganham +1000 e os autores dos problemas +500', () => {
@@ -212,6 +212,6 @@ describe('Ideias Mirabolantes', () => {
     e = ateInvestir(3);
     const vi = vistaIdeias(e, (id) => id);
     expect(vi.cartoes).toHaveLength(3);
-    expect(JSON.stringify(vi.cartoes)).not.toContain('"p"');
+    expect(JSON.stringify(vi.cartoes.map((c) => ({ ...c, tracos: [] })))).not.toContain('"p"');
   });
 });
