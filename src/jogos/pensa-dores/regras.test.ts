@@ -1,241 +1,203 @@
 import { describe, expect, it } from 'vitest';
-import {
-  distribuir,
-  novoPensa,
-  podioPensa,
-  pontosDuelo,
-  reduzPensa,
-  votantes,
-  vistaPensa,
-  type AcaoPensa,
-  type EstadoPensa,
-  type Pergunta,
-} from './regras';
+import { acabouVotar, novoPensa, podioPensa, pontosVotos, POR_RONDA, reduzPensa, votantes, votaveis, vistaPensa, type AcaoPensa, type EstadoPensa, type Pergunta } from './regras';
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `j${i + 1}`);
 const perguntas = (n: number, p: string): Pergunta[] => Array.from({ length: n }, (_, i) => ({ id: `${p}${i}`, pt: `P${i}`, en: `Q${i}` }));
-const NORMAIS = perguntas(50, 'n');
-const FINAIS = perguntas(5, 'f');
+const PERGUNTAS = perguntas(50, 'n');
 const T0 = 1_000_000;
+const QS = [0, 1, 2];
 
-const novo = (n: number, def = {}) => novoPensa(ids(n), def, T0, NORMAIS, FINAIS);
+const novo = (n: number, def = {}) => novoPensa(ids(n), def, T0, PERGUNTAS);
 const aplicar = (e: EstadoPensa, acoes: AcaoPensa[], agora = T0) => acoes.reduce((s, a) => reduzPensa(s, a, agora), e);
 
-/** cada um responde a todas as suas perguntas (menos os de `falta`) */
+/** cada um responde às 3 (menos os de `falta`) */
 function responderTodos(e: EstadoPensa, falta: string[] = []): EstadoPensa {
-  const acoes: AcaoPensa[] = [];
-  e.duelos.forEach((d, i) => d.autores.filter((a) => !falta.includes(a)).forEach((a) => acoes.push({ tipo: 'responder', id: a, duelo: i, texto: `${a} em ${i}` })));
-  return aplicar(e, acoes);
+  return aplicar(
+    e,
+    e.participantes.filter((a) => !falta.includes(a)).flatMap((id) => QS.map((q) => ({ tipo: 'responder' as const, id, q, texto: `${id} em ${q}` }))),
+  );
 }
 
-/** todos votam na opção escolhida por `qual` (índice na ordem) */
-function votarTodos(e: EstadoPensa, qual: (id: string, k: number) => number = () => 0): EstadoPensa {
-  const ordem = e.duelos[e.atual].ordem;
-  return aplicar(e, votantes(e).map((id, k) => ({ tipo: 'votar', id, autor: ordem[qual(id, k) % ordem.length] })));
+/** todos votam em todas; `qual` escolhe o autor entre os que não são o próprio */
+function votarTodos(e: EstadoPensa, qual: (id: string, q: number, outros: string[]) => string = (_i, _q, o) => o[0]): EstadoPensa {
+  const acoes: AcaoPensa[] = [];
+  for (const id of votantes(e))
+    for (const q of votaveis(e, id)) {
+      const outros = e.ordem[q].filter((a) => a !== id);
+      acoes.push({ tipo: 'votar', id, q, autor: qual(id, q, outros) });
+    }
+  return aplicar(e, acoes);
 }
 
 const tick = (e: EstadoPensa) => reduzPensa(e, { tipo: 'tick' }, e.terminaEm);
 
 /** joga a ronda inteira e devolve o estado no placar */
 function jogarRonda(e: EstadoPensa): EstadoPensa {
-  let s = responderTodos(e);
-  while (s.fase === 'votar' || s.fase === 'revelar') s = s.fase === 'votar' ? votarTodos(s) : tick(s);
+  let s = votarTodos(responderTodos(e));
+  while (s.fase === 'revelar') s = tick(s);
   return s;
 }
 
-describe('distribuição', () => {
-  it.each([4, 8])('%i jogadores: n perguntas, cada um responde a 2', (n) => {
-    const g = distribuir(ids(n), 1);
-    expect(g).toHaveLength(n);
-    for (const id of ids(n)) expect(g.filter((x) => x.includes(id))).toHaveLength(2);
-    expect(g.every((x) => x.length === 2 && x[0] !== x[1])).toBe(true);
+describe('ronda', () => {
+  it('3 perguntas diferentes, iguais para todos', () => {
+    const e = novo(5);
+    expect(e.perguntas).toHaveLength(POR_RONDA);
+    expect(new Set(e.perguntas.map((q) => q.id)).size).toBe(3);
   });
 
-  it('9 jogadores: 1 pergunta por jogador, um duelo a 3', () => {
-    const g = distribuir(ids(9), 1);
-    expect(g.map((x) => x.length).sort()).toEqual([2, 2, 2, 3]);
-    for (const id of ids(9)) expect(g.filter((x) => x.includes(id))).toHaveLength(1);
+  it('a ronda seguinte traz perguntas novas', () => {
+    const s = tick(jogarRonda(novo(4)));
+    expect(s.ronda).toBe(2);
+    expect(s.usadas).toHaveLength(6);
   });
 
-  it('16 jogadores: 8 pares', () => {
-    const g = distribuir(ids(16), 1);
-    expect(g).toHaveLength(8);
-    expect(g.every((x) => x.length === 2)).toBe(true);
-    expect(new Set(g.flat()).size).toBe(16);
-  });
-
-  it('a partir do 17.º = audiência', () => {
+  it('a partir do 17.º = audiência (vota, não pontua)', () => {
     const e = novo(18);
     expect(e.participantes).toHaveLength(16);
     expect(e.audiencia).toEqual(['j17', 'j18']);
+    expect(reduzPensa(e, { tipo: 'responder', id: 'j17', q: 0, texto: 'x' }, T0)).toBe(e);
+    const s = responderTodos(e);
+    expect(s.fase).toBe('votar');
+    expect(votantes(s)).toContain('j17');
+  });
+
+  it('escrever ao próprio ritmo: só passa a votar quando todos responderam às 3', () => {
+    let s = novo(4);
+    s = aplicar(
+      s,
+      QS.map((q) => ({ tipo: 'responder', id: 'j1', q, texto: 'a' })),
+    );
+    expect(s.fase).toBe('escrever');
+    s = responderTodos(s);
+    expect(s.fase).toBe('votar');
+    expect(s.terminaEm).toBe(T0 + 45_000);
+  });
+
+  it('tempo total: 90 s para escrever, 45 s para votar por omissão', () => {
+    expect(novo(4).terminaEm).toBe(T0 + 90_000);
+    expect(novo(4, { escrever: 60 }).terminaEm).toBe(T0 + 60_000);
+  });
+
+  it('mais de 8 jogadores: 80 caracteres', () => {
+    let s = reduzPensa(novo(9), { tipo: 'responder', id: 'j1', q: 0, texto: 'x'.repeat(200) }, T0);
+    expect(s.respostas[0].j1).toHaveLength(80);
+    s = reduzPensa(novo(8), { tipo: 'responder', id: 'j1', q: 0, texto: 'x'.repeat(200) }, T0);
+    expect(s.respostas[0].j1).toHaveLength(150);
+  });
+});
+
+describe('votar', () => {
+  it('1 voto por pergunta, nunca na própria; pode mudar-se', () => {
+    let s = responderTodos(novo(4));
+    expect(reduzPensa(s, { tipo: 'votar', id: 'j1', q: 0, autor: 'j1' }, T0)).toBe(s);
+    s = reduzPensa(s, { tipo: 'votar', id: 'j1', q: 0, autor: 'j2' }, T0);
+    s = reduzPensa(s, { tipo: 'votar', id: 'j1', q: 0, autor: 'j3' }, T0);
+    expect(s.votos[0].j1).toBe('j3');
+    expect(acabouVotar(s, 'j1')).toBe(false);
+  });
+
+  it('o telemóvel vota pela posição (#i), sem saber o autor', () => {
+    let s = responderTodos(novo(4));
+    const alvo = s.ordem[1][0];
+    const quem = ids(4).find((id) => id !== alvo)!;
+    s = reduzPensa(s, { tipo: 'votar', id: quem, q: 1, autor: '#0' }, T0);
+    expect(s.votos[1][quem]).toBe(alvo);
+    expect(reduzPensa(s, { tipo: 'votar', id: alvo, q: 1, autor: '#0' }, T0)).toBe(s);
+  });
+
+  it('quem acaba espera; a fase fecha quando todos votaram nas 3', () => {
+    const s = responderTodos(novo(4));
+    const um = aplicar(
+      s,
+      QS.map((q) => ({ tipo: 'votar', id: 'j1', q, autor: s.ordem[q].find((a) => a !== 'j1')! })),
+    );
+    expect(acabouVotar(um, 'j1')).toBe(true);
+    expect(um.fase).toBe('votar');
+    expect(votarTodos(s).fase).toBe('revelar');
+  });
+
+  it('quem só tem a própria resposta numa pergunta salta-a', () => {
+    // na pergunta 0 só o j1 respondeu
+    const acoes: AcaoPensa[] = [];
+    for (const id of ids(4)) for (const q of QS) if (q > 0 || id === 'j1') acoes.push({ tipo: 'responder', id, q, texto: 'ok' });
+    const s = tick(aplicar(novo(4), acoes));
+    expect(s.fase).toBe('votar');
+    expect(votaveis(s, 'j1')).toEqual([1, 2]);
+    expect(votaveis(s, 'j2')).toEqual([0, 1, 2]);
+  });
+
+  it('a vista não revela autores ao votar', () => {
+    const v = vistaPensa(responderTodos(novo(4)), (id) => 'tag-' + id);
+    expect(v.opcoes).toHaveLength(3);
+    expect(JSON.stringify(v.opcoes)).not.toMatch(/"j\d"/);
+    expect(v.resultados).toEqual([]);
   });
 });
 
 describe('pontos', () => {
   it('1000 × % de votos; 100% = +250', () => {
-    expect(pontosDuelo([1, 1], 1)).toEqual({ pontos: [500, 500], arrasou: [false, false] });
-    expect(pontosDuelo([2, 0], 1)).toEqual({ pontos: [1250, 0], arrasou: [true, false] });
-    expect(pontosDuelo([2, 0], 2).pontos).toEqual([2500, 0]);
-    expect(pontosDuelo([0, 0], 1).pontos).toEqual([0, 0]);
+    expect(pontosVotos([1, 1], 1)).toEqual({ pontos: [500, 500], arrasou: [false, false] });
+    expect(pontosVotos([3, 0, 0], 1)).toEqual({ pontos: [1250, 0, 0], arrasou: [true, false, false] });
+    expect(pontosVotos([2, 0], 2).pontos).toEqual([2500, 0]);
+    expect(pontosVotos([0, 0], 1).pontos).toEqual([0, 0]);
   });
 
-  it('unanimidade na sala dá +250 "Arrasou"', () => {
+  it('todos votam no mesmo: Arrasou; quem vota não pontua', () => {
     let s = responderTodos(novo(4));
-    expect(s.fase).toBe('votar');
-    s = votarTodos(s, () => 0);
+    // todos votam no j1 (e o j1 no j2)
+    s = votarTodos(s, (id) => (id === 'j1' ? 'j2' : 'j1'));
     expect(s.fase).toBe('revelar');
     const r = s.resultados[0];
-    expect(r.opcoes[0]).toMatchObject({ pontos: 1250, arrasou: true });
-    expect(r.opcoes[1].pontos).toBe(0);
+    expect(r.opcoes[0]).toMatchObject({ autor: 'j1', pontos: 750, arrasou: false });
+    expect(s.pontos.j1).toBe(750 * 3);
+    expect(s.pontos.j2).toBe(250 * 3);
   });
 
-  it('ronda 2 vale ×2 e quem vota não pontua', () => {
-    let s = jogarRonda(novo(4));
-    expect(s.fase).toBe('placar');
-    const p1 = { ...s.pontos };
-    s = tick(s);
-    expect(s.ronda).toBe(2);
-    s = responderTodos(s);
-    const d = s.duelos[s.atual];
-    s = votarTodos(s, () => 0);
-    expect(s.pontos[d.ordem[0]] - p1[d.ordem[0]]).toBe(2500);
-    expect(s.pontos[d.ordem[1]]).toBe(p1[d.ordem[1]]);
+  it('só 1 resposta numa pergunta = 1000 sem bónus', () => {
+    const acoes: AcaoPensa[] = [];
+    for (const id of ids(4)) for (const q of QS) if (q > 0 || id === 'j1') acoes.push({ tipo: 'responder', id, q, texto: 'ok' });
+    const s = votarTodos(tick(aplicar(novo(4), acoes)));
+    expect(s.resultados[0]).toMatchObject({ semAdversario: true });
+    expect(s.resultados[0].opcoes[0]).toMatchObject({ autor: 'j1', pontos: 1000, arrasou: false });
+  });
+
+  it('última ronda vale ×2', () => {
+    let s = tick(jogarRonda(novo(4)));
+    const antes = { ...s.pontos };
+    s = votarTodos(responderTodos(s), (id) => (id === 'j1' ? 'j2' : 'j1'));
+    expect(s.pontos.j1 - antes.j1).toBe(1500 * 3);
   });
 });
 
-describe('jogo completo', () => {
-  it.each([4, 8, 9, 16])('%i jogadores chegam ao pódio pela final', (n) => {
+describe('revelar e fim', () => {
+  it('a TV revela as 3 seguidas, depois o placar', () => {
+    let s = votarTodos(responderTodos(novo(4)));
+    const vistas = [];
+    while (s.fase === 'revelar') {
+      vistas.push(vistaPensa(s, () => undefined).resultados.length);
+      s = tick(s);
+    }
+    expect(vistas).toEqual([1, 2, 3]);
+    expect(s.fase).toBe('placar');
+  });
+
+  it('pergunta sem respostas salta-se na revelação; ninguém respondeu = placar', () => {
+    expect(tick(novo(4)).fase).toBe('placar');
+    const acoes: AcaoPensa[] = ids(4).map((id) => ({ tipo: 'responder', id, q: 2, texto: 'ok' }));
+    const s = tick(votarTodos(tick(aplicar(novo(4), acoes))));
+    expect(s.fase).toBe('placar');
+  });
+
+  it.each([4, 8, 9, 16])('%i jogadores chegam ao pódio sem ronda final', (n) => {
     let s = novo(n);
     s = tick(jogarRonda(s));
     s = tick(jogarRonda(s));
-    expect(s.fase).toBe('final_escrever');
-    s = aplicar(s, s.participantes.map((id) => ({ tipo: 'responder', id, duelo: 0, texto: `final de ${id}` })));
-    expect(s.fase).toBe('final_votar');
-    s = aplicar(
-      s,
-      s.participantes.map((id) => {
-        const outro = s.ordemFinal.find((a) => a !== id)!;
-        return { tipo: 'votos_final', id, votos: { [outro]: 3 } };
-      }),
-    );
-    expect(s.fase).toBe('final_revelar');
-    expect(s.resultadoFinal.reduce((a, o) => a + o.pontos, 0)).toBe(n * 3 * 300);
-    s = tick(s);
     expect(s.fase).toBe('fim');
     expect(podioPensa(s)[0].lugar).toBe(1);
   });
 
-  it('com 9 jogadores o duelo a 3 tem 3 opções', () => {
-    let s = responderTodos(novo(9));
-    while (s.duelos[s.atual].ordem.length !== 3) s = tick(votarTodos(s));
-    expect(s.fase).toBe('votar');
-    expect(vistaPensa(s, (id) => 't' + id).opcoes).toHaveLength(3);
-    expect(votantes(s)).toHaveLength(6);
-  });
-
-  it('final com mais de 8 jogadores corta em 80 caracteres', () => {
-    let s = tick(jogarRonda(tick(jogarRonda(novo(9)))));
-    expect(s.fase).toBe('final_escrever');
-    s = reduzPensa(s, { tipo: 'responder', id: 'j1', duelo: 0, texto: 'x'.repeat(200) }, T0);
-    expect(s.respostasFinal.j1).toHaveLength(80);
-  });
-
-  it('sem final: placar da última ronda → fim', () => {
-    const s = tick(jogarRonda(novo(4, { rondas: 1, final: false })));
-    expect(s.fase).toBe('fim');
-  });
-});
-
-describe('sem resposta', () => {
-  it('o adversário ganha 100% sem bónus, sem votação', () => {
-    const e = novo(4);
-    const d0 = e.duelos[0];
-    // só o primeiro autor do duelo 0 responde a esse duelo; os outros duelos completos
-    const acoes: AcaoPensa[] = [];
-    e.duelos.forEach((d, i) => d.autores.forEach((a) => (i === 0 && a === d0.autores[1] ? null : acoes.push({ tipo: 'responder', id: a, duelo: i, texto: 'ok' }))));
-    let s = tick(aplicar(e, acoes)); // tempo esgotado
-    expect(s.fase).toBe('revelar');
-    expect(s.resultados[0]).toMatchObject({ semAdversario: true });
-    expect(s.resultados[0].opcoes).toHaveLength(1);
-    expect(s.pontos[d0.autores[0]]).toBe(1000);
-    s = tick(s);
-    expect(s.fase).toBe('votar');
-    expect(s.atual).toBe(1);
-  });
-
-  it('nenhum dos dois respondeu: o duelo salta-se', () => {
-    const e = novo(4);
-    const acoes: AcaoPensa[] = [];
-    e.duelos.forEach((d, i) => i !== 0 && d.autores.forEach((a) => acoes.push({ tipo: 'responder', id: a, duelo: i, texto: 'ok' })));
-    const s = tick(aplicar(e, acoes));
-    expect(s.fase).toBe('votar');
-    expect(s.atual).toBe(1);
-  });
-
-  it('ninguém respondeu: vai direto ao placar', () => {
-    expect(tick(novo(4)).fase).toBe('placar');
-  });
-
-  it('não responde a perguntas que não são suas', () => {
-    const e = novo(4);
-    const fora = ids(4).find((id) => !e.duelos[0].autores.includes(id))!;
-    expect(reduzPensa(e, { tipo: 'responder', id: fora, duelo: 0, texto: 'x' }, T0)).toBe(e);
-  });
-});
-
-describe('votar', () => {
-  it('autores não votam; pode mudar-se o voto', () => {
-    let s = responderTodos(novo(5));
-    const d = s.duelos[s.atual];
-    expect(reduzPensa(s, { tipo: 'votar', id: d.autores[0], autor: d.ordem[1] }, T0)).toBe(s);
-    const v = votantes(s)[0];
-    s = reduzPensa(s, { tipo: 'votar', id: v, autor: d.ordem[0] }, T0);
-    s = reduzPensa(s, { tipo: 'votar', id: v, autor: d.ordem[1] }, T0);
-    expect(s.votos[v]).toBe(d.ordem[1]);
-  });
-
-  it('a vista não revela autores ao votar', () => {
-    const s = responderTodos(novo(4));
-    const v = vistaPensa(s, (id) => 'tag-' + id);
-    expect(JSON.stringify(v.opcoes)).not.toMatch(/"j\d"/);
-    expect(v.resultado).toBeUndefined();
-  });
-});
-
-describe('final', () => {
-  function naFinal(): EstadoPensa {
-    let s = tick(jogarRonda(novo(4, { rondas: 1 })));
-    s = aplicar(s, s.participantes.map((id) => ({ tipo: 'responder', id, duelo: 0, texto: `f ${id}` })));
-    expect(s.fase).toBe('final_votar');
-    return s;
-  }
-
-  it('não se vota na própria resposta', () => {
-    const s = naFinal();
-    expect(reduzPensa(s, { tipo: 'votos_final', id: 'j1', votos: { j1: 1 } }, T0)).toBe(s);
-  });
-
-  it('o telemóvel vota pela posição (#i), sem saber o autor', () => {
-    let s = naFinal();
-    const alvo = s.ordemFinal[0];
-    const quem = s.participantes.find((id) => id !== alvo)!;
-    s = reduzPensa(s, { tipo: 'votos_final', id: quem, votos: { '#0': 3 } }, T0);
-    expect(s.votosFinal[quem]).toEqual({ [alvo]: 3 });
-    expect(reduzPensa(s, { tipo: 'votos_final', id: alvo, votos: { '#0': 1 } }, T0)).toBe(s);
-    let d = responderTodos(novo(4));
-    const v = votantes(d)[0];
-    d = reduzPensa(d, { tipo: 'votar', id: v, autor: '#1' }, T0);
-    expect(d.votos[v]).toBe(d.duelos[d.atual].ordem[1]);
-  });
-
-  it('3 votos no máximo, podem ir todos na mesma; +300 cada', () => {
-    let s = naFinal();
-    expect(reduzPensa(s, { tipo: 'votos_final', id: 'j1', votos: { j2: 4 } }, T0)).toBe(s);
-    s = reduzPensa(s, { tipo: 'votos_final', id: 'j1', votos: { j2: 2, j3: 1 } }, T0);
-    const antes = s.pontos.j2;
-    s = tick(s);
-    expect(s.fase).toBe('final_revelar');
-    expect(s.pontos.j2 - antes).toBe(600);
+  it('1 ronda: placar → fim', () => {
+    expect(tick(jogarRonda(novo(4, { rondas: 1 }))).fase).toBe('fim');
   });
 });
 
@@ -250,26 +212,21 @@ describe('desligar e voltar', () => {
     expect(s.terminaEm).toBe(T0 + 130_000);
   });
 
-  it('quem desliga não trava a escrita; ao voltar ainda pode responder', () => {
+  it('quem desliga não trava a escrita nem a votação', () => {
     let s = reduzPensa(novo(5), { tipo: 'ligados', ids: ['j1', 'j2', 'j3', 'j4'] }, T0);
     s = responderTodos(s, ['j5']);
-    expect(s.fase).toBe('votar'); // não ficou à espera do j5
-    let t = reduzPensa(novo(5), { tipo: 'ligados', ids: ['j1', 'j2', 'j3', 'j4'] }, T0);
-    t = reduzPensa(t, { tipo: 'ligados', ids: ids(5) }, T0);
-    const i = t.duelos.findIndex((d) => d.autores.includes('j5'));
-    t = reduzPensa(t, { tipo: 'responder', id: 'j5', duelo: i, texto: 'voltei' }, T0);
-    expect(t.respostas[i].j5).toBe('voltei');
+    expect(s.fase).toBe('votar');
+    s = votarTodos(s);
+    expect(s.fase).toBe('revelar');
   });
 
   it('voto de quem desligou não conta', () => {
-    let s = responderTodos(novo(6));
-    const [v1, v2] = votantes(s);
-    const d = s.duelos[s.atual];
-    s = reduzPensa(s, { tipo: 'votar', id: v1, autor: d.ordem[0] }, T0);
-    s = reduzPensa(s, { tipo: 'votar', id: v2, autor: d.ordem[1] }, T0);
-    s = reduzPensa(s, { tipo: 'ligados', ids: ids(6).filter((x) => x !== v1) }, T0);
+    let s = responderTodos(novo(4));
+    s = reduzPensa(s, { tipo: 'votar', id: 'j1', q: 0, autor: 'j2' }, T0);
+    s = reduzPensa(s, { tipo: 'votar', id: 'j3', q: 0, autor: 'j4' }, T0);
+    s = reduzPensa(s, { tipo: 'ligados', ids: ['j2', 'j3', 'j4'] }, T0);
     s = tick(s);
-    const r = s.resultados[s.resultados.length - 1];
-    expect(r.opcoes.find((o) => o.autor === d.ordem[1])).toMatchObject({ arrasou: true, pontos: 1250 });
+    const r = s.resultados[0];
+    expect(r.opcoes[0]).toMatchObject({ autor: 'j4', pontos: 1250, arrasou: true });
   });
 });

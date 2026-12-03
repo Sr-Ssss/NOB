@@ -61,7 +61,7 @@ describe('IA dos bots', () => {
     const votou = new Set<string>();
     for (let t = 1000; t < 600_000 && s.pensa!.fase !== 'fim'; t += 250) {
       s = r(s, { tipo: 'tick' }, t);
-      Object.keys(s.pensa!.votos).forEach((x) => votou.add(x));
+      s.pensa!.votos.forEach((v) => Object.keys(v).forEach((x) => votou.add(x)));
     }
     expect(aud.every((x) => votou.has(x))).toBe(true);
   });
@@ -80,7 +80,7 @@ describe('IA dos bots', () => {
   // Quantas vezes, no mínimo (o que depende da sorte ou das opções não entra).
   const ESPERADO: Record<string, Record<string, number>> = {
     '5050': { 'escrever/enviar': 3, 'votar/votar': 3 },
-    pensa: { 'escrever/responder': 12, 'votar/votar': 4, 'final_escrever/responder': 3, 'final_votar/votos_final': 3 },
+    pensa: { 'escrever/responder': 18, 'votar/votar': 18 },
     wifi: { 'palavras/prontas': 1, 'pistas/pistas': 1, 'responder/resposta': 3, 'responder/confirmar': 1 },
     sevira: { 'preparar/sv_enviar': 3, 'apresentar/sv_slide': 3, 'apresentar/sv_terminar': 3, 'nota/sv_nota': 3 },
     mona: { 'desenhar/ml_desenho': 3, 'inventar/ml_falso': 9, 'escolher/ml_escolher': 9 },

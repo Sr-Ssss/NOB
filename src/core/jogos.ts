@@ -16,7 +16,7 @@ export interface InfoJogo {
 
 export const CATALOGO: InfoJogo[] = [
   { id: '5050', pt: '50/50', en: '50/50', descPt: 'Escreva uma pergunta que divida a sala ao meio.', descEn: 'Write a question that splits the room in half.', min: 3, max: 16, minutos: 10, precisaTv: false, feito: true },
-  { id: 'pensa', pt: 'Pensa-Dores', en: 'Deep Thinkers', descPt: 'Duelos de respostas: a sala vota na mais engraçada.', descEn: 'Answer duels: the room votes for the funniest.', min: 4, max: 16, minutos: 15, precisaTv: false, feito: true },
+  { id: 'pensa', pt: 'Pensa-Dores', en: 'Deep Thinkers', descPt: '3 perguntas para todos: cada um responde e a sala vota na mais engraçada.', descEn: '3 prompts for everyone: answer them and the room votes for the funniest.', min: 4, max: 16, minutos: 15, precisaTv: false, feito: true },
   { id: 'sevira', pt: 'Se Vira!', en: 'Wing It!', descPt: 'Apresente slides que você nunca viu.', descEn: "Present slides you've never seen.", min: 3, max: 16, minutos: 20, precisaTv: false, feito: true },
   { id: 'mona', pt: 'Mona Lixa', en: 'Mona Lies', descPt: 'Desenhe, invente títulos falsos e adivinhe o verdadeiro.', descEn: 'Draw, fake the titles, guess the real one.', min: 3, max: 16, minutos: 15, precisaTv: false, feito: true },
   { id: 'ideias', pt: 'Ideias Mirabolantes', en: 'Harebrained Ideas', descPt: 'Invenções inúteis para problemas bobos.', descEn: 'Useless inventions for silly problems.', min: 3, max: 16, minutos: 20, precisaTv: false, feito: true },

@@ -2,39 +2,42 @@ import { paramsHash } from '../../core/ids';
 import { usarIdioma } from '../../core/i18n';
 import type { VistaSala } from '../../core/sala';
 import { perguntasPensa } from './conteudo';
-import { novoPensa, reduzPensa, vistaPensa, type AcaoPensa, type EstadoPensa } from './regras';
+import { novoPensa, reduzPensa, vistaPensa, votaveis, type AcaoPensa, type EstadoPensa } from './regras';
 import { TelemovelPensa } from './telemovel';
 import { TvPensa } from './tv';
 
-/** só em dev: `#/demo-pensa?fase=escrever|votar|revelar|final|podio&ecra=tv|tel` (para as capturas) */
+/** só em dev: `#/demo-pensa?fase=escrever|votar|revelar|placar|podio&ecra=tv|tel` (para as capturas) */
 const NOMES = ['Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê'];
 const RESP = ['Sr. Abraço', 'Fofinho', 'Pudim', 'Bolinha de Sabão', 'Docinho', 'Princesa Raivosa'];
 
 function estado(fase: string): EstadoPensa {
-  const { normais, finais } = perguntasPensa();
   const ids = NOMES.map((_, i) => `j${i + 1}`);
   const T = Date.now();
-  let e = novoPensa(ids, {}, T, normais, finais);
+  let e = novoPensa(ids, {}, T, perguntasPensa());
   const ap = (a: AcaoPensa[]) => (e = a.reduce((s, x) => reduzPensa(s, x, T), e));
-  if (fase === 'escrever') return ap([{ tipo: 'responder', id: 'j2', duelo: e.duelos.findIndex((d) => d.autores.includes('j2')), texto: 'x' }]);
-  const responder = () => ap(e.duelos.flatMap((d, i) => d.autores.map((a, k) => ({ tipo: 'responder' as const, id: a, duelo: i, texto: RESP[(i + k) % RESP.length] }))));
+  const Q = [0, 1, 2];
+  if (fase === 'escrever') return ap([{ tipo: 'responder', id: 'j2', q: 0, texto: 'x' }, ...Q.map((q) => ({ tipo: 'responder' as const, id: 'j3', q, texto: 'x' }))]);
+  const responder = () => ap(ids.flatMap((id, k) => Q.map((q) => ({ tipo: 'responder' as const, id, q, texto: RESP[(k + q) % RESP.length] }))));
+  // cada um vota no 1.º outro (o 3.º de cada trio no 2.º): há vencedores e empates
+  const votar = (quem = ids) =>
+    ap(
+      quem.flatMap((id, k) =>
+        votaveis(e, id).map((q) => {
+          const outros = e.ordem[q].filter((a) => a !== id);
+          return { tipo: 'votar' as const, id, q, autor: outros[k % 3 === 2 ? 1 : 0] };
+        }),
+      ),
+    );
   responder();
-  if (fase === 'votar') return ap([{ tipo: 'votar', id: ids.find((id) => !e.duelos[0].autores.includes(id))!, autor: '#0' }]);
-  const votar = () => {
-    const d = e.duelos[e.atual];
-    ap(ids.filter((id) => !d.autores.includes(id)).map((id, k) => ({ tipo: 'votar' as const, id, autor: `#${k % 3 === 2 ? 1 : 0}` })));
-  };
+  if (fase === 'votar') return (votar(['j2', 'j3']), e);
   votar();
   if (fase === 'revelar') return e;
-  while (!e.fase.startsWith('final')) {
+  while (e.fase !== 'fim' && !(fase === 'placar' && e.fase === 'placar')) {
     e = reduzPensa(e, { tipo: 'tick' }, e.terminaEm);
     if (e.fase === 'escrever') responder();
     if (e.fase === 'votar') votar();
   }
-  ap(ids.map((id, i) => ({ tipo: 'responder' as const, id, duelo: 0, texto: RESP[i] })));
-  if (fase === 'final') return ap([{ tipo: 'votos_final', id: 'j3', votos: { '#0': 2 } }]);
-  ap(ids.map((id) => ({ tipo: 'votos_final' as const, id, votos: { [`#${e.ordemFinal[0] === id ? 1 : 0}`]: 2, [`#${e.ordemFinal[2] === id ? 3 : 2}`]: 1 } })));
-  return fase === 'podio' ? reduzPensa(e, { tipo: 'tick' }, e.terminaEm) : e;
+  return e;
 }
 
 export function DemoPensa() {

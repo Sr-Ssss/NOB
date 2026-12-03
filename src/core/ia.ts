@@ -10,7 +10,7 @@
 import type { Acao5050, Estado5050 } from '../jogos/5050/regras';
 import { aVotar } from '../jogos/5050/regras';
 import type { AcaoPensa, EstadoPensa } from '../jogos/pensa-dores/regras';
-import { VOTOS_FINAL } from '../jogos/pensa-dores/regras';
+import { votaveis } from '../jogos/pensa-dores/regras';
 import type { AcaoWifi, EstadoWifi } from '../jogos/senha-wifi/regras';
 import type { AcaoSevira, EstadoSevira } from '../jogos/se-vira/regras';
 import { apresentador } from '../jogos/se-vira/regras';
@@ -87,20 +87,19 @@ export const BOT_5050: BotJogo<Estado5050, Acao5050> = {
 };
 
 export const BOT_PENSA: BotJogo<EstadoPensa, AcaoPensa> = {
-  jogadas: (e, id, r) => {
-    const texto = palavra(r);
-    const duelos = e.duelos.map((d, i) => (d.autores.includes(id) ? i : -1)).filter((i) => i >= 0);
-    const atual = e.duelos[e.atual];
-    return [
-      // escrever: um duelo de cada vez (a chave muda com as respostas dadas)
-      ...duelos.filter((i) => !e.respostas[i]?.[id]).map((duelo) => ({ tipo: 'responder' as const, duelo, texto })),
-      // fora da final não: reescrevia o duelo 0 e gastava a jogada do outro
-      ...(e.fase === 'final_escrever' ? [{ tipo: 'responder' as const, duelo: 0, texto }] : []),
-      ...(atual ? [{ tipo: 'votar' as const, autor: umDe(atual.ordem.length ? atual.ordem : [id], r) }] : []),
-      { tipo: 'votos_final', votos: { [outro(e.ordemFinal, id, r)]: VOTOS_FINAL } },
-    ];
-  },
-  chave: (e, id) => `${e.fase}:${e.terminaEm}:${e.duelos.filter((_, i) => e.respostas[i]?.[id]).length}`,
+  // ao próprio ritmo: uma pergunta de cada vez (a chave muda com cada resposta / voto dado)
+  jogadas: (e, id, r) => [
+    ...e.respostas
+      .map((x, q) => (x[id] ? -1 : q))
+      .filter((q) => q >= 0)
+      .map((q) => ({ tipo: 'responder' as const, q, texto: palavra(r) })),
+    ...(e.fase === 'votar'
+      ? votaveis(e, id)
+          .filter((q) => !e.votos[q]?.[id])
+          .map((q) => ({ tipo: 'votar' as const, q, autor: outro(e.ordem[q], id, r) }))
+      : []),
+  ],
+  chave: (e, id) => `${e.fase}:${e.terminaEm}:${e.respostas.filter((x) => x[id]).length}:${e.votos.filter((x) => x[id]).length}`,
 };
 
 export const BOT_WIFI: BotJogo<EstadoWifi, AcaoWifi> = {

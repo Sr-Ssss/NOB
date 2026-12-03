@@ -1,46 +1,37 @@
 import { baralhar } from '../../core/ids';
 import { irPara, pausaPorFalta, podio, quantosLigados, type Podio } from '../../core/jogo';
 
-/** Pensa-Dores: regras em info/jogos/respostas-rapidas.md */
+/** Pensa-Dores: regras em info/jogos/respostas-rapidas.md (todos contra todos, 3 perguntas por ronda) */
 
 export interface DefPensa {
   rondas: number;
-  final: boolean;
-  escrever: number; // s
-  votar: number; // s
+  escrever: number; // s, para as 3 perguntas
+  votar: number; // s, para as 3 votações
   mostrarVotos: boolean;
+  /** obsoleto (já não há ronda final): fica só para salas antigas */
+  final?: boolean;
 }
 
-export const DEF_PADRAO_PENSA: DefPensa = { rondas: 2, final: true, escrever: 90, votar: 15, mostrarVotos: true };
+export const DEF_PADRAO_PENSA: DefPensa = { rondas: 2, escrever: 90, votar: 45, mostrarVotos: true };
 export const OPCOES_PENSA = {
   rondas: [1, 2, 3],
   escrever: [60, 90, 120],
-  votar: [10, 15, 30],
+  votar: [30, 45, 60],
 };
 export const MIN_JOGADORES = 4;
 export const MAX_JOGADORES = 16;
 export const MIN_LIGADOS = 3; // abaixo disto o jogo pausa
+export const POR_RONDA = 3;
 export const MAX_RESPOSTA = 150;
-export const MAX_FINAL_GRANDE = 80; // final com mais de 8 jogadores
-export const T_ESCREVER_FINAL = 60;
-export const T_REVELAR = 6;
+export const MAX_GRANDE = 80; // com mais de 8 jogadores
+export const T_REVELAR = 8; // por pergunta
 export const T_PLACAR = 8;
-export const T_REVELAR_FINAL = 10;
-export const VOTOS_FINAL = 3;
-export const PONTOS_VOTO_FINAL = 300;
 export const BONUS_ARRASOU = 250;
 
 export interface Pergunta {
   id: string;
   pt: string;
   en: string;
-}
-
-export interface Duelo {
-  pergunta: Pergunta;
-  autores: string[]; // 2 (ou 3 no duelo a 3)
-  /** autores com resposta, baralhados (ordem A/B/C); feito ao fechar a escrita */
-  ordem: string[];
 }
 
 export interface ResOpcao {
@@ -51,14 +42,15 @@ export interface ResOpcao {
   arrasou: boolean;
 }
 
-export interface ResDuelo {
+export interface ResPergunta {
   pergunta: Pergunta;
-  opcoes: ResOpcao[];
+  opcoes: ResOpcao[]; // por ordem de votos
+  /** só uma resposta: leva 1000 sem votação */
   semAdversario: boolean;
   ronda: number;
 }
 
-export type FasePensa = 'escrever' | 'votar' | 'revelar' | 'placar' | 'final_escrever' | 'final_votar' | 'final_revelar' | 'fim';
+export type FasePensa = 'escrever' | 'votar' | 'revelar' | 'placar' | 'fim';
 
 export interface EstadoPensa {
   def: DefPensa;
@@ -69,75 +61,63 @@ export interface EstadoPensa {
   participantes: string[];
   audiencia: string[];
   ligados: string[];
-  duelos: Duelo[];
-  respostas: Record<number, Record<string, string>>; // duelo → autor → texto
+  perguntas: Pergunta[]; // as 3 da ronda
+  respostas: Record<string, string>[]; // [q] autor → texto
+  /** [q] autores com resposta, baralhados (posição na grelha); feito ao fechar a escrita */
+  ordem: string[][];
+  votos: Record<string, string>[]; // [q] votante → autor
+  /** revelar: a pergunta que a TV mostra */
   atual: number;
-  votos: Record<string, string>; // votante → autor escolhido
-  resultados: ResDuelo[];
-  final: Pergunta | null;
-  respostasFinal: Record<string, string>;
-  ordemFinal: string[];
-  votosFinal: Record<string, Record<string, number>>; // votante → autor → nº de votos
-  resultadoFinal: ResOpcao[];
+  resultados: ResPergunta[]; // da ronda atual
   pontos: Record<string, number>;
   usadas: string[];
   normais: Pergunta[];
-  finais: Pergunta[];
 }
 
 export type AcaoPensa =
-  | { tipo: 'responder'; id: string; duelo: number; texto: string }
-  | { tipo: 'votar'; id: string; autor: string }
-  | { tipo: 'votos_final'; id: string; votos: Record<string, number> }
+  | { tipo: 'responder'; id: string; q: number; texto: string }
+  | { tipo: 'votar'; id: string; q: number; autor: string }
   | { tipo: 'ligados'; ids: string[] }
   | { tipo: 'tick' };
 
-/** 4–8: n perguntas, a i vai para i e i+1; 9–16: pares (ímpar = um duelo a 3) */
-export function distribuir(ids: string[], seed: number): string[][] {
-  const p = baralhar(ids, seed);
-  const n = p.length;
-  if (n <= 8) return p.map((_, i) => [p[i], p[(i + 1) % n]]);
-  const g: string[][] = [];
-  for (let i = 0; i + 1 < n; i += 2) g.push([p[i], p[i + 1]]);
-  if (n % 2) g[g.length - 1].push(p[n - 1]);
-  return g;
-}
+const vazias = <T>(): T[] => Array.from({ length: POR_RONDA }, () => ({}) as T);
 
-function escolher(pool: Pergunta[], usadas: string[], k: number, seed: number): Pergunta[] {
+function escolher<T extends { id: string }>(pool: T[], usadas: string[], k: number, seed: number): T[] {
   const livres = pool.filter((q) => !usadas.includes(q.id));
   const base = baralhar(livres.length >= k ? livres : pool, seed);
-  const out: Pergunta[] = [];
+  const out: T[] = [];
   for (let i = 0; i < k && base.length; i++) out.push(base[i % base.length]);
   return out;
 }
 
+const novos = (lista: string[], mais: string[]) => [...lista, ...mais.filter((id) => !lista.includes(id))];
+
 function prepararRonda(e: EstadoPensa, agora: number): EstadoPensa {
-  const grupos = distribuir(e.participantes, agora + e.ronda);
-  const qs = escolher(e.normais, e.usadas, grupos.length, agora + e.ronda * 7);
-  const duelos = grupos.map((autores, i) => ({ pergunta: qs[i] ?? { id: '?', pt: '?', en: '?' }, autores, ordem: [] }));
+  const qs = escolher(e.normais, e.usadas, POR_RONDA, agora + e.ronda * 7);
+  const sem = { id: '?', pt: '?', en: '?' };
   return {
     ...e,
     fase: 'escrever',
     terminaEm: agora + e.def.escrever * 1000,
-    duelos,
-    respostas: {},
+    perguntas: Array.from({ length: POR_RONDA }, (_, i) => qs[i] ?? sem),
+    respostas: vazias(),
+    ordem: [],
+    votos: vazias(),
     atual: 0,
-    votos: {},
-    usadas: [...e.usadas, ...qs.map((q) => q.id).filter((id) => !e.usadas.includes(id))],
+    resultados: [],
+    usadas: novos(
+      e.usadas,
+      qs.map((q) => q.id),
+    ),
   };
 }
 
-export function novoPensa(
-  ids: string[],
-  def: Partial<DefPensa>,
-  agora: number,
-  normais: Pergunta[],
-  finais: Pergunta[],
-  usadas: string[] = [],
-): EstadoPensa {
+export function novoPensa(ids: string[], def: Partial<DefPensa>, agora: number, perguntas: Pergunta[], usadas: string[] = []): EstadoPensa {
   const participantes = ids.slice(0, MAX_JOGADORES);
+  const d = { ...DEF_PADRAO_PENSA, ...def };
+  delete d.final; // obsoleto
   const base: EstadoPensa = {
-    def: { ...DEF_PADRAO_PENSA, ...def },
+    def: d,
     fase: 'escrever',
     ronda: 1,
     terminaEm: 0,
@@ -145,57 +125,56 @@ export function novoPensa(
     participantes,
     audiencia: ids.slice(MAX_JOGADORES),
     ligados: [...ids],
-    duelos: [],
-    respostas: {},
+    perguntas: [],
+    respostas: vazias(),
+    ordem: [],
+    votos: vazias(),
     atual: 0,
-    votos: {},
     resultados: [],
-    final: null,
-    respostasFinal: {},
-    ordemFinal: [],
-    votosFinal: {},
-    resultadoFinal: [],
     pontos: Object.fromEntries(participantes.map((id) => [id, 0])),
     usadas,
-    normais,
-    finais,
+    normais: perguntas,
   };
   return prepararRonda(base, agora);
 }
 
-/** ronda dupla: a última ronda normal (com 2+ rondas) vale ×2 */
+/** ronda dupla: a última ronda (com 2+ rondas) vale ×2 */
 export function multiplicador(e: Pick<EstadoPensa, 'ronda' | 'def'>): number {
   return e.def.rondas >= 2 && e.ronda === e.def.rondas ? 2 : 1;
 }
 
 /** 1000 × % de votos; 100% = +250 "Arrasou"; tudo × mult */
-export function pontosDuelo(votos: number[], mult: number): { pontos: number[]; arrasou: boolean[] } {
+export function pontosVotos(votos: number[], mult: number): { pontos: number[]; arrasou: boolean[] } {
   const total = votos.reduce((a, b) => a + b, 0);
   const arrasou = votos.map((v) => total > 0 && v === total);
   const pontos = votos.map((v, i) => (total ? Math.round((1000 * v) / total) : 0) + (arrasou[i] ? BONUS_ARRASOU : 0)).map((p) => p * mult);
   return { pontos, arrasou };
 }
 
-export function maxFinal(e: Pick<EstadoPensa, 'participantes'>): number {
-  return e.participantes.length > 8 ? MAX_FINAL_GRANDE : MAX_RESPOSTA;
+export function maxResposta(e: Pick<EstadoPensa, 'participantes'>): number {
+  return e.participantes.length > 8 ? MAX_GRANDE : MAX_RESPOSTA;
 }
 
 const todos = (e: EstadoPensa) => [...e.participantes, ...e.audiencia];
 
-/** quem vota no duelo atual: ligado e não autor */
+/** quem vota: ligado (jogadores e audiência) */
 export function votantes(e: EstadoPensa): string[] {
-  const d = e.duelos[e.atual];
-  return todos(e).filter((id) => e.ligados.includes(id) && !d?.autores.includes(id));
-}
-
-export function votantesFinal(e: EstadoPensa): string[] {
   return todos(e).filter((id) => e.ligados.includes(id));
 }
 
-/** já respondeu a todas as perguntas que lhe calharam */
+/** perguntas em que `id` pode votar: há pelo menos uma resposta que não é a sua */
+export function votaveis(e: Pick<EstadoPensa, 'ordem'>, id: string): number[] {
+  return e.ordem.map((o, q) => (o.some((a) => a !== id) ? q : -1)).filter((q) => q >= 0);
+}
+
+/** respondeu às 3 */
 export function acabouEscrever(e: EstadoPensa, id: string): boolean {
-  if (e.fase === 'final_escrever') return !!e.respostasFinal[id];
-  return e.duelos.every((d, i) => !d.autores.includes(id) || !!e.respostas[i]?.[id]);
+  return e.respostas.every((r) => !!r[id]);
+}
+
+/** votou em todas as que pode (quem só tem a própria salta-a) */
+export function acabouVotar(e: EstadoPensa, id: string): boolean {
+  return votaveis(e, id).every((q) => !!e.votos[q]?.[id]);
 }
 
 function somar(pontos: Record<string, number>, opcoes: ResOpcao[]): Record<string, number> {
@@ -204,72 +183,45 @@ function somar(pontos: Record<string, number>, opcoes: ResOpcao[]): Record<strin
   return p;
 }
 
-/** procura o próximo duelo jogável a partir de `de` (saltando os sem respostas) */
-function irParaDuelo(e: EstadoPensa, de: number, agora: number): EstadoPensa {
-  for (let i = de; i < e.duelos.length; i++) {
-    const d = e.duelos[i];
-    if (d.ordem.length === 0) continue; // nenhum respondeu: salta-se
-    const s = { ...e, atual: i, votos: {} };
-    if (d.ordem.length === 1) {
-      // adversário sem resposta: ganha 100% sem bónus, não se vota
-      const autor = d.ordem[0];
-      const op: ResOpcao = { autor, texto: e.respostas[i][autor], votos: [], pontos: 1000 * multiplicador(e), arrasou: false };
-      const r: ResDuelo = { pergunta: d.pergunta, opcoes: [op], semAdversario: true, ronda: e.ronda };
-      return irPara({ ...s, resultados: [...e.resultados, r], pontos: somar(e.pontos, [op]) }, 'revelar', T_REVELAR, agora);
-    }
-    return irPara(s, 'votar', e.def.votar, agora);
-  }
-  return irPara({ ...e, votos: {} }, 'placar', T_PLACAR, agora);
+/** revelar a partir da pergunta `de`, saltando as que ninguém respondeu; no fim, o placar */
+function irParaRevelar(e: EstadoPensa, de: number, agora: number): EstadoPensa {
+  const q = e.resultados.findIndex((r, i) => i >= de && r.opcoes.length > 0);
+  if (q < 0) return irPara(e, 'placar', T_PLACAR, agora);
+  return irPara({ ...e, atual: q }, 'revelar', T_REVELAR, agora);
 }
 
 function fecharEscrever(e: EstadoPensa, agora: number): EstadoPensa {
-  const duelos = e.duelos.map((d, i) => ({
-    ...d,
-    ordem: baralhar(
-      d.autores.filter((a) => e.respostas[i]?.[a]),
-      agora + i,
+  const ordem = e.respostas.map((r, q) =>
+    baralhar(
+      e.participantes.filter((a) => r[a]),
+      agora + q,
     ),
-  }));
-  return irParaDuelo({ ...e, duelos }, 0, agora);
+  );
+  const s = { ...e, ordem };
+  // ninguém tem em que votar (0 ou 1 resposta em cada): conta já
+  if (votantes(s).every((id) => votaveis(s, id).length === 0)) return fecharVotar(s, agora);
+  return irPara(s, 'votar', e.def.votar, agora);
 }
 
 function fecharVotar(e: EstadoPensa, agora: number): EstadoPensa {
-  const d = e.duelos[e.atual];
   const validos = votantes(e);
-  const votos = d.ordem.map((a) => validos.filter((v) => e.votos[v] === a));
-  const { pontos, arrasou } = pontosDuelo(
-    votos.map((v) => v.length),
-    multiplicador(e),
-  );
-  const opcoes = d.ordem.map((autor, i) => ({ autor, texto: e.respostas[e.atual][autor], votos: votos[i], pontos: pontos[i], arrasou: arrasou[i] }));
-  const r: ResDuelo = { pergunta: d.pergunta, opcoes, semAdversario: false, ronda: e.ronda };
-  return irPara({ ...e, resultados: [...e.resultados, r], pontos: somar(e.pontos, opcoes) }, 'revelar', T_REVELAR, agora);
-}
-
-function iniciarFinal(e: EstadoPensa, agora: number): EstadoPensa {
-  const [q] = escolher(e.finais, e.usadas, 1, agora);
-  if (!q) return irPara(e, 'fim', 0, agora);
-  return irPara(
-    { ...e, final: q, usadas: e.usadas.includes(q.id) ? e.usadas : [...e.usadas, q.id], respostasFinal: {}, votosFinal: {}, ordemFinal: [] },
-    'final_escrever',
-    T_ESCREVER_FINAL,
-    agora,
-  );
-}
-
-function fecharFinal(e: EstadoPensa, agora: number): EstadoPensa {
-  const validos = votantesFinal(e);
-  const opcoes: ResOpcao[] = e.ordemFinal.map((autor) => {
-    const votos: string[] = [];
-    for (const v of validos) for (let k = 0; k < (e.votosFinal[v]?.[autor] ?? 0); k++) votos.push(v);
-    return { autor, texto: e.respostasFinal[autor], votos, pontos: votos.length * PONTOS_VOTO_FINAL, arrasou: false };
+  const mult = multiplicador(e);
+  const resultados: ResPergunta[] = e.ordem.map((autores, q) => {
+    const base = { pergunta: e.perguntas[q], ronda: e.ronda };
+    if (autores.length === 1) {
+      const autor = autores[0];
+      return { ...base, semAdversario: true, opcoes: [{ autor, texto: e.respostas[q][autor], votos: [], pontos: 1000 * mult, arrasou: false }] };
+    }
+    const votos = autores.map((a) => validos.filter((v) => v !== a && e.votos[q]?.[v] === a));
+    const { pontos, arrasou } = pontosVotos(
+      votos.map((v) => v.length),
+      mult,
+    );
+    const opcoes = autores.map((autor, i) => ({ autor, texto: e.respostas[q][autor], votos: votos[i], pontos: pontos[i], arrasou: arrasou[i] })).sort((a, b) => b.votos.length - a.votos.length);
+    return { ...base, semAdversario: false, opcoes };
   });
-  return irPara({ ...e, resultadoFinal: opcoes, pontos: somar(e.pontos, opcoes) }, 'final_revelar', T_REVELAR_FINAL, agora);
-}
-
-/** tempo para distribuir os 3 votos da final */
-export function tempoVotarFinal(def: DefPensa): number {
-  return def.votar * 2;
+  const pontos = resultados.reduce((p, r) => somar(p, r.opcoes), e.pontos);
+  return irParaRevelar({ ...e, resultados, pontos }, 0, agora);
 }
 
 function avancar(e: EstadoPensa, agora: number): EstadoPensa {
@@ -279,47 +231,28 @@ function avancar(e: EstadoPensa, agora: number): EstadoPensa {
     case 'votar':
       return fecharVotar(e, agora);
     case 'revelar':
-      return irParaDuelo(e, e.atual + 1, agora);
+      return irParaRevelar(e, e.atual + 1, agora);
     case 'placar':
       if (e.ronda < e.def.rondas) return prepararRonda({ ...e, ronda: e.ronda + 1 }, agora);
-      return e.def.final ? iniciarFinal(e, agora) : irPara(e, 'fim', 0, agora);
-    case 'final_escrever': {
-      const ordem = baralhar(
-        e.participantes.filter((id) => e.respostasFinal[id]),
-        agora,
-      );
-      if (!ordem.length) return irPara(e, 'fim', 0, agora);
-      return irPara({ ...e, ordemFinal: ordem }, 'final_votar', tempoVotarFinal(e.def), agora);
-    }
-    case 'final_votar':
-      return fecharFinal(e, agora);
-    case 'final_revelar':
       return irPara(e, 'fim', 0, agora);
     default:
       return e;
   }
 }
 
-const somaVotos = (v: Record<string, number> | undefined) => Object.values(v ?? {}).reduce((a, b) => a + b, 0);
-
-function todosResponderam(e: EstadoPensa): boolean {
-  if (e.fase === 'escrever' || e.fase === 'final_escrever') {
+function todosAcabaram(e: EstadoPensa): boolean {
+  if (e.fase === 'escrever') {
     const l = e.participantes.filter((id) => e.ligados.includes(id));
     return l.length > 0 && l.every((id) => acabouEscrever(e, id));
   }
   if (e.fase === 'votar') {
     const v = votantes(e);
-    return v.length > 0 && v.every((id) => e.votos[id]);
-  }
-  if (e.fase === 'final_votar') {
-    const v = votantesFinal(e);
-    // quem só tem a própria resposta para votar não fica à espera
-    return v.length > 0 && v.every((id) => somaVotos(e.votosFinal[id]) >= (e.ordemFinal.some((a) => a !== id) ? VOTOS_FINAL : 0));
+    return v.length > 0 && v.every((id) => acabouVotar(e, id));
   }
   return false;
 }
 
-/** o telemóvel não sabe os autores: manda a posição `#i` (A=0, B=1…) */
+/** o telemóvel não sabe os autores: manda a posição `#i` na grelha */
 function porPosicao(ordem: string[], chave: string): string {
   return chave.startsWith('#') ? (ordem[Number(chave.slice(1))] ?? '') : chave;
 }
@@ -327,6 +260,8 @@ function porPosicao(ordem: string[], chave: string): string {
 export function pausadoPensa(e: EstadoPensa): boolean {
   return e.pausaRestante !== null;
 }
+
+const valida = (q: number) => Number.isInteger(q) && q >= 0 && q < POR_RONDA;
 
 export function reduzPensa(e: EstadoPensa, acao: AcaoPensa, agora: number): EstadoPensa {
   switch (acao.tipo) {
@@ -336,42 +271,21 @@ export function reduzPensa(e: EstadoPensa, acao: AcaoPensa, agora: number): Esta
       return pausaPorFalta(s, quantosLigados(todos(s), acao.ids) < MIN_LIGADOS, agora);
     }
     case 'responder': {
-      if (pausadoPensa(e)) return e;
-      if (e.fase === 'final_escrever') {
-        if (!e.participantes.includes(acao.id)) return e;
-        const texto = acao.texto.trim().slice(0, maxFinal(e));
-        if (!texto) return e;
-        const s = { ...e, respostasFinal: { ...e.respostasFinal, [acao.id]: texto } };
-        return todosResponderam(s) ? avancar(s, agora) : s;
-      }
-      if (e.fase !== 'escrever' || !e.duelos[acao.duelo]?.autores.includes(acao.id)) return e;
-      const texto = acao.texto.trim().slice(0, MAX_RESPOSTA);
+      if (pausadoPensa(e) || e.fase !== 'escrever' || !valida(acao.q) || !e.participantes.includes(acao.id)) return e;
+      const texto = acao.texto.trim().slice(0, maxResposta(e));
       if (!texto) return e;
-      const s = { ...e, respostas: { ...e.respostas, [acao.duelo]: { ...e.respostas[acao.duelo], [acao.id]: texto } } };
-      return todosResponderam(s) ? avancar(s, agora) : s;
+      const respostas = e.respostas.map((r, q) => (q === acao.q ? { ...r, [acao.id]: texto } : r));
+      const s = { ...e, respostas };
+      return todosAcabaram(s) ? avancar(s, agora) : s;
     }
     case 'votar': {
-      if (e.fase !== 'votar' || pausadoPensa(e) || !votantes(e).includes(acao.id)) return e;
-      const autor = porPosicao(e.duelos[e.atual].ordem, acao.autor);
-      if (!e.duelos[e.atual].ordem.includes(autor)) return e;
-      const s = { ...e, votos: { ...e.votos, [acao.id]: autor } };
-      return todosResponderam(s) ? avancar(s, agora) : s;
-    }
-    case 'votos_final': {
-      if (e.fase !== 'final_votar' || pausadoPensa(e) || !votantesFinal(e).includes(acao.id)) return e;
-      const limpo: Record<string, number> = {};
-      let soma = 0;
-      for (const [chave, n] of Object.entries(acao.votos)) {
-        const autor = porPosicao(e.ordemFinal, chave);
-        const k = Math.max(0, Math.floor(n));
-        if (!k) continue;
-        if (autor === acao.id || !e.ordemFinal.includes(autor)) return e; // a própria não se vota
-        limpo[autor] = k;
-        soma += k;
-      }
-      if (soma > VOTOS_FINAL) return e;
-      const s = { ...e, votosFinal: { ...e.votosFinal, [acao.id]: limpo } };
-      return todosResponderam(s) ? avancar(s, agora) : s;
+      if (pausadoPensa(e) || e.fase !== 'votar' || !valida(acao.q) || !votantes(e).includes(acao.id)) return e;
+      const ordem = e.ordem[acao.q] ?? [];
+      const autor = porPosicao(ordem, acao.autor);
+      if (autor === acao.id || !ordem.includes(autor)) return e; // nunca na própria
+      const votos = e.votos.map((v, q) => (q === acao.q ? { ...v, [acao.id]: autor } : v));
+      const s = { ...e, votos };
+      return todosAcabaram(s) ? avancar(s, agora) : s;
     }
     case 'tick':
       if (pausadoPensa(e) || e.fase === 'fim') return e;
@@ -399,35 +313,31 @@ export interface VistaPensa {
   restante: number | null;
   participantes: string[];
   audiencia: string[];
-  /** escrever: a pergunta de cada duelo e quem responde */
-  duelos: { pergunta: Pergunta; autores: string[] }[];
+  perguntas: Pergunta[];
+  /** quem já acabou a fase (escrever ou votar) */
   enviaram: string[];
   votaram: string[];
   votantes: string[];
+  /** escrever: perguntas já respondidas por cada um; votar: já votadas */
+  feitas: Record<string, number[]>;
+  /** votar: a grelha de cada pergunta */
+  opcoes: OpcaoVista[][];
+  /** revelar: a pergunta mostrada */
   atual: number;
-  pergunta?: Pergunta;
-  opcoes: OpcaoVista[]; // votar (A/B/C) ou final_votar (grelha)
-  resultado?: ResDuelo;
-  resultadoFinal: ResOpcao[];
-  maxFinal: number;
+  resultados: ResPergunta[];
+  maxResposta: number;
   pontos: Record<string, number>;
   podio: PodioPensa[];
   usadas: string[];
 }
 
 export function vistaPensa(e: EstadoPensa, tagDe: (id: string) => string | undefined): VistaPensa {
-  const d = e.duelos[e.atual];
-  const emDuelo = e.fase === 'votar' || e.fase === 'revelar';
-  const final = e.fase.startsWith('final');
-  let opcoes: OpcaoVista[] = [];
-  if (e.fase === 'votar' && d) opcoes = d.ordem.map((a) => ({ texto: e.respostas[e.atual][a], tag: tagDe(a) }));
-  if (e.fase === 'final_votar') opcoes = e.ordemFinal.map((a) => ({ texto: e.respostasFinal[a], tag: tagDe(a) }));
-  const votaram =
-    e.fase === 'final_votar'
-      ? Object.entries(e.votosFinal)
-          .filter(([, v]) => somaVotos(v) >= VOTOS_FINAL)
-          .map(([id]) => id)
-      : Object.keys(e.votos);
+  const votar = e.fase === 'votar';
+  const escrever = e.fase === 'escrever';
+  const feitas: Record<string, number[]> = {};
+  if (escrever) for (const id of e.participantes) feitas[id] = e.respostas.map((r, q) => (r[id] ? q : -1)).filter((q) => q >= 0);
+  if (votar) for (const id of votantes(e)) feitas[id] = e.votos.map((v, q) => (v[id] ? q : -1)).filter((q) => q >= 0);
+  const revelado = e.fase === 'revelar' ? e.resultados.slice(0, e.atual + 1) : e.fase === 'placar' || e.fase === 'fim' ? e.resultados : [];
   return {
     def: e.def,
     fase: e.fase,
@@ -436,16 +346,15 @@ export function vistaPensa(e: EstadoPensa, tagDe: (id: string) => string | undef
     restante: e.pausaRestante,
     participantes: e.participantes,
     audiencia: e.audiencia,
-    duelos: e.fase === 'escrever' ? e.duelos.map((x) => ({ pergunta: x.pergunta, autores: x.autores })) : [],
-    enviaram: e.participantes.filter((id) => (e.fase === 'escrever' || e.fase === 'final_escrever') && acabouEscrever(e, id)),
-    votaram,
-    votantes: e.fase === 'votar' ? votantes(e) : e.fase === 'final_votar' ? votantesFinal(e) : [],
+    perguntas: e.perguntas,
+    enviaram: escrever ? e.participantes.filter((id) => acabouEscrever(e, id)) : [],
+    votaram: votar ? votantes(e).filter((id) => acabouVotar(e, id)) : [],
+    votantes: votar ? votantes(e) : [],
+    feitas,
+    opcoes: votar ? e.ordem.map((o, q) => o.map((a) => ({ texto: e.respostas[q][a], tag: tagDe(a) }))) : [],
     atual: e.atual,
-    pergunta: final ? (e.final ?? undefined) : emDuelo ? d?.pergunta : undefined,
-    opcoes,
-    resultado: e.fase === 'revelar' ? e.resultados[e.resultados.length - 1] : undefined,
-    resultadoFinal: e.fase === 'final_revelar' || e.fase === 'fim' ? e.resultadoFinal : [],
-    maxFinal: maxFinal(e),
+    resultados: revelado,
+    maxResposta: maxResposta(e),
     pontos: e.pontos,
     podio: podioPensa(e),
     usadas: e.usadas,

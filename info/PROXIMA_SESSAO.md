@@ -5,6 +5,8 @@
 - Peças: `src/ui/centralizar.ts` (`--alt-visivel` pela visualViewport, iPhone), `interactive-widget=resizes-content` no `app/index.html` (Android), CSS "centralização" em `src/ui/estilo.css` (classe `.centralizar`; o 50/50 entra por `.tel-5050`).
 - Adapta-se ao aparelho: `--esc` = min(largura/390, altura/844) entre 0,78 e 1,6 (zoom no `.pag`); só muda com a largura, não com o teclado.
 - Cores do 50/50 (03/12): sim = azul, não = vermelho (`COR_SIM`/`COR_NAO` e `--sim`/`--nao`).
+- Pensa Dores (03/12): letra Luckiest Guy em títulos, balões, nomes e pontos (`pensa.css`). Prints só do jogo: `node prints-montra/prints-pensa.mjs`.
+- Pensa Dores — **regras novas programadas (03/12, aprovado pelo utilizador, commitado)**: sem duelos nem final; 3 perguntas por ronda (as cartas de regra foram retiradas a pedido do utilizador), escrever e votar ao próprio ritmo, TV revela as 3. Tudo em `info/jogos/respostas-rapidas.md`. Mexeu também em `src/core/{ia,ia.test,registo,jogos,sala-bots.test,sala-jogos.test}.ts`, `src/jogos/{mona-lixa,se-vira}/sala.test.ts` (`duelo`→`q`), i18n (`ajudaPensa`, `pdVotem`, `pdVotou`; saíram as chaves da final/duelos), `e2e/{tel,tv}-scroll.spec.ts` e `prints-montra/medir-baloes.mjs` (`final`→`placar`). Testes 484 verdes, lint/tsc 0, e2e pensa 20/20, centralizar 0 maus.
 - Para outro jogo: pôr a classe `centralizar` no `.pag` do telemóvel (só quando o utilizador pedir a "centralização" nesse jogo).
 - Pedido em espera: opção "sem tempo" em todos os jogos (a preparação só acaba quando todos concluírem; apresentações mantêm o tempo).
 - Prints de todos os ecrãs: `node prints-montra/prints-todos.mjs` → `prints-montra/todos/` (a montra `#/montra` faz o mesmo ao vivo).

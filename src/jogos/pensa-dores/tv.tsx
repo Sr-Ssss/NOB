@@ -1,8 +1,8 @@
 import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { nomeDe } from '../5050/tv';
-import { Autor, Cabeca, CORES, Circulo, Nuvem, PlacarPensa, Relogio, Votos, comp, frasePensa, textoP } from './comuns';
-import type { VistaPensa } from './regras';
+import { Autor, Circulo, Numero, Nuvem, PlacarPensa, Relogio, Votos, frasePensa, textoP } from './comuns';
+import { POR_RONDA, type VistaPensa } from './regras';
 
 export interface PropsPensa {
   sala: VistaSala;
@@ -10,24 +10,48 @@ export interface PropsPensa {
   agora: () => number;
 }
 
-function colunas(n: number): number {
+/** colunas da grelha de respostas (até 4×4) */
+export function colunas(n: number): number {
   return n <= 4 ? Math.max(1, Math.min(n, 2)) : n <= 9 ? 3 : 4;
 }
 
-/** bonecos em círculos; ✓ verde = já fez */
-function Bonecos({ sala, ids, feitos, tam }: { sala: VistaSala; ids: string[]; feitos: string[]; tam: number }) {
+/** as 3 perguntas da ronda */
+function Perguntas({ sala, v }: Pick<PropsPensa, 'sala' | 'v'>) {
   return (
-    <div class="pd-bonecos">
-      {ids.map((id) => (
-        <Circulo key={id} sala={sala} id={id} tam={tam} ok={feitos.includes(id)} />
+    <div class="pd-perguntas">
+      {v.perguntas.map((q, i) => (
+        <div key={q.id + i} class="pd-ficha">
+          <p class="pd-letra perg">{textoP(q, sala)}</p>
+        </div>
       ))}
     </div>
   );
 }
 
+/** cada boneco com o seu balãozinho: "…", "2/3" ou ✓ */
+function Pensadores({ sala, ids, feitos, feitas }: { sala: VistaSala; ids: string[]; feitos: string[]; feitas: Record<string, number[]> }) {
+  const tam = ids.length > 8 ? 84 : 118;
+  return (
+    <div class="pd-pensadores">
+      {ids.map((id) => {
+        const ok = feitos.includes(id);
+        const n = feitas[id]?.length ?? 0;
+        return (
+          <div key={id} class="pd-pensador">
+            <Nuvem class={'mini' + (ok ? ' ok' : '')} cauda="esq">
+              {ok ? <i class="pd-ok grande">✓</i> : n ? `${n}/${POR_RONDA}` : '…'}
+            </Nuvem>
+            <Circulo sala={sala} id={id} tam={tam} />
+            <span class="pd-nome">{nomeDe(sala, id)}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
 export function TvPensa({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: PropsPensa & { selFim?: number; onOutraVez: () => void; onMenu: () => void }) {
-  const r = v.resultado;
-  const pergunta = textoP(v.pergunta, sala);
+  const r = v.fase === 'revelar' ? v.resultados[v.atual] : undefined;
   const maxVotos = r ? Math.max(...r.opcoes.map((o) => o.votos.length)) : 0;
   return (
     <div class="pag tv jogo-pensa">
@@ -35,80 +59,28 @@ export function TvPensa({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: Prop
       {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
 
-      {(v.fase === 'escrever' || v.fase === 'final_escrever') && (
+      {(v.fase === 'escrever' || v.fase === 'votar') && (
         <div class="pd-ecra">
-          <h1 class="pd-letra">{v.fase === 'escrever' ? t('pdPensem') : pergunta}</h1>
-          <div class="pd-pensadores">
-            {v.participantes.map((id) => {
-              const ok = v.enviaram.includes(id);
-              return (
-                <div key={id} class="pd-pensador">
-                  <Nuvem class={'mini' + (ok ? ' ok' : '')} cauda="esq">
-                    {ok ? <i class="pd-ok grande">✓</i> : '…'}
-                  </Nuvem>
-                  <Circulo sala={sala} id={id} tam={130} />
-                  <span class="pd-nome">{nomeDe(sala, id)}</span>
-                </div>
-              );
-            })}
-          </div>
+          <h1 class="pd-letra">{v.fase === 'escrever' ? t('pdPensem') : t('pdVotem')}</h1>
+          <Perguntas sala={sala} v={v} />
+          <Pensadores sala={sala} ids={v.fase === 'escrever' ? v.participantes : v.votantes} feitos={v.fase === 'escrever' ? v.enviaram : v.votaram} feitas={v.feitas} />
         </div>
       )}
 
-      {v.fase === 'votar' && (
+      {r && (
         <div class="pd-ecra">
-          <h1 class="pd-letra">{pergunta}</h1>
-          <div class="pd-duelo" style={{ gridTemplateColumns: `repeat(${v.opcoes.length}, 1fr)` }}>
-            {v.opcoes.map((o, i) => (
-              <div key={i} class={'pd-lado' + (i % 2 ? ' dir' : '')}>
-                <Nuvem class={"grande" + comp(o.texto)} cauda={i % 2 ? "dir" : "esq"}>
-                  {o.texto}
-                </Nuvem>
-                <div class="pd-quem">
-                  <Cabeca i={i} tam={96} />
-                </div>
-              </div>
-            ))}
-          </div>
-          <Bonecos sala={sala} ids={v.votantes} feitos={v.votaram} tam={80} />
-        </div>
-      )}
-
-      {v.fase === 'revelar' && r && (
-        <div class="pd-ecra">
-          <h1 class="pd-letra">{textoP(r.pergunta, sala)}</h1>
-          <div class="pd-duelo" style={{ gridTemplateColumns: `repeat(${r.opcoes.length}, 1fr)` }}>
-            {r.opcoes.map((o, i) => (
-              <div key={o.autor} class={'pd-lado' + (i % 2 ? ' dir' : '') + (!r.semAdversario && o.votos.length < maxVotos ? ' perdeu' : '')}>
-                <Nuvem class={"grande" + comp(o.texto)} cauda={i % 2 ? "dir" : "esq"}>
-                  {o.texto}
-                  {!r.semAdversario && <Votos sala={sala} o={o} mostrar={v.def.mostrarVotos} tam={56} />}
-                </Nuvem>
-                <div class="pd-quem">
-                  <Autor sala={sala} o={o} tam={110} cor={CORES[i % CORES.length]} />
-                </div>
-              </div>
+          <Numero i={v.atual} n={POR_RONDA} />
+          <h1 class="pd-letra pequena perg">{textoP(r.pergunta, sala)}</h1>
+          <div class="pd-grelha" style={{ gridTemplateColumns: `repeat(${colunas(r.opcoes.length)}, 1fr)` }}>
+            {r.opcoes.map((o) => (
+              <Nuvem key={o.autor} class={!r.semAdversario && o.votos.length < maxVotos ? 'perdeu' : ''}>
+                {o.texto}
+                {!r.semAdversario && <Votos sala={sala} o={o} mostrar={v.def.mostrarVotos} tam={32} />}
+                <Autor sala={sala} o={o} tam={48} />
+              </Nuvem>
             ))}
           </div>
           {r.semAdversario && <p class="pd-sub">{t('pdSemAdversario')}</p>}
-        </div>
-      )}
-
-      {(v.fase === 'final_votar' || v.fase === 'final_revelar') && (
-        <div class="pd-ecra">
-          <h1 class="pd-letra pequena">{pergunta}</h1>
-          <div class="pd-grelha" style={{ gridTemplateColumns: `repeat(${colunas(v.fase === 'final_votar' ? v.opcoes.length : v.resultadoFinal.length)}, 1fr)` }}>
-            {v.fase === 'final_votar'
-              ? v.opcoes.map((o, i) => <Nuvem key={i}>{o.texto}</Nuvem>)
-              : v.resultadoFinal.map((o) => (
-                  <Nuvem key={o.autor}>
-                    {o.texto}
-                    <Votos sala={sala} o={o} mostrar={v.def.mostrarVotos} tam={32} />
-                    <Autor sala={sala} o={o} tam={48} />
-                  </Nuvem>
-                ))}
-          </div>
-          {v.fase === 'final_votar' && <Bonecos sala={sala} ids={v.votantes} feitos={v.votaram} tam={68} />}
         </div>
       )}
 

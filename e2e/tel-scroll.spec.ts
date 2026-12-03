@@ -3,7 +3,7 @@ import { expect, test, type Page } from '@playwright/test';
 /** 27/11: no telemóvel (360×640) tudo cabe num ecrã, sem scroll para baixo, em todas as fases (com e sem TV). */
 const F: Record<string, string[]> = {
   '5050': ['escrever', 'mostrar', 'votar', 'revelar', 'placar', 'fim'],
-  pensa: ['escrever', 'votar', 'revelar', 'final', 'podio'],
+  pensa: ['escrever', 'votar', 'revelar', 'placar', 'podio'],
   wifi: ['palavras', 'cripto', 'resposta', 'revelar', 'fim'],
   sevira: ['preparar', 'tema', 'apresentar', 'nota', 'fim'],
   mona: ['desenhar', 'inventar', 'escolher', 'revelar', 'placar', 'fim'],

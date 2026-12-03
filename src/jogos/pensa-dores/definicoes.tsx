@@ -16,7 +16,7 @@ export function DefinicoesPensa({ def, mudar }: { def: DefPensa; mudar: (d: Part
       </div>
     </div>
   );
-  const simNao = (rotulo: string, chave: 'final' | 'mostrarVotos') => (
+  const simNao = (rotulo: string, chave: 'mostrarVotos') => (
     <div>
       <label>{rotulo}</label>
       <div class="opcoes">
@@ -31,7 +31,6 @@ export function DefinicoesPensa({ def, mudar }: { def: DefPensa; mudar: (d: Part
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginTop: 10 }}>
       {grupo(t('rondas'), 'rondas')}
-      {simNao(t('pdRondaFinal'), 'final')}
       {grupo(t('escrever'), 'escrever', ' s')}
       {grupo(t('votar'), 'votar', ' s')}
       {simNao(t('mostrarVotos'), 'mostrarVotos')}

@@ -30,7 +30,7 @@ describe('Se Vira! na sala', () => {
     const w = reduzSala(com(4), { tipo: 'comecar', id: 'j1', jogo: 'wifi' }, 100);
     expect(reduzSala(w, { tipo: 'jogo', acao: { tipo: 'sv_enviar', id: 'j1', titulo: 'x' } }, 100)).toBe(w);
     const s = reduzSala(com(3), { tipo: 'comecar', id: 'j1', jogo: 'sevira' }, 100);
-    expect(reduzSala(s, { tipo: 'jogo', acao: { tipo: 'responder', id: 'j1', duelo: 0, texto: 'x' } }, 100)).toBe(s);
+    expect(reduzSala(s, { tipo: 'jogo', acao: { tipo: 'responder', id: 'j1', q: 0, texto: 'x' } }, 100)).toBe(s);
   });
 
   it('quem entra a meio fica na audiência; "menu" no fim limpa; "outra vez" recomeça', () => {

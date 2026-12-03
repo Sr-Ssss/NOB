@@ -31,7 +31,7 @@ describe('Mona Lixa na sala', () => {
     s = reduzSala(s, { tipo: 'comecar', id: 'j1', jogo: 'mona' }, 100);
     expect(s.mona?.terminaEm).toBe(100 + 45_000);
     expect(s.mona?.rondas).toBe(1);
-    expect(reduzSala(s, { tipo: 'jogo', acao: { tipo: 'responder', id: 'j1', duelo: 0, texto: 'x' } }, 100)).toBe(s);
+    expect(reduzSala(s, { tipo: 'jogo', acao: { tipo: 'responder', id: 'j1', q: 0, texto: 'x' } }, 100)).toBe(s);
     const p = reduzSala(com(4), { tipo: 'comecar', id: 'j1', jogo: 'pensa' }, 100);
     expect(reduzSala(p, { tipo: 'jogo', acao: { tipo: 'ml_desenho', id: 'j1', tracos: TR } }, 100)).toBe(p);
   });

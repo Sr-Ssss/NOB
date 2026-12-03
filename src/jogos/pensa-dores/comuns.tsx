@@ -4,29 +4,34 @@ import { Avatar, Temporizador } from '../../ui/comuns';
 import { PodioEscada } from '../../ui/podio';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { multiplicador, type Pergunta, type ResOpcao, type VistaPensa } from './regras';
+import { useRef } from 'preact/hooks';
+import { useEncaixar } from '../../ui/encaixar';
+import '@fontsource/luckiest-guy/latin-400.css';
 import './pensa.css';
 
 /** visual "Balões de pensamento" (info/jogos/respostas-rapidas.md → Design novo) */
-export const LETRAS = 'ABCDEFGHIJKLMNOP';
-/** cor da "cabeça" de cada resposta do duelo (A coral, B azul, C amarelo) */
-export const CORES = ['#f0907a', '#5fa8f0', '#f5c542'];
-
-/** classe de tamanho de letra para respostas compridas (até 150 caracteres) */
-export function comp(s: string): string {
-  return s.length > 90 ? ' muito' : s.length > 45 ? ' longo' : '';
-}
-
+/** texto de uma pergunta no idioma da sala */
 export function textoP(p: Pergunta | undefined, sala: VistaSala): string {
   return p ? (sala.idioma === 'en' ? p.en : p.pt) : '';
 }
 
+/** "1 / 3" */
+export function Numero({ i, n }: { i: number; n: number }) {
+  return (
+    <p class="pd-n">
+      <span class="pd-pilula">
+        {i + 1} / {n}
+      </span>
+    </p>
+  );
+}
+
 export function Topo({ v, agora, extra }: { v: VistaPensa; agora: () => number; extra?: preact.ComponentChildren }) {
-  const final = v.fase.startsWith('final');
   return (
     <div class="topo">
       <span>
-        {final ? t('pdRondaFinal') : t('ronda', { n: v.ronda, t: v.def.rondas })}
-        {!final && v.fase === 'escrever' && multiplicador(v) > 1 ? ' · ' + t('pdRondaDupla') : ''}
+        {t('ronda', { n: v.ronda, t: v.def.rondas })}
+        {v.fase !== 'fim' && v.fase !== 'placar' && multiplicador(v) > 1 ? ' · ' + t('pdRondaDupla') : ''}
       </span>
       {extra}
       {v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
@@ -54,23 +59,17 @@ export function Circulo({ sala, id, tam, ok, anel }: { sala: VistaSala; id: stri
   );
 }
 
-/** "?" colorido: a cabeça anónima de quem pensou a resposta */
-export function Cabeca({ i, tam }: { i: number; tam: number }) {
-  return (
-    <span class="pd-cabeca" style={{ width: `${tam}px`, height: `${tam}px`, background: CORES[i % CORES.length], fontSize: `${Math.round(tam * 0.7)}px` }}>
-      ?
-    </span>
-  );
-}
-
 // nuvem: 10 círculos à volta de uma elipse (viewBox 100×60, estica com a caixa)
 const BOLAS = Array.from({ length: 10 }, (_, k) => {
   const a = (k / 10) * Math.PI * 2;
   return { cx: 50 + Math.cos(a) * 32, cy: 30 + Math.sin(a) * 13, r: 16 };
 });
 
-/** balão de pensamento (texto ao centro); `cauda` põe as bolinhas por baixo, à esquerda ou à direita */
+/** balão de pensamento (texto ao centro, do maior tamanho que couber: src/ui/encaixar.ts; menos no `mini`); `cauda` põe as bolinhas por baixo, à esquerda ou à direita */
 export function Nuvem({ children, class: c = '', cauda, onClick, disabled }: { children: preact.ComponentChildren; class?: string; cauda?: 'esq' | 'dir'; onClick?: () => void; disabled?: boolean }) {
+  const caixa = useRef<HTMLElement | null>(null);
+  const txt = useRef<HTMLElement | null>(null);
+  useEncaixar(caixa, txt, !/\bmini\b/.test(c));
   const corpo = (
     <>
       <svg class="pd-nuvem-svg" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
@@ -88,15 +87,15 @@ export function Nuvem({ children, class: c = '', cauda, onClick, disabled }: { c
           <i />
         </span>
       )}
-      <span class="pd-nuvem-txt">{children}</span>
+      <span class="pd-nuvem-txt" ref={txt}>{children}</span>
     </>
   );
   return onClick ? (
-    <button class={'pd-nuvem ' + c} onClick={onClick} disabled={disabled}>
+    <button class={'pd-nuvem ' + c} onClick={onClick} disabled={disabled} ref={(e) => { caixa.current = e; }}>
       {corpo}
     </button>
   ) : (
-    <div class={'pd-nuvem ' + c}>{corpo}</div>
+    <div class={'pd-nuvem ' + c} ref={(e) => { caixa.current = e; }}>{corpo}</div>
   );
 }
 

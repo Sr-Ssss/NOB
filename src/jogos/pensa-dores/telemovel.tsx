@@ -1,11 +1,11 @@
 import { useState } from 'preact/hooks';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
-import { Autor, Cabeca, CORES, Circulo, Nuvem, PlacarPensa, Topo, comp, frasePensa, textoP } from './comuns';
-import { Progresso } from '../../ui/ecraunico';
+import { Autor, Circulo, Numero, Nuvem, PlacarPensa, Topo, frasePensa, textoP } from './comuns';
 import { AcabarPartida } from '../../ui/acabarPartida';
-import { useRascunho, useSoRascunho } from '../../ui/rascunho';
-import { MAX_RESPOSTA, VOTOS_FINAL } from './regras';
+import { lerRascunhoSessao, useRascunho, useSoRascunho } from '../../ui/rascunho';
+import { useEnviarNoFim } from '../../ui/enviarNoFim';
+import { POR_RONDA } from './regras';
 import type { PropsPensa } from './tv';
 
 type Enviar = (a: AcaoSala) => void;
@@ -24,13 +24,14 @@ function Espera({ sala, eu, texto, ok = false }: Pick<PropsPensa, 'sala'> & { eu
 }
 
 /** pergunta num balão de pensamento + caixa branca para escrever */
-function Escrita({ sala, eu, pergunta, max, aoEnviar, seguinte, grupo, campo }: Pick<PropsPensa, 'sala'> & { eu: string; pergunta: string; max: number; aoEnviar: (s: string) => void; seguinte?: () => void; grupo: string; campo: string }) {
+function Escrita({ sala, v, eu, q, aoEnviar, seguinte, grupo }: Pick<PropsPensa, 'sala' | 'v'> & { eu: string; q: number; aoEnviar: (s: string) => void; seguinte?: () => void; grupo: string }) {
   // o rascunho sobrevive a remontar (passagem do anfitrião, recarregar): src/ui/rascunho.ts
-  const [texto, setTexto] = useRascunho(grupo, campo, '');
+  const [texto, setTexto] = useRascunho(grupo, 'texto' + q, '');
+  const max = v.maxResposta;
   return (
     <div class="pd-escrita">
       <Nuvem class="perg" cauda="esq">
-        {pergunta}
+        {textoP(v.perguntas[q], sala)}
       </Nuvem>
       <Circulo sala={sala} id={eu} tam={52} />
       <label class="pd-caixa">
@@ -53,85 +54,84 @@ function Escrita({ sala, eu, pergunta, max, aoEnviar, seguinte, grupo, campo }: 
   );
 }
 
-function Escrever({ sala, v, eu, enviar }: Pick<PropsPensa, 'sala' | 'v'> & { eu: string; enviar: Enviar }) {
-  const meus = v.duelos.map((d, i) => ({ ...d, i })).filter((d) => d.autores.includes(eu));
+/** as 3 perguntas ao próprio ritmo; "Seguinte" salta para outra e volta depois */
+function Escrever({ sala, v, agora, eu, enviar }: Pick<PropsPensa, 'sala' | 'v' | 'agora'> & { eu: string; enviar: Enviar }) {
   const g = `${sala.codigo}:pensa:${v.ronda}`;
   const [feitos, setFeitos] = useRascunho<number[]>(g, 'feitos', []);
   const [pos, setPos] = useRascunho(g, 'pos', 0);
-  const falta = meus.filter((d) => !feitos.includes(d.i));
-  if (!falta.length || v.enviaram.includes(eu)) return <Espera sala={sala} eu={eu} texto={t('pdAcabou')} ok />;
-  const d = falta[pos % falta.length];
+  const ja = [...feitos, ...(v.feitas[eu] ?? [])];
+  const falta = Array.from({ length: POR_RONDA }, (_, q) => q).filter((q) => !ja.includes(q));
+  const responder = (q: number, texto: string) => enviar({ tipo: 'jogo', acao: { tipo: 'responder', id: '', q, texto } });
+  // tempo a acabar: envia todas as respostas com texto (também as saltadas com "Seguinte")
+  useEnviarNoFim(v.terminaEm, v.restante, agora, () => {
+    for (const q of falta) {
+      const texto = lerRascunhoSessao(g, 'texto' + q);
+      if (typeof texto === 'string' && texto.trim()) responder(q, texto);
+    }
+  });
+  if (!falta.length) return <Espera sala={sala} eu={eu} texto={t('pdAcabou')} ok />;
+  const q = falta[pos % falta.length];
   return (
     <>
-      <p class="pd-n">
-        <span class="pd-pilula">
-          {meus.indexOf(meus.find((x) => x.i === d.i)!) + 1} / {meus.length}
-        </span>
-      </p>
+      <Numero i={q} n={POR_RONDA} />
       <Escrita
-        key={d.i}
+        key={q}
         sala={sala}
+        v={v}
         eu={eu}
+        q={q}
         grupo={g}
-        campo={'texto' + d.i}
-        pergunta={textoP(d.pergunta, sala)}
-        max={MAX_RESPOSTA}
         seguinte={falta.length > 1 ? () => setPos(pos + 1) : undefined}
         aoEnviar={(texto) => {
-          enviar({ tipo: 'jogo', acao: { tipo: 'responder', id: '', duelo: d.i, texto } });
-          setFeitos([...feitos, d.i]);
+          responder(q, texto);
+          setFeitos([...feitos, q]);
         }}
       />
     </>
   );
 }
 
-function VotarFinal({ v, tag, enviar }: Pick<PropsPensa, 'v'> & { tag: string; enviar: Enviar }) {
-  const [votos, setVotos] = useState<number[]>([]); // índices das opções, um por voto
-  const mandar = (lista: number[]) => {
-    setVotos(lista);
-    const por: Record<number, number> = {};
-    for (const i of lista) por[i] = (por[i] ?? 0) + 1;
-    // a TV traduz a posição para o autor: aqui só sabemos a posição
-    enviar({ tipo: 'jogo', acao: { tipo: 'votos_final', id: '', votos: Object.fromEntries(Object.entries(por).map(([i, n]) => [`#${i}`, n])) } });
-  };
+/** as 3 grelhas ao próprio ritmo: 1 voto por pergunta, a própria em cinzento */
+function Votar({ sala, v, eu, tag, enviar }: Pick<PropsPensa, 'sala' | 'v'> & { eu: string; tag: string; enviar: Enviar }) {
+  const [feitos, setFeitos] = useState<number[]>([]);
+  const ja = [...feitos, ...(v.feitas[eu] ?? [])];
+  const falta = v.opcoes.map((ops, q) => (ops.some((o) => o.tag !== tag) && !ja.includes(q) ? q : -1)).filter((q) => q >= 0);
+  if (!v.votantes.includes(eu)) return <Espera sala={sala} eu={eu} texto={t('olhaTv')} />;
+  if (!falta.length) return <Espera sala={sala} eu={eu} texto={t('pdVotou')} ok />;
+  const q = falta[0];
   return (
-    <>
-      <div class="pd-fichas" aria-label={t('pdVotosRestam', { n: VOTOS_FINAL - votos.length })}>
-        {Array.from({ length: VOTOS_FINAL }, (_, k) => (
-          <i key={k} class={k < VOTOS_FINAL - votos.length ? 'cheia' : ''} />
-        ))}
-      </div>
+    <div class="pd-votar">
+      <Numero i={q} n={POR_RONDA} />
+      <h2 class="pd-letra pequena perg">{textoP(v.perguntas[q], sala)}</h2>
       <div class="pd-grelha tel">
-        {v.opcoes.map((o, i) => {
+        {v.opcoes[q].map((o, i) => {
           const minha = o.tag === tag;
-          const n = votos.filter((x) => x === i).length;
           return (
-            <Nuvem key={i} class={(minha ? 'minha' : '') + (n ? ' escolhida' : '')} disabled={minha || votos.length >= VOTOS_FINAL} onClick={() => mandar([...votos, i])}>
+            <Nuvem
+              key={i}
+              class={minha ? 'minha' : ''}
+              disabled={minha}
+              onClick={() => {
+                // a TV traduz a posição para o autor: aqui só sabemos a posição
+                enviar({ tipo: 'jogo', acao: { tipo: 'votar', id: '', q, autor: `#${i}` } });
+                setFeitos([...feitos, q]);
+              }}
+            >
               {o.texto}
-              {n > 0 && <b class="pd-contador">{n}</b>}
             </Nuvem>
           );
         })}
       </div>
-      <button class="botao sec" disabled={!votos.length} onClick={() => mandar([])}>
-        {t('pdLimpar')}
-      </button>
-    </>
+    </div>
   );
 }
 
 export function TelemovelPensa({ sala, v, agora, eu, tag, enviar }: PropsPensa & { eu: string; tag: string; enviar: Enviar }) {
   const [ajuda, setAjuda] = useState(false);
-  const [voto, setVoto] = useState<{ chave: string; i: number } | null>(null);
   const participa = v.participantes.includes(eu);
   const lider = sala.vipId === eu;
-  const pergunta = textoP(v.pergunta, sala);
-  const chave = `${v.ronda}:${v.atual}`;
-  const minha = v.opcoes.findIndex((o) => o.tag === tag);
-  const meu = voto?.chave === chave ? voto.i : null;
-  const escreve = participa && !v.enviaram.includes(eu);
-  useSoRascunho(escreve && v.fase === 'escrever' ? `${sala.codigo}:pensa:${v.ronda}` : escreve && v.fase === 'final_escrever' ? `${sala.codigo}:pensa:final` : null);
+  const r = v.fase === 'revelar' ? v.resultados[v.atual] : undefined;
+  useSoRascunho(participa && v.fase === 'escrever' ? `${sala.codigo}:pensa:${v.ronda}` : null);
 
   return (
     <div class="pag tel-pensa">
@@ -155,95 +155,35 @@ export function TelemovelPensa({ sala, v, agora, eu, tag, enviar }: PropsPensa &
       {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
 
-      {v.fase === 'escrever' && (participa ? <Escrever key={v.ronda} sala={sala} v={v} eu={eu} enviar={enviar} /> : <Espera sala={sala} eu={eu} texto={t('audiencia')} />)}
+      {v.fase === 'escrever' && (participa ? <Escrever key={v.ronda} sala={sala} v={v} agora={agora} eu={eu} enviar={enviar} /> : <Espera sala={sala} eu={eu} texto={t('audiencia')} />)}
 
-      {v.fase === 'final_escrever' &&
-        (!participa ? (
-          <Espera sala={sala} eu={eu} texto={t('audiencia')} />
-        ) : v.enviaram.includes(eu) ? (
-          <Espera sala={sala} eu={eu} texto={t('enviado')} ok />
-        ) : (
-          <Escrita sala={sala} eu={eu} grupo={`${sala.codigo}:pensa:final`} campo="texto" pergunta={pergunta} max={v.maxFinal} aoEnviar={(texto) => enviar({ tipo: 'jogo', acao: { tipo: 'responder', id: '', duelo: 0, texto } })} />
-        ))}
+      {v.fase === 'votar' && <Votar key={v.ronda} sala={sala} v={v} eu={eu} tag={tag} enviar={enviar} />}
 
-      {v.fase === 'votar' && (
+      {r && (
         <div class="pd-votar">
-          <h2 class="pd-letra pequena">{pergunta}</h2>
-          {minha >= 0 ? (
-            <div class="pd-teu">
-              <h2 class="pd-letra">{t('pdEsTua')}</h2>
-              <Nuvem class={"grande" + comp(v.opcoes[minha].texto)} cauda="esq">
-                {v.opcoes[minha].texto}
-              </Nuvem>
-              <Circulo sala={sala} id={eu} tam={96} anel={CORES[minha % CORES.length]} />
-            </div>
-          ) : (
-            v.opcoes.map((o, i) => (
-              <div key={i} class={'pd-opcao' + (i % 2 ? ' dir' : '') + (meu !== null && meu !== i ? ' apagada' : '')}>
-                <Nuvem
-                  class={'grande' + comp(o.texto) + (meu === i ? ' escolhida' : '')}
-                  cauda={i % 2 ? 'dir' : 'esq'}
-                  onClick={() => {
-                    setVoto({ chave, i });
-                    enviar({ tipo: 'jogo', acao: { tipo: 'votar', id: '', autor: `#${i}` } });
-                  }}
-                >
-                  {o.texto}
-                  {meu === i && <i class="pd-ok canto">✓</i>}
-                </Nuvem>
-                <Cabeca i={i} tam={40} />
-              </div>
-            ))
-          )}
-          <Progresso semTv={sala.semTv} ids={v.votantes} feitos={v.votaram} />
-        </div>
-      )}
-
-      {v.fase === 'revelar' && v.resultado && (
-        <div class="pd-votar">
-          <h2 class="pd-letra pequena">{textoP(v.resultado.pergunta, sala)}</h2>
-          {v.resultado.opcoes.map((o, i) => (
-            <div key={o.autor} class="pd-res">
-              <Nuvem>
+          <Numero i={v.atual} n={POR_RONDA} />
+          <h2 class="pd-letra pequena perg">{textoP(r.pergunta, sala)}</h2>
+          {/* grelha como na TV (já vem por ordem de votos) */}
+          <div class={'pd-grelha tel' + (r.opcoes.length === 1 ? ' um' : '')}>
+            {r.opcoes.map((o) => (
+              <Nuvem key={o.autor}>
                 {o.texto}
                 {/* sem TV, um só ecrã: também quem votou em quê (como na TV) */}
-                {sala.semTv && v.def.mostrarVotos ? (
-                  <span class="pd-votos">
-                    {o.votos.map((id, k) => (
-                      <Circulo key={id + k} sala={sala} id={id} tam={26} />
-                    ))}
-                  </span>
-                ) : (
-                  <b class="pd-conta">{o.votos.length}</b>
-                )}
+                {!r.semAdversario &&
+                  (sala.semTv && v.def.mostrarVotos ? (
+                    <span class="pd-votos">
+                      {o.votos.map((id, k) => (
+                        <Circulo key={id + k} sala={sala} id={id} tam={22} />
+                      ))}
+                    </span>
+                  ) : (
+                    <b class="pd-conta">{o.votos.length}</b>
+                  ))}
+                <Autor sala={sala} o={o} tam={26} />
               </Nuvem>
-              <Autor sala={sala} o={o} tam={40} cor={CORES[i % CORES.length]} />
-            </div>
-          ))}
-          {v.resultado.semAdversario && <p class="centro mini">{t('pdSemAdversario')}</p>}
-        </div>
-      )}
-
-      {v.fase === 'final_votar' && (
-        <div class="pd-votar">
-          <h2 class="pd-letra pequena">{pergunta}</h2>
-          <VotarFinal key={pergunta} v={v} tag={tag} enviar={enviar} />
-        </div>
-      )}
-
-      {v.fase === 'final_revelar' && (
-        <div class="pd-votar">
-          <h2 class="pd-letra pequena">{pergunta}</h2>
-          <div class="pd-grelha tel">
-            {[...v.resultadoFinal]
-              .sort((a, b) => b.pontos - a.pontos)
-              .map((o) => (
-                <Nuvem key={o.autor}>
-                  {o.texto}
-                  <Autor sala={sala} o={o} tam={26} />
-                </Nuvem>
-              ))}
+            ))}
           </div>
+          {r.semAdversario && <p class="centro mini">{t('pdSemAdversario')}</p>}
         </div>
       )}
 

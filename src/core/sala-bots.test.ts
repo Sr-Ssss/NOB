@@ -55,9 +55,8 @@ describe('bots', () => {
 
   it('agir como bot = ação de jogo com o id do bot (Pensa-Dores)', () => {
     const s = r(comBots(3), { tipo: 'comecar', id: 'eu', jogo: 'pensa' });
-    const d = s.pensa!.duelos.findIndex((x) => x.autores.includes('bot-1'));
-    const como = JSON.stringify(r(s, { tipo: 'como', id: 'eu', bot: 'bot-1', acao: { tipo: 'jogo', acao: { tipo: 'responder', id: '', duelo: d, texto: 'olá' } } }).pensa);
-    const direto = JSON.stringify(r(s, { tipo: 'jogo', acao: { tipo: 'responder', id: 'bot-1', duelo: d, texto: 'olá' } }).pensa);
+    const como = JSON.stringify(r(s, { tipo: 'como', id: 'eu', bot: 'bot-1', acao: { tipo: 'jogo', acao: { tipo: 'responder', id: '', q: 1, texto: 'olá' } } }).pensa);
+    const direto = JSON.stringify(r(s, { tipo: 'jogo', acao: { tipo: 'responder', id: 'bot-1', q: 1, texto: 'olá' } }).pensa);
     expect(como).toBe(direto);
     expect(como).toContain('olá');
   });

@@ -11,7 +11,7 @@ describe('sala com vários jogos', () => {
   it('Pensa-Dores começa com 4+ e usa o conteúdo de conteudo/pensa-dores.json', () => {
     expect(reduzSala(com(3), { tipo: 'comecar', id: 'j1', jogo: 'pensa' }, 100).pensa).toBeNull();
     const s = reduzSala(com(4), { tipo: 'comecar', id: 'j1', jogo: 'pensa' }, 100);
-    expect(s.pensa?.duelos).toHaveLength(4);
+    expect(s.pensa?.perguntas).toHaveLength(3);
     expect(s.pensa?.normais.length).toBeGreaterThan(50);
     expect(s.jogo).toBeNull();
     expect(vistaSala(s).pensa?.fase).toBe('escrever');

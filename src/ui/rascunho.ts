@@ -59,6 +59,12 @@ const sessao = (): Arm | null => {
   }
 };
 
+/** o rascunho guardado neste separador (ou `undefined`), para ler fora do ecrã que o escreveu */
+export function lerRascunhoSessao(grupo: string, campo: string): unknown {
+  const arm = sessao();
+  return arm ? lerRascunho(arm, grupo, campo) : undefined;
+}
+
 /**
  * Como `useState`, mas o valor sobrevive a remontar o ecrã no mesmo separador.
  * `valido`: o guardado ainda serve? (ex.: a frase sorteada continua na lista); senão usa o inicial.

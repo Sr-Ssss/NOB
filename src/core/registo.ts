@@ -177,12 +177,9 @@ export const JOGOS = [
     definir: 'definir_pensa',
     padrao: DEF_PADRAO_PENSA,
     min: MIN_PENSA,
-    novo: (ids, def, agora, usadas) => {
-      const { normais, finais } = perguntasPensa();
-      return novoPensa(ids, def, agora, normais, finais, usadas);
-    },
+    novo: (ids, def, agora, usadas) => novoPensa(ids, def, agora, perguntasPensa(), usadas),
     reduz: reduzPensa,
-    aceita: (a) => a.tipo === 'responder' || a.tipo === 'votos_final' || (a.tipo === 'votar' && !('lado' in a)),
+    aceita: (a) => a.tipo === 'responder' || (a.tipo === 'votar' && !('lado' in a)),
     vista: vistaPensa,
     bot: BOT_PENSA,
   }),
