@@ -150,3 +150,8 @@
 .tel-wifi .palco-tel .wf-revela .wf-codigo { font-size: 26px; }
 /* TV: pistas um pouco menores para palavras inteiras caberem na coluna */
 .jogo-wifi .wf-pista { font-size: 0.68em; padding: 0.15em 0.1em; overflow-wrap: normal; word-break: normal; }
+.wf-ico { display: inline-block; vertical-align: -0.15em; flex: none; }
+.wf-papel .wf-ico { width: 1.3em; height: 1.3em; vertical-align: -0.3em; }
+.wf-ficha svg { width: 1em; height: 1em; }
+/* texto branco com contorno preto */
+.wf-resultado, .wf-sub, .wf-hist-botoes button, .wf-prox b { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }

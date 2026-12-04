@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { IcoAmpulheta, IcoAviso, IcoChave, IcoEspiao, IcoFecho, IcoLapis, IcoOlhos, IcoPensa, IcoPlay, IcoTrocar, IcoTrofeu, IcoWifi } from './icones';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { nomeDe } from '../5050/tv';
@@ -15,7 +17,7 @@ type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
 
 /** o papel do jogador, em letra grande no topo */
-function Papel({ ic, txt, sub }: { ic: string; txt: string; sub?: string }) {
+function Papel({ ic, txt, sub }: { ic: ComponentChildren; txt: string; sub?: string }) {
   return (
     <div class="wf-papel">
       <Letra>
@@ -35,7 +37,7 @@ function Palavras({ sala, p, trocar }: { sala: PropsWifi['sala']; p: PrivadoWifi
           <b>{i + 1}</b> <span>{textoPalavra(w, sala.idioma)}</span>
           {trocar && !p.trocadas[i] && (
             <button class="wf-trocar" aria-label={t('swTrocar')} onClick={() => trocar(i)}>
-              🔄
+              <IcoTrocar />
             </button>
           )}
         </div>
@@ -62,7 +64,7 @@ function BotoesHistorico({ v, lados }: { v: PropsWifi['v']; lados: Lado[] }) {
       <div class="wf-hist-botoes">
         {lados.map((l) => (
           <button key={l} class={'eq-' + l} aria-label={t('swHistorico', { eq: nomeEquipa(l) })} onClick={() => setAberto(l)}>
-            📶 {nomeEquipa(l)}
+            <IcoWifi /> {nomeEquipa(l)}
           </button>
         ))}
       </div>
@@ -96,7 +98,7 @@ function Criptografo({ sala, v, agora, p, enviar }: { sala: PropsWifi['sala']; v
         <label key={i} class={'wf-campo-pista' + (mal[i] ? ' mal' : '')}>
           <b>{n}</b>
           <span class="wf-cp">
-            <small>{mal[i] ? '⚠ ' + t('swBloqueada', { p: textoPalavra(mal[i]!, sala.idioma) }) : textoPalavra(p.palavras[n - 1], sala.idioma)}</small>
+            <small>{mal[i] ? <><IcoAviso /> {t('swBloqueada', { p: textoPalavra(mal[i]!, sala.idioma) })}</> : textoPalavra(p.palavras[n - 1], sala.idioma)}</small>
             <input value={pistas[i]} maxLength={MAX_PISTA} placeholder={t('swPista') + '…'} onInput={(e) => setPistas(pistas.map((x, k) => (k === i ? e.currentTarget.value : x)))} />
           </span>
         </label>
@@ -178,7 +180,7 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
     if (!lider)
       return (
         <>
-          <Papel ic="⏳" txt={t('swLiderMonta')} />
+          <Papel ic={<IcoAmpulheta />} txt={t('swLiderMonta')} />
           {(['b', 'p'] as Lado[]).map((l) => (
             <div key={l} class={'wf-faixa eq-' + l}>
               <b>{nomeEquipa(l)}</b>: {v.equipas[l].map((id) => nomeDe(sala, id)).join(', ')}
@@ -201,7 +203,7 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
           </div>
         ))}
         <button class="botao grande" disabled={!pode} onClick={() => jogo(enviar, { tipo: 'fechar_equipas' })}>
-          ▶ {t('comecar')}
+          <IcoPlay /> {t('comecar')}
         </button>
         {!pode && <p class="centro mini">{t('swMin2')}</p>}
       </div>
@@ -209,7 +211,7 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
   }
 
   // audiência: olha para a TV (sem TV, o palco aparece por baixo)
-  if (!p) return <Papel ic="👀" txt={sala.semTv ? t('audiencia') : t('mlOlheTv')} />;
+  if (!p) return <Papel ic={<IcoOlhos />} txt={sala.semTv ? t('audiencia') : t('mlOlheTv')} />;
 
   const o = outro(p.lado);
   const souCripto = v.criptografos[p.lado] === eu;
@@ -219,7 +221,7 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
   if (v.fase === 'palavras')
     return (
       <>
-        <Papel ic="🤫" txt={t('swPapelPalavras')} />
+        <Papel ic={<IcoFecho />} txt={t('swPapelPalavras')} />
         <Palavras sala={sala} p={p} trocar={!v.prontos.includes(eu) ? (i) => jogo(enviar, { tipo: 'trocar', i }) : undefined} />
         {v.prontos.includes(eu) ? (
           <>
@@ -237,7 +239,7 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
   if (v.fase === 'pistas' && souCripto && p.codigo && !v.enviaram.includes(p.lado))
     return (
       <>
-        <Papel ic="🔑" txt={t('swPapelCripto')} sub={t('swSoVoce')} />
+        <Papel ic={<IcoChave />} txt={t('swPapelCripto')} sub={t('swSoVoce')} />
         <Criptografo key={v.ronda} sala={sala} v={v} agora={agora} p={p} enviar={enviar} />
       </>
     );
@@ -245,7 +247,7 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
   if (respondo && v.passos[p.lado] === 'intercetar')
     return (
       <>
-        <Papel ic="🕵️" txt={t('swPapelRoubar')} sub={t('swHistorico', { eq: nomeEquipa(o) })} />
+        <Papel ic={<IcoEspiao />} txt={t('swPapelRoubar')} sub={t('swHistorico', { eq: nomeEquipa(o) })} />
         <div class={'wf-hist-mini eq-' + o}>
           <Campos historico={v.historico[o]} />
         </div>
@@ -256,7 +258,7 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
   if (respondo)
     return (
       <>
-        <Papel ic="🤔" txt={t('swDescodificar')} sub={t('swPistasDe', { nome: nomeDe(sala, v.criptografos[p.lado]) })} />
+        <Papel ic={<IcoPensa />} txt={t('swDescodificar')} sub={t('swPistasDe', { nome: nomeDe(sala, v.criptografos[p.lado]) })} />
         <Palavras sala={sala} p={p} />
         <RespostaPartilhada sala={sala} v={v} eu={eu} lado={p.lado} r={p.resposta} enviar={enviar} />
         {historico}
@@ -287,7 +289,7 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
   const sub = v.fase === 'pistas' ? (souCripto ? '✓ ' + t('enviado') : t('swEsperaPistas')) : assiste ? t('swCriptoVe') : t('swEsperaResp', { eq: nomeEquipa(v.turno) });
   return (
     <>
-      {assiste ? <Papel ic="🤐" txt={t('swPapelAssista')} sub={sub} /> : v.fase === 'pistas' ? <Papel ic="✍️" txt={t('swPapelEspera')} sub={sub} /> : <Papel ic="👀" txt={olhe} sub={sub} />}
+      {assiste ? <Papel ic={<IcoFecho />} txt={t('swPapelAssista')} sub={sub} /> : v.fase === 'pistas' ? <Papel ic={<IcoLapis />} txt={t('swPapelEspera')} sub={sub} /> : <Papel ic={<IcoOlhos />} txt={olhe} sub={sub} />}
       <Palavras sala={sala} p={p} />
       <Imagem />
       {historico}
@@ -307,7 +309,7 @@ export function TelemovelWifi({ sala, v, agora, eu, privado, enviar }: PropsWifi
     return (
       <div class={cls}>
         <Letra cls="wf-titulo">
-          {p && v.vencedor ? (v.vencedor === p.lado ? '🏆 ' : '') : ''}
+          {p && v.vencedor ? (v.vencedor === p.lado ? <><IcoTrofeu /> </> : '') : ''}
           {v.vencedor ? t('swGanharam', { eq: nomeEquipa(v.vencedor) }) : t('fim')}
         </Letra>
         <PodioEscada sala={sala} podio={v.podio} />

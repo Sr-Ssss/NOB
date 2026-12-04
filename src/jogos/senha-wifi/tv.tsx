@@ -1,4 +1,5 @@
 import type { VistaSala } from '../../core/sala';
+import { IcoEspiao } from './icones';
 import { t } from '../../core/i18n';
 import { nomeDe } from '../5050/tv';
 import { PodioEscada } from '../../ui/podio';
@@ -20,7 +21,9 @@ export function Metade({ sala, v, l }: { sala: VistaSala; v: VistaWifi; l: Lado 
   const pistas = v.pistas[l];
   const quem = v.fase === 'responder' && (
     <div class="wf-quem">
-      {v.passos[l] === 'intercetar' && <span class="wf-roubam">🕵️</span>}
+      {v.passos[l] === 'intercetar' && <span class="wf-roubam">
+          <IcoEspiao />
+        </span>}
       {v.respondentes[l].map((id) => (
         <Circulo key={id} sala={sala} id={id} tam={64} ok={v.confirmados[l].includes(id)} />
       ))}

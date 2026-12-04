@@ -1,0 +1,50 @@
+# Tutoriais — PADRÃO APROVADO (04/12/2026)
+
+> Todos os tutoriais seguem este padrão. Modelo de referência (aprovado pelo utilizador): **Senha do Wi-Fi** — `src/jogos/senha-wifi/tutorial.tsx` + `tutorial.css`. Ver: `#/demo-tutorial-wifi?ecra=tel` (telemóvel) e `#/demo-tutorial-wifi` (TV).
+
+## Formato
+- Slides: **8 passos, ~60 s**; passa sozinho a cada ~7 s; barra de progresso em cima; botões ◀ ❚❚ ▶ (desenhados, sem caracteres/emoji).
+- Só o **líder** controla; todos os ecrãs veem o mesmo slide (com TV: na TV).
+- Aparece antes do jogo ("Mostrar tutorial") **e** no popup do jogo no menu.
+- Cada passo: `{ frase, cena, voz? }`. `voz` = texto para leitura futura (quando a frase tem desenhos, escrever a voz por extenso).
+- Ordem típica: equipas/jogadores → o que cada um tem → papel especial → o que faz → o que os outros fazem → regras de pontos → como se ganha.
+
+## Visual
+- Fundo = **fundo normal da app**. Sem cenário, sem chão, sem caixas de balão.
+- **Tudo grande**: tamanhos em `cqmin` da cena (`useLado(f)` para as pessoas, ~0.26–0.42).
+- Frase no cartão branco do leitor: **curta, que uma criança perceba**; sem "Boa sorte" nem enchimento.
+- **Nada de emojis** (nem na frase nem na cena): tudo desenhado em SVG — traço preto grosso, cores chapadas, `1em`.
+- Quando a frase fala de um objeto do jogo (ficha, alvo, X…), **mostrar o desenho na frase** em vez da palavra; uma ideia por linha (`.tw-linha`).
+- Usar **os mesmos desenhos do jogo** (ex.: fichas `IcoAlvo`/`IcoErro`); se o jogo ainda usa emoji, desenhar e trocar também no jogo.
+- Texto branco sobre fundo → **contorno preto** (`-webkit-text-stroke: 0.16em #000; paint-order: stroke fill`).
+- Animações leves: entrar com salto, `?` a abanar, seta amarela a pulsar ("Só ele vê!").
+- Telemóvel (em pé) = coisas umas por cima das outras; TV (deitado) = lado a lado (`@container (min-aspect-ratio: 4/3)`).
+
+## Personagens
+- **Pessoas simples** (silhueta tipo foto de perfil vazia do WhatsApp), **cor = equipa** — não os avatares da app.
+- Sem etiqueta com o nome da equipa por baixo: a cor diz a equipa. Na frase, o nome da equipa vai pintado na cor dela (`.tw-az` / `.tw-la`).
+- **O rosto conta a história** (sem ícone/balão ao lado): `Jogador cor rosto` com `normal`, `contente`, `pensa`, `silencio` (olhos abertos + boca de fecho), `preocupado`, `espreita`, `espiao`. Nada de cara zangada; nada de mãos/dedos.
+- Cuidado com papéis: se as duas equipas fazem o mesmo, **mostrar espelhado** (ex.: cada uma a espiar a outra), para não parecer que uma só ataca e a outra só defende.
+
+## Código
+- Leitor comum: `src/tutorial/Tutorial.tsx` + `tutorial.css` (`Tutorial`, `Jogador`, `Seta`, contexto `Tam` com o tamanho da cena).
+- Desenhos comuns: `src/tutorial/icones.tsx` (`Pessoa` + rostos, `IcoCadeado`, `IcoAlvo`, `IcoErro`, `IcoTrofeu`, setas/pausa).
+- Desenhos do jogo: `src/jogos/<jogo>/icones.tsx`. Cena e passos: `src/jogos/<jogo>/tutorial.tsx` + `.css` (prefixo de classes do jogo, ex. `tw-`).
+- Rota de teste (só dev): `'/demo-tutorial-<jogo>'` no `DEMOS` de `src/main.tsx`.
+- Ver no browser em 375×812 e 1280×720: nada fora do ecrã; lint e testes verdes.
+
+## Estado
+- Senha do Wi-Fi: 8 passos feitos e aprovados; jogo sem emojis no ecrã (ícones em `src/jogos/senha-wifi/icones.tsx`).
+- Por fazer (todos os tutoriais): sincronizar pelo líder; ligar ao popup e ao "Mostrar tutorial"; i18n das frases; pré-carregar (1.º slide demora ~2 s).
+- Resto da app ainda com emojis (566, 155 distintos): uma sessão por jogo com `icones.tsx` no estilo do jogo, depois o comum + i18n; testes podem ficar com emojis.
+- Textos brancos ainda sem contorno: nomes do pódio na TV (`PodioEscada`, comum) e as pistas no ecrã de resposta do telemóvel.
+
+## Senha do Wi-Fi — os 8 passos (modelo)
+1. Duas equipes: **Azuis** contra **Laranjas**! — 2 pessoas de cada cor
+2. Cada equipe tem 4 palavras secretas — cartões 1–4
+3. Só o Criptógrafo vê o código secreto! — telemóvel com 4·2·3 e cadeado; rosto `silencio`
+4. Ele dá uma pista para cada número — post-its 4 noite · 2 miau · 3 festa
+5. A equipe dele tenta acertar o código — pista → número; rostos `pensa`
+6. E cada equipe tenta descobrir o código da outra! — espelhado
+7. Errou o seu? [X] / Descobriu o dos outros? [alvo]
+8. 2 [alvo] ganha. / 2 [X] perde. — troféu

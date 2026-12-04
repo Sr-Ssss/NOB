@@ -1,0 +1,57 @@
+/* leitor padrão de tutoriais (todos os jogos); o cenário vem da classe do jogo */
+.tut { position: relative; height: 100cqh; container-type: size; box-sizing: border-box; display: flex; flex-direction: column; padding: 14px 16px 18px; overflow: hidden; font-family: inherit; color: #1b1747; }
+.tut-barras { display: flex; gap: 5px; position: relative; z-index: 2; }
+.tut-barras span { flex: 1; height: 8px; border-radius: 3px; background: rgba(255, 255, 255, 0.3); overflow: hidden; }
+.tut-barras span.feita { background: #fff; }
+.tut-barras span.agora i { display: block; height: 100%; background: #1b1747; background: #fff; animation: tut-enche var(--dur) linear both; }
+.tut-barras span.parada i { animation-play-state: paused; }
+@keyframes tut-enche { from { width: 0; } to { width: 100%; } }
+
+.tut-passo { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 12px; position: relative; z-index: 1; }
+.tut-frase { margin: 14px 0 0; max-width: 18ch; text-align: center; font-size: clamp(30px, 7.5cqmin, 72px); line-height: 1.15; font-weight: 900; background: #fff; border: 3px solid #000; border-radius: 16px; padding: 10px 16px; box-shadow: 0 5px 0 #000; animation: tut-cai 0.45s cubic-bezier(0.3, 1.5, 0.6, 1) both; }
+.tut-cena { flex: 1; min-height: 0; container-type: size; width: 100%; position: relative; }
+.tut-cena-in { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; animation: tut-entra 0.5s 0.15s ease-out both; }
+@keyframes tut-cai { from { transform: translateY(-30px) scale(0.9); opacity: 0; } }
+@keyframes tut-entra { from { transform: translateY(24px); opacity: 0; } }
+
+.tut-nav { position: relative; z-index: 2; display: flex; justify-content: center; gap: 14px; }
+.tut-nav button { width: 64px; height: 64px; border-radius: 50%; border: 3px solid #000; background: #fff; color: #1b1747; font-size: 22px; font-weight: 900; box-shadow: 0 4px 0 #000; cursor: pointer; }
+.tut-nav button:active { transform: translateY(3px); box-shadow: 0 1px 0 #000; }
+.tut-nav button:disabled { opacity: 0.4; }
+.tut-nav .tut-pausa { font-size: 16px; }
+
+/* ecrãs reais encolhidos */
+.tut-ecra { position: absolute; top: 0; left: 0; transform-origin: 0 0; container-type: size; overflow: hidden; pointer-events: none; }
+.tut-tel { position: relative; flex: none; box-sizing: border-box; background: #1b1b22; border: 3px solid #000; border-radius: 26px; padding: 12px; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35); }
+.tut-tel > .tut-ecra { top: 12px; left: 12px; border-radius: 14px; }
+.tut-tv { flex: none; display: flex; flex-direction: column; align-items: center; }
+.tut-tv-vidro { position: relative; width: 100%; box-sizing: border-box; border: 10px solid #1b1b22; border-radius: 10px; outline: 3px solid #000; background: #000; }
+.tut-tv-vidro > .tut-ecra { position: absolute; }
+.tut-tv-pe { width: 30%; height: 16px; background: #1b1b22; border: 3px solid #000; border-top: 0; border-radius: 0 0 10px 10px; }
+
+/* jogadores */
+.tut-jog { position: relative; display: flex; flex-direction: column; align-items: center; animation: tut-respira 2.4s ease-in-out infinite; }
+.tut-jog:nth-child(2n) { animation-delay: -1.2s; }
+.tut-jog img, .tut-jog svg { position: relative; z-index: 1; }
+.tut-chao { width: 80%; height: 14px; margin-top: -8px; border-radius: 50%; background: var(--cor); border: 3px solid #000; }
+.tut-marca { position: absolute; top: -6px; right: -4px; z-index: 2; font-size: 30px; animation: tut-salta 1.2s ease-in-out infinite; }
+.tut-balao { position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); margin-bottom: 6px; z-index: 3; white-space: nowrap; background: #fff; border: 3px solid #000; border-radius: 14px; padding: 4px 10px; font-weight: 900; font-size: 20px; }
+.tut-balao::after { content: ''; position: absolute; top: 100%; left: 50%; margin-left: -8px; border: 8px solid transparent; border-top-color: #000; }
+.pose-espreita { animation: tut-espreita 1.6s ease-in-out infinite; }
+.pose-pensa .tut-balao { animation: tut-salta 1.6s ease-in-out infinite; }
+@keyframes tut-respira { 50% { transform: translateY(-4px); } }
+@keyframes tut-salta { 50% { transform: translate(var(--tx, 0), -6px); } }
+@keyframes tut-espreita { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(6deg) translateY(-6px); } }
+
+/* setas que pulsam */
+.tut-seta { position: absolute; z-index: 4; white-space: nowrap; background: #ffe066; border: 3px solid #000; border-radius: 12px; padding: 6px 12px; font-weight: 900; font-size: 20px; box-shadow: 0 4px 0 #000; animation: tut-pulsa 1s ease-in-out infinite; }
+.tut-seta::after { content: ''; position: absolute; border: 12px solid transparent; }
+.seta-baixo::after { top: 100%; left: 50%; margin-left: -12px; border-top-color: #000; }
+.seta-esq::after { right: 100%; top: 50%; margin-top: -12px; border-right-color: #000; }
+.seta-dir::after { left: 100%; top: 50%; margin-top: -12px; border-left-color: #000; }
+@keyframes tut-pulsa { 50% { transform: scale(1.08); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .tut *, .tut *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; }
+  .tut .tut-barras span.agora i { animation-duration: var(--dur) !important; }
+}

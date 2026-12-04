@@ -1,0 +1,80 @@
+/* tutorial da Senha do Wi-Fi: cenas grandes e simples, sobre o fundo da app */
+.tw-codigo { display: flex; gap: 3cqmin; }
+.tw-num { width: 17cqmin; height: 17cqmin; display: grid; place-items: center; border-radius: 50%; background: #fff; border: 1cqmin solid #000; box-sizing: border-box; font-size: 11cqmin; font-weight: 900; line-height: 1; color: var(--eq); animation: tw-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tw-num.oculto { color: #999; background: #eee; border-style: dashed; animation: tw-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both, tw-abana 1.6s 0.8s ease-in-out infinite; }
+@keyframes tw-surge { from { transform: scale(0); } }
+@keyframes tw-abana { 0%, 100% { rotate: 0deg; } 25% { rotate: -8deg; } 75% { rotate: 8deg; } }
+
+/* passo 3: telemóvel grande com o código, Criptógrafo à frente */
+.tw-c3 { position: relative; display: flex; flex-direction: column; align-items: center; }
+.tw-tel { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 5cqmin; width: 66cqmin; padding: 12cqmin 0 44cqmin; background: #3a3a52; border: 1.2cqmin solid #000; border-radius: 6cqmin; box-shadow: 0 1.4cqmin 0 #000; rotate: -4deg; }
+.tw-tel-cad { font-size: 10cqmin; line-height: 1; }
+.tw-tel .tut-seta { top: -4cqmin; right: -6cqmin; font-size: 5cqmin; rotate: 8deg; }
+.tw-tel::before { content: ""; position: absolute; top: 3cqmin; width: 16cqmin; height: 2.4cqmin; border-radius: 2cqmin; background: #000; }
+.tw-c3-jog { position: absolute; bottom: -8cqmin; left: -6cqmin; rotate: 4deg; }
+.tw-c3 { margin-bottom: 8cqmin; }
+
+/* passo 6: cartão do código com '?' e os ladrões a espreitar */
+.tw-c6 { display: flex; flex-direction: column; align-items: center; gap: 8cqmin; }
+.tw-roubo { display: flex; align-items: flex-end; gap: 3cqmin; }
+.tw-cartao.peq { padding: 3cqmin 4cqmin; }
+.tw-cartao.peq .tw-num { width: 15cqmin; height: 15cqmin; font-size: 10cqmin; }
+.tw-az, .tw-la { color: #fff; padding: 0 0.25em; border-radius: 0.3em; }
+.tw-az { background: #2f6fde; }
+.tw-la { background: #f08a24; }
+.tw-cartao { display: flex; flex-direction: column; align-items: center; gap: 2.5cqmin; padding: 3cqmin 5cqmin 4cqmin; background: #1f4ea6; border: 1cqmin solid #000; border-radius: 5cqmin; box-shadow: 0 1.2cqmin 0 #000; }
+.tw-cartao-nome { color: #fff; font-weight: 900; font-size: 5.5cqmin; }
+.tw-c6-jogs { display: flex; align-items: flex-end; gap: 8cqmin; }
+.tw-ladroes { display: flex; gap: 1cqmin; }
+.tw .tut-marca { font-size: 9cqmin; }
+.tw .tut-balao { font-size: 8cqmin; padding: 0.5cqmin 2cqmin; }
+.tw .tut-marca svg { width: 1.6em; height: 1.6em; display: block; filter: drop-shadow(0 0.6cqmin 0 #000); }
+.tw .tut-marca { top: -2cqmin; right: -3cqmin; }
+.tw-tel-cad svg { width: 1.5em; height: 1.5em; display: block; }
+.tw-grupo { display: flex; flex-direction: column; align-items: center; gap: 1cqmin; }
+.tw-eq { color: #fff; font-weight: 900; font-size: 5.5cqmin; padding: 0.6cqmin 4cqmin; border: 0.8cqmin solid #000; border-radius: 99px; box-shadow: 0 0.8cqmin 0 #000; }
+.tw-eq.az { background: #2f6fde; }
+.tw-eq.la { background: #f08a24; }
+
+/* ecrã deitado (TV): lado a lado */
+@container (min-aspect-ratio: 4/3) {
+  .tw-c6 { flex-direction: row; gap: 10cqmin; }
+  .tw-num { width: 20cqmin; height: 20cqmin; font-size: 13cqmin; }
+  .tw-cartao-nome { font-size: 7cqmin; }
+  .tw-tel { width: 58cqmin; padding: 10cqmin 0 18cqmin; }
+  .tw-tel .tw-num { width: 15cqmin; height: 15cqmin; font-size: 10cqmin; }
+  .tw-c3-jog { bottom: 0; left: auto; right: -40cqmin; }
+}
+
+/* passos 1, 2, 4, 5, 7, 8 */
+.tw-c1, .tw-c2, .tw-c4, .tw-c7, .tw-c8 { display: flex; flex-direction: column; align-items: center; gap: 7cqmin; }
+.tw-vs { color: #fff; font-weight: 900; font-size: 7cqmin; }
+.tw-palavras { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqmin; }
+.tw-palavra { display: flex; align-items: center; gap: 2cqmin; background: #fff; border: 0.9cqmin solid #000; border-radius: 3cqmin; box-shadow: 0 1cqmin 0 #000; padding: 2cqmin 4cqmin 2cqmin 2cqmin; font-weight: 900; font-size: 9cqmin; color: #1b1747; animation: tw-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tw-mini { flex: none; width: 12cqmin; height: 12cqmin; display: grid; place-items: center; border-radius: 50%; background: #2f6fde; color: #fff; border: 0.7cqmin solid #000; font-size: 7.5cqmin; font-weight: 900; line-height: 1; }
+.tw-pistas { display: flex; flex-direction: column; gap: 3cqmin; }
+.tw-pista { display: flex; align-items: center; gap: 3cqmin; animation: tw-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tw-postit { background: #ffe066; border: 0.8cqmin solid #000; box-shadow: 0 1cqmin 0 #000; padding: 1.5cqmin 5cqmin; font-weight: 900; font-size: 10cqmin; color: #1b1747; rotate: -2deg; }
+.tw-pista:nth-child(2n) .tw-postit { rotate: 2deg; }
+.tw-flecha { color: #fff; font-weight: 900; font-size: 10cqmin; }
+.tw-dica { color: #fff; font-weight: 900; font-size: 7cqmin; }
+.tw-c4-dir { display: flex; flex-direction: column; align-items: center; gap: 2cqmin; }
+.tw-c7 { flex-direction: row; gap: 6cqmin; align-items: flex-end; }
+.tw-ficha-caso { display: flex; flex-direction: column; align-items: center; gap: 2cqmin; width: 42cqmin; }
+.tw-legenda { color: #fff; font-weight: 900; font-size: 5.5cqmin; text-align: center; line-height: 1.1; }
+.tw-trofeu svg { width: 34cqmin; height: 34cqmin; display: block; animation: tw-surge 0.6s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.4s 0.6s ease-in-out infinite; }
+.tw-fichas { display: flex; gap: 2cqmin; }
+.tw-ficha-j { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.25em; border-radius: 50%; background: #fff; border: 0.12em solid #000; box-sizing: border-box; }
+.tw-ficha-j svg { width: 72%; height: 72%; }
+.tw-ficha-caso .tw-ficha-j, .tw-fichas .tw-ficha-j { font-size: 16cqmin; animation: tw-surge 0.6s 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tw-fichas .tw-ficha-j { font-size: 12cqmin; }
+
+@container (min-aspect-ratio: 4/3) {
+  .tw-c1, .tw-c2, .tw-c4, .tw-c8 { flex-direction: row; gap: 8cqmin; }
+  .tw-c7 { gap: 14cqmin; }
+}
+.tw-linha { display: block; }
+.tw-linha .tw-ficha-j { white-space: nowrap; }
+
+/* texto branco com contorno preto (lê-se sobre qualquer fundo) */
+.tw-az, .tw-la, .tw-cartao-nome, .tw-eq, .tw-vs, .tw-flecha, .tw-dica, .tw-legenda, .tw-mini { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }

@@ -10,6 +10,7 @@ Plataforma de party games, só online: app NOB na Play Store (modos "Ser a TV" e
 - MVP: `info/PLANO_MVP.md`
 - Ordem dos jogos (uma sessão por jogo): `info/PLANO_JOGOS.md`
 - Jogos (regras de design): `info/jogos/<jogo>.md`
+- Tutoriais (padrão aprovado, seguir em todos os jogos): `info/tutoriais.md`
 - Armadilhas por assunto: `info/regras/<assunto>.md`
   - `info/regras/plataforma.md` — iOS, Bluetooth, PWA, custos
   - `info/regras/proximidade.md` — como detetar telemóveis perto (iOS + Android)

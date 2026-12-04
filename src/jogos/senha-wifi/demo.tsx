@@ -68,7 +68,17 @@ export function DemoWifi() {
   const fase = p.get('fase') ?? 'cripto';
   usarIdioma('pt-BR');
   const e = { ...estado(fase), terminaEm: Date.now() + 42_000 };
-  const sala: VistaSala = {
+  return <Demo e={e} sala={salaDemo(p.get('semtv') === '1')} ecra={p.get('ecra') ?? 'tv'} quem={p.get('eu')} zoom={Number(p.get('zoom') ?? 1)} fase={fase} />;
+}
+
+/** ecrã real do jogo numa fase (para os slides do tutorial) */
+export function EcraWifi({ fase, ecra }: { fase: string; ecra: 'tv' | 'tel' }) {
+  const e = { ...estado(fase), terminaEm: Date.now() + 42_000 };
+  return <Demo e={e} sala={salaDemo(false)} ecra={ecra} quem={null} zoom={1} fase={fase} />;
+}
+
+function salaDemo(semTv: boolean): VistaSala {
+  return {
     codigo: 'ABCD',
     idioma: 'pt-BR',
     jogadores: NOMES.map((nome, i) => ({ id: `j${i + 1}`, nome, avatar: i * 3, ligado: true, desligadoEm: null, pronto: false })),
@@ -77,11 +87,10 @@ export function DemoWifi() {
     jogo: null,
     defPensa: { rondas: 2, final: true, escrever: 90, votar: 15, mostrarVotos: true },
     pensa: null,
-    semTv: p.get('semtv') === '1',
+    semTv,
     tutorial: null,
     aliases: {},
   };
-  return <Demo e={e} sala={sala} ecra={p.get('ecra') ?? 'tv'} quem={p.get('eu')} zoom={Number(p.get('zoom') ?? 1)} fase={fase} />;
 }
 
 function Demo({ e, sala, ecra, quem, zoom, fase }: { e: EstadoWifi; sala: VistaSala; ecra: string; quem: string | null; zoom: number; fase: string }) {

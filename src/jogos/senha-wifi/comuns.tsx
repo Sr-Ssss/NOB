@@ -1,4 +1,6 @@
 import type { ComponentChildren } from 'preact';
+import { IcoAlvo, IcoErro } from '../../tutorial/icones';
+import { IcoCerto, IcoChave } from './icones';
 import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Avatar, Temporizador } from '../../ui/comuns';
@@ -27,7 +29,7 @@ export function Letra({ children, cls = '' }: { children: ComponentChildren; cls
   return <div class={'wf-letra ' + cls}>{children}</div>;
 }
 
-/** boneco num círculo branco; ✓ = feito; 🔑 = Criptógrafo */
+/** boneco num círculo branco; ✓ = feito; chave = Criptógrafo */
 export function Circulo({ sala, id, tam, ok, chave }: { sala: VistaSala; id: string; tam: number; ok?: boolean; chave?: boolean }) {
   return (
     <span class="wf-circ" style={{ width: tam, height: tam }}>
@@ -35,25 +37,25 @@ export function Circulo({ sala, id, tam, ok, chave }: { sala: VistaSala; id: str
       {ok && <i class="wf-ok">✓</i>}
       {chave && (
         <i class="wf-chave" aria-label={t('swCriptografo')}>
-          🔑
+          <IcoChave />
         </i>
       )}
     </span>
   );
 }
 
-/** 2 lugares 🎯 + 2 lugares ✖; vazio tracejado, ganho = círculo branco */
+/** 2 lugares de alvo + 2 de erro (desenhos, iguais aos do tutorial); vazio tracejado, ganho = círculo branco */
 export function Fichas({ f }: { f: { alvo: number; erro: number } }) {
   return (
     <div class="wf-fichas">
       {[0, 1].map((i) => (
         <span key={'a' + i} class={'wf-ficha' + (f.alvo > i ? ' ganha' : '')} aria-label={t('swIntercecao')}>
-          🎯
+          <IcoAlvo />
         </span>
       ))}
       {[0, 1].map((i) => (
         <span key={'e' + i} class={'wf-ficha erro' + (f.erro > i ? ' ganha' : '')} aria-label={t('swErro')}>
-          ✖
+          <IcoErro />
         </span>
       ))}
     </div>
@@ -110,8 +112,8 @@ export function Resultado({ v }: { v: VistaWifi }) {
   const o: Lado = r.lado === 'b' ? 'p' : 'b';
   return (
     <div class="wf-resultado">
-      {r.intercecao && <div class={'eq-txt-' + o}>{r.intercetou ? t('swIntercetou', { eq: nomeEquipa(o) }) : t('swNaoIntercetou', { eq: nomeEquipa(o) })}</div>}
-      <div class={'eq-txt-' + r.lado}>{r.errou ? t('swErrou', { eq: nomeEquipa(r.lado) }) : t('swAcertou', { eq: nomeEquipa(r.lado) })}</div>
+      {r.intercecao && <div class={'eq-txt-' + o}>{r.intercetou ? <><IcoAlvo /> {t('swIntercetou', { eq: nomeEquipa(o) })}</> : t('swNaoIntercetou', { eq: nomeEquipa(o) })}</div>}
+      <div class={'eq-txt-' + r.lado}>{r.errou ? <><IcoErro /> {t('swErrou', { eq: nomeEquipa(r.lado) })}</> : <><IcoCerto /> {t('swAcertou', { eq: nomeEquipa(r.lado) })}</>}</div>
     </div>
   );
 }

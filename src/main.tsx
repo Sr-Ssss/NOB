@@ -25,6 +25,7 @@ import { Criar } from './jogar/Criar';
 import { Demo5050 } from './jogos/5050/demo';
 import { DemoPensa } from './jogos/pensa-dores/demo';
 import { DemoWifi } from './jogos/senha-wifi/demo';
+import { TutorialWifi } from './jogos/senha-wifi/tutorial';
 import { DemoSevira } from './jogos/se-vira/demo';
 import { DemoMona } from './jogos/mona-lixa/demo';
 import { DemoIdeias } from './jogos/ideias-mirabolantes/demo';
@@ -138,6 +139,7 @@ const DEMOS: Record<string, () => JSX.Element> = {
   '/demo-5050': Demo5050,
   '/demo-pensa': DemoPensa,
   '/demo-wifi': DemoWifi,
+  '/demo-tutorial-wifi': () => <TutorialWifi />,
   '/demo-sevira': DemoSevira,
   '/demo-mona': DemoMona,
   '/demo-ideias': DemoIdeias,
