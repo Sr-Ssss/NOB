@@ -5,7 +5,8 @@ import { Avatar, Temporizador } from '../../ui/comuns';
 import { PodioEscada } from '../../ui/podio';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { equipaDe, type Carta, type PrivadoMaquinas, type VistaMaquinas } from './regras';
-import { Consola, ICONE_PAPEL, Postos, Segurar, Vigia, nomePapel, narracao, type PropsMaquinas } from './comuns';
+import { Consola, ICONE_PAPEL, NaveHolo, Postos, Segurar, iconeNarra, nomePapel, narracao, type PropsMaquinas } from './comuns';
+import { Icone, type IconeNome } from './icones';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { chaveSegurar } from '../../ui/acessibilidade';
 import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
@@ -13,15 +14,21 @@ import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
 
-const Frase = ({ texto }: { texto: string }) => <h2 class="rm-frase">{texto}</h2>;
+const Frase = ({ texto, icone }: { texto: string; icone?: IconeNome | null }) => (
+  <h2 class="rm-frase">
+    {icone && <Icone nome={icone} />} {texto}
+  </h2>
+);
 
-/** ecrã de espera: a frase + a vigia com o cometa (sem TV a consola já ocupa o resto do ecrã) */
-const Espera = ({ texto, semTv }: { texto: string; semTv: boolean }) => (
+/** ecrã de espera: a frase + uma nave holográfica a flutuar (sem TV a consola já ocupa o resto do ecrã) */
+const Espera = ({ texto, icone, semTv }: { texto: string; icone?: IconeNome | null; semTv: boolean }) => (
   <>
-    <Frase texto={texto} />
-    {!semTv && <Vigia />}
+    <Frase texto={texto} icone={icone} />
+    {!semTv && <NaveHolo />}
   </>
 );
+
+const IconeCarta = ({ c }: { c: Carta }) => <Icone nome={c === 'R' ? 'update' : 'virus'} tam={46} />;
 
 /** lista de jogadores para escolher (Piloto ou alvo de poder) + Confirmar */
 function Escolher({ sala, v, podem, tipo, enviar }: { sala: VistaSala; v: VistaMaquinas; podem: string[]; tipo: 'rm_piloto' | 'rm_poder'; enviar: Enviar }) {
@@ -51,8 +58,8 @@ function Cartas({ mao, tipo, enviar }: { mao: Carta[]; tipo: 'rm_descartar' | 'r
     <>
       <div class="rm-cartas">
         {mao.map((c, i) => (
-          <button key={i} class={'rm-cartao' + (sel === i ? ' on' : '')} onClick={() => setSel(i)}>
-            {c === 'R' ? '🔧' : '💥'}
+          <button key={i} class={'rm-cartao ' + (c === 'R' ? 'rep' : 'sab') + (sel === i ? ' on' : '')} onClick={() => setSel(i)}>
+            <IconeCarta c={c} />
             <small>{c === 'R' ? t('rmReparacao') : t('rmSabotagem')}</small>
           </button>
         ))}
@@ -67,8 +74,8 @@ function Cartas({ mao, tipo, enviar }: { mao: Carta[]; tipo: 'rm_descartar' | 'r
 function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu: string; p: PrivadoMaquinas | null; enviar: Enviar }) {
   // sem TV, a consola por baixo já conta o que se passa
   if (!v.participantes.includes(eu)) return sala.semTv ? null : <Espera texto={t('rmOlheTv')} semTv={false} />;
-  if (!v.vivos.includes(eu)) return <Espera texto={'🚀 ' + t('rmEjetado')} semTv={sala.semTv} />;
-  const espera = (texto: string) => <Espera texto={texto} semTv={sala.semTv} />;
+  if (!v.vivos.includes(eu)) return <Espera texto={t('rmEjetado')} icone="foguete" semTv={sala.semTv} />;
+  const espera = (texto: string, icone?: IconeNome | null) => <Espera texto={texto} icone={icone} semTv={sala.semTv} />;
   const cmd = eu === v.comandante;
   const pil = eu === v.piloto;
   const nome = (id: string | null) => (id ? nomeDe(sala, id) : '');
@@ -87,7 +94,8 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
       const voto = p?.voto;
       const vivos = v.vivos.length;
       return (
-        <>
+        /* votação: botões holográficos (o ecrã todo já é o holograma do braço, ver Nave) */
+        <div class="rm-projecao">
           <Frase texto={t('rmGoverno', { c: nome(v.comandante), p: nome(v.piloto) })} />
           <div class="rm-votar">
             <p>{t('rmAprovas')}</p>
@@ -106,23 +114,23 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
               ))}
             </span>
           </p>
-        </>
+        </div>
       );
     }
     case 'comandante':
       if (cmd && p?.mao.length === 3)
         return (
           <>
-            <Frase texto={'🤫 ' + t('rmDescarta')} />
+            <Frase texto={t('rmDescarta')} icone="cadeado" />
             <Cartas key="d" mao={p.mao} tipo="rm_descartar" enviar={enviar} />
           </>
         );
-      return espera('🤫 ' + t('rmEspera'));
+      return espera(t('rmEspera'), 'cadeado');
     case 'piloto':
       if (pil && p?.mao.length === 2)
         return (
           <>
-            <Frase texto={'🤫 ' + t('rmEscolhe')} />
+            <Frase texto={t('rmEscolhe')} icone="cadeado" />
             <Cartas key="e" mao={p.mao} tipo="rm_escolher" enviar={enviar} />
             {p.podeVetar && (
               <button class="botao sec" onClick={() => jogo(enviar, { tipo: 'rm_vetar' })}>
@@ -131,7 +139,7 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
             )}
           </>
         );
-      return espera('🤫 ' + t('rmEspera'));
+      return espera(t('rmEspera'), 'cadeado');
     case 'veto':
       if (!cmd) return espera(t('rmVetoPedido'));
       return (
@@ -148,10 +156,10 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
         </>
       );
     case 'poder':
-      if (!cmd || !v.poder) return espera(narracao(sala, v));
+      if (!cmd || !v.poder) return espera(narracao(sala, v), iconeNarra(v));
       return (
         <>
-          <Frase texto={t(('rmPoder_' + v.poder) as Chave)} />
+          <Frase texto={t(('rmPoder_' + v.poder) as Chave)} icone={iconeNarra(v)} />
           {v.poder === 'espiar' ? (
             <button class="botao grande" onClick={() => jogo(enviar, { tipo: 'rm_poder', alvo: null })}>
               {t('rmConfirmar')}
@@ -163,16 +171,16 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
       );
     case 'ver': {
       const r = p?.resultado;
-      if (!cmd || !r) return espera(narracao(sala, v));
+      if (!cmd || !r) return espera(narracao(sala, v), iconeNarra(v));
       return (
         <>
           <Frase texto={t(chaveSegurar('rmVer'))} />
-          <Segurar rotulo={v.poder === 'espiar' ? '👀' : '🔍'}>
+          <Segurar rotulo={<Icone nome={v.poder === 'espiar' ? 'olho' : 'lupa'} tam={30} />}>
             {r.tipo === 'espiar' ? (
               <div class="rm-cartas">
                 {r.cartas.map((c, i) => (
-                  <div key={i} class="rm-cartao">
-                    {c === 'R' ? '🔧' : '💥'}
+                  <div key={i} class={'rm-cartao ' + (c === 'R' ? 'rep' : 'sab')}>
+                    <IconeCarta c={c} />
                   </div>
                 ))}
               </div>
@@ -189,7 +197,7 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
     case 'discussao':
       return (
         <>
-          <Espera texto={narracao(sala, v)} semTv={sala.semTv} />
+          <Espera texto={narracao(sala, v)} icone={iconeNarra(v)} semTv={sala.semTv} />
           {sala.vipId === eu && (
             <button class="botao sec" onClick={() => jogo(enviar, { tipo: 'rm_seguir' })}>
               {t('rmSeguir')}
@@ -198,7 +206,7 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
         </>
       );
     default:
-      return espera(narracao(sala, v));
+      return espera(narracao(sala, v), iconeNarra(v));
   }
 }
 
@@ -209,13 +217,18 @@ function Identidade({ sala, eu, p, aberta, aoMostrar }: { sala: VistaSala; eu: s
   return (
     <Segurar rotulo={t('rmIdentidade')} aberta={aberta} aoMostrar={aoMostrar}>
       <div class={'rm-id eq-' + p.papel}>
-        <div class="rm-mon grande">
-          <div class="rm-ecra">
+        {/* holograma projetado de uma base: cartão translúcido com riscas, cone de luz e projetor */}
+        <div class="rm-holo">
+          <div class="rm-holo-ecra">
             <Avatar n={avatarDe(sala, eu)} tam={110} />
-            <h2>{ICONE_PAPEL[p.papel] + ' ' + nomePapel(p.papel)}</h2>
+            <span class="rm-holo-nome">{nomeDe(sala, eu)}</span>
+            <h2>
+              <Icone nome={ICONE_PAPEL[p.papel]} /> {nomePapel(p.papel)}
+            </h2>
             <p>{t(('rmObj_' + p.papel) as Chave)}</p>
           </div>
-          <span class="rm-mon-nome">{nomeDe(sala, eu)}</span>
+          <div class="rm-holo-cone" />
+          <div class="rm-holo-base" />
         </div>
         {outros.length > 0 && (
           <div class="rm-aliados">
@@ -224,7 +237,9 @@ function Identidade({ sala, eu, p, aberta, aoMostrar }: { sala: VistaSala; eu: s
               {outros.map(([id, papel]) => (
                 <span key={id} class={'eq-' + papel}>
                   <Avatar n={avatarDe(sala, id)} tam={44} />
-                  {ICONE_PAPEL[papel] + ' ' + nomeDe(sala, id)}
+                  <span>
+                    <Icone nome={ICONE_PAPEL[papel]} /> {nomeDe(sala, id)}
+                  </span>
                 </span>
               ))}
             </div>
@@ -235,13 +250,62 @@ function Identidade({ sala, eu, p, aberta, aoMostrar }: { sala: VistaSala; eu: s
   );
 }
 
+/** fundo fixo do telemóvel: o braço do teu robô (em baixo) com um projetor no pulso; o ecrã é o holograma azul que ele projeta (hexágonos, cone de luz) */
+function Nave({ alarme }: { alarme: boolean }) {
+  const cor = alarme ? '#ff5a48' : '#5ab8ff'; // vermelho no fim se os Amotinados ganharem
+  return (
+    <div class={'rm-nave' + (alarme ? ' alarme' : '')} aria-hidden="true">
+      <svg viewBox="0 0 360 680" preserveAspectRatio="xMidYMax slice">
+        <defs>
+          <pattern id="rm-nv-hex" width="42" height="48" patternUnits="userSpaceOnUse">
+            <path d="M21 0L42 12V36L21 48L0 36V12Z" fill="none" stroke={cor} stroke-width="1.2" opacity="0.28" />
+          </pattern>
+          <linearGradient id="rm-nv-holo" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color={cor} stop-opacity="0.22" />
+            <stop offset="1" stop-color={cor} stop-opacity="0.08" />
+          </linearGradient>
+          <linearGradient id="rm-nv-cone" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0" stop-color={cor} stop-opacity="0.55" />
+            <stop offset="1" stop-color={cor} stop-opacity="0" />
+          </linearGradient>
+          <linearGradient id="rm-nv-braco" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#c7ced9" />
+            <stop offset=".45" stop-color="#8d97ab" />
+            <stop offset="1" stop-color="#4a5163" />
+          </linearGradient>
+        </defs>
+        <rect width="360" height="680" fill="#0b0f19" />
+        {/* holograma: ecrã grande translúcido com borda de luz */}
+        <rect x="10" y="54" width="340" height="500" rx="26" fill="url(#rm-nv-holo)" />
+        <rect x="10" y="54" width="340" height="500" rx="26" fill="url(#rm-nv-hex)" />
+        <rect class="rm-nv-borda" x="10" y="54" width="340" height="500" rx="26" fill="none" stroke={cor} stroke-width="3" />
+        {/* cone de luz do pulso até ao ecrã */}
+        <path d="M150 606L30 554H330L210 606Z" fill="url(#rm-nv-cone)" />
+        {/* braço do robô: antebraço com placas, rebites e um cabo */}
+        <path d="M-10 616Q180 598 370 616V690H-10Z" fill="url(#rm-nv-braco)" stroke="#000" stroke-width="4" />
+        <path d="M70 610V690M290 610V690" stroke="#000" stroke-width="3" opacity="0.5" />
+        <path d="M-10 664Q100 650 160 668T370 660" fill="none" stroke="#000" stroke-width="10" />
+        <path d="M-10 664Q100 650 160 668T370 660" fill="none" stroke="#e98a3a" stroke-width="6" />
+        {[30, 110, 250, 330].map((x) => (
+          <circle key={x} cx={x} cy="628" r="4" fill="#e9edf3" stroke="#000" stroke-width="1.5" />
+        ))}
+        {/* pulseira com o projetor */}
+        <rect x="120" y="596" width="120" height="40" rx="10" fill="#2b3242" stroke="#000" stroke-width="3" />
+        <rect x="140" y="604" width="80" height="8" rx="4" fill={cor} opacity="0.9" />
+        <circle cx="180" cy="624" r="5" fill="#7fd39b" stroke="#000" stroke-width="1.5" />
+      </svg>
+    </div>
+  );
+}
+
 export function TelemovelMaquinas({ sala, v, agora, eu, privado, enviar, idAberta }: PropsMaquinas & { eu: string; privado: PrivadoMaquinas | null; enviar: Enviar; idAberta?: boolean }) {
   const [ajuda, setAjuda] = useState(false);
   const fim = v.fase === 'fim';
   const papel = v.papeis[eu];
   const ganhei = fim && !!papel && equipaDe(papel) === v.vencedor;
   return (
-    <div class="pag jogo-maquinas tel">
+    <div class={'pag jogo-maquinas tel' + (fim && v.vencedor === 'amotinados' ? ' alarme' : '')}>
+      <Nave alarme={fim && v.vencedor === 'amotinados'} />
       <div class="topo">
         <span>{t('rmNome')}</span>
         <OlhoSegredo segredo={olhoFase(v.fase, ['carta', 'votar', 'comandante', 'piloto', 'veto', 'ver'], ['nomear', 'votos', 'entrou', 'poder', 'discussao'])} />

@@ -1,6 +1,7 @@
 # 🤖 Revolução das Máquinas (Machine Uprising) — antigo "Motim em Órbita" ✅ planeado
 - Tema: os humanos estão a dormir e **todos os jogadores são robôs**.
 - Os papéis, cargos, cartas e ações **ficam com os nomes de antes**: Tripulação, Amotinados, IA Rebelde, Comandante, Piloto, Reparação, Sabotagem, Ejetar.
+- **Nomes novos no ecrã (04/12, utilizador):** carta Reparação → **Update**, Sabotagem → **Vírus**, papel Amotinado → **Hacker** (só textos i18n; no código continuam `R`/`S`/`amotinado`). Sem emojis em todo o jogo: ícones SVG em traço de holograma (`icones.tsx`). Telemóvel: tudo no holograma do braço em estilo holograma; esperas com nave holográfica a flutuar (`NaveHolo`, substitui a vigia); fundo do holograma só com hexágonos.
 
 Governo secreto numa nave: a Tripulação repara o motor, os Amotinados sabotam e escondem a IA Rebelde. Mecânica do género "governo secreto"; texto e nomes nossos (nada do material do Secret Hitler, que tem licença não comercial).
 
