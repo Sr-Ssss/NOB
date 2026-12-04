@@ -25,22 +25,29 @@
 .pr-lacre-tempo { position: absolute; left: 100%; top: 50%; transform: translate(14px, -50%); }
 .pr-lacre-tempo > * { display: flex; align-items: center; justify-content: center; min-width: 2.4em; height: 2.4em; border-radius: 50%; background: var(--lacre); color: #fff; border: 5px solid #000; box-shadow: inset 0 0 0 5px #7a1f12; font-size: clamp(22px, 2.6cqw, 48px); font-weight: 800; padding: 0; }
 
-.pr-parede { flex: 1; min-height: 0; display: grid; grid-template-columns: 14cqw minmax(0, 1fr) 14cqw; align-items: center; container-type: size; }
-.pr-vigia { width: 12cqw; justify-self: center; }
+.pr-parede { flex: 1; min-height: 0; display: grid; grid-template-columns: 22cqw minmax(0, 1fr) 12cqw; align-items: center; container-type: size; }
+/* TV: vigia grande encostada à esquerda; em ecrãs estreitos fica cortada pela parede (só aparece uma parte) */
+.pr-vigia { width: 27cqw; justify-self: end; will-change: transform; }
+.pr-vigia.noite .pr-ilha { filter: brightness(0.5) saturate(0.7); }
+.pr-agua1, .pr-agua2, .pr-passaro { will-change: transform; }
+/* vigia: a água balança (sobe/desce e vai para os lados) e um pássaro passa */
+.pr-agua1 { animation: pr-agua1 4s ease-in-out infinite; }
+.pr-agua2 { animation: pr-agua2 3.2s ease-in-out infinite; }
+@keyframes pr-agua1 { 50% { transform: translate(10px, 3px); } }
+@keyframes pr-agua2 { 50% { transform: translate(-12px, -3px); } }
+.pr-passaro { animation: pr-passaro 9s linear infinite; }
+@keyframes pr-passaro { from { transform: translate(-110px, 6px); } 50% { transform: translate(0, -4px); } to { transform: translate(110px, 8px); } }
 .pr-lanterna { justify-self: center; align-self: start; width: 7cqw; margin-top: -4cqh; filter: drop-shadow(0 0 3cqw rgba(255, 190, 90, 0.5)); }
 .noite .pr-lanterna { filter: drop-shadow(0 0 5cqw rgba(255, 190, 90, 0.8)); }
 .pr-lanterna svg { display: block; width: 100%; }
 .pr-chama { transform-origin: 50px 132px; animation: pr-chama 1.6s ease-in-out infinite; }
 @keyframes pr-chama { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.9, 1.08); } }
-.pr-barquinho { animation: pr-balanco 5s ease-in-out infinite; transform-origin: 26px -12px; }
-@keyframes pr-balanco { 0%, 100% { transform: rotate(-4deg); } 50% { transform: rotate(4deg) translateY(2px); } }
 
 /* cartazes: tamanho pela altura da parede, nº de filas e colunas */
 .pr-cartazes { --ch: min(calc((86cqh - (var(--filas) - 1) * 4cqh) / var(--filas)), calc(64cqw / var(--cols) / 0.82)); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4cqh 1.6cqw; font-size: calc(var(--ch) * 0.1); }
 .pr-cartaz { position: relative; width: calc(var(--ch) * 0.77); height: var(--ch); transform: rotate(var(--rot, 0deg)); filter: drop-shadow(5px 7px 0 rgba(0, 0, 0, 0.3)); }
-.pr-papel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; padding: 0.9em 0.4em 0.5em; box-sizing: border-box; }
-.pr-papel small { font-weight: 800; color: var(--castanho); letter-spacing: 0.04em; font-size: 1.05em; border-bottom: 0.12em solid var(--castanho); padding: 0 0.3em; line-height: 1.2; white-space: nowrap; }
-.pr-papel svg { width: auto; height: 50%; }
+.pr-papel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5em; padding: 0.9em 0.4em 0.5em; box-sizing: border-box; }
+.pr-papel svg { width: auto; height: 62%; }
 .pr-papel b { font-size: 1.35em; line-height: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pr-cartaz.fora .pr-papel { opacity: 0.6; }
 .pr-cartaz.fora .pr-papel svg { filter: grayscale(1); }
@@ -65,6 +72,7 @@
 
 /* fim: cartazes com a fita do papel em cima; diário · pódio · botões em baixo */
 .pr-fim .pr-parede { flex: 1; grid-template-columns: 13cqw minmax(0, 1fr) 30cqw; }
+.pr-fim .pr-vigia { width: 12cqw; } /* no fim a coluna é estreita: não ir para baixo dos cartazes */
 .pr-fim .pr-revela { height: 100%; container-type: size; display: flex; align-items: center; justify-content: center; }
 .pr-fim .pr-cartazes { --ch: min(calc((80cqh - (var(--filas) - 1) * 12cqh) / var(--filas)), calc(80cqw / var(--cols) / 0.82)); gap: 12cqh 2.6cqw; }
 .pr-fim-baixo { flex: none; display: flex; justify-content: space-between; align-items: end; gap: 2cqw; padding: 0 2cqw 2cqh; }
@@ -101,27 +109,56 @@
 /* carta: cartaz enrolado com lacre */
 .pr-enrolado { display: flex; flex-direction: column; align-items: center; margin: 14px auto 0; width: 190px; }
 .pr-enrolado .pr-rolo { display: block; width: 100%; height: 30px; border-radius: 15px; background: #c9a86a; border: 4px solid #000; box-sizing: border-box; position: relative; z-index: 1; }
-.pr-enrolado-papel { position: relative; width: 170px; height: 280px; margin: -6px 0; display: flex; flex-direction: column; align-items: center; padding-top: 20px; box-sizing: border-box; }
-.pr-enrolado-papel small { font-weight: 800; font-size: 22px; color: var(--castanho); }
-.pr-enrolado-papel b { font-size: 100px; line-height: 1.2; color: var(--castanho); opacity: 0.25; }
-.pr-faixa { position: absolute; left: -10px; right: -10px; top: 128px; height: 26px; background: #a8331f; border-top: 3px solid #000; border-bottom: 3px solid #000; }
-.pr-selo { position: absolute; top: 108px; left: 50%; margin-left: -34px; width: 68px; height: 68px; border-radius: 50%; background: var(--lacre); border: 4px solid #000; box-shadow: inset 0 0 0 6px #7a1f12; color: #fff; font-size: 34px; display: flex; align-items: center; justify-content: center; }
+.pr-enrolado-papel { position: relative; width: 170px; height: 280px; margin: -6px 0; display: flex; flex-direction: column; align-items: center; padding-top: 0; justify-content: center; box-sizing: border-box; }
+.pr-enrolado-papel b { font-size: 190px; line-height: 1; color: var(--castanho); opacity: 0.3; }
+.pr-faixa { position: absolute; left: -10px; right: -10px; top: 127px; height: 26px; background: #a8331f; border-top: 3px solid #000; border-bottom: 3px solid #000; }
+.pr-selo { position: absolute; top: 106px; left: 50%; margin-left: -34px; width: 68px; height: 68px; border-radius: 50%; background: var(--lacre); border: 4px solid #000; box-shadow: inset 0 0 0 6px #7a1f12; color: #fff; font-size: 34px; display: flex; align-items: center; justify-content: center; }
+.pr-selo svg { width: 46px; height: 46px; }
 
 /* ecrãs vazios: vigia grande */
 .pr-espera { display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.pr-espera .pr-vigia { width: min(72vw, 270px); margin-top: 8px; }
+.pr-espera .pr-vigia { width: min(88vw, 340px); margin-top: 8px; }
 .pr-mar-txt { margin: 0; text-align: center; }
+/* fora do jogo: o ecrã todo debaixo de água (bolhas a subir, quem foi ao mar a flutuar) */
+/* telemóvel: o fundo é uma camada fixa (cabine do navio ou debaixo de água) */
+.jogo-pirata.tel { background: transparent; }
+.pr-barco { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-color: #6e4524; background-size: auto 100%; background-position: center; overflow: hidden; } /* sem esticar: tábuas compridas */
+/* escurece as tábuas para o texto ler bem; à noite mais escuro e azulado */
+.pr-barco::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 50% 45%, rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.6)); }
+.pr-barco.noite::after { background: radial-gradient(ellipse at 80% 18%, rgba(255, 200, 120, 0.15), rgba(8, 12, 44, 0.78) 60%); }
+.pr-barco > * { position: absolute; z-index: 1; }
+.pr-barco .pr-lanterna { right: 14px; top: 52px; width: 44px; margin: 0; }
+
+.pr-nomar { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; container-type: size; }
+.pr-nomar > svg { position: absolute; inset: 0; }
+/* quem foi ao mar: posição e rotação vêm do JS (useFlutuar), só transform */
+.pr-flutua { position: absolute; left: 0; top: 0; width: 120px; display: flex; flex-direction: column; align-items: center; will-change: transform; }
+.pr-flutua > svg { display: block; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.25)); }
+.pr-placa { margin-top: -4px; max-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: var(--papiro); color: var(--tinta-p); border: 2.5px solid #000; border-radius: 7px; padding: 3px 9px; font-size: 16px; font-weight: 800; }
+.pr-nomar svg { width: 100%; height: 100%; display: block; }
+/* no mar cada texto vai numa placa de madeira (lê-se bem por cima da água) */
+.no-mar .pr-espera { gap: 10px; }
+.no-mar .pr-frase, .no-mar .pr-mar-txt { position: relative; background: repeating-linear-gradient(0deg, #a0692f 0 10px, #94602a 10px 12px); color: #fff6dc; border: 3px solid #000; border-radius: 8px; padding: 8px 16px; box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35); text-shadow: 0 2px 0 #000; }
+.no-mar .pr-frase { font-size: 22px; }
+.no-mar .pr-mar-txt { font-size: 16px; max-width: 290px; }
+.pr-bolhas { animation: pr-bolhas 3s ease-in infinite; }
+@keyframes pr-bolhas { from { transform: translateY(30px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-60px); opacity: 0; } }
 
 /* amanhecer: nota pregada */
 .pr-nota { position: relative; margin: 8px auto 0; width: 88%; min-height: 120px; box-sizing: border-box; padding: 26px 18px 18px; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 20px; font-weight: 800; transform: rotate(-1.5deg); filter: drop-shadow(4px 6px 0 rgba(0, 0, 0, 0.3)); }
 
 .pr-botao-id { overflow: hidden; position: fixed; left: 50%; bottom: 52px; transform: translateX(-50%); min-width: 200px; min-height: 52px; border-radius: 999px; background: var(--noite-2); color: var(--creme); border: 3px solid var(--creme); font: inherit; font-weight: 800; font-size: 18px; user-select: none; -webkit-user-select: none; touch-action: none; z-index: 5; }
+/* carta: o rolo é o botão (sem fundo de botão); o rótulo por baixo */
+.pr-botao-rolo { position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: center; margin: 0 auto; padding: 0 0 8px; background: none; border: 0; color: var(--creme); font: inherit; font-weight: 800; font-size: 22px; user-select: none; -webkit-user-select: none; touch-action: none; }
+.pr-botao-rolo .rotulo-segurar { margin-top: 10px; }
+.pr-botao-rolo .barra-segurar { inset: auto auto 0 0; height: 8px; border-radius: 4px; }
 .pr-botao-id.on { background: var(--coral); color: var(--tinta); }
 /* Identidade: o próprio cartaz com a fita do papel + caixa com a ação e os segredos */
 .pr-identidade { position: fixed; inset: 0 0 110px; background: rgba(10, 8, 30, 0.82); z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: 12px 20px; }
-.pr-identidade .pr-cartaz { --ch: 230px; width: calc(var(--ch) * 0.77); height: var(--ch); font-size: 23px; flex: none; }
+.pr-identidade .pr-cartaz { --ch: 230px; width: calc(var(--ch) * 0.77); height: var(--ch); font-size: 23px; flex: none; margin-bottom: 34px; } /* a fita sai ~37px por baixo do cartaz: espaço para não tapar o texto */
 .pr-id-txt { background: var(--creme); color: var(--tinta); border: 3px solid #000; border-radius: 14px; padding: 10px 14px; text-align: center; max-width: 340px; max-height: 40%; overflow: auto; }
-.pr-id-txt p { margin: 3px 0; }
+.pr-id-txt p { margin: 3px 0; font-size: 20px; }
+.pr-id-txt p.mini { font-size: 17px; }
 .pr-id-txt p:first-child { font-weight: 800; }
 
 /* sem TV: o palco compacto por baixo */
@@ -146,5 +183,5 @@
 .pr-revela.compacto .pr-cartazes { --ch: 96px; gap: 18px 8px; font-size: 9.6px; }
 .pr-revela.compacto .pr-hist { transform: none; font-size: 13px; }
 
-@media (prefers-reduced-motion: reduce) { .pr-chama, .pr-barquinho, .pr-diario { animation: none; } }
-.sem-anim .pr-chama, .sem-anim .pr-barquinho, .sem-anim .pr-diario { animation: none; }
+@media (prefers-reduced-motion: reduce) { .pr-chama, .pr-diario, .pr-agua1, .pr-agua2, .pr-passaro, .pr-bolhas { animation: none; } }
+.sem-anim .pr-chama, .sem-anim .pr-diario, .sem-anim .pr-agua1, .sem-anim .pr-agua2, .sem-anim .pr-bolhas { animation: none; }

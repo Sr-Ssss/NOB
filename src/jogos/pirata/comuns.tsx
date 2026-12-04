@@ -13,8 +13,8 @@ export interface PropsPirata {
 }
 
 /* Design de 27/11 (info/jogos/pirata-a-bordo.md → "Design novo"; maquetes em prints-montra/proposta-pirata-*.html):
-   parede de tábuas da cabine, cada jogador é um cartaz "PROCURADO"; vigia redonda, lanterna e tabuleta pendurada. */
-export const SIMBOLO: Record<Papel, string> = { pirata: '☠️', vigia: '🔭', medico: '🩹', artilheiro: '💣', marinheiro: '⚓' };
+   parede de tábuas da cabine, cada jogador é um cartaz pregado; vigia redonda, lanterna e tabuleta pendurada. */
+export const SIMBOLO: Record<Papel, string> = { pirata: '☠️', vigia: '🔭', medico: '🩹', artilheiro: '🎣', marinheiro: '⚓' };
 export const nomePapel = (p: Papel) => t(('prPapel_' + p) as Chave);
 
 function aleatorio(semente: number) {
@@ -39,11 +39,14 @@ function tabuasSvg(): string {
 let tabuas: string | null = null;
 export const TABUAS = () => (tabuas ??= tabuasSvg());
 
-/** vigia (janela redonda de latão): mar de dia com um barco; à noite lua e estrelas */
+/** folha de coqueiro a apontar para a direita, a partir da copa (borda de baixo recortada) */
+const FOLHA = 'M0 0 Q12 -12 30 -4 L27 -2.5 L28 0.5 L24 -0.5 L24 2.5 L20 0.5 L19 3.5 L15 1.5 L13 4.5 Q6 1.5 0 0Z';
+
+/** vigia (janela redonda de latão): mar de dia com uma ilha; à noite lua e estrelas */
 export function Vigia({ noite = false }: { noite?: boolean }) {
   const id = noite ? 'prvn' : 'prvd';
   return (
-    <svg class="pr-vigia" viewBox="-100 -100 200 200" aria-hidden="true">
+    <svg class={'pr-vigia' + (noite ? ' noite' : '')} viewBox="-100 -100 200 200" aria-hidden="true">
       <defs>
         <linearGradient id={id + 'c'} x1="0" y1="0" x2="0" y2="1">
           <stop offset="0" stop-color={noite ? '#0b0d2e' : '#8fc6ec'} />
@@ -70,17 +73,42 @@ export function Vigia({ noite = false }: { noite?: boolean }) {
           </>
         ) : (
           <>
-            <path d="M-50 -50 q6 -6 12 0 q6 -6 12 0" stroke="#333" stroke-width="2.5" fill="none" />
-            {/* o barco assenta na água: o casco fica um pouco por baixo das ondas (desenhadas a seguir) */}
-            <g transform="translate(0 28)">
-              <g class="pr-barquinho">
-                <path d="M10 -18 l30 0 l-12 -40Z" fill="#fff" stroke="#000" stroke-width="2" />
-                <path d="M5 -16 h42 l-6 10 h-30Z" fill="#7a4e2a" stroke="#000" stroke-width="2" />
-              </g>
-            </g>
+            {/* pássaro a atravessar a janela */}
+            <path class="pr-passaro" d="M-8 -38 q4 -5 8 0 q4 -5 8 0" stroke="#222" stroke-width="2.5" fill="none" stroke-linecap="round" />
           </>
         )}
-        <path d="M-90 20 q12 -9 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V90 H-90Z" fill={noite ? '#1c3a66' : '#2f6fa8'} />
+        {/* o mesmo cenário de dia e de noite (à noite a ilha escurece por CSS) */}
+        <g class="pr-ilha">
+            {/* ilha pequena à esquerda com um coqueiro (tronco aos gomos, folhas recortadas, pedras); a base fica atrás da água */}
+            <path d="M-72 22 Q-56 4 -32 3 Q-8 4 8 22Z" fill="#f2d39a" stroke="#000" stroke-width="2.5" stroke-linejoin="round" />
+            <g transform="translate(-20 -31)" stroke="#000" stroke-width="1.6" stroke-linejoin="round">
+              {/* folhas de trás (mais escuras) */}
+              {['rotate(38)', 'scale(-1 1) rotate(38)'].map((tr) => (
+                <path key={tr} d={FOLHA} fill="#3f9e3a" transform={tr} />
+              ))}
+            </g>
+            {[[-32, 5, -14], [-30.5, -2, -16], [-28.5, -9, -19], [-26, -16, -22], [-23, -22.5, -25], [-20.5, -28, -28]].map(([x, y, a]) => (
+              <rect key={y} x={x - 4.5} y={y - 4} width="9" height="8" rx="3" fill="#a0582d" stroke="#000" stroke-width="1.5" transform={`rotate(${a} ${x} ${y})`} />
+            ))}
+            <g transform="translate(-20 -31)" stroke="#000" stroke-width="1.6" stroke-linejoin="round">
+              <circle cx="-2.5" cy="2.5" r="3" fill="#6b3a1a" />
+              <circle cx="2.5" cy="2.5" r="3" fill="#6b3a1a" />
+              {['rotate(8)', 'rotate(-28) scale(.9)', 'scale(-1 1) rotate(8)', 'scale(-1 1) rotate(-28) scale(.9)'].map((tr) => (
+                <path key={tr} d={FOLHA} fill="#8bd450" transform={tr} />
+              ))}
+            </g>
+            <ellipse cx="-39" cy="9" rx="7" ry="4.5" fill="#9aa0a6" stroke="#000" stroke-width="1.5" />
+            <ellipse cx="-26" cy="10" rx="5.5" ry="3.5" fill="#b4b9be" stroke="#000" stroke-width="1.5" />
+            <path d="M-19 9 l-1 -6 l3 4 l1 -5 l1 5 l3 -3 l-1 5Z" fill="#5cb85c" stroke="#000" stroke-width="1" stroke-linejoin="round" />
+        </g>
+        {/* água em duas camadas que balançam em sentidos contrários */}
+        <g class="pr-agua1">
+          <path d="M-130 16 q12 -7 25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 t25 0 V90 H-130Z" fill={noite ? '#244a80' : '#6cc0ef'} />
+        </g>
+        <g class="pr-agua2">
+          <path d="M-130 30 q15 -9 30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 t30 0 V90 H-130Z" fill={noite ? '#1c3a66' : '#3a93d4'} />
+          <path d="M-60 44 q8 -4 16 0 M10 52 q8 -4 16 0 M-20 66 q8 -4 16 0 M50 40 q8 -4 16 0" stroke="#fff" stroke-width="2.5" fill="none" stroke-linecap="round" opacity={noite ? 0.3 : 0.7} />
+        </g>
       </g>
       <circle r="84" fill="none" stroke="#000" stroke-width="30" />
       <circle r="84" fill="none" stroke={`url(#${id}l)`} stroke-width="22" />
@@ -130,13 +158,12 @@ export function Fita({ papel }: { papel: Papel }) {
   );
 }
 
-/** cartaz "PROCURADO": boneco + nome; `marca` = lacre (✓, nº de votos, 💣); `fora` = carimbo "AO MAR" */
+/** cartaz (papel pregado, sem título: só há um tipo de pirata): boneco + nome; `marca` = lacre (✓, nº de votos, 🎣); `fora` = carimbo "AO MAR" */
 export function Cartaz({ sala, id, k = 0, marca, fora = false, papel }: { sala: VistaSala; id: string; k?: number; marca?: string; fora?: boolean; papel?: Papel | null }) {
   return (
     <div class={'pr-cartaz' + (fora ? ' fora' : '')} style={{ '--rot': [-3, 2, -1.5, 3, 2.5, -2, 3, -2.5][k % 8] + 'deg' }}>
       <span class="pr-prego" />
       <div class="pr-papel">
-        <small>{t('prProcurado')}</small>
         <Avatar n={avatarDe(sala, id)} tam={110} />
         <b>{nomeDe(sala, id)}</b>
       </div>
@@ -231,7 +258,7 @@ function Tripulacao({ sala, v, compacto }: { sala: VistaSala; v: VistaPirata; co
   const marcas: Record<string, string> = {};
   if (v.fase === 'votar') v.votaram.forEach((id) => (marcas[id] = '✓'));
   if (v.fase === 'resultado') Object.entries(v.contagem).forEach(([id, n]) => id && (marcas[id] = String(n)));
-  if (v.fase === 'artilheiro' && v.artilheiro) marcas[v.artilheiro.id] = '💣';
+  if (v.fase === 'artilheiro' && v.artilheiro) marcas[v.artilheiro.id] = '🎣';
   return (
     <Cartazes n={v.participantes.length} compacto={compacto}>
       {v.participantes.map((id, k) => (

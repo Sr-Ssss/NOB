@@ -7,12 +7,12 @@ Lobisomem clássico com tema de navio mercante. Os piratas atiram marinheiros ao
 | Jogadores | Piratas | Especiais |
 |---|---|---|
 | 5–6 | 1 | Vigia, Médico |
-| 7–10 | 2 | Vigia, Médico, Artilheiro |
-| 11–14 | 3 | Vigia, Médico, Artilheiro |
-| 15–16 | 4 | Vigia, Médico, Artilheiro |
+| 7–10 | 2 | Vigia, Médico, Pescador |
+| 11–14 | 3 | Vigia, Médico, Pescador |
+| 15–16 | 4 | Vigia, Médico, Pescador |
 - 🔭 **Vigia**: revista 1 pessoa por noite e descobre se é pirata.
 - 🩹 **Médico**: protege 1 pessoa por noite (não pode repetir na noite seguinte; pode proteger-se a si próprio).
-- 💣 **Artilheiro**: quando sai (de noite ou de dia), leva alguém com ele (20 s).
+- 🎣 **Pescador** (ex-Artilheiro; no código continua `artilheiro`): quando cai ao mar (de noite ou de dia), pesca alguém com ele (20 s).
 - ⚓ **Marinheiros**: o resto.
 
 ## Noite (sempre 45 s completos, mesmo que todos já tenham escolhido)
@@ -43,7 +43,7 @@ Lobisomem clássico com tema de navio mercante. Os piratas atiram marinheiros ao
   3. **Amanhecer**: resultado privado só para quem tem (Vigia: "A Ana é/não é pirata"; marinheiros que chegaram a N: "A Ana saiu/não saiu da cabine"); os outros veem "Nada a reportar". Depois do amanhecer, o resultado fica guardado no ecrã da Identidade ("Noite 1: Ana é pirata!"), só para o próprio;
   4. **Discussão**: "Conversem, olhem para a TV" + timer + botão 👁 "O meu papel";
   5. **Votação**: lista + "Ninguém" + Confirmar; o ecrã avisa que o voto não muda depois de confirmar;
-  6. **Fora do jogo**: "Foste atirado ao mar. Agora és espectador, não fales." (Artilheiro: primeiro escolhe quem leva, 20 s);
+  6. **Fora do jogo**: "Foste atirado ao mar. Agora és espectador, não fales." (Pescador: primeiro escolhe quem pesca, 20 s);
   7. **Fim**: "Ganhaste/Perdeste" + pontos; sem TV, o Painel mostra o convés.
 
 ## Fim
@@ -57,7 +57,7 @@ Lobisomem clássico com tema de navio mercante. Os piratas atiram marinheiros ao
 |---|---|---|
 | Discussão | 1 · 2 · 3 · 5 min | 3 min |
 | Marinheiros necessários para vigiar | 2 · 3 · 4 · 5 | 3 (2 com 5–6 jogadores) |
-| Artilheiro | Sim · Não | Sim |
+| Pescador | Sim · Não | Sim |
 | Revelar o papel de quem sai | Sim · Não | Não |
 
 ## Narração
@@ -72,8 +72,19 @@ Maquetes: `prints-montra/proposta-pirata-cartazes.html` (TV no jogo) e `proposta
 - **Jogadores = cartazes "PROCURADO"** (papel envelhecido, bordas rasgadas, prego, ligeiramente rodados): boneco + nome. Votou = **selo de lacre** com ✓. Saiu = esbatido + carimbo **"AO MAR"**. Resultado: número de votos no lacre.
 - **Noite**: a mesma parede escurecida (azul), vigia com lua, lanterna mais forte; tabuleta "Os piratas escolhem…".
 - **Amanhecer/disparo**: página do **diário de bordo** pregada por cima da parede (linhas, "DIÁRIO DE BORDO · NOITE N", boneco e frase).
-- **Fim**: tabuleta com o vencedor + frase; cartazes pequenos com **fita do papel** por baixo (Pirata vermelho ☠, Vigia azul 🔭, Médico verde 🩹, Artilheiro cinza 💣, Marinheiro creme ⚓); `PodioEscada` ao meio; papel "Diário de bordo" com o histórico das noites.
+- **Fim**: tabuleta com o vencedor + frase; cartazes pequenos com **fita do papel** por baixo (Pirata vermelho ☠, Vigia azul 🔭, Médico verde 🩹, Pescador cinza 🎣, Marinheiro creme ⚓); `PodioEscada` ao meio; papel "Diário de bordo" com o histórico das noites.
 - **Telemóvel**: carta = **cartaz enrolado** com lacre ☠; escolher = **mini-cartazes** em 2 colunas (escolhido com orla coral + ✓); Identidade = o **próprio cartaz** com a fita do papel + caixa com a ação/companheiros/votos; ecrãs vazios = **vigia grande** com o mar e o barco. Mesmo aspeto para todos os papéis.
 - **Aplicado no código e aprovado pelo utilizador (27/11)**: `comuns.tsx` (`TABUAS`, `Vigia`, `Lanterna`, `Tabuleta` com o tempo em lacre, `Cartaz`/`Cartazes`, `Fita`, `Diario` pregado, `Historico`; saíram `Barco`, `Conves`, `PlacarPirata`, `Topo`), `tv.tsx` (fim: vigia · cartazes com fita · `PodioEscada`; diário + botões em baixo), `telemovel.tsx` (mini-cartazes, cartaz enrolado, Identidade = o próprio cartaz com a fita, vigia nos ecrãs vazios, `PodioEscada`), `pirata.css` (`var(--fundo)`), i18n (`prProcurado`, `prAoMar`, `prDiarioTit`). `regras.ts` e `demo.tsx` intactos. Capturas: `node prints-montra/prints-pirata.mjs tv|tel [fases]`. Lint 0, testes verdes, e2e tel/tv-scroll pirata 38/38.
 - Barco da vigia assenta na água (casco um pouco por baixo das ondas), pedido do utilizador.
 - **02/12**: na TV do fim, os restantes (4.º em diante) passam a aparecer por baixo do pódio, em 2 colunas compactas com lugar + pontos (antes `display: none`; pedido: todos os placares mostram lugar e pontos). `pirata.css` → `.pr-fim .podio.tv .podio-resto`.
+
+## Revisão dos ecrãs (04/12, sem commit)
+- **Sem "PROCURADO"** (só há um tipo de pirata): cartazes só com boneco (maior) + nome; rolo da carta com "?" grande ao meio e selo com **leme** (ex-☠) por cima.
+- **Carta**: o rolo é o próprio botão de segurar (o botão "Identidade" de baixo some só nesta fase). Segurar = **2 s** (também Máquinas; `T_SEGURAR`), barra anima por `transform` (não travar).
+- **Artilheiro → Pescador 🎣** (só textos/símbolo; no código continua `artilheiro`).
+- **Sigilo**: depois de Confirmar não fica ninguém destacado (votar, noite, pescar).
+- **Identidade**: caixa de texto abaixo da fita do papel (não tapa), letra 20/17.
+- **Telemóvel vivo** = cabine (`NoBarco`: tábuas sem esticar + lanterna); janela grande só nos ecrãs de espera.
+- **Vigia** (TV e telemóvel): ilha com coqueiro à esquerda, mesmo cenário de dia e de noite (ilha escurece), água em 2 camadas a balançar, pássaro de dia. TV: 27cqw, cortada pela parede à esquerda, sem tocar nos cartazes; no fim fica 12cqw.
+- **No mar** (`NoMar`): ecrã todo debaixo de água; quem já caiu flutua com plaquinha (🏴‍☠️ noite · 🗳️ votado · 🎣 pescado · 🚪 saiu + nome); `useFlutuar` = física em JS (ressalta nas bordas, choques entre si, só `transform`, 60 fps); textos em placas de madeira.
+- Prints: `node prints-montra/prints-pirata.mjs` (fases) · `papeis-pirata.mjs` (identidades + Pescador).

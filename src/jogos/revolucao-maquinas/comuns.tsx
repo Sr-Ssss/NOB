@@ -20,7 +20,7 @@ export interface PropsMaquinas {
 export const ICONE_PAPEL: Record<PapelM, string> = { tripulacao: '🔧', amotinado: '💥', ia: '🤖' };
 export const ICONE: Record<Poder, string> = { investigar: '🔍', espiar: '👀', eleger: '📢', ejetar: '🚀' };
 export const nomePapel = (p: PapelM) => t(('rmPapel_' + p) as Chave);
-export const T_SEGURAR = 3000;
+export const T_SEGURAR = 2000;
 
 /** botão que só mostra o conteúdo enquanto se segura 3 s (Identidade e resultados de poderes) */
 export function Segurar({ rotulo, children, aberta = false, aoMostrar }: { rotulo: string; children: ComponentChildren; aberta?: boolean; aoMostrar?: () => void }) {
