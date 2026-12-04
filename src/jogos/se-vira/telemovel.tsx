@@ -10,6 +10,7 @@ import { Reacoes, type PropsSevira } from './tv';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 /** nome das reações para leitores de ecrã */
 const NOME_REACAO: Record<string, string> = { '😂': 'Hahaha', '👏': 'Palmas', '🤯': 'Uau', '😴': 'Zzz' };
@@ -270,6 +271,7 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
     <div class="pag tel-sevira jogo-sevira">
       <div class="topo">
         <span>{t('svOpcoesNome')}</span>
+        <OlhoSegredo segredo={olhoFase(v.fase, ['preparar', 'nota'], ['tema', 'apresentar'])} />
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
           ⓘ
         </button>

@@ -1,0 +1,9 @@
+/* símbolo "pode ver / segredo" no topo do telemóvel (src/ui/olhoSegredo.tsx) */
+.olho-segredo { width: 34px; height: 34px; flex: none; padding: 0; margin: 0 0 0 auto; border: 0; background: none; cursor: pointer; opacity: 1; }
+.olho-segredo svg { display: block; }
+.olho-popup p { font-size: 18px; font-weight: 600; margin: 6px 0; }
+.olho-dois { display: flex; gap: 18px; justify-content: center; margin-bottom: 10px; }
+.olho-dois svg { width: 64px; height: 64px; }
+.olho-popup .botao { display: block; width: 210px; margin: 12px auto 0; color: #000; border: 3px solid #000; }
+.olho-popup .olho-entendi { background: #ffd43b; }
+.olho-popup .olho-tirar { background: #ff8f8f; margin-top: 10px; }

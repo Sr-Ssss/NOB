@@ -10,6 +10,7 @@ import { Espera, Progresso } from '../../ui/ecraunico';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 type FimTempo = { terminaEm: number; restante: number | null; agora: () => number };
@@ -166,6 +167,7 @@ export function TelemovelMona({ sala, v, agora, eu, tag, enviar }: PropsMona & {
     <div class="pag jogo-mona">
       <div class="topo">
         <span>{t('ronda', { n: v.ronda, t: v.rondas })}</span>
+        <OlhoSegredo segredo={olhoFase(v.fase, ['desenhar', 'inventar', 'escolher'], ['revelar'])} />
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
           ⓘ
         </button>

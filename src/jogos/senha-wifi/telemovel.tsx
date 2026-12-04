@@ -9,6 +9,7 @@ import { AcabarPartida } from '../../ui/acabarPartida';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
 import { PodioEscada } from '../../ui/podio';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
@@ -336,6 +337,7 @@ export function TelemovelWifi({ sala, v, agora, eu, privado, enviar }: PropsWifi
       <div class="topo">
         <span>{v.ronda ? rondaTexto(v) : t('swOpcoesNome')}</span>
         {p && v.fase !== 'palavras' && v.fase !== 'equipas' && <Fichas f={v.fichas[p.lado]} />}
+        <OlhoSegredo segredo={olhoFase(v.fase, ['palavras', 'pistas', 'responder'], ['equipas', 'revelar'])} />
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
           ⓘ
         </button>

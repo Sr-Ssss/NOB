@@ -11,6 +11,7 @@ import { Progresso } from '../../ui/ecraunico';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { BotaoPopup } from '../../ui/verPopup';
 import { chaveSegurar, eventosSegurar } from '../../ui/acessibilidade';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
@@ -415,6 +416,7 @@ export function TelemovelPirata({ sala, v, agora, eu, privado, enviar, idAberta 
       {noMar ? <NoMar sala={sala} v={v} /> : <NoBarco noite={v.fase === 'carta' || v.fase === 'noite'} />}
       <div class="topo">
         <span>{t('prNome')}</span>
+        <OlhoSegredo segredo={olhoFase(v.fase, ['carta', 'noite', 'votar'], ['amanhecer', 'artilheiro', 'disparo', 'discussao', 'resultado'])} />
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
           ⓘ
         </button>

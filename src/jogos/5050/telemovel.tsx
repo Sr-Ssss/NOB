@@ -9,6 +9,7 @@ import { Progresso } from '../../ui/ecraunico';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 interface Frase {
   id: string;
@@ -193,6 +194,7 @@ export function Telemovel5050({
     <div class="pag tel-5050">
       <div class="topo">
         <Cabecalho v={v} agora={agora} />
+        <OlhoSegredo segredo={olhoFase(v.fase, ['escrever', 'votar'], ['mostrar', 'revelar'])} />
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
           ⓘ
         </button>

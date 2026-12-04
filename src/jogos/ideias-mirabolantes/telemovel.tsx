@@ -12,6 +12,7 @@ import { PodioEscada } from '../../ui/podio';
 import { Espera, Progresso } from '../../ui/ecraunico';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 type FimTempo = { terminaEm: number; restante: number | null; agora: () => number };
@@ -252,6 +253,7 @@ export function TelemovelIdeias({ sala, v, agora, eu, tag, enviar }: PropsIdeias
     <div class="pag jogo-ideias">
       <div class="topo">
         <span>{v.fase === 'pitch' && v.total ? t('imInvencao', { n: v.atual + 1, t: v.total }) : t('imOpcoesNome')}</span>
+        <OlhoSegredo segredo={olhoFase(v.fase, ['problema', 'inventar', 'investir'], ['pitch', 'revelar'])} />
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
           ⓘ
         </button>

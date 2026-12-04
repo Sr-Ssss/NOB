@@ -7,6 +7,7 @@ import { lerRascunhoSessao, useRascunho, useSoRascunho } from '../../ui/rascunho
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
 import { POR_RONDA } from './regras';
 import type { PropsPensa } from './tv';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 
@@ -140,6 +141,7 @@ export function TelemovelPensa({ sala, v, agora, eu, tag, enviar }: PropsPensa &
         agora={agora}
         extra={
           <>
+            <OlhoSegredo segredo={olhoFase(v.fase, ['escrever', 'votar'], ['revelar'])} />
             <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
               ⓘ
             </button>

@@ -22,6 +22,7 @@ import { MAX_BYTES_DESENHO, PREPARACAO, feitosPreparacao, type Desenhos } from '
 import { MOTIVO, NOME_MAGO, TEXTO_CRIATURA, TEXTO_PODER, TXT } from './textos';
 import '../mona-lixa/mona.css';
 import './artes/carta.css';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 /** `privado`: os desenhos de todos (canal privado, `privadoDuelo`); null até chegarem */
@@ -292,6 +293,7 @@ export function TelemovelDuelo(p: Props) {
           {TXT.nome}
           {sala.semTv && v.volta > 0 && ' · ' + TXT.volta(v.volta)}
         </span>
+        <OlhoSegredo segredo={olhoFase(v.fase, ['mago', 'exercito', 'desenhar'], ['rodar', 'vez', 'batalha', 'lobo'])} />
         <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
         {v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.pausaRestante} agora={agora} />}
       </div>

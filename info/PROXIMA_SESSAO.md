@@ -1,5 +1,11 @@
 ﻿# Próxima sessão
 
+## 04/12/2026 — Símbolo "pode ver / segredo" no telemóvel (aprovado 04/12; sem commit)
+- `src/ui/olhoSegredo.tsx` + `.css`: `<OlhoSegredo segredo={olhoFase(v.fase, [vermelhas], [verdes])} />` antes do ⓘ (Duelo e RageRob: antes do ⏹). Fase fora das listas = sem símbolo.
+- Toque → popup (Entendi / Tirar o símbolo); "Tirar" grava `nob.semOlho=1` no localStorage (todos os jogos, nesse aparelho). Textos `olho*` no i18n.
+- Lista por jogo aprovada a 04/12 (vermelho = escolhas/votos/cartas/mão secretas; verde = discussão, apresentar, revelar). RageRob: loja leilão verde, privada vermelha.
+- Prints: `node prints-montra/prints-olho.mjs [jogo…]` → `prints-montra/todos/olho_<jogo>.png` + `olho_popup.png`.
+
 ## 03/12/2026 — "Centralização" (a testar no 50/50)
 - Nome dado pelo utilizador. Telemóvel: topo em cima, o resto ao meio do espaço visível; com teclado, ao meio do que sobra por cima dele; não cabe → encosta em cima e a caixa de escrever fica à vista.
 - Peças: `src/ui/centralizar.ts` (`--alt-visivel` pela visualViewport, iPhone), `interactive-widget=resizes-content` no `app/index.html` (Android), CSS "centralização" em `src/ui/estilo.css` (classe `.centralizar`; o 50/50 entra por `.tel-5050`).

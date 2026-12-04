@@ -12,6 +12,7 @@ import { CABECAS, CORPOS, LOCOS, PRECO, type Cabeca, type Corpo, type Loco } fro
 import { Apostadores, Palco, Premios, QuemEnviou, Rosto, etiquetaModulo, infoModulo, moeda, nomeCabeca, nomeCorpo, nomeFase, nomeLoco, nomeRobo, roboPorId } from './comuns';
 import { PASSOS_LANCE, PRECO_CONTROLO, T_COMBATE, T_CONTROLO, ativos, classificacao, posicoes, prometido, roboDe, type VistaRagerob } from './regras';
 import './ragerob.css';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Extract<AcaoSala, { tipo: 'jogo' }>['acao']) => enviar({ tipo: 'jogo', acao });
@@ -423,6 +424,7 @@ export function TelemovelRagerob(p: PropsTelRagerob) {
         <span>{nomeFase(v)}</span>
         <b>{moeda(din)}</b>
         {v.fase !== 'fim' && v.fase !== 'resultado' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        <OlhoSegredo segredo={v.fase === 'loja' ? v.def.loja !== 'leilao' : olhoFase(v.fase, ['montar', 'aposta', 'instalar'], ['combate', 'resultado'])} />
         <AcabarPartida sala={p.sala} eu={eu} enviar={p.enviar} />
       </div>
       {v.restante !== null && <div class="aviso">{t('pausa')}</div>}

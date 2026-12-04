@@ -9,6 +9,7 @@ import { Carimbo, FolhaCaso, FotoProva, Letra, ProvaGrande, REACOES, Saco, Selo,
 import { Martelo } from './desenhos';
 import { MinhasProvas } from './galeria';
 import { MAX_CASO, ladoDe, objecoesPorGastar, podeInterromper, MAO, type AcaoSemJuizo, type Lado, type PrivadoSemJuizo } from './regras';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 type Jogar = (a: Extract<AcaoSemJuizo, { id: string }>) => void;
 type P = PropsSemJuizo & { privado: PrivadoSemJuizo; jogar: Jogar; eu: string };
@@ -281,6 +282,7 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
     <div class={'pag tel-semjuizo papel-' + papel}>
       <div class="topo">
         <span>{t('sjNome')}</span>
+        <OlhoSegredo segredo={olhoFase(v.fase, ['provas', 'escolher', 'objecao', 'juri', 'desempate'], ['caso', 'explicar', 'objecao_res', 'testemunha', 'revelar'])} />
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
           ⓘ
         </button>

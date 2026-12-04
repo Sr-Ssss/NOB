@@ -9,6 +9,7 @@ import { AcabarPartida } from '../../ui/acabarPartida';
 import { BotaoPopup } from '../../ui/verPopup';
 import { PodioEscada } from '../../ui/podio';
 import { eventosSegurar, tocarParaMostrar } from '../../ui/acessibilidade';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
@@ -423,6 +424,7 @@ export function TelemovelRei({ sala, v, agora, eu, privado, enviar }: PropsRei &
     <div class="pag jogo-rei tel">
       <div class="topo">
         <span>{t('rdNome')}</span>
+        <OlhoSegredo segredo={olhoFase(v.fase, ['carta', 'ronda', 'troca', 'aposta'], ['ir', 'lider'])} />
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
           ⓘ
         </button>

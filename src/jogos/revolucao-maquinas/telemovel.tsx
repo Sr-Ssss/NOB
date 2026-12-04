@@ -8,6 +8,7 @@ import { equipaDe, type Carta, type PrivadoMaquinas, type VistaMaquinas } from '
 import { Consola, ICONE_PAPEL, Postos, Segurar, Vigia, nomePapel, narracao, type PropsMaquinas } from './comuns';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { chaveSegurar } from '../../ui/acessibilidade';
+import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
@@ -243,6 +244,7 @@ export function TelemovelMaquinas({ sala, v, agora, eu, privado, enviar, idAbert
     <div class="pag jogo-maquinas tel">
       <div class="topo">
         <span>{t('rmNome')}</span>
+        <OlhoSegredo segredo={olhoFase(v.fase, ['carta', 'votar', 'comandante', 'piloto', 'veto', 'ver'], ['nomear', 'votos', 'entrou', 'poder', 'discussao'])} />
         <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
           ⓘ
         </button>
