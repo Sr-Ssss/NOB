@@ -17,7 +17,7 @@ export const T_TUTORIAL = 15 * 1000;
 /** cada slide dos tutoriais desenhados (src/tutorial) */
 export const T_PASSO = 7 * 1000;
 /** jogos com tutorial desenhado: nº de passos (tem de bater com a lista do `tutorial.tsx` do jogo) */
-export const PASSOS_TUTORIAL: Record<string, number> = { wifi: 8 };
+export const PASSOS_TUTORIAL: Record<string, number> = { wifi: 8, maquinas: 8 };
 /** duração do tutorial de um jogo: slides × 7 s, ou o tempo antigo */
 export const duracaoTutorial = (jogo: string) => (PASSOS_TUTORIAL[jogo] ? PASSOS_TUTORIAL[jogo] * T_PASSO : T_TUTORIAL);
 /** antes de cada jogo, em todos os ecrãs: nome do jogo + barra (pré-carrega o que o jogo precisa) */

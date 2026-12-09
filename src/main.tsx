@@ -32,6 +32,7 @@ import { DemoMona } from './jogos/mona-lixa/demo';
 import { DemoIdeias } from './jogos/ideias-mirabolantes/demo';
 import { DemoPirata } from './jogos/pirata/demo';
 import { DemoMaquinas } from './jogos/revolucao-maquinas/demo';
+import { TutorialMaquinas } from './jogos/revolucao-maquinas/tutorial';
 import { DemoRei } from './jogos/rei-dragao/demo';
 import { DemoSemJuizo } from './jogos/semjuizo/demo';
 import { DemoRagerob } from './jogos/ragerob/demo';
@@ -142,6 +143,7 @@ const DEMOS: Record<string, () => JSX.Element> = {
   '/demo-wifi': DemoWifi,
   '/demo-tutorial-wifi': () => <TutorialWifi />,
   '/demo-abertura': DemoAbertura,
+  '/demo-tutorial-maquinas': () => <TutorialMaquinas />,
   '/demo-sevira': DemoSevira,
   '/demo-mona': DemoMona,
   '/demo-ideias': DemoIdeias,
@@ -185,7 +187,7 @@ function ecraDaRota(r: string, idioma: Idioma, mudar: (i: Idioma) => void) {
     const Demo = DEMOS[r];
     if (!Demo) return <Inicio />;
     // as demos de TV (ecra≠tel) passam pelo mesmo palco que a TV a sério
-    return paramsHash().get('ecra') === 'tel' ? <Demo /> : <PalcoTv><Demo /></PalcoTv>;
+    return paramsHash().get('ecra') === 'tel' ? <div class="tel-jogo"><Demo /></div> : <PalcoTv><Demo /></PalcoTv>;
   }
   if (r === '/definicoes') return <Definicoes idioma={idioma} mudar={mudar} />;
   if (r === '/npn') return <NpnTeste />;

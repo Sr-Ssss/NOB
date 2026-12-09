@@ -4,7 +4,7 @@ import { novaSala, reduzSala, vistaSala, type AcaoSala, type EstadoSala } from '
 import { MenuJogos } from '../jogar/MenuJogos';
 import { EcraAbertura } from '../ui/abertura';
 
-/** só em dev: `#/demo-abertura?jogo=wifi&ecra=tel[&lider=0][&tv=1][&menu=1]` (menu=1: menu de jogos, para o popup com o tutorial) — a abertura com tutorial, com a sala a sério (4 jogadores, j1 = líder) */
+/** só em dev: `#/demo-abertura?jogo=wifi&ecra=tel[&lider=0][&tv=1][&menu=1]` (menu=1: menu de jogos, para o popup com o tutorial) — a abertura com tutorial, com a sala a sério (6 jogadores, j1 = líder) */
 export function DemoAbertura() {
   const p = paramsHash();
   const jogo = p.get('jogo') ?? 'wifi';
@@ -12,7 +12,7 @@ export function DemoAbertura() {
   const tv = p.get('ecra') !== 'tel';
   const [s, setS] = useState<EstadoSala>(() => {
     let r = novaSala('DEMO', 'pt-BR');
-    for (let i = 1; i <= 4; i++) r = reduzSala(r, { tipo: 'entrar', id: `j${i}`, nome: `Nome${i}`, avatar: i, tag: `t${i}` }, Date.now());
+    for (let i = 1; i <= 6; i++) r = reduzSala(r, { tipo: 'entrar', id: `j${i}`, nome: `Nome${i}`, avatar: i, tag: `t${i}` }, Date.now());
     return reduzSala(r, { tipo: 'comecar', id: 'j1', jogo, tutorial: true }, Date.now());
   });
   const enviar = (a: AcaoSala) => setS((r) => reduzSala(r, a, Date.now()));

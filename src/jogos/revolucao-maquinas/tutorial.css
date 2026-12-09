@@ -1,0 +1,87 @@
+/* tutorial da Revolução das Máquinas: cenas grandes e simples, sobre o fundo da app; ícones = os do jogo (holograma) */
+@keyframes tm-surge { from { transform: scale(0); } }
+@keyframes tm-abana { 0%, 100% { rotate: 0deg; } 25% { rotate: -10deg; } 75% { rotate: 10deg; } }
+
+.tm-grupo { display: flex; gap: 1cqmin; }
+.tm-c1, .tm-c2 { display: flex; flex-direction: column; align-items: center; gap: 7cqmin; }
+.tm-vs { color: #fff; font-weight: 900; font-size: 7cqmin; }
+
+/* nomes na frase: pintados na cor da equipa */
+.tm-az, .tm-ve, .tm-ia-nome { color: #fff; padding: 0 0.25em; border-radius: 0.3em; white-space: nowrap; }
+.tm-az { background: #2f8fe0; }
+.tm-ve { background: #e8432f; }
+.tm-ia-nome { background: #9a4fe0; }
+
+/* passo 2: IA roxa ao centro com a cabeça de robô do jogo; os outros a pensar */
+.tm-c2 { flex-direction: row; align-items: flex-end; gap: 3cqmin; }
+.tm-ia { position: relative; display: flex; flex-direction: column; align-items: center; }
+.tm-ia-ic { color: #c07cff; font-size: 24cqmin; line-height: 1; margin-bottom: -2cqmin; animation: tm-surge 0.6s 0.3s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.4s 0.9s ease-in-out infinite; }
+.tm-ia-ic .rm-ic { display: block; width: 1em; height: 1em; filter: drop-shadow(0 0 1.2cqmin currentColor) drop-shadow(0 0 0.4cqmin #000); }
+.tm-c2-dir { display: flex; flex-direction: column; align-items: center; }
+.tm-duvida { color: #ffe066; font-weight: 900; font-size: 14cqmin; line-height: 1; animation: tm-abana 1.4s ease-in-out infinite; }
+
+/* pastilha com o ícone do jogo (holograma sobre fundo escuro); na frase segue o tamanho do texto */
+.tm-chip { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; border-radius: 50%; background: #0e1526; border: 0.1em solid #000; box-sizing: border-box; white-space: nowrap; }
+.tm-chip .rm-ic { width: 72%; height: 72%; filter: drop-shadow(0 0 0.08em currentColor); }
+.tm-linha { display: block; }
+
+/* passo 3: Comandante → Piloto */
+.tm-c3, .tm-c4, .tm-c5, .tm-c7, .tm-c8 { display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
+.tm-cargo { display: flex; flex-direction: column; align-items: center; }
+.tm-cargo-ic { font-size: 12cqmin; margin-bottom: -1cqmin; position: relative; z-index: 2; animation: tm-surge 0.5s 0.2s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tm-flecha { width: 18cqmin; height: 18cqmin; rotate: 90deg; animation: tm-pulsa 1s ease-in-out infinite; }
+@keyframes tm-pulsa { 50% { scale: 1.15; } }
+
+/* passo 4: botões de consola + votos por cima de cada um */
+.tm-botoes { display: flex; gap: 8cqmin; }
+.tm-botao { width: 26cqmin; height: 26cqmin; display: grid; place-items: center; border-radius: 50%; border: 1cqmin solid #000; box-shadow: 0 1.6cqmin 0 #000, inset 0 -1.6cqmin 0 rgba(0, 0, 0, 0.25); color: #fff; font-weight: 900; font-size: 8cqmin; animation: tm-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tm-botao.sim { background: #3ecf6a; }
+.tm-botao.nao { background: #ff7a59; animation-delay: 0.15s; }
+.tm-votante { display: flex; flex-direction: column; align-items: center; gap: 1cqmin; }
+.tm-voto { color: #fff; font-weight: 900; font-size: 5.5cqmin; padding: 0.3cqmin 2.5cqmin; border: 0.7cqmin solid #000; border-radius: 99px; animation: tm-surge 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tm-voto.sim { background: #3ecf6a; }
+.tm-voto.nao { background: #ff7a59; }
+
+/* passos 5, 6: cartas creme do jogo */
+.tm-segredo { font-size: 14cqmin; animation: tm-abana 1.6s ease-in-out infinite; }
+.tm-c5-par { display: flex; flex-direction: column; gap: 4cqmin; }
+.tm-sessao { display: flex; align-items: flex-end; gap: 4cqmin; }
+.tm-cartas { display: flex; gap: 2cqmin; padding-bottom: 2cqmin; }
+.tm-carta { position: relative; display: grid; place-items: center; width: 15cqmin; height: 21cqmin; background: #f3e9cf; border: 0.9cqmin solid #000; border-radius: 2.4cqmin; box-shadow: 0 1.1cqmin 0 #000; animation: tm-surge 0.45s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tm-carta-ic { font-size: 10cqmin; line-height: 1; }
+.tm-carta-ic .rm-ic { display: block; width: 1em; height: 1em; filter: drop-shadow(0 0 0.04em #000); }
+.tm-carta.fora { opacity: 0.45; rotate: -10deg; }
+.tm-carta.fora::after { content: ''; position: absolute; inset: 40% -10%; background: #ff5a48; border: 0.6cqmin solid #000; border-radius: 1cqmin; rotate: -35deg; }
+.tm-carta.escolhida { translate: 0 -3cqmin; outline: 1cqmin solid #ffe066; outline-offset: 0.6cqmin; }
+.tm-c6 { display: flex; gap: 8cqmin; align-items: flex-end; }
+.tm-caso { display: flex; flex-direction: column; align-items: center; gap: 3cqmin; }
+.tm-caso .tm-carta { width: 24cqmin; height: 33cqmin; }
+.tm-caso .tm-carta-ic { font-size: 16cqmin; }
+
+/* passo 7: os 4 poderes */
+.tm-poderes { display: grid; grid-template-columns: repeat(4, auto); gap: 3cqmin; }
+.tm-poder { font-size: 15cqmin; animation: tm-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tm-poder.voa .rm-ic { animation: tm-voa 1.8s 1.6s ease-in infinite; }
+@keyframes tm-voa { 0%, 30% { translate: 0 0; opacity: 1; } 80% { translate: 0 -60%; opacity: 0; } 100% { translate: 0 0; opacity: 0; } }
+
+/* passo 8: troféu + 5 Updates e 6 Vírus */
+.tm-trofeu svg { width: 30cqmin; height: 30cqmin; display: block; animation: tm-surge 0.6s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.4s 0.6s ease-in-out infinite; }
+.tm-filas { display: flex; flex-direction: column; gap: 3cqmin; align-items: center; }
+.tm-fila { display: flex; gap: 1.5cqmin; }
+.tm-ponto { font-size: 12cqmin; animation: tm-surge 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+/* ecrã deitado (TV): lado a lado */
+@container (min-aspect-ratio: 4/3) {
+  .tm-c1, .tm-c3, .tm-c7, .tm-c8 { flex-direction: row; gap: 8cqmin; }
+  .tm-c2 { gap: 8cqmin; }
+  .tm-flecha { rotate: 0deg; }
+  .tm-c5-par { flex-direction: row; gap: 10cqmin; }
+  .tm-c6 { gap: 16cqmin; }
+  .tm-poderes { grid-template-columns: repeat(2, auto); }
+  .tm-poder { font-size: 22cqmin; }
+  .tm-ponto { font-size: 17cqmin; }
+  .tm-trofeu svg { width: 46cqmin; height: 46cqmin; }
+}
+
+/* texto branco com contorno preto (lê-se sobre qualquer fundo) */
+.tm-az, .tm-ve, .tm-ia-nome, .tm-vs, .tm-duvida, .tm-botao, .tm-voto { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }

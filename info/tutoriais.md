@@ -35,6 +35,7 @@
 
 ## Estado
 - Senha do Wi-Fi: 8 passos feitos e aprovados; jogo sem emojis no ecrã (ícones em `src/jogos/senha-wifi/icones.tsx`).
+- Revolução das Máquinas (09/12): 8 passos feitos (passos aprovados; slides 1–2 aprovados). `src/jogos/revolucao-maquinas/tutorial.tsx` + `.css` (prefixo `tm-`), rota `#/demo-tutorial-maquinas`. Reutiliza o `Icone` do jogo numa pastilha escura (`Chip`) e as cartas creme; cargos (estrela coral / volante creme) por cima da cabeça.
 - Por fazer (todos os tutoriais): sincronizar pelo líder; ligar ao popup e ao "Mostrar tutorial"; i18n das frases; pré-carregar (1.º slide demora ~2 s).
 - Resto da app ainda com emojis (566, 155 distintos): uma sessão por jogo com `icones.tsx` no estilo do jogo, depois o comum + i18n; testes podem ficar com emojis.
 - Textos brancos ainda sem contorno: nomes do pódio na TV (`PodioEscada`, comum) e as pistas no ecrã de resposta do telemóvel.
@@ -59,3 +60,15 @@
 - **Falta:** (1) `src/ui/abertura.tsx` fase tutorial: se `TUTORIAIS[ab.jogo]`, passo = n − ceil(falta/T_PASSO), falta = `ab.pausa ?? ab.ate−agora`; mostrar `Tutorial ctl` em `position:absolute; inset:0; container-type:size`; com TV, telemóvel do líder mostra "olhem para a TV" + `NavTutorial`; nova prop `controlar` vinda do `Jogar.tsx` (só líder → `enviar({tipo:'tutorial_passo',...})`; Jogar.tsx tem trabalho de outra sessão: commitar só o meu hunk). (2) `MenuJogos.tsx` popup: `.video` vira botão "Tutorial" que abre o tutorial em ecrã inteiro com ✕. (3) testes de `tutorial_passo` em `sala-jogos.test.ts`; ver no browser; commit + push.
 - **Feito (09/12): tutorial no jogo.** Antes do jogo (`src/ui/abertura.tsx`): se o jogo está em `TUTORIAIS` (`src/tutorial/registo.tsx`) e `PASSOS_TUTORIAL` (`src/core/sala.ts`), passam os slides desenhados em todos os ecrãs, sincronizados pelo tempo da sala; só o líder tem ◀ ❚❚ ▶ (ação `tutorial_passo`) e "Pular"; com TV os telemóveis dizem "Olhem para a TV!" e o do líder tem os botões. Popup do jogo no menu (`MenuJogos.tsx`): botão "Tutorial" abre os slides em ecrã inteiro com ✕. Teste em dev: `#/demo-abertura?ecra=tel` (`&tv=1`, `&lider=0`, `&menu=1`).
 - **Novo tutorial num jogo** = `tutorial.tsx` do jogo + entrada em `TUTORIAIS` + nº de passos em `PASSOS_TUTORIAL` (os dois têm de bater certo).
+
+## Revolução das Máquinas — os 8 passos
+Cores do jogo: Tripulação azul `#4fb0ff`, Hacker vermelho `#ff5a48`, IA roxa `#c07cff`; pessoas sem equipa conhecida = cinzento.
+1. Duas equipes secretas: **Tripulação** contra **Hackers**! — 3 azuis "contra" 2 vermelhas
+2. Um Hacker é a **IA Rebelde**. Ninguém sabe quem é! — pessoa roxa `espiao` com a cabeça de robô; cinzentos `pensa` + `?`
+3. O Comandante [estrela] escolhe o Piloto [volante] — seta amarela entre os dois
+4. Todos votam: Sim ou Não — 2 botões de consola + pastilha Sim/Não por cima de cada um
+5. Eles escolhem uma carta em segredo — cadeado; Comandante risca 1 de 3, Piloto escolhe 1 de 2; rostos `silencio`
+6. [Update] ajuda a Tripulação. / [Vírus] ajuda os Hackers. — espelhado: azul com Update, vermelho com Vírus
+7. Cada [Vírus] dá um poder ao Comandante — lupa, olho, megafone, foguete (a voar)
+8. 5 [Update]: ganha a Tripulação. / 6 [Vírus]: ganham os Hackers. — troféu + 5 e 6 pastilhas
+- Ficou de fora (curto): veto, 3 falhas, "ejetar a IA = Tripulação ganha".
