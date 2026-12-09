@@ -362,7 +362,7 @@ button.botao-topo.acabar-partida { color: #c2410c; }
 .menu-partida { display: flex; flex-direction: column; gap: 10px; }
 .menu-partida .botao { width: 100%; }
 /* popup de informação comum (src/ui/infoJogo.tsx): por cima de tudo, tutoriais incluídos */
-.ij-veu { position: fixed; inset: 0; z-index: 9000; background: #f3ead6; display: flex; justify-content: center; }
+.ij-veu { position: fixed; inset: 0; z-index: 9000; background: #f1efe8; display: flex; justify-content: center; }
 .ij-cartao { width: min(720px, 100%); height: 100%; display: flex; flex-direction: column; color: #1b1747; font-family: 'Baloo 2', system-ui, sans-serif; }
 .ij-cabeca { flex: none; display: flex; align-items: center; gap: 12px; padding: 12px 14px; color: #fff; border-bottom: 4px solid #1b1747; }
 .ij-cabeca-ico { flex: none; width: 52px; height: 52px; border-radius: 14px; background: #fff; border: 3px solid #1b1747; display: flex; align-items: center; justify-content: center; font-size: 38px; color: #1b1747; }
@@ -379,6 +379,9 @@ button.botao-topo.acabar-partida { color: #c2410c; }
 .ij-item > b { color: color-mix(in srgb, var(--ij-cor) 70%, #1b1747); white-space: nowrap; }
 .ij-ico { display: inline-flex; align-items: center; justify-content: center; width: 1.35em; height: 1.35em; vertical-align: -0.3em; border-radius: 8px; background: var(--ij-cor); color: #fff; font-size: 1em; }
 .ij-ico svg { width: 1em; height: 1em; }
+/* duas cores (papel que pode ser de uma equipa ou da outra): ícone e nome meio-a-meio */
+.ij-item.duas .ij-ico { background: linear-gradient(90deg, var(--ij-cor) 50%, var(--ij-cor2) 50%); }
+.ij-item.duas .ij-nome { background: linear-gradient(90deg, color-mix(in srgb, var(--ij-cor) 70%, #1b1747) 50%, color-mix(in srgb, var(--ij-cor2) 70%, #1b1747) 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .ij-fechar-fim { display: block; width: 100%; margin-top: 24px; }
 .ij-num { display: inline-flex; align-items: center; justify-content: center; width: 1.2em; height: 1.2em; margin-right: 4px; vertical-align: 0.05em; border-radius: 50%; background: #1b1747; color: #fff; font-size: 0.75em; }
 /* "Voltar e mudar" depois de enviar (src/ui/mudar.tsx) */

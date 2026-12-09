@@ -12,7 +12,9 @@ import { t, nomeJogo } from '../core/i18n';
 /** texto nas duas línguas (escolhido com nomeJogo, como os nomes dos jogos) */
 export type Txt = { pt: string; en: string };
 
-export type ItemInfo = { ico: ComponentChildren; cor: string; titulo: Txt; texto: Txt };
+/** `string` = já traduzido com t() (ex. Rei e o Dragão reaproveita rdObj_*) */
+/** `cor2` = segunda cor (ex. papel do Rei que pode ser de uma equipa ou da outra): ícone e nome meio-a-meio */
+export type ItemInfo = { ico: ComponentChildren; cor: string; cor2?: string; titulo: Txt | string; texto: Txt | string };
 
 export type InfoJogo = {
   nome: Txt | string;
@@ -22,7 +24,7 @@ export type InfoJogo = {
   ico?: ComponentChildren;
   objetivo: Txt | string;
   /** papéis, equipas, cartas, peças: o que cada um é / faz */
-  pecas?: { titulo: Txt; itens: ItemInfo[] };
+  pecas?: { titulo: Txt | string; itens: ItemInfo[] };
   /** passos de uma ronda, por ordem */
   passos?: ItemInfo[];
   /** como se ganha / perde */
@@ -64,10 +66,10 @@ function IcoFechar() {
 
 function Item({ it, n }: { it: ItemInfo; n?: number }) {
   return (
-    <li class="ij-item" style={{ '--ij-cor': it.cor }}>
+    <li class={'ij-item' + (it.cor2 ? ' duas' : '')} style={{ '--ij-cor': it.cor, '--ij-cor2': it.cor2 ?? it.cor }}>
       <b>
         {n !== undefined && <span class="ij-num">{n}</span>}
-        <span class="ij-ico">{it.ico}</span> {tx(it.titulo)}
+        <span class="ij-ico">{it.ico}</span> <span class="ij-nome">{tx(it.titulo)}</span>
       </b>{' '}
       — {tx(it.texto)}
     </li>

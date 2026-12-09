@@ -8,7 +8,7 @@ import { buscarGiphy, reduzirGaleria, temGiphy } from './imagens';
 import { MAX_IMAGENS, MAX_LINK, MAX_TITULO, REACOES, type Imagem, type PrivadoSevira } from './regras';
 import { Reacoes, type PropsSevira } from './tv';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
-import { infoSimples } from '../../ui/infoJogo';
+import { infoSevira } from './info';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
 import { olhoFase } from '../../ui/olhoSegredo';
@@ -288,7 +288,7 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
         sala={sala}
         eu={eu}
         enviar={enviar}
-        info={infoSimples(t('svOpcoesNome'), t('ajudaSevira'), '#534ab7')}
+        info={infoSevira}
         segredo={olhoFase(v.fase, ['preparar', 'nota'], ['tema', 'apresentar'])}
         tempo={v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
         linha={<span>{t('svOpcoesNome')}</span>}

@@ -3,7 +3,7 @@ import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Temporizador } from '../../ui/comuns';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
-import { infoSimples } from '../../ui/infoJogo';
+import { infoSemJuizo } from './info';
 import { PodioEscada } from '../../ui/podio';
 import { nomeDe } from '../5050/tv';
 import { Carimbo, FolhaCaso, FotoProva, Letra, ProvaGrande, REACOES, Saco, Selo, Votos, ladoAgora, narrar, type PropsSemJuizo } from './comuns';
@@ -312,7 +312,7 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
         sala={sala}
         eu={eu}
         enviar={enviar}
-        info={infoSimples(t('sjNome'), t('ajudaSemJuizo'), '#a32d2d')}
+        info={infoSemJuizo}
         segredo={olhoFase(v.fase, ['provas', 'escolher', 'objecao', 'juri', 'desempate'], ['caso', 'explicar', 'objecao_res', 'testemunha', 'revelar'])}
         tempo={f !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
         linha={<span>{t('sjNome')}</span>}

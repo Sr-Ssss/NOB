@@ -3,7 +3,7 @@ import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Autor, Circulo, Numero, Nuvem, PlacarPensa, frasePensa, textoP } from './comuns';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
-import { infoSimples } from '../../ui/infoJogo';
+import { infoPensa } from './info';
 import { Temporizador } from '../../ui/comuns';
 import { lerRascunhoSessao, useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
@@ -182,7 +182,7 @@ export function TelemovelPensa({ sala, v, agora, eu, tag, enviar }: PropsPensa &
         sala={sala}
         eu={eu}
         enviar={enviar}
-        info={infoSimples(t('pdOpcoesNome'), t('ajudaPensa'), '#7f77dd')}
+        info={infoPensa}
         segredo={olhoFase(v.fase, ['escrever', 'votar'], ['revelar'])}
         tempo={v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
         linha={

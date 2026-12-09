@@ -3,10 +3,11 @@ import type { AcaoSala, VistaSala } from '../../core/sala';
 import { t, type Chave } from '../../core/i18n';
 import { Temporizador } from '../../ui/comuns';
 import { avatarDe, nomeDe } from '../5050/tv';
-import { T_REFENS, type CartaR, type PapelR, type PrivadoRei, type VistaRei } from './regras';
+import { T_REFENS, type CartaR, type PrivadoRei, type VistaRei } from './regras';
 import { COR_EQ, Castelos, NomePapel, Emblema, ORLA_DE, PAREDE, PregoSala, Coroa, narracao, nomeEquipa, nomeSala, type PropsRei } from './comuns';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
-import { infoSimples } from '../../ui/infoJogo';
+import { infoRei } from './info';
+import { PopupInfo } from '../../ui/infoJogo';
 import { BotaoPopup } from '../../ui/verPopup';
 import { PodioEscada } from '../../ui/podio';
 import { eventosSegurar, tocarParaMostrar } from '../../ui/acessibilidade';
@@ -85,37 +86,6 @@ function MinhaCor({ c, n }: { c: CartaR; n: number }) {
       <Emblema n={n} orla={ORLA_DE[c.cor]} />
       <Selo cor={c.cor} />
       <b>{nomeEquipa(c.cor)}</b>
-    </div>
-  );
-}
-
-const PAPEIS_INFO: PapelR[] = ['rei', 'dragao', 'corte', 'rebelde', 'escudeiro', 'domador', 'traidor', 'gemeo', 'rival', 'medroso', 'curioso', 'pajem', 'duque', 'apostador', 'arqueiro', 'alvo', 'isco', 'batata'];
-
-/** Informações: regras e papéis, letra grande */
-function Info({ fechar }: { fechar: () => void }) {
-  return (
-    <div class="rd-info" role="dialog">
-      <h3>{t('rdNome')}</h3>
-      <p>{t('rdInfoRegras', { segurar: t('rdVerCarta') })}</p>
-      <h3>{t('rdInfoPapeis')}</h3>
-      <ul>
-        {PAPEIS_INFO.map((p) => (
-          <li key={p}>
-            <b>
-              <SimboloPapel papel={p} /> <NomePapel papel={p} />
-            </b>{' '}
-            — {t(('rdObj_' + p) as Chave)}
-          </li>
-        ))}
-      </ul>
-      <p>{t('rdInfoPontos')}</p>
-      <h3>
-        <Icone nome="aviso" />
-      </h3>
-      <p>{t('rdInfoCasa')}</p>
-      <button class="botao grande" onClick={fechar}>
-        {t('rdFechar')}
-      </button>
     </div>
   );
 }
@@ -321,7 +291,6 @@ function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; e
   if (!v.participantes.includes(eu)) return <Frase texto={narracao(sala, v)} />;
   const k = v.salas[0].includes(eu) ? 0 : 1;
   const ja = v.prontos.includes(eu);
-  if (info) return <Info fechar={() => setInfo(false)} />;
   switch (v.fase) {
     case 'ir':
       return (
@@ -358,6 +327,7 @@ function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; e
             <button class="botao rd-btn-info" aria-label={t('rdInfo')} onClick={() => setInfo(true)}>
               <Icone nome="info" />
             </button>
+            {info && <PopupInfo info={infoRei()} fechar={() => setInfo(false)} />}
             <button class="botao rd-btn-ok" onClick={() => jogo(enviar, { tipo: 'rd_ok' })}>
               {t('rdOk')}
             </button>
@@ -473,7 +443,7 @@ export function TelemovelRei({ sala, v, agora, eu, privado, enviar }: PropsRei &
         sala={sala}
         eu={eu}
         enviar={enviar}
-        info={infoSimples(t('rdNome'), t('ajudaRei', { segurar: t('rdVerCarta') }), '#a32d2d')}
+        info={infoRei()}
         segredo={olhoFase(v.fase, ['carta', 'ronda', 'troca', 'aposta'], ['ir', 'lider'])}
         tempo={!fim && v.fase !== 'ir' && v.fase !== 'carta' && (v.fase !== 'ronda' || !minha) && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
         linha={<span>{t('rdNome')}</span>}

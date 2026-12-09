@@ -8,7 +8,7 @@ import { MAX_TITULO, type Titulo } from './regras';
 import { fraseMona, Moldura, MolduraMini, Palco, PlacarMona, type PropsMona } from './comuns';
 import { Espera, Progresso } from '../../ui/ecraunico';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
-import { infoSimples } from '../../ui/infoJogo';
+import { infoMona } from './info';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
 import { olhoFase } from '../../ui/olhoSegredo';
@@ -186,7 +186,7 @@ export function TelemovelMona({ sala, v, agora, eu, tag, enviar }: PropsMona & {
         sala={sala}
         eu={eu}
         enviar={enviar}
-        info={infoSimples(t('mlOpcoesNome'), t('ajudaMona'), '#b5651d')}
+        info={infoMona}
         segredo={olhoFase(v.fase, ['desenhar', 'inventar', 'escolher'], ['revelar'])}
         tempo={v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
         linha={<span>{t('ronda', { n: v.ronda, t: v.rondas })}</span>}

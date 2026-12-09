@@ -11,7 +11,7 @@ import { ETAPAS_TXT, Ficha, Palco, PlantaEnrolada, type PropsIdeias } from './co
 import { PodioEscada } from '../../ui/podio';
 import { Espera, Progresso } from '../../ui/ecraunico';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
-import { infoSimples } from '../../ui/infoJogo';
+import { infoIdeias } from './info';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { olhoFase } from '../../ui/olhoSegredo';
 import { BotaoMudar } from '../../ui/mudar';
@@ -271,7 +271,7 @@ export function TelemovelIdeias({ sala, v, agora, eu, tag, enviar }: PropsIdeias
         sala={sala}
         eu={eu}
         enviar={enviar}
-        info={infoSimples(t('imOpcoesNome'), t('ajudaIdeias'), '#c0392b')}
+        info={infoIdeias}
         segredo={olhoFase(v.fase, ['problema', 'inventar', 'investir'], ['pitch', 'revelar'])}
         tempo={!fim && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
         linha={<span>{v.fase === 'pitch' && v.total ? t('imInvencao', { n: v.atual + 1, t: v.total }) : t('imOpcoesNome')}</span>}

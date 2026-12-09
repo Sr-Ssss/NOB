@@ -164,9 +164,6 @@
 .rd-linha.on { background: var(--coral); }
 .rd-linha:disabled { opacity: 0.45; }
 .rd-linha .cresce { flex: 1; }
-.rd-info { position: fixed; inset: 0; z-index: 60; background: var(--creme); color: var(--tinta); overflow: auto; padding: 20px; font-size: 20px; line-height: 1.45; }
-.rd-info h3 { margin: 18px 0 6px; font-size: 24px; }
-.rd-info li { margin: 4px 0; }
 .rd-pedido { border: 4px solid #000; border-radius: 16px; background: var(--coral); color: var(--tinta); padding: 12px; margin: 8px 0; text-align: center; font-weight: 800; font-size: 20px; }
 
 /* a carta: ecrã escuro, cartão de couro com moldura dourada fina e cantos */

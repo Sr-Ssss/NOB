@@ -1,8 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AcaoSala } from '../../core/sala';
-import { t } from '../../core/i18n';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
-import { infoSimples } from '../../ui/infoJogo';
+import { infoDuelo } from './info';
 import { Boneco18 } from '../../ui/bonecos';
 import { Temporizador } from '../../ui/comuns';
 import { Espera, Progresso } from '../../ui/ecraunico';
@@ -301,7 +300,7 @@ export function TelemovelDuelo(p: Props) {
         sala={sala}
         eu={eu}
         enviar={enviar}
-        info={infoSimples(TXT.nome, t('ajudaDuelo'), '#7f77dd')}
+        info={infoDuelo}
         segredo={olhoFase(v.fase, ['mago', 'exercito', 'desenhar'], ['rodar', 'vez', 'batalha', 'lobo'])}
         tempo={v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.pausaRestante} agora={agora} />}
         linha={

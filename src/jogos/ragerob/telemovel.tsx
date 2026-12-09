@@ -6,7 +6,7 @@ import { t } from '../../core/i18n';
 import type { AcaoSala, VistaSala } from '../../core/sala';
 import { Temporizador } from '../../ui/comuns';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
-import { infoSimples } from '../../ui/infoJogo';
+import { infoRagerob } from './info';
 import { ArenaSvg, ModuloMini, PecaSvg, RoboCartao } from './desenho';
 import { T_QUADRO, arenaDe, entre, type Quadro } from './quadro';
 import { CABECAS, CORPOS, LOCOS, PRECO, type Cabeca, type Corpo, type Loco } from './pecas';
@@ -425,7 +425,7 @@ export function TelemovelRagerob(p: PropsTelRagerob) {
         sala={p.sala}
         eu={eu}
         enviar={p.enviar}
-        info={infoSimples('Ragerob', t('ajudaRagerob'), '#8a5a2b')}
+        info={infoRagerob}
         segredo={v.fase === 'loja' ? v.def.loja !== 'leilao' : olhoFase(v.fase, ['montar', 'aposta', 'instalar'], ['combate', 'resultado'])}
         tempo={v.fase !== 'fim' && v.fase !== 'resultado' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
         linha={

@@ -212,7 +212,7 @@ android/       projeto Capacitor (Fase 3)
 - Fases genéricas: `escrever`, `desenhar`, `votar`, `revelar`, `placar`.
 - Sem resposta a tempo: entra uma resposta de recurso, marcada "🤖 sem resposta".
 - Cabeçalho do telemóvel comum a todos os jogos (09/12): `src/ui/cabecalhoJogo.tsx`. Fundo transparente; esquerda = pausa do líder (menu de `acabarPartida.tsx`) + ⓘ; meio = olho pode/não pode mostrar; direita = tempo; por baixo, ao centro, linha pequena do jogo + aviso de pausa. Mudar só aí. Nada de botões ⓘ/⏹ próprios nos jogos.
-- Popup de informação comum: `src/ui/infoJogo.tsx` (por cima de tudo). Conteúdo completo em `src/jogos/<jogo>/info.tsx` (feito: Senha do Wi-Fi); os outros usam `infoSimples(nome, texto de ajuda)` até terem o seu `info.tsx`.
+- Popup de informação comum: `src/ui/infoJogo.tsx` (por cima de tudo). Conteúdo completo em `src/jogos/<jogo>/info.tsx` (tipo `InfoJogo`: objetivo, peças/papéis, passos, fim; textos `{pt, en}` ou `string` já traduzida com `t()`) — feito nos 12 jogos (09/12). Quando o texto depende de `t()` o info é uma função (`infoPirata()`, `infoRei()`). Ícones: desenhos SVG do próprio jogo quando existem (Pirata `icones.tsx`, Rei `simbolos.tsx`, Duelo `artes/`, Ragerob `ModuloSvg`, Sem Juízo `Martelo`), senão desenhados no `info.tsx`. Sem emojis. O Rei e o Dragão: o botão ⓘ da carta também abre este popup (saiu o `Info` próprio e `.rd-info`). `infoSimples` fica só como recurso para jogos novos. Fundo `#f1efe8` (o das regras antigas do Rei, 09/12). `ItemInfo.cor2` = ícone e nome meio-a-meio (papéis do Rei que podem ser dourados ou verdes).
 
 ## Qualidade
 - Testes do reducer em cada jogo: 3 e 8 jogadores, desligar a meio, tempo esgotado, empates.
