@@ -32,6 +32,7 @@ import { DemoMona } from './jogos/mona-lixa/demo';
 import { DemoIdeias } from './jogos/ideias-mirabolantes/demo';
 import { DemoPirata } from './jogos/pirata/demo';
 import { TutorialPirata } from './jogos/pirata/tutorial';
+import { TutorialRei } from './jogos/rei-dragao/tutorial';
 import { DemoMaquinas } from './jogos/revolucao-maquinas/demo';
 import { TutorialMaquinas } from './jogos/revolucao-maquinas/tutorial';
 import { DemoRei } from './jogos/rei-dragao/demo';
@@ -146,6 +147,7 @@ const DEMOS: Record<string, () => JSX.Element> = {
   '/demo-abertura': DemoAbertura,
   '/demo-tutorial-maquinas': () => <TutorialMaquinas />,
   '/demo-tutorial-pirata': () => <TutorialPirata />,
+  '/demo-tutorial-rei': () => <TutorialRei />,
   '/demo-sevira': DemoSevira,
   '/demo-mona': DemoMona,
   '/demo-ideias': DemoIdeias,

@@ -1,0 +1,144 @@
+/* tutorial do Rei e o Dragão: cenas grandes e simples, sobre o fundo da app; desenhos = os do jogo (símbolos, selo de cera, coroa, sol/lua) */
+@keyframes trd-surge { from { transform: scale(0); } }
+@keyframes trd-abana { 0%, 100% { rotate: 0deg; } 25% { rotate: -10deg; } 75% { rotate: 10deg; } }
+@keyframes trd-pulsa { 50% { scale: 1.15; } }
+
+.trd-grupo { display: flex; gap: 1cqmin; align-items: flex-end; }
+.trd-c1, .trd-c2, .trd-c4, .trd-c6, .trd-c7, .trd-c8, .trd-c11, .trd-c12 { display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
+.trd-c1 { gap: 7cqmin; }
+.trd-c3 { display: flex; flex-direction: column; align-items: center; gap: 3cqmin; }
+.trd-vs { color: #fff; font-weight: 900; font-size: 7cqmin; }
+.trd-linha { display: block; }
+
+/* nomes das equipas na frase: pintados na cor da equipa */
+.trd-do, .trd-ve { color: #fff; padding: 0 0.25em; border-radius: 0.3em; white-space: nowrap; }
+.trd-do { background: #c8901c; }
+.trd-ve { background: #2f9a4a; }
+
+/* símbolo do papel sem moldura, com contorno preto; na frase segue o tamanho do texto */
+.trd-simb { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
+.trd-simb svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0.04em 0 0 #000) drop-shadow(-0.04em 0 0 #000) drop-shadow(0 0.04em 0 #000) drop-shadow(0 -0.04em 0 #000); }
+.trd-grande { font-size: 22cqmin; animation: trd-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both, trd-pulsa 1.4s 1.4s ease-in-out infinite; }
+
+/* sol/lua e coroa do jogo (tiram o tamanho de rei.css) */
+.trd-sim-sala { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
+.trd-sim-sala .rd-simbolo { width: 100%; height: 100%; filter: drop-shadow(0 0 0.04em #000) drop-shadow(0 0 0.04em #000); }
+.trd-coroa { display: inline-grid; place-items: center; width: 1.4em; height: 1em; vertical-align: -0.15em; }
+.trd-coroa .rd-coroa { position: static; transform: none; width: 100%; height: auto; }
+
+/* papel por cima da cabeça */
+.trd-papel { display: flex; flex-direction: column; align-items: center; }
+.trd-papel-ic { font-size: 11cqmin; margin-bottom: -1cqmin; position: relative; z-index: 2; animation: trd-surge 0.5s 0.2s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.trd-flecha { width: 13cqmin; height: 13cqmin; flex: none; align-self: center; animation: trd-pulsa 1s ease-in-out infinite; }
+.trd-vira { rotate: 90deg; }
+
+/* passo 2: espelhado — afastam-se (Dourada) / juntam-se (Verde) */
+.trd-par { display: flex; align-items: flex-end; gap: 2cqmin; }
+.trd-par.afasta > :first-child { animation: trd-esq 2.4s 0.4s ease-in-out infinite alternate; }
+.trd-par.afasta > :last-child { animation: trd-dir 2.4s 0.4s ease-in-out infinite alternate; }
+.trd-par.junta { gap: 30cqmin; }
+.trd-par.junta > :first-child { animation: trd-dir 2.4s 0.4s ease-in-out infinite alternate; }
+.trd-par.junta > :last-child { animation: trd-esq 2.4s 0.4s ease-in-out infinite alternate; }
+@keyframes trd-esq { to { translate: -12cqmin 0; } }
+@keyframes trd-dir { to { translate: 12cqmin 0; } }
+
+/* celular desenhado */
+.trd-cel { flex: none; width: 24cqmin; height: 40cqmin; padding: 2cqmin 1.4cqmin; box-sizing: border-box; background: #22252e; border: 0.8cqmin solid #000; border-radius: 4cqmin; animation: trd-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.trd-cel-ecra { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 2cqmin; background: #f3ead6; font-size: 15cqmin; }
+.trd-cel-ecra .rd-selo { width: 18cqmin; height: auto; }
+.trd-esconde { rotate: -12deg; }
+
+/* salas: moldura de pedra com o sol/lua por cima */
+.trd-sala { position: relative; display: flex; flex-direction: column; align-items: center; }
+.trd-sala-ic { font-size: 11cqmin; margin-bottom: -5.5cqmin; position: relative; z-index: 2; }
+.trd-sala-dentro { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 48cqmin; min-height: 34cqmin; padding: 6cqmin 3cqmin 2cqmin; box-sizing: border-box; border: 1cqmin solid #000; border-radius: 3cqmin; background: #5a5068cc; box-shadow: inset 0 0 0 0.8cqmin #8a8098; overflow: hidden; }
+
+/* passo 3: entra na sala */
+.trd-entra { animation: trd-entra 3s 0.6s ease-out infinite both; }
+@keyframes trd-entra {
+  0% { translate: -30cqmin 0; opacity: 0; }
+  20% { opacity: 1; }
+  55%, 100% { translate: 0 0; opacity: 1; }
+}
+
+/* passo 4: segredo */
+.trd-c4 { flex-direction: row; align-items: flex-end; gap: 0; }
+.trd-c4 .trd-cel { margin-left: -6cqmin; }
+
+/* passo 5: 3 missões */
+.trd-c5 { display: flex; flex-wrap: wrap; justify-content: center; gap: 4cqmin; max-width: 80cqmin; }
+
+/* passo 6: "?" a abanar */
+.trd-duvida { color: #ffe066; font-weight: 900; font-size: 14cqmin; line-height: 1; animation: trd-abana 1.4s ease-in-out infinite; }
+
+/* passo 7: mostra a cor, depois a carta; "Só ele vê!" */
+.trd-c7 { gap: 4cqmin; }
+.trd-mostra { display: flex; align-items: flex-end; }
+.trd-mostra .trd-cel { margin-left: -4cqmin; width: 20cqmin; height: 33cqmin; }
+.trd-lado { position: absolute; inset: 0; display: grid; place-items: center; }
+.trd-lado.a { animation: trd-a 5s infinite; }
+.trd-lado.b { animation: trd-b 5s infinite; }
+@keyframes trd-a { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } 100% { opacity: 1; } }
+@keyframes trd-b { 0%, 45% { opacity: 0; } 50%, 95% { opacity: 1; } 100% { opacity: 0; } }
+.trd-alvo { position: relative; display: flex; flex-direction: column; align-items: center; }
+.trd-alvo .tut-seta { left: 100%; top: 25%; margin-left: 4cqmin; font-size: 5.5cqmin; }
+.trd-c7 > .trd-alvo { translate: -16cqmin 0; }
+
+/* passo 8: a coroa passa para outro */
+.trd-lideres { position: relative; display: flex; gap: 1cqmin; align-items: flex-end; padding-top: 9cqmin; }
+.trd-coroa-anda { position: absolute; top: 0; left: calc(var(--b) / 2 - 0.7em); font-size: 10cqmin; animation: trd-coroa 5s 0.6s ease-in-out infinite both; }
+@keyframes trd-coroa {
+  0%, 35% { translate: 0 0; }
+  50% { translate: calc(var(--b) + 0.5cqmin) -6cqmin; }
+  65%, 100% { translate: calc(var(--b) * 2 + 2cqmin) 0; }
+}
+
+/* passo 9: o escolhido brilha */
+.trd-escolhido { border-radius: 50%; animation: trd-brilha 1.2s 0.6s ease-in-out infinite alternate; }
+@keyframes trd-brilha { to { filter: drop-shadow(0 0 1.5cqmin #fff) drop-shadow(0 0 3cqmin #ffe066); } }
+
+/* passo 10: passa de uma sala para a outra */
+.trd-c10 { position: relative; display: flex; align-items: flex-end; gap: 20cqmin; }
+.trd-meia .trd-sala-dentro { min-width: 30cqmin; }
+.trd-passa { position: absolute; z-index: 4; left: 50%; bottom: 2.8cqmin; translate: -50% 0; animation: trd-passa 3.4s 0.4s ease-in-out infinite both; }
+@keyframes trd-passa {
+  0%, 10% { transform: translateX(-25cqmin); }
+  60%, 100% { transform: translateX(25cqmin); }
+}
+
+/* passo 11: fogo na sala do Dragão */
+.trd-fogo { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 45%; z-index: 3; transform-origin: bottom; animation: trd-fogo 0.5s ease-in-out infinite alternate, trd-sobe 3s 0.8s ease-out infinite both; }
+@keyframes trd-fogo { to { scale: 1 1.12; } }
+@keyframes trd-sobe { 0% { opacity: 0; translate: 0 100%; } 30%, 100% { opacity: 1; translate: 0 0; } }
+
+/* passo 12: troféu + uma fila por equipa */
+.trd-trofeu svg { width: 30cqmin; height: 30cqmin; display: block; animation: trd-surge 0.6s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.4s 0.6s ease-in-out infinite; }
+.trd-filas { display: flex; flex-direction: column; gap: 3cqmin; align-items: center; }
+.trd-fila { display: flex; gap: 3cqmin; align-items: center; }
+.trd-ponto { font-size: 15cqmin; animation: trd-surge 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+/* ecrã deitado (TV): lado a lado */
+@container (min-aspect-ratio: 4/3) {
+  .trd-c1, .trd-c3, .trd-c12 { flex-direction: row; gap: 8cqmin; }
+  .trd-c2 { flex-direction: row; gap: 14cqmin; }
+  .trd-c6 { gap: 2cqmin; }
+  .trd-c7 { flex-direction: row; align-items: flex-end; gap: 10cqmin; }
+  .trd-c7 > .trd-alvo { translate: none; }
+  .trd-vira { rotate: 0deg; }
+  .trd-grande { font-size: 26cqmin; }
+  .trd-ponto { font-size: 18cqmin; }
+  .trd-trofeu svg { width: 46cqmin; height: 46cqmin; }
+  .trd-c10 { gap: 40cqmin; }
+  .trd-passa { animation-name: trd-passa-tv; }
+}
+@keyframes trd-passa-tv {
+  0%, 10% { transform: translateX(-35cqmin); }
+  60%, 100% { transform: translateX(35cqmin); }
+}
+
+/* texto branco com contorno preto (lê-se sobre qualquer fundo) */
+.trd-do, .trd-ve, .trd-vs, .trd-duvida { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+
+@media (prefers-reduced-motion: reduce) {
+  .trd-entra, .trd-passa, .trd-coroa-anda, .trd-par > *, .trd-fogo { animation: none; }
+}

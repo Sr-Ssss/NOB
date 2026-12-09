@@ -39,6 +39,7 @@
 - Senha do Wi-Fi: 8 passos feitos e aprovados; jogo sem emojis no ecrã (ícones em `src/jogos/senha-wifi/icones.tsx`).
 - Revolução das Máquinas (09/12): 13 passos aprovados (09/12; firewall com tijolos da cor das chamas). `src/jogos/revolucao-maquinas/tutorial.tsx` + `.css` (prefixo `tm-`), rota `#/demo-tutorial-maquinas`. Reutiliza o `Icone` do jogo numa pastilha escura (`Chip`) e as cartas creme; cargos (estrela dourada / volante prateado — coral/ciano confundiam-se com as equipas) por cima da cabeça.
 - Pirata a Bordo (09/12): 11 passos feitos, **por aprovar**. `src/jogos/pirata/tutorial.tsx` + `.css` (prefixo `tp-`), rota `#/demo-tutorial-pirata`; ligado em `TUTORIAIS` e `PASSOS_TUTORIAL` (popup do menu e antes do jogo). Ícones `IcoP` sem moldura (o círculo de pergaminho encolhia o símbolo; recusado 09/12), caveira numa bandeira preta (`Selo`); frases aprovadas 09/12; Médico passou a **Salva-vidas** com ícone `boia` (também no jogo: `icones.tsx`, `info.tsx`, `telemovel.tsx`, i18n `prPapel_medico`/`ajudaPirata`; o id do papel continua `medico`); passo 9 sem urna; `Mar` = ondas por cima das pessoas (cair/boiar); prancha no passo 9; lua/sol nos passos 3/8. Papéis do bem (Vigia, Médico, Pescador, Marinheiros) a azul, como o pirata a vermelho (pedido 09/12). Visto a 375×812 e 1280×720 sem nada fora do ecrã (com o painel escondido as animações não correm: capturas tiradas com animações desligadas).
+- O Rei e o Dragão (09/12): 12 passos feitos, **por aprovar** (o utilizador vê no celular). `src/jogos/rei-dragao/tutorial.tsx` + `.css` (prefixo `trd-`), rota `#/demo-tutorial-rei`; ligado em `TUTORIAIS` e `PASSOS_TUTORIAL`. Usa os desenhos do jogo: `SIMBOLO` sem moldura com contorno preto (`Simb`), `Selo` de cera no celular desenhado (`Cel`), `Coroa`, `Sol`/`Lua`; salas = moldura de pedra com sol/lua (`Sala`); fogo SVG no passo 11. Visto a 375×812 e 1280×720 sem nada fora do ecrã; popup do menu ok.
 - Por fazer (todos os tutoriais): sincronizar pelo líder; ligar ao popup e ao "Mostrar tutorial"; i18n das frases; pré-carregar (1.º slide demora ~2 s).
 - Resto da app ainda com emojis (566, 155 distintos): uma sessão por jogo com `icones.tsx` no estilo do jogo, depois o comum + i18n; testes podem ficar com emojis.
 - Textos brancos ainda sem contorno: nomes do pódio na TV (`PodioEscada`, comum) e as pistas no ecrã de resposta do telemóvel.
@@ -107,3 +108,19 @@ Cores: Piratas vermelho-lacre (`#e2412e`), Tripulação azul (`#4fb0ff`); descon
 10. Quem cai ao mar já não fala — rosto `silencio` na onda
 11. Sem piratas: ganha a Tripulação. Piratas iguais aos outros: ganham os Piratas — troféu + 1 ícone e 2 pessoas por equipa (como o 13 da Revolução)
 - Já feito (09/12, sem commit): `src/jogos/pirata/icones.tsx` e emojis trocados no jogo (`comuns.tsx` fitas/lacre/revelação, `telemovel.tsx` placas de quem flutua, botão da revelação, "no mar"; i18n `prConfirmado/prDisparo/prDisparoNada/prMar` sem emoji). `.pr-ic` no fim de `pirata.css`.
+
+## O Rei e o Dragão — os 12 passos (09/12, feito, por aprovar)
+Pedido: explicar o que cada um faz e para onde vai, com pouco texto; ninguém é obrigado a mostrar. Cores: equipe Dourada `#e0a92a` (interno `azul`), equipe Verde `#2f9a4a` (interno `vermelho`); desconhecidos cinzentos. Prefixo `trd-`. Desenhos do jogo: `SIMBOLO` (rei, dragão, outros papéis), `Selo` de cera, `Coroa`, `Sol`/`Lua` das salas, `Icone voto`.
+1. Equipe **Dourada** contra equipe **Verde**! — 2 douradas "contra" 2 verdes
+2. **Dourada**: afaste o [rei] Rei do [dragão] Dragão! / **Verde**: junte os dois! — Rei dourado e Dragão verde a afastar / a juntar
+3. Seu celular diz sua sala. Vá para lá! — celular com [sol]; pessoa a andar para a sala [sol]
+4. Veja sua carta escondido! Ela diz sua equipe. — pessoa a espreitar o celular com o selo; rosto `silencio`
+5. Alguns têm uma missão extra. Está na carta! — 3 selos de papéis extra (ex.: gémeos, medroso, curioso) a aparecer
+6. Na sala, conversem: quem é de qual equipe? — 3 cinzentos `pensa` + "?"
+7. Pode mostrar sua cor ou sua carta a alguém. / Ninguém é obrigado! — celular com selo; seta "Só ele vê!"; outro de braços… (rosto `silencio`)
+8. Cada sala tem um líder [coroa]. Não gostou? Votem em outro! — coroa salta de um para outro
+9. No fim da rodada, o líder escolhe quem muda de sala — líder com coroa, seta para um
+10. Foi escolhido? Vá para a outra sala! — pessoa a passar da sala [sol] para a [lua]; voz: "Isso se repete algumas rodadas. Só os líderes falam com a outra sala."
+11. À meia-noite, o [dragão] Dragão queima a sala dele! — sala do Dragão com fogo, rostos `preocupado`
+12. Rei longe do Dragão: ganha a **Dourada**! / Rei com o Dragão: ganha a **Verde**! — troféu + 1 selo e 2 pessoas por equipa
+- Ficou de fora (pormenores): o líder nunca é refém; não espreitar o celular dos outros; pontos.
