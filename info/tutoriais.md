@@ -48,3 +48,14 @@
 6. E cada equipe tenta descobrir o código da outra! — espelhado
 7. Errou o seu? [X] / Descobriu o dos outros? [alvo]
 8. 2 [alvo] ganha. / 2 [X] perde. — troféu
+
+## Próximo passo: pôr o tutorial no jogo (pedido 04/12, por fazer)
+- Já existe a fase de abertura em `src/core/sala.ts`: `Abertura { jogo, ate, fase: 'carregar'|'tutorial', ver }`, `T_TUTORIAL = 15 s`, ação do líder para saltar; ecrã em `src/ui/abertura.tsx` (texto `tutorialEmBreve`), usado em `Tv.tsx` e `Jogar.tsx`.
+- Popup do jogo no menu: `src/jogar/MenuJogos.tsx` ~linha 83, `<div class="video">` com "vídeo em breve" → trocar pelo `Tutorial` do jogo (sem sincronizar, cada um vê o seu).
+- Antes do jogo: na fase `tutorial`, mostrar o `Tutorial` do jogo em vez do texto; duração = nº de passos × 7 s; slide atual calculado em todos os ecrãs por `(agora - inicio) / 7000` (sincronizado sem mensagens extra). ◀ ❚❚ ▶ só no líder → nova ação na sala que muda `inicio`/pausa (todos seguem).
+- `Tutorial` precisa de modo controlado: props `i`/`pausa` vindas de fora + callbacks (hoje o estado é interno).
+- Registo por jogo: mapa `jogo → componente de tutorial` (ex. `wifi → TutorialWifi`); jogos sem tutorial continuam com o texto atual.
+- **Feito (04/12, sem commit):** `sala.ts` → `T_PASSO`, `PASSOS_TUTORIAL { wifi: 8 }`, `duracaoTutorial`, `Abertura.pausa`, ação `tutorial_passo { passo?, pausa? }` (só líder; tick não acaba em pausa). `Tutorial.tsx` → prop `ctl` (modo controlado) + `NavTutorial` exportado. `src/tutorial/registo.tsx` → `TUTORIAIS { wifi }`.
+- **Falta:** (1) `src/ui/abertura.tsx` fase tutorial: se `TUTORIAIS[ab.jogo]`, passo = n − ceil(falta/T_PASSO), falta = `ab.pausa ?? ab.ate−agora`; mostrar `Tutorial ctl` em `position:absolute; inset:0; container-type:size`; com TV, telemóvel do líder mostra "olhem para a TV" + `NavTutorial`; nova prop `controlar` vinda do `Jogar.tsx` (só líder → `enviar({tipo:'tutorial_passo',...})`; Jogar.tsx tem trabalho de outra sessão: commitar só o meu hunk). (2) `MenuJogos.tsx` popup: `.video` vira botão "Tutorial" que abre o tutorial em ecrã inteiro com ✕. (3) testes de `tutorial_passo` em `sala-jogos.test.ts`; ver no browser; commit + push.
+- **Feito (09/12): tutorial no jogo.** Antes do jogo (`src/ui/abertura.tsx`): se o jogo está em `TUTORIAIS` (`src/tutorial/registo.tsx`) e `PASSOS_TUTORIAL` (`src/core/sala.ts`), passam os slides desenhados em todos os ecrãs, sincronizados pelo tempo da sala; só o líder tem ◀ ❚❚ ▶ (ação `tutorial_passo`) e "Pular"; com TV os telemóveis dizem "Olhem para a TV!" e o do líder tem os botões. Popup do jogo no menu (`MenuJogos.tsx`): botão "Tutorial" abre os slides em ecrã inteiro com ✕. Teste em dev: `#/demo-abertura?ecra=tel` (`&tv=1`, `&lider=0`, `&menu=1`).
+- **Novo tutorial num jogo** = `tutorial.tsx` do jogo + entrada em `TUTORIAIS` + nº de passos em `PASSOS_TUTORIAL` (os dois têm de bater certo).

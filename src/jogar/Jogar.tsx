@@ -480,6 +480,7 @@ function Ecra({ vista, eu, entrada, mudar, enviar, agora, privadoDe, impressao }
           agora={agora}
           soNaTv={!vista.semTv}
           saltar={vista.vipId === eu && (vista.tutorial.fase !== 'carregar' || vista.tutorial.ver) ? () => enviar({ tipo: 'saltar', id: '' }) : null}
+          controlar={vista.vipId === eu ? (c) => enviar({ tipo: 'tutorial_passo', id: '', ...c }) : undefined}
         />
         <div class="rodape-codigo">{vista.codigo}</div>
       </>

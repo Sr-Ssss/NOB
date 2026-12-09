@@ -14,11 +14,18 @@ export const N_AVATARES = 18;
 export const TEMPO_DESLIGADO = 5 * 60 * 1000;
 /** duração do tutorial antes do jogo (os vídeos ficam para o fim do projeto) */
 export const T_TUTORIAL = 15 * 1000;
+/** cada slide dos tutoriais desenhados (src/tutorial) */
+export const T_PASSO = 7 * 1000;
+/** jogos com tutorial desenhado: nº de passos (tem de bater com a lista do `tutorial.tsx` do jogo) */
+export const PASSOS_TUTORIAL: Record<string, number> = { wifi: 8 };
+/** duração do tutorial de um jogo: slides × 7 s, ou o tempo antigo */
+export const duracaoTutorial = (jogo: string) => (PASSOS_TUTORIAL[jogo] ? PASSOS_TUTORIAL[jogo] * T_PASSO : T_TUTORIAL);
 /** antes de cada jogo, em todos os ecrãs: nome do jogo + barra (pré-carrega o que o jogo precisa) */
 export const T_CARREGAR = 5 * 1000;
 
 /** antes do jogo: `carregar` (barra de 5 s) e depois `tutorial` (se `ver`); sem `fase` = tutorial (pedido com `comecar`) */
-export type Abertura = { jogo: string; ate: number; fase?: 'carregar' | 'tutorial'; ver?: boolean };
+/** `pausa` = ms que faltavam quando o líder pausou (o tempo não corre) */
+export type Abertura = { jogo: string; ate: number; fase?: 'carregar' | 'tutorial'; ver?: boolean; pausa?: number };
 
 export type Idioma = 'pt-BR' | 'en';
 export type Tecla = 'cima' | 'baixo' | 'esq' | 'dir' | 'ok' | 'voltar' | 'menu' | 'recarregar';
@@ -102,6 +109,8 @@ export type AcaoSala =
   | { tipo: 'menu'; id: string }
   /** o líder salta o tutorial: o jogo começa já */
   | { tipo: 'saltar'; id: string }
+  /** o líder mexe nos slides do tutorial (todos os ecrãs seguem): ir para o passo `passo`, pausar/continuar */
+  | { tipo: 'tutorial_passo'; id: string; passo?: number; pausa?: boolean }
   | { tipo: 'lideranca'; id: string; para: string }
   | { tipo: 'pronto'; id: string; pronto: boolean }
   /** tecla do comando virtual da TV (só o líder); não muda o estado, a TV trata-a */
@@ -402,7 +411,7 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       return { ...s, idioma: a.idioma };
     case 'comecar':
       if (!manda(s, a.id) || jogoAtivo(s) || s.tutorial || !podeComecar(s)) return s;
-      if (a.tutorial) return { ...s, tutorial: { jogo: a.jogo ?? '5050', ate: agora + T_TUTORIAL } };
+      if (a.tutorial) return { ...s, tutorial: { jogo: a.jogo ?? '5050', ate: agora + duracaoTutorial(a.jogo ?? '5050') } };
       return limparSaidas(comecarJogo(s, a.jogo, agora));
     case 'jogar':
       if (!manda(s, a.id) || jogoAtivo(s) || s.tutorial || s.novaTv || s.roleta || s.torneio || !podeJogar(s, a.jogo)) return s;
@@ -475,7 +484,16 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       if (!manda(s, a.id) || !s.tutorial) return s;
       // durante a barra, "saltar" tira só o tutorial (a barra pré-carrega o jogo)
       if (s.tutorial.fase === 'carregar') return s.tutorial.ver ? { ...s, tutorial: { ...s.tutorial, ver: false } } : s;
-      return reduzSala({ ...s, tutorial: { ...s.tutorial, ate: agora } }, { tipo: 'tick' }, agora);
+      return reduzSala({ ...s, tutorial: { ...s.tutorial, ate: agora, pausa: undefined } }, { tipo: 'tick' }, agora);
+    case 'tutorial_passo': {
+      const tu = s.tutorial;
+      const n = tu ? PASSOS_TUTORIAL[tu.jogo] : 0;
+      if (!manda(s, a.id) || !tu || tu.fase === 'carregar' || !n) return s;
+      let falta = tu.pausa ?? Math.max(0, tu.ate - agora);
+      if (a.passo != null) falta = (n - Math.max(0, Math.min(n - 1, a.passo))) * T_PASSO;
+      const pausar = a.pausa ?? tu.pausa != null;
+      return { ...s, tutorial: pausar ? { ...tu, pausa: falta } : { jogo: tu.jogo, fase: tu.fase, ate: agora + falta } };
+    }
     case 'comando':
       return s;
     case 'pronto': {
@@ -534,10 +552,10 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       }
       // quem não estava pronto saiu: os que ficaram já estão todos prontos
       if (r.preparar && !r.tutorial && todosProntos(r) && podeJogar(r, r.preparar.jogo)) return abrir(r, r.preparar.jogo, r.preparar.tutorial, agora);
-      if (r.tutorial && agora >= r.tutorial.ate) {
+      if (r.tutorial && r.tutorial.pausa == null && agora >= r.tutorial.ate) {
         const jogo = r.tutorial.jogo;
         // fim da barra: segue o tutorial, se pedido
-        if (r.tutorial.fase === 'carregar' && r.tutorial.ver) return { ...r, tutorial: { jogo, ate: agora + T_TUTORIAL, fase: 'tutorial' } };
+        if (r.tutorial.fase === 'carregar' && r.tutorial.ver) return { ...r, tutorial: { jogo, ate: agora + duracaoTutorial(jogo), fase: 'tutorial' } };
         const sem = { ...r, tutorial: null };
         if (!podeComecar(sem)) return sem;
         return limparSaidas(comecarJogo(sem, jogo, agora));

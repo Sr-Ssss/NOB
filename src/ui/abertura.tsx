@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../core/i18n';
 import { CATALOGO, nome } from '../core/jogos';
-import { T_CARREGAR, T_TUTORIAL, type Abertura, type Idioma } from '../core/sala';
+import { PASSOS_TUTORIAL, T_CARREGAR, T_PASSO, T_TUTORIAL, type Abertura, type Idioma } from '../core/sala';
+import { NavTutorial } from '../tutorial/Tutorial';
+import { TUTORIAIS } from '../tutorial/registo';
 import { COM_ECRAS } from '../jogos/ecras';
 
 /**
@@ -38,9 +40,19 @@ type Props = {
   /** há TV e este ecrã é um telemóvel: o tutorial passa só na TV */
   soNaTv?: boolean;
   tv?: boolean;
+  /** só o líder: mexer nos slides do tutorial desenhado (todos os ecrãs seguem) */
+  controlar?: (c: { passo?: number; pausa?: boolean }) => void;
 };
 
-export function EcraAbertura({ ab, idioma, agora, saltar, soNaTv, tv }: Props) {
+/** em que slide vai o tutorial desenhado, a partir do tempo que falta (igual em todos os ecrãs) */
+function slideAtual(ab: Abertura, n: number, agora: number) {
+  const falta = ab.pausa ?? Math.max(0, ab.ate - agora);
+  const i = Math.max(0, Math.min(n - 1, n - Math.ceil(falta / T_PASSO)));
+  const passou = T_PASSO - (falta - (n - 1 - i) * T_PASSO);
+  return { i, passou: Math.max(0, Math.min(T_PASSO, passou)), pausa: ab.pausa != null };
+}
+
+export function EcraAbertura({ ab, idioma, agora, saltar, soNaTv, tv, controlar }: Props) {
   useRelogio(100);
   useEffect(() => precarregar(ab.jogo), [ab.jogo]);
   const j = CATALOGO.find((x) => x.id === ab.jogo);
@@ -61,6 +73,35 @@ export function EcraAbertura({ ab, idioma, agora, saltar, soNaTv, tv }: Props) {
             {t('abSaltarTutorial')}
           </button>
         )}
+      </div>
+    );
+  }
+  const Tut = TUTORIAIS[ab.jogo];
+  const n = PASSOS_TUTORIAL[ab.jogo];
+  if (Tut && n) {
+    const sl = slideAtual(ab, n, agora());
+    const ir = controlar ? (k: number) => controlar({ passo: k }) : undefined;
+    const pausar = controlar ? (p: boolean) => controlar({ pausa: p }) : undefined;
+    const botaoSaltar = saltar && (
+      <button class="botao sec abertura-saltar" onClick={saltar}>
+        {t('saltar')}
+        {tv ? ' · OK' : ''}
+      </button>
+    );
+    // com TV, os telemóveis não mostram os slides: só o do líder tem os botões
+    if (soNaTv)
+      return (
+        <div class="pag centro abertura">
+          {titulo}
+          <p class="olhar-tv">{t('abOlhemTv')}</p>
+          {ir && pausar && <NavTutorial pausa={sl.pausa} primeiro={sl.i === 0} ant={() => ir(sl.i - 1)} pausar={() => pausar(!sl.pausa)} prox={() => (sl.i + 1 < n ? ir(sl.i + 1) : saltar?.())} />}
+          {botaoSaltar}
+        </div>
+      );
+    return (
+      <div class={'abertura-tut' + (tv ? ' tv' : '')}>
+        <Tut ctl={{ ...sl, ir: tv ? undefined : ir, pausar: tv ? undefined : pausar }} aoAcabar={saltar ?? undefined} />
+        {botaoSaltar}
       </div>
     );
   }

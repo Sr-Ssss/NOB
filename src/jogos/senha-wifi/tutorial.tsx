@@ -1,5 +1,5 @@
 import { useContext } from 'preact/hooks';
-import { Jogador, Seta, Tam, Tutorial, type Passo } from '../../tutorial/Tutorial';
+import { Jogador, Seta, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoAlvo, IcoCadeado, IcoErro, IcoTrofeu, type Rosto } from '../../tutorial/icones';
 import './tutorial.css';
 
@@ -211,6 +211,6 @@ const PASSOS: Passo[] = [
   { frase: <><span class="tw-linha">2 <Ficha /> ganha.</span> <span class="tw-linha">2 <Ficha erro /> perde.</span></>, voz: 'Dois alvos ganha. Dois X perde.', cena: <Cena8 /> },
 ].map((p) => ({ voz: typeof p.frase === 'string' ? p.frase : undefined, ...p }));
 
-export function TutorialWifi({ aoAcabar }: { aoAcabar?: () => void }) {
-  return <Tutorial cenario="tw" passos={PASSOS} aoAcabar={aoAcabar} />;
+export function TutorialWifi(p: PropsTutorial) {
+  return <Tutorial cenario="tw" passos={PASSOS} {...p} />;
 }

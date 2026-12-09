@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { T_TUTORIAL, novaSala, reduzSala, vistaSala, type EstadoSala } from './sala';
+import { T_PASSO, T_TUTORIAL, novaSala, reduzSala, vistaSala, type EstadoSala } from './sala';
 
 function com(n: number): EstadoSala {
   let s = novaSala('ABCD', 'pt-BR');
@@ -35,6 +35,24 @@ describe('sala com vários jogos', () => {
     expect(s.tutorial).toBeNull();
     expect(s.pensa).not.toBeNull();
     expect(reduzSala(com(4), { tipo: 'comecar', id: 'j1', jogo: 'pensa' }, 100).tutorial).toBeFalsy();
+  });
+
+  it('tutorial desenhado (Wi-Fi): 8 slides × 7 s; só o líder muda de slide ou pausa, e em pausa não acaba', () => {
+    let s = reduzSala(com(4), { tipo: 'comecar', id: 'j1', jogo: 'wifi', tutorial: true }, 100);
+    expect(s.tutorial?.ate).toBe(100 + 8 * T_PASSO);
+    expect(reduzSala(s, { tipo: 'tutorial_passo', id: 'j2', passo: 5 }, 200)).toBe(s);
+    s = reduzSala(s, { tipo: 'tutorial_passo', id: 'j1', passo: 5 }, 200);
+    expect(s.tutorial?.ate).toBe(200 + 3 * T_PASSO);
+    s = reduzSala(s, { tipo: 'tutorial_passo', id: 'j1', pausa: true }, 1200);
+    expect(s.tutorial?.pausa).toBe(3 * T_PASSO - 1000);
+    s = reduzSala(s, { tipo: 'tick' }, 999_999);
+    expect(s.tutorial).not.toBeNull();
+    expect(reduzSala(s, { tipo: 'saltar', id: 'j1' }, 1300).tutorial).toBeNull();
+    s = reduzSala(s, { tipo: 'tutorial_passo', id: 'j1', pausa: false }, 5000);
+    expect(s.tutorial?.pausa).toBeUndefined();
+    expect(s.tutorial?.ate).toBe(5000 + 3 * T_PASSO - 1000);
+    s = reduzSala(s, { tipo: 'tick' }, 5000 + 3 * T_PASSO);
+    expect(s.tutorial).toBeNull();
   });
 
   it('o líder pode saltar o tutorial', () => {

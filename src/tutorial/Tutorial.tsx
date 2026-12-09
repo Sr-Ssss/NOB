@@ -9,16 +9,28 @@ export const Tam = createContext({ w: 375, h: 812 });
 /** um passo do tutorial: frase grande + cena desenhada; `voz` fica para mais tarde (texto lido ou áudio) */
 export type Passo = { frase: ComponentChildren; voz?: string; cena: ComponentChildren };
 
-/** leitor padrão de tutoriais (todos os jogos): passa sozinho a cada `dur` ms, ◀ ▶ e Saltar */
-export function Tutorial({ passos, cenario, dur = 7000, aoAcabar }: { passos: Passo[]; cenario: string; dur?: number; aoAcabar?: () => void }) {
-  const [i, setI] = useState(0);
-  const [pausa, setPausa] = useState(false);
+/** controlo de fora (tutorial antes do jogo, sincronizado pela sala): passo atual, pausa, ms já passados do passo; `ir`/`pausar` só no líder */
+export type Controlo = { i: number; pausa: boolean; passou: number; ir?: (k: number) => void; pausar?: (p: boolean) => void };
+export type PropsTutorial = { aoAcabar?: () => void; ctl?: Controlo };
+
+/** leitor padrão de tutoriais (todos os jogos): passa sozinho a cada `dur` ms, ◀ ❚❚ ▶; com `ctl` quem manda é a sala */
+export function Tutorial({ passos, cenario, dur = 7000, aoAcabar, ctl }: { passos: Passo[]; cenario: string; dur?: number } & PropsTutorial) {
+  const [iLocal, setI] = useState(0);
+  const [pausaLocal, setPausa] = useState(false);
+  const i = ctl ? Math.max(0, Math.min(passos.length - 1, ctl.i)) : iLocal;
+  const pausa = ctl ? ctl.pausa : pausaLocal;
   useEffect(() => {
-    if (pausa) return;
+    if (ctl || pausa) return;
     const id = setTimeout(() => (i + 1 < passos.length ? setI(i + 1) : aoAcabar?.()), dur);
     return () => clearTimeout(id);
-  }, [i, pausa, dur, passos.length]);
-  const ir = (k: number) => setI(Math.max(0, Math.min(passos.length - 1, k)));
+  }, [i, pausa, dur, passos.length, !!ctl]);
+  const ir = (k: number) => {
+    const n = Math.max(0, Math.min(passos.length - 1, k));
+    if (ctl) ctl.ir?.(n);
+    else setI(n);
+  };
+  const pausar = () => (ctl ? ctl.pausar?.(!pausa) : setPausa(!pausa));
+  const comNav = !ctl || !!ctl.ir;
   const p = passos[i];
   const raiz = useRef<HTMLDivElement>(null);
   const [tam, setTam] = useState({ w: 375, h: 812 });
@@ -30,11 +42,11 @@ export function Tutorial({ passos, cenario, dur = 7000, aoAcabar }: { passos: Pa
     return () => o.disconnect();
   }, []);
   return (
-    <div class={'tut ' + cenario} style={{ '--dur': dur + 'ms' }}>
+    <div class={'tut ' + cenario + (comNav ? '' : ' sem-nav')} style={{ '--dur': dur + 'ms' }}>
       <div class="tut-barras" aria-hidden="true">
         {passos.map((_, k) => (
           <span key={k} class={k < i ? 'feita' : k === i ? 'agora' + (pausa ? ' parada' : '') : ''}>
-            <i key={i} />
+            <i key={i} style={k === i && ctl ? { animationDelay: -ctl.passou + 'ms' } : undefined} />
           </span>
         ))}
       </div>
@@ -49,18 +61,25 @@ export function Tutorial({ passos, cenario, dur = 7000, aoAcabar }: { passos: Pa
           </div>
         </div>
       </div>
-      <nav class="tut-nav">
-        <button aria-label="Anterior" onClick={() => ir(i - 1)} disabled={i === 0}>
-          <IcoSeta dir="esq" />
-        </button>
-        <button class="tut-pausa" aria-label={pausa ? 'Continuar' : 'Pausar'} onClick={() => setPausa(!pausa)}>
-          {pausa ? <IcoSeta dir="dir" /> : <IcoPausa />}
-        </button>
-        <button aria-label="Próximo" onClick={() => (i + 1 < passos.length ? ir(i + 1) : aoAcabar?.())}>
-          <IcoSeta dir="dir" />
-        </button>
-      </nav>
+      {comNav && <NavTutorial pausa={pausa} primeiro={i === 0} ant={() => ir(i - 1)} pausar={pausar} prox={() => (i + 1 < passos.length ? ir(i + 1) : aoAcabar?.())} />}
     </div>
+  );
+}
+
+/** botões ◀ ❚❚ ▶ (também usados sozinhos no telemóvel do líder quando o tutorial passa na TV) */
+export function NavTutorial({ pausa, primeiro, ant, pausar, prox }: { pausa: boolean; primeiro?: boolean; ant: () => void; pausar: () => void; prox: () => void }) {
+  return (
+    <nav class="tut-nav">
+      <button aria-label="Anterior" onClick={ant} disabled={primeiro}>
+        <IcoSeta dir="esq" />
+      </button>
+      <button class="tut-pausa" aria-label={pausa ? 'Continuar' : 'Pausar'} onClick={pausar}>
+        {pausa ? <IcoSeta dir="dir" /> : <IcoPausa />}
+      </button>
+      <button aria-label="Próximo" onClick={prox}>
+        <IcoSeta dir="dir" />
+      </button>
+    </nav>
   );
 }
 

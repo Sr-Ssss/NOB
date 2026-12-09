@@ -1,4 +1,6 @@
 import { useState } from 'preact/hooks';
+import { IcoSeta } from '../tutorial/icones';
+import { TUTORIAIS } from '../tutorial/registo';
 import { t } from '../core/i18n';
 import { CATALOGO, descricao, motivo, nome, ordenarMenu, type InfoJogo } from '../core/jogos';
 import type { AcaoSala, VistaSala } from '../core/sala';
@@ -61,11 +63,21 @@ export function MenuJogos({ vista, enviar, fechar }: { vista: VistaSala; enviar:
 function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vista: VistaSala; n: number; enviar: (a: AcaoSala) => void; fechar: () => void; aoJogar: () => void }) {
   const [opcoes, setOpcoes] = useState(false);
   const [tutorial, setTutorial] = useState(false);
+  const [verTut, setVerTut] = useState(false);
+  const Tut = TUTORIAIS[j.id];
   const m = motivo(j, n, vista.semTv);
   // opções do jogo (sem TV não há as dos jogos "só com TV")
   const reg = COM_ECRAS.find((x) => x.id === j.id && !(x.soTv && vista.semTv));
   return (
     <>
+      {Tut && verTut && (
+        <div class="tut-popup" role="dialog" aria-modal="true" aria-label={t('tutorial')}>
+          <Tut aoAcabar={() => setVerTut(false)} />
+          <button class="botao-icone tut-popup-fechar" onClick={() => setVerTut(false)} aria-label={t('fechar')} title={t('fechar')}>
+            ✕
+          </button>
+        </div>
+      )}
       <div class="popup" onClick={fechar}>
         <div class="cartao popup-jogo" role="dialog" aria-modal="true" aria-label={nome(j, vista.idioma)} onClick={(e) => e.stopPropagation()}>
           <div class="topo">
@@ -80,9 +92,18 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vist
               ✕
             </button>
           </div>
-          <div class="video">
-            <span>▶ {t('videoEmBreve')}</span>
-          </div>
+          {Tut ? (
+            <button class="video video-tut" onClick={() => setVerTut(true)} aria-label={t('tutorial')}>
+              <span class="video-play">
+                <IcoSeta dir="dir" />
+              </span>
+              <span>{t('tutorial')}</span>
+            </button>
+          ) : (
+            <div class="video">
+              <span>▶ {t('videoEmBreve')}</span>
+            </div>
+          )}
           <h2 style={{ margin: '10px 0 0' }}>{nome(j, vista.idioma)}</h2>
           <p class="desc">{descricao(j, vista.idioma)}</p>
           <p class="mini">
