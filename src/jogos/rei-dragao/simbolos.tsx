@@ -4,7 +4,7 @@ import type { PapelR } from './regras';
 /* símbolos dos papéis (SVG, sem emojis), desenhados numa caixa 100×100 com currentColor */
 export const SIMBOLO: Record<PapelR, JSX.Element> = {
   rei: <path d="M18 72V34l16 16 16-24 16 24 16-16v38z M18 78h64v8H18z" />,
-  dragao: <path d="M14 86V40C14 20 20 12 32 8C24 16 22 26 26 40C28 50 32 56 38 62L50 34 62 62C68 56 72 50 74 40C78 26 76 16 68 8C80 12 86 20 86 40V86Z" />,
+  dragao: <path d="M6 86V40C6 18 16 10 32 6C24 14 22 24 26 38C28 48 32 56 38 64L50 38 62 64C68 56 72 48 74 38C78 24 76 14 68 6C84 10 94 18 94 40V86Z" />,
   corte: <path d="M18 80V38h12v8h8v-8h24v8h8v-8h12v42H58V64a8 8 0 0 0-16 0v16z" />,
   rebelde: <path d="M50 12l8 44H42z M32 56h36v7H32z M46 63h8v16h-8z M50 82a5 5 0 1 0 0.1 0z" />,
   escudeiro: <path fill-rule="evenodd" d="M26 22h48v28c0 20-12 30-24 36-12-6-24-16-24-36z M46 30v14H34v8h12v24h8V52h12v-8H54V30z" />,
