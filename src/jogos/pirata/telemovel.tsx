@@ -6,10 +6,11 @@ import { Avatar, BarraSegurar, Temporizador } from '../../ui/comuns';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { limiarVigia, type Privado, type PrivadoPirata, type VistaPirata } from './regras';
 import { Cartaz, Lanterna, Palco, Revelacao, TABUAS, Vigia, type PropsPirata } from './comuns';
+import { IcoP, type NomeP } from './icones';
 import { PodioEscada } from '../../ui/podio';
 import { Progresso } from '../../ui/ecraunico';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
-import { infoSimples } from '../../ui/infoJogo';
+import { infoPirata } from './info';
 import { BotaoPopup } from '../../ui/verPopup';
 import { chaveSegurar, eventosSegurar } from '../../ui/acessibilidade';
 import { olhoFase } from '../../ui/olhoSegredo';
@@ -139,7 +140,7 @@ function Fechado() {
 }
 
 /** como saiu do jogo (na plaquinha de quem flutua) */
-const COMO: Record<VistaPirata['fora'][number]['quando'], string> = { noite: '🏴‍☠️', dia: '🗳️', canhao: '🎣', saiu: '🚪' };
+const COMO: Record<VistaPirata['fora'][number]['quando'], NomeP> = { noite: 'caveira', dia: 'urna', canhao: 'cana', saiu: 'porta' };
 
 /** física de quem flutua: cada um vai em linha reta, ressalta nas bordas (tipo DVD) e choca com os outros
  *  (círculos de massa igual). Escreve só `transform` direto no DOM em cada frame: sem re-render, não trava. */
@@ -269,7 +270,7 @@ function NoMar({ sala, v }: { sala: VistaSala; v: VistaPirata }) {
         <div key={f.id} class="pr-flutua">
           <Avatar n={avatarDe(sala, f.id)} tam={64} />
           <span class="pr-placa">
-            {COMO[f.quando]} {nomeDe(sala, f.id)}
+            <IcoP nome={COMO[f.quando]} /> {nomeDe(sala, f.id)}
           </span>
         </div>
       ))}
@@ -352,7 +353,7 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: s
   if (!vivo)
     return (
       <div class="pr-espera">
-        <h2 class="pr-frase">{t('prMar')}</h2>
+        <h2 class="pr-frase"><IcoP nome="onda" /> {t('prMar')}</h2>
         <p class="pr-mar-txt">{t('prMarTxt')}</p>
       </div>
     );
@@ -420,7 +421,7 @@ export function TelemovelPirata({ sala, v, agora, eu, privado, enviar, idAberta 
         sala={sala}
         eu={eu}
         enviar={enviar}
-        info={infoSimples(t('prNome'), t('ajudaPirata', { segurar: t(chaveSegurar('idSegurar')) }), '#8a5a2b')}
+        info={infoPirata()}
         segredo={olhoFase(v.fase, ['carta', 'noite', 'votar'], ['amanhecer', 'artilheiro', 'disparo', 'discussao', 'resultado'])}
         tempo={!fim && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
         linha={<span>{t('prNome')}</span>}
@@ -435,7 +436,7 @@ export function TelemovelPirata({ sala, v, agora, eu, privado, enviar, idAberta 
           )}
           {/* sem TV: a revelação (papéis e noites) não cabe por cima do placar; abre-se pelo botão */}
           {sala.semTv && (
-            <BotaoPopup rotulo="📜 ☠️ 🔭 🩹">
+            <BotaoPopup rotulo={<><IcoP nome="caveira" /> <IcoP nome="luneta" /> <IcoP nome="boia" /></>} aria={t('prPapeis')}>
               <Revelacao sala={sala} v={v} compacto />
             </BotaoPopup>
           )}

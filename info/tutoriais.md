@@ -38,6 +38,7 @@
 ## Estado
 - Senha do Wi-Fi: 8 passos feitos e aprovados; jogo sem emojis no ecrã (ícones em `src/jogos/senha-wifi/icones.tsx`).
 - Revolução das Máquinas (09/12): 13 passos aprovados (09/12; firewall com tijolos da cor das chamas). `src/jogos/revolucao-maquinas/tutorial.tsx` + `.css` (prefixo `tm-`), rota `#/demo-tutorial-maquinas`. Reutiliza o `Icone` do jogo numa pastilha escura (`Chip`) e as cartas creme; cargos (estrela dourada / volante prateado — coral/ciano confundiam-se com as equipas) por cima da cabeça.
+- Pirata a Bordo (09/12): 11 passos feitos, **por aprovar**. `src/jogos/pirata/tutorial.tsx` + `.css` (prefixo `tp-`), rota `#/demo-tutorial-pirata`; ligado em `TUTORIAIS` e `PASSOS_TUTORIAL` (popup do menu e antes do jogo). Ícones `IcoP` sem moldura (o círculo de pergaminho encolhia o símbolo; recusado 09/12), caveira numa bandeira preta (`Selo`); frases aprovadas 09/12; Médico passou a **Salva-vidas** com ícone `boia` (também no jogo: `icones.tsx`, `info.tsx`, `telemovel.tsx`, i18n `prPapel_medico`/`ajudaPirata`; o id do papel continua `medico`); passo 9 sem urna; `Mar` = ondas por cima das pessoas (cair/boiar); prancha no passo 9; lua/sol nos passos 3/8. Papéis do bem (Vigia, Médico, Pescador, Marinheiros) a azul, como o pirata a vermelho (pedido 09/12). Visto a 375×812 e 1280×720 sem nada fora do ecrã (com o painel escondido as animações não correm: capturas tiradas com animações desligadas).
 - Por fazer (todos os tutoriais): sincronizar pelo líder; ligar ao popup e ao "Mostrar tutorial"; i18n das frases; pré-carregar (1.º slide demora ~2 s).
 - Resto da app ainda com emojis (566, 155 distintos): uma sessão por jogo com `icones.tsx` no estilo do jogo, depois o comum + i18n; testes podem ficar com emojis.
 - Textos brancos ainda sem contorno: nomes do pódio na TV (`PodioEscada`, comum) e as pistas no ecrã de resposta do telemóvel.
@@ -91,3 +92,18 @@ Cores do jogo: Tripulação azul `#4fb0ff`, Hacker vermelho `#ff5a48`, IA roxa `
 7. Cada [Vírus] dá um poder ao Comandante — lupa, olho, megafone, foguete (a voar)
 8. 5 [Update]: ganha a Tripulação. / 6 [Vírus]: ganham os Hackers. — troféu + 5 e 6 pastilhas
 - Ficou de fora (curto): veto, 3 falhas, "ejetar a IA = Tripulação ganha".
+
+## Pirata a Bordo — os 11 passos (09/12, o utilizador mandou avançar)
+Cores: Piratas vermelho-lacre (`#e2412e`), Tripulação azul (`#4fb0ff`); desconhecidos cinzentos. Prefixo `tp-`. Ícones: `IcoP` de `src/jogos/pirata/icones.tsx` (caveira, luneta, curativo, cana, ancora, onda, urna, porta) num selo de pergaminho.
+1. **Piratas** contra **Tripulação**! — pessoas vermelhas contra azuis
+2. Ninguém sabe quem é pirata! Segura 3 s para veres quem és — pessoas cinzentas com "?"
+3. De noite, os Piratas atiram alguém ao mar — pirata → seta → pessoa a cair na onda
+4. [luneta] Vigia: revista 1 pessoa e descobre se é pirata — seta "Só ele vê!"
+5. [curativo] Médico: protege 1 pessoa, que não cai ao mar
+6. [cana] Pescador: se cair ao mar, leva alguém com ele
+7. Vários [ancora] Marinheiros escolhem a mesma pessoa: sabem se ela saiu da cabine
+8. De dia, conversem: quem é o pirata?
+9. Todos votam: o mais votado sai pela prancha (empate: ninguém)
+10. Quem cai ao mar já não fala — rosto `silencio` na onda
+11. Sem piratas: ganha a Tripulação. Piratas iguais aos outros: ganham os Piratas — troféu + 1 ícone e 2 pessoas por equipa (como o 13 da Revolução)
+- Já feito (09/12, sem commit): `src/jogos/pirata/icones.tsx` e emojis trocados no jogo (`comuns.tsx` fitas/lacre/revelação, `telemovel.tsx` placas de quem flutua, botão da revelação, "no mar"; i18n `prConfirmado/prDisparo/prDisparoNada/prMar` sem emoji). `.pr-ic` no fim de `pirata.css`.

@@ -4,6 +4,7 @@ import { t, type Chave } from '../../core/i18n';
 import { Avatar, Temporizador } from '../../ui/comuns';
 import { avatarDe, nomeDe } from '../5050/tv';
 import type { Papel, VistaPirata } from './regras';
+import { DESENHO, IcoP } from './icones';
 import './pirata.css';
 
 export interface PropsPirata {
@@ -14,7 +15,6 @@ export interface PropsPirata {
 
 /* Design de 27/11 (info/jogos/pirata-a-bordo.md → "Design novo"; maquetes em prints-montra/proposta-pirata-*.html):
    parede de tábuas da cabine, cada jogador é um cartaz pregado; vigia redonda, lanterna e tabuleta pendurada. */
-export const SIMBOLO: Record<Papel, string> = { pirata: '☠️', vigia: '🔭', medico: '🩹', artilheiro: '🎣', marinheiro: '⚓' };
 export const nomePapel = (p: Papel) => t(('prPapel_' + p) as Chave);
 
 function aleatorio(semente: number) {
@@ -153,13 +153,13 @@ export function Tabuleta({ texto, v, agora }: { texto: string; v?: VistaPirata; 
 export function Fita({ papel }: { papel: Papel }) {
   return (
     <span class={'pr-fita ' + papel}>
-      {SIMBOLO[papel]} {nomePapel(papel)}
+      <IcoP nome={DESENHO[papel]} /> {nomePapel(papel)}
     </span>
   );
 }
 
 /** cartaz (papel pregado, sem título: só há um tipo de pirata): boneco + nome; `marca` = lacre (✓, nº de votos, 🎣); `fora` = carimbo "AO MAR" */
-export function Cartaz({ sala, id, k = 0, marca, fora = false, papel }: { sala: VistaSala; id: string; k?: number; marca?: string; fora?: boolean; papel?: Papel | null }) {
+export function Cartaz({ sala, id, k = 0, marca, fora = false, papel }: { sala: VistaSala; id: string; k?: number; marca?: ComponentChildren; fora?: boolean; papel?: Papel | null }) {
   return (
     <div class={'pr-cartaz' + (fora ? ' fora' : '')} style={{ '--rot': [-3, 2, -1.5, 3, 2.5, -2, 3, -2.5][k % 8] + 'deg' }}>
       <span class="pr-prego" />
@@ -217,7 +217,7 @@ export function Historico({ sala, v }: { sala: VistaSala; v: VistaPirata }) {
 export function Revelacao({ sala, v, compacto = false }: { sala: VistaSala; v: VistaPirata; compacto?: boolean }) {
   return (
     <div class={'pr-revela' + (compacto ? ' compacto' : '')}>
-      {compacto && <h2>{v.vencedor === 'piratas' ? '☠️ ' + t('prVencemPiratas') : '⚓ ' + t('prVenceTripulacao')}</h2>}
+      {compacto && <h2>{v.vencedor === 'piratas' ? <><IcoP nome="caveira" /> {t('prVencemPiratas')}</> : <><IcoP nome="ancora" /> {t('prVenceTripulacao')}</>}</h2>}
       <Cartazes n={v.participantes.length} compacto={compacto}>
         {v.participantes.map((id, k) => (
           <Cartaz key={id} sala={sala} id={id} k={k} fora={!v.vivos.includes(id)} papel={v.papeis[id]} />
@@ -255,10 +255,10 @@ export function narracao(sala: VistaSala, v: VistaPirata): string {
 
 /** a parede com os cartazes da tripulação (marcas da fase atual) */
 function Tripulacao({ sala, v, compacto }: { sala: VistaSala; v: VistaPirata; compacto: boolean }) {
-  const marcas: Record<string, string> = {};
+  const marcas: Record<string, ComponentChildren> = {};
   if (v.fase === 'votar') v.votaram.forEach((id) => (marcas[id] = '✓'));
   if (v.fase === 'resultado') Object.entries(v.contagem).forEach(([id, n]) => id && (marcas[id] = String(n)));
-  if (v.fase === 'artilheiro' && v.artilheiro) marcas[v.artilheiro.id] = '🎣';
+  if (v.fase === 'artilheiro' && v.artilheiro) marcas[v.artilheiro.id] = <IcoP nome="cana" />;
   return (
     <Cartazes n={v.participantes.length} compacto={compacto}>
       {v.participantes.map((id, k) => (
@@ -276,7 +276,7 @@ export function Palco({ sala, v, agora, compacto = false }: { sala: VistaSala; v
   const idDiario = v.fase === 'amanhecer' ? v.vitima : (v.artilheiro?.levou ?? null);
   return (
     <div class={'pr-cabine' + (noite ? ' noite' : '') + (compacto ? ' compacto' : '')} style={{ backgroundImage: TABUAS() }}>
-      {!compacto && <Tabuleta texto={v.fase === 'amanhecer' ? t('prAmanhecer') : v.fase === 'disparo' ? SIMBOLO.artilheiro + ' ' + nomePapel('artilheiro') : txt} v={v} agora={agora} />}
+      {!compacto && <Tabuleta texto={v.fase === 'amanhecer' ? t('prAmanhecer') : v.fase === 'disparo' ? nomePapel('artilheiro') : txt} v={v} agora={agora} />}
       {compacto && !diario && <h2 class="pr-narra">{txt}</h2>}
       <div class="pr-parede">
         {!compacto && <Vigia noite={noite} />}

@@ -1,0 +1,99 @@
+/* tutorial do Pirata a Bordo: cenas grandes e simples, sobre o fundo da app; ícones = os do jogo num selo de pergaminho */
+@keyframes tp-surge { from { transform: scale(0); } }
+@keyframes tp-abana { 0%, 100% { rotate: 0deg; } 25% { rotate: -10deg; } 75% { rotate: 10deg; } }
+@keyframes tp-pulsa { 50% { scale: 1.15; } }
+
+.tp-grupo { display: flex; gap: 1cqmin; align-items: flex-end; }
+.tp-col { display: flex; flex-direction: column; align-items: center; }
+.tp-c1, .tp-c3, .tp-c6, .tp-c8, .tp-c9, .tp-c11 { display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
+.tp-c1 { gap: 7cqmin; }
+.tp-c3 { flex-direction: row; gap: 3cqmin; align-items: flex-end; }
+.tp-vs { color: #fff; font-weight: 900; font-size: 7cqmin; }
+.tp-linha { display: block; }
+
+/* nomes na frase: pintados na cor da equipa */
+.tp-pi, .tp-az { color: #fff; padding: 0 0.25em; border-radius: 0.3em; white-space: nowrap; }
+.tp-pi { background: #e2412e; }
+.tp-az { background: #2f8fe0; }
+
+/* desenho do jogo sem moldura (grande); a caveira numa bandeira preta; na frase segue o tamanho do texto */
+.tp-selo { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; box-sizing: border-box; white-space: nowrap; }
+.tp-selo .pr-ic { display: block; width: 100%; height: 100%; margin: 0; overflow: visible; filter: drop-shadow(0 0 0.03em #fff) drop-shadow(0 0 0.03em #fff); }
+.tp-selo.bandeira { width: 1.45em; background: #111; border: 0.06em solid #000; border-radius: 0.16em; }
+.tp-selo.bandeira .pr-ic { width: 112%; height: 112%; filter: none; }
+.tp-grande { font-size: 20cqmin; animation: tp-surge 0.5s 0.2s cubic-bezier(0.3, 1.6, 0.6, 1) both, tp-pulsa 1.2s 0.8s ease-in-out infinite; }
+
+/* papel por cima da cabeça */
+.tp-papel { display: flex; flex-direction: column; align-items: center; }
+.tp-papel-ic { font-size: 12cqmin; margin-bottom: -1cqmin; position: relative; z-index: 2; animation: tp-surge 0.5s 0.2s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tp-papel-ic.tarde { animation-delay: 1.2s; }
+.tp-flecha { width: 14cqmin; height: 14cqmin; flex: none; align-self: center; animation: tp-pulsa 1s ease-in-out infinite; }
+
+/* passo 2: todos cinzentos, "?" por cima */
+.tp-c2 { display: flex; align-items: flex-end; gap: 3cqmin; }
+.tp-duvida { color: #ffe066; font-weight: 900; font-size: 14cqmin; line-height: 1; animation: tp-abana 1.4s ease-in-out infinite; }
+
+/* lua e sol */
+.tp-ceu { width: 14cqmin; height: 14cqmin; margin-bottom: 2cqmin; animation: tp-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tp-sol { animation: tp-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both, tp-gira 8s linear infinite; }
+@keyframes tp-gira { to { rotate: 360deg; } }
+
+/* mar: ondas por cima das pessoas */
+.tp-mar { position: relative; display: flex; gap: 2cqmin; align-items: flex-end; padding: 0 4cqmin; overflow: hidden; }
+.tp-onda { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 48%; z-index: 3; animation: tp-ondula 1.6s ease-in-out infinite alternate; }
+@keyframes tp-ondula { to { translate: 0 1cqmin; } }
+.tp-cai { position: relative; z-index: 1; animation: tp-cai 3s 0.6s ease-in infinite both; }
+.tp-cai.tarde { animation-delay: 1.1s; }
+@keyframes tp-cai {
+  0%, 15% { translate: 0 -12cqmin; rotate: 0deg; }
+  45%, 100% { translate: 0 0; rotate: -8deg; }
+}
+.tp-boia { position: relative; z-index: 1; animation: tp-boia 2s ease-in-out infinite alternate; }
+@keyframes tp-boia { from { translate: 0 0; rotate: -4deg; } to { translate: 0 2cqmin; rotate: 4deg; } }
+
+/* passo 5: protegido brilha */
+.tp-protegido { border-radius: 50%; animation: tp-brilha 1.4s 0.6s ease-in-out infinite alternate; }
+@keyframes tp-brilha { to { filter: drop-shadow(0 0 1.5cqmin #fff) drop-shadow(0 0 3cqmin #7cf0a0); } }
+
+/* passo 4: "Só ele vê!" */
+.tp-alvo { position: relative; display: flex; flex-direction: column; align-items: center; }
+.tp-alvo .tut-seta { left: 100%; top: 25%; margin-left: 4cqmin; font-size: 5.5cqmin; }
+.tp-c4 { display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
+.tp-c4 > .tp-alvo { translate: -16cqmin 0; }
+
+/* passo 9: o mais votado anda na prancha e cai */
+.tp-prancha { display: flex; flex-direction: column; align-items: flex-start; width: 48cqmin; }
+.tp-anda { animation: tp-anda 3.4s 0.6s ease-in infinite both; }
+@keyframes tp-anda {
+  0%, 10% { translate: 0 0; rotate: 0deg; opacity: 1; }
+  50% { translate: 24cqmin 0; rotate: 0deg; opacity: 1; }
+  75% { translate: 30cqmin 22cqmin; rotate: 25deg; opacity: 0; }
+  100% { translate: 0 0; opacity: 0; }
+}
+.tp-tabua { width: 100%; height: 3.5cqmin; display: block; }
+
+/* passo 11: troféu + uma fila por equipa */
+.tp-trofeu svg { width: 30cqmin; height: 30cqmin; display: block; animation: tp-surge 0.6s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.4s 0.6s ease-in-out infinite; }
+.tp-filas { display: flex; flex-direction: column; gap: 3cqmin; align-items: center; }
+.tp-fila { display: flex; gap: 3cqmin; align-items: center; }
+.tp-ponto { font-size: 16cqmin; animation: tp-surge 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+/* ecrã deitado (TV): lado a lado */
+@container (min-aspect-ratio: 4/3) {
+  .tp-c1, .tp-c6, .tp-c9, .tp-c11 { flex-direction: row; gap: 8cqmin; }
+  .tp-c2 { gap: 8cqmin; }
+  .tp-c3 { gap: 8cqmin; }
+  .tp-c4 { flex-direction: row; align-items: flex-end; gap: 3cqmin; }
+  .tp-c4 > .tp-alvo { translate: none; }
+  .tp-flecha { rotate: 0deg; }
+  .tp-grande { font-size: 24cqmin; }
+  .tp-ponto { font-size: 20cqmin; }
+  .tp-trofeu svg { width: 46cqmin; height: 46cqmin; }
+}
+
+/* texto branco com contorno preto (lê-se sobre qualquer fundo) */
+.tp-pi, .tp-az, .tp-vs, .tp-duvida { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-cai, .tp-anda, .tp-boia { animation: none; }
+}

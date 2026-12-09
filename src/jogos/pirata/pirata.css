@@ -190,3 +190,8 @@
 
 @media (prefers-reduced-motion: reduce) { .pr-chama, .pr-diario, .pr-agua1, .pr-agua2, .pr-passaro, .pr-bolhas { animation: none; } }
 .sem-anim .pr-chama, .sem-anim .pr-diario, .sem-anim .pr-agua1, .sem-anim .pr-agua2, .sem-anim .pr-bolhas { animation: none; }
+
+/* desenhos dos papéis (icones.tsx), sem emojis */
+.pr-ic { width: 1.15em; height: 1.15em; vertical-align: -0.22em; flex: none; overflow: visible; }
+.pr-fita .pr-ic, .pr-placa .pr-ic { margin-right: 0.2em; }
+.pr-lacre .pr-ic { width: 0.95em; height: 0.95em; }

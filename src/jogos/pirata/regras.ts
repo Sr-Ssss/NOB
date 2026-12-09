@@ -67,7 +67,7 @@ export interface EstadoPirata {
   noite: number;
   /** escolhas da noite em curso (qualquer papel) */
   escolhas: Record<string, string>;
-  /** quem o Médico protegeu na noite anterior */
+  /** quem o Salva-vidas (papel `medico`) protegeu na noite anterior */
   medicoAntes: string | null;
   historico: Noite[];
   /** resultados privados do último amanhecer */
