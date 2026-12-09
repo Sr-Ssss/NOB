@@ -23,7 +23,7 @@
 /* sol/lua e coroa do jogo (tiram o tamanho de rei.css) */
 .trd-sim-sala { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
 .trd-sim-sala .rd-prego-sala { width: 100%; height: 100%; }
-.trd-coroa { display: inline-grid; place-items: center; width: 1.4em; height: 1em; vertical-align: -0.15em; }
+.trd-coroa { display: inline-grid; place-items: center; width: 1.9em; height: 1.2em; vertical-align: -0.2em; }
 .trd-coroa .rd-coroa { position: static; transform: none; width: 100%; height: auto; }
 
 /* papel por cima da cabeça */
@@ -90,7 +90,7 @@
 
 /* passo 8: a coroa passa para outro */
 .trd-lideres { position: relative; display: flex; gap: 1cqmin; align-items: flex-end; padding-top: 9cqmin; }
-.trd-coroa-anda { position: absolute; top: 0; left: calc(var(--b) / 2 - 0.7em); font-size: 10cqmin; animation: trd-coroa 5s 0.6s ease-in-out infinite both; }
+.trd-coroa-anda { position: absolute; top: 0; left: calc(var(--b) / 2 - 0.95em); font-size: 10cqmin; animation: trd-coroa 5s 0.6s ease-in-out infinite both; }
 @keyframes trd-coroa {
   0%, 35% { translate: 0 0; }
   50% { translate: calc(var(--b) + 0.5cqmin) -6cqmin; }

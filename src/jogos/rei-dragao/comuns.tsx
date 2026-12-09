@@ -63,13 +63,18 @@ function paredeSvg(semente: number): string {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 let parede: string | null = null;
-/** coroa do líder (SVG, por cima do emblema; tamanho pela variável --emb) */
+/** chave do líder (SVG, por cima do emblema; tamanho pela variável --emb). Era uma coroa: confundia-se com o Rei (escolha do utilizador 09/12) */
 export function Coroa() {
   return (
     <svg class="rd-coroa" viewBox="0 0 100 70" aria-hidden="true">
-      <path d="M8 62V18l22 20L50 6l20 32 22-20v44z" fill="#e9c062" stroke="#7a4a10" stroke-width="6" stroke-linejoin="round" />
-      <path d="M8 52h84" stroke="#7a4a10" stroke-width="5" />
-      <circle cx="50" cy="38" r="6" fill="#c8323c" />
+      <path
+        d="M24 18a17 17 0 1 0 0.1 0z M24 28a7 7 0 1 1-0.1 0z M41 30h49v10h-6v12h-9V40h-6v8h-9v-8H40z"
+        fill="#e9c062"
+        fill-rule="evenodd"
+        stroke="#7a4a10"
+        stroke-width="5"
+        stroke-linejoin="round"
+      />
     </svg>
   );
 }

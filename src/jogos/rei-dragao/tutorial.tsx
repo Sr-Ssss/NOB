@@ -51,7 +51,7 @@ function SimSala({ k, class: cls }: { k: 0 | 1; class?: string }) {
   );
 }
 
-/** coroa do líder */
+/** chave do líder (componente Coroa do jogo) */
 function CoroaT({ class: cls }: { class?: string }) {
   return (
     <span class={'trd-coroa' + (cls ? ' ' + cls : '')}>
