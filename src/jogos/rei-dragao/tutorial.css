@@ -17,7 +17,7 @@
 
 /* símbolo do papel sem moldura, com contorno preto; na frase segue o tamanho do texto */
 .trd-simb { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
-.trd-simb svg { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0.04em 0 0 #000) drop-shadow(-0.04em 0 0 #000) drop-shadow(0 0.04em 0 #000) drop-shadow(0 -0.04em 0 #000); }
+.trd-simb svg { display: block; width: 100%; height: 100%; overflow: visible; }
 .trd-grande { font-size: 22cqmin; animation: trd-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both, trd-pulsa 1.4s 1.4s ease-in-out infinite; }
 
 /* sol/lua e coroa do jogo (tiram o tamanho de rei.css) */
@@ -34,11 +34,12 @@
 
 /* passo 2: espelhado — afastam-se (Dourada) / juntam-se (Verde) */
 .trd-par { display: flex; align-items: flex-end; gap: 2cqmin; }
-.trd-par.afasta > :first-child { animation: trd-esq 2.4s 0.4s ease-in-out infinite alternate; }
-.trd-par.afasta > :last-child { animation: trd-dir 2.4s 0.4s ease-in-out infinite alternate; }
+/* uma vez só e fica: a Dourada afasta-os, a Verde junta-os */
+.trd-par.afasta > :first-child { animation: trd-esq 1.6s 0.8s ease-in-out both; }
+.trd-par.afasta > :last-child { animation: trd-dir 1.6s 0.8s ease-in-out both; }
 .trd-par.junta { gap: 30cqmin; }
-.trd-par.junta > :first-child { animation: trd-dir 2.4s 0.4s ease-in-out infinite alternate; }
-.trd-par.junta > :last-child { animation: trd-esq 2.4s 0.4s ease-in-out infinite alternate; }
+.trd-par.junta > :first-child { animation: trd-dir 1.6s 2.6s ease-in-out both; }
+.trd-par.junta > :last-child { animation: trd-esq 1.6s 2.6s ease-in-out both; }
 @keyframes trd-esq { to { translate: -12cqmin 0; } }
 @keyframes trd-dir { to { translate: 12cqmin 0; } }
 
@@ -102,20 +103,20 @@
 @keyframes trd-brilha { to { filter: drop-shadow(0 0 1.5cqmin #fff) drop-shadow(0 0 3cqmin #ffe066); } }
 
 /* passo 10: passa de uma sala para a outra */
-.trd-c10 { --g: 6cqmin; --d: calc(var(--b) + var(--g) + 8cqmin); display: flex; align-items: flex-end; gap: var(--g); }
+.trd-c10 { display: flex; align-items: flex-end; gap: 6cqmin; }
 .trd-meia .trd-sala-dentro { min-width: 0; gap: 1cqmin; overflow: visible; }
 .trd-vaga { position: relative; width: var(--b); align-self: stretch; }
-.trd-passa { position: absolute; left: 0; bottom: 0; z-index: 4; animation: 4s 0.4s ease-in-out infinite both; }
+.trd-passa { position: absolute; left: 0; bottom: 0; z-index: 4; animation: 3.2s 0.6s ease-in-out both; }
 .trd-passa.ida { animation-name: trd-ida; }
 .trd-passa.volta { animation-name: trd-volta; }
 @keyframes trd-ida {
-  0%, 15% { transform: none; }
-  40% { transform: translate(calc(var(--d) / 2), -6cqmin); }
-  65%, 100% { transform: translateX(var(--d)); }
+  0% { transform: none; }
+  50% { transform: translate(calc(var(--d) / 2), -6cqmin); }
+  100% { transform: translateX(var(--d)); }
 }
 @keyframes trd-volta {
-  0%, 15% { transform: none; }
-  65%, 100% { transform: translateX(calc(var(--d) * -1)); }
+  0% { transform: none; }
+  100% { transform: translateX(calc(var(--d) * -1)); }
 }
 
 /* passo 11: fogo na sala do Dragão */
@@ -132,14 +133,13 @@
 /* ecrã deitado (TV): lado a lado */
 @container (min-aspect-ratio: 4/3) {
   .trd-c1, .trd-c3, .trd-c12 { flex-direction: row; gap: 8cqmin; }
-  .trd-c2 { flex-direction: row; gap: 14cqmin; }
   .trd-c6 { gap: 2cqmin; }
   .trd-c7 { gap: 12cqmin; }
   .trd-vira { rotate: 0deg; }
   .trd-grande { font-size: 26cqmin; }
   .trd-ponto { font-size: 18cqmin; }
   .trd-trofeu svg { width: 46cqmin; height: 46cqmin; }
-  .trd-c10 { --g: 22cqmin; }
+  .trd-c10 { gap: 22cqmin; }
 }
 
 /* texto branco com contorno preto (lê-se sobre qualquer fundo) */

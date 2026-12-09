@@ -35,7 +35,7 @@ function Grupo({ cor, rostos, f }: { cor: string; rostos: Rosto[]; f: number }) 
 function Simb({ papel, cor = '#fff', class: cls, atraso }: { papel: PapelR; cor?: string; class?: string; atraso?: number }) {
   return (
     <span class={'trd-simb' + (cls ? ' ' + cls : '')} style={{ color: cor, animationDelay: atraso !== undefined ? atraso + 's' : undefined }}>
-      <svg viewBox="0 0 100 100" fill="currentColor" aria-hidden="true">
+      <svg viewBox="0 0 100 100" fill="currentColor" stroke="#000" stroke-width="6" stroke-linejoin="round" paint-order="stroke" aria-hidden="true">
         {SIMBOLO[papel]}
       </svg>
     </span>
@@ -255,8 +255,12 @@ function Cena9() {
 /* 10. foi escolhido: vá para a outra sala (troca: um de cada sala, cada um para o lugar vazio do outro) */
 function Cena10() {
   const b = useLado(0.17);
+  const t = useContext(Tam);
+  /* distância entre os dois lugares vazios, em px (cqmin dentro de var() falha em browsers mais velhos) */
+  const cq = Math.min(t.w, t.h) / 100;
+  const d = b + (t.w * 3 >= t.h * 4 ? 22 : 6) * cq + 8 * cq;
   return (
-    <div class="trd-c10" style={{ '--b': b + 'px' }}>
+    <div class="trd-c10" style={{ '--b': b + 'px', '--d': d + 'px' }}>
       <Sala k={0} class="trd-meia">
         <Jogador cor={CINZA} rosto="normal" tam={b} />
         <div class="trd-vaga">
