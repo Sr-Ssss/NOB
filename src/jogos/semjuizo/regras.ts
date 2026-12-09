@@ -72,7 +72,11 @@ export interface Prova {
   busca: string;
   emoji: string;
   foto?: string;
+  /** a imagem da net que quem a jogou estava a ver (assim todos os ecrãs mostram a mesma) */
+  url?: string;
 }
+/** só links de imagens das fontes que o jogo usa (GIPHY/Pexels) */
+export const urlProvaOk = (u: unknown): u is string => typeof u === 'string' && u.length <= 500 && /^https:\/\/([a-z0-9-]+\.)*(giphy\.com|pexels\.com)\//.test(u);
 export type Lado = 'reu' | 'acusador';
 export interface NaMesa {
   prova: Prova;
@@ -88,7 +92,7 @@ export type FaseSemJuizo = 'caso' | 'provas' | 'escolher' | 'explicar' | 'objeca
 export interface Resultado {
   culpado: boolean;
   votos: Record<string, boolean>;
-  /** o juiz desempatou (ou decidiu sozinho, sem júri) */
+  /** o juiz votou (sempre que há juiz: vota por último, depois do júri) */
   desempate: boolean;
   pontos: Record<Lado, number>;
 }
@@ -155,7 +159,7 @@ export type AcaoSemJuizo =
   /** réu/acusador, na fase do caso: junta uma prova sua (foto da galeria ou busca na net) ou tira uma (`tirar` = id) */
   | { tipo: 'sj_prova'; id: string; foto?: string; busca?: string; tirar?: string }
   | { tipo: 'sj_dar'; id: string; prova: string; lado: Lado }
-  | { tipo: 'sj_jogar'; id: string; prova: string; liga: number | null }
+  | { tipo: 'sj_jogar'; id: string; prova: string; liga: number | null; url?: string }
   | { tipo: 'sj_objecao'; id: string }
   | { tipo: 'sj_decidir'; id: string; aceite: boolean }
   | { tipo: 'sj_testemunha'; id: string }
@@ -304,6 +308,9 @@ function porNaMesa(e: EstadoSemJuizo, prova: Prova, liga: number | null, agora: 
   return irPara({ ...e, maos, mesa: [...e.mesa, { prova, lado, liga: e.mesa.length ? liga : null }] }, 'explicar', T_EXPLICAR, agora);
 }
 
+/** prova da net com a imagem que o jogador viu (a da galeria já é a mesma em todo o lado) */
+const comUrl = (p: Prova, url: unknown): Prova => (!p.foto && urlProvaOk(url) ? { ...p, url } : p);
+
 function aSorte(e0: EstadoSemJuizo, agora: number): EstadoSemJuizo {
   const [e1, mao] = sorteio(e0, e0.maos[donoDe(e0, ladoDaVez(e0))]);
   const [e, ligas] = sorteio(e1, e1.mesa.map((_, i) => i));
@@ -341,12 +348,24 @@ function fecharVotos(e0: EstadoSemJuizo, ids: string[]): EstadoSemJuizo {
 const SEM_JUIZ = '#juiz';
 const idJuiz = (e: Pick<EstadoSemJuizo, 'juiz'>) => e.juiz ?? SEM_JUIZ;
 
-/** votos de "culpado" e o total (o juiz só conta se desempatou) */
+/** o voto do juiz vale 2 se júri + juiz der par (nunca há empate), senão 1 */
+export const pesoJuiz = (nJuri: number): number => ((nJuri + 1) % 2 === 0 ? 2 : 1);
+
+/** votos de "culpado" e o total (o juiz conta com o seu peso quando já votou) */
 export function contar(e: Pick<EstadoSemJuizo, 'votos' | 'juri' | 'juiz'>): { sim: number; total: number } {
   const j = idJuiz(e);
-  const juiz = j in e.votos ? 1 : 0;
-  const sim = e.juri.filter((id) => e.votos[id]).length + (e.votos[j] ? 1 : 0);
-  return { sim, total: e.juri.length + juiz };
+  const peso = j in e.votos ? pesoJuiz(e.juri.length) : 0;
+  const sim = e.juri.filter((id) => e.votos[id]).length + (e.votos[j] ? peso : 0);
+  return { sim, total: e.juri.length + peso };
+}
+
+/** juiz sem voto a tempo: segue a maioria do júri; empate ou sem júri, à sorte */
+function fecharJuiz(e: EstadoSemJuizo): EstadoSemJuizo {
+  const j = idJuiz(e);
+  if (j in e.votos) return e;
+  const sim = e.juri.filter((id) => e.votos[id]).length;
+  const nao = e.juri.length - sim;
+  return sim === nao ? fecharVotos(e, [j]) : { ...e, votos: { ...e.votos, [j]: sim > nao } };
 }
 
 function revelar(e: EstadoSemJuizo, agora: number): EstadoSemJuizo {
@@ -381,11 +400,13 @@ function avancar(e: EstadoSemJuizo, agora: number): EstadoSemJuizo {
       return voltarAExplicar(e, agora);
     case 'juri': {
       const s = fecharVotos(e, e.juri);
+      // o juiz vota sempre, por último (vê os votos do júri); sem juiz (só testes com bots) só desempata
+      if (s.juiz) return irPara(s, 'desempate', T_DESEMPATE, agora);
       const { sim, total } = contar(s);
       return sim * 2 === total ? irPara(s, 'desempate', T_DESEMPATE, agora) : revelar(s, agora);
     }
     case 'desempate':
-      return revelar(fecharVotos(e, [idJuiz(e)]), agora);
+      return revelar(fecharJuiz(e), agora);
     case 'revelar':
       return { ...e, fase: 'fim', terminaEm: 0 };
     default:
@@ -486,8 +507,13 @@ export function reduzSemJuizo(e: EstadoSemJuizo, acao: AcaoSemJuizo, agora: numb
       if (e.fase !== 'escolher' || lado !== ladoDaVez(e)) return e;
       const p = e.maos[acao.id].find((x) => x.id === acao.prova);
       if (!p) return e;
+      // sem ligação (entregue sozinha no fim do tempo): a prova é a escolhida, a ligação vem à sorte
+      if (e.mesa.length && acao.liga === null) {
+        const [s, ligas] = sorteio(e, e.mesa.map((_, i) => i));
+        return porNaMesa(s, comUrl(p, acao.url), ligas[0], agora);
+      }
       if (e.mesa.length && (!Number.isInteger(acao.liga) || acao.liga! < 0 || acao.liga! >= e.mesa.length)) return e;
-      return porNaMesa(e, p, acao.liga, agora);
+      return porNaMesa(e, comUrl(p, acao.url), acao.liga, agora);
     }
     case 'sj_objecao': {
       if (!lado || !podeInterromper(e, lado, 'objecao')) return e;
@@ -512,7 +538,8 @@ export function reduzSemJuizo(e: EstadoSemJuizo, acao: AcaoSemJuizo, agora: numb
       return { ...e, reacoes: [...e.reacoes, { k, r: acao.r }].slice(-GUARDA_REACOES), ultimaReacao: { ...e.ultimaReacao, [acao.id]: agora } };
     }
     case 'sj_votar': {
-      if (!aVotar(e).includes(acao.id) || acao.id in e.votos || typeof acao.sim !== 'boolean') return e;
+      // pode mudar o voto enquanto falta alguém (o último a votar fecha)
+      if (!aVotar(e).includes(acao.id) || typeof acao.sim !== 'boolean' || e.votos[acao.id] === acao.sim) return e;
       return seTodos({ ...e, votos: { ...e.votos, [acao.id]: acao.sim } }, agora);
     }
   }

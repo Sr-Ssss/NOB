@@ -5,11 +5,13 @@ import { Temporizador } from '../../ui/comuns';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { T_REFENS, type CartaR, type PapelR, type PrivadoRei, type VistaRei } from './regras';
 import { COR_EQ, Castelos, NomePapel, Emblema, ORLA_DE, PAREDE, PregoSala, Coroa, narracao, nomeEquipa, nomeSala, type PropsRei } from './comuns';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { infoSimples } from '../../ui/infoJogo';
 import { BotaoPopup } from '../../ui/verPopup';
 import { PodioEscada } from '../../ui/podio';
 import { eventosSegurar, tocarParaMostrar } from '../../ui/acessibilidade';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
+import { BotaoMudar } from '../../ui/mudar';
 import { Selo } from './selo';
 import { Icone, SimboloPapel } from './simbolos';
 
@@ -315,6 +317,7 @@ function Ronda({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei
 
 function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; eu: string; p: PrivadoRei | null; enviar: Enviar; agora: () => number }) {
   const [info, setInfo] = useState(false);
+  const [mudar, setMudar] = useState(false);
   if (!v.participantes.includes(eu)) return <Frase texto={narracao(sala, v)} />;
   const k = v.salas[0].includes(eu) ? 0 : 1;
   const ja = v.prontos.includes(eu);
@@ -404,30 +407,48 @@ function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; e
         </>
       );
     case 'aposta':
-      if (p?.carta.papel === 'apostador' && !p.aposta)
+      if (p?.carta.papel === 'apostador' && (!p.aposta || mudar))
         return (
           <>
             <Frase texto={t('rdApostaEu')} />
             <div class="rd-botoes">
               {(['azul', 'vermelho'] as const).map((c) => (
-                <button key={c} class={'botao grande rd-bt-' + c} onClick={() => jogo(enviar, { tipo: 'rd_apostar', equipa: c })}>
+                <button
+                  key={c}
+                  class={'botao grande rd-bt-' + c}
+                  disabled={p.aposta === c}
+                  onClick={() => {
+                    jogo(enviar, { tipo: 'rd_apostar', equipa: c });
+                    setMudar(false);
+                  }}
+                >
+                  {p.aposta === c ? '✓ ' : ''}
                   {nomeEquipa(c)}
                 </button>
               ))}
             </div>
           </>
         );
-      if (p?.carta.papel === 'arqueiro' && !p.apontado)
+      if (p?.carta.papel === 'arqueiro' && (!p.apontado || mudar))
         return (
           <>
             <Frase texto={t('rdArqueiroEu')} />
-            <Escolher sala={sala} ids={v.participantes.filter((id) => id !== eu)} rotulo={t('rdConfirmar')} ok={([alvo]) => jogo(enviar, { tipo: 'rd_apontar', alvo })} />
+            <Escolher
+              sala={sala}
+              ids={v.participantes.filter((id) => id !== eu && id !== p.apontado)}
+              rotulo={t('rdConfirmar')}
+              ok={([alvo]) => {
+                jogo(enviar, { tipo: 'rd_apontar', alvo });
+                setMudar(false);
+              }}
+            />
           </>
         );
       return (
         <>
           <MiniEstandarte k={k} nome={nomeSala(v, k)} />
           <Frase texto={t('rdAntesMeiaNoite') + ' ' + t('rdEspera')} />
+          {(p?.aposta || p?.apontado) && <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => setMudar(true)} />}
         </>
       );
     default:
@@ -437,7 +458,6 @@ function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; e
 
 /** sem botão de identidade (Fase 11): na ronda, "Mostrar carta" já a revela */
 export function TelemovelRei({ sala, v, agora, eu, privado, enviar }: PropsRei & { eu: string; privado: PrivadoRei | null; enviar: Enviar }) {
-  const [ajuda, setAjuda] = useState(false);
   const [, setT] = useState(0);
   useEffect(() => {
     const i = setInterval(() => setT((x) => x + 1), 1000);
@@ -449,22 +469,16 @@ export function TelemovelRei({ sala, v, agora, eu, privado, enviar }: PropsRei &
   return (
     <div class="pag jogo-rei tel">
       <Pergaminho />
-      <div class="topo">
-        <span>{t('rdNome')}</span>
-        <OlhoSegredo segredo={olhoFase(v.fase, ['carta', 'ronda', 'troca', 'aposta'], ['ir', 'lider'])} />
-        <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
-          ⓘ
-        </button>
-        <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-        {!fim && v.fase !== 'ir' && v.fase !== 'carta' && (v.fase !== 'ronda' || !minha) && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-      </div>
-      {ajuda && (
-        <div class="cartao" onClick={() => setAjuda(false)}>
-          <b>{t('rdNome')}</b> — {t('ajudaRei', { segurar: t('rdVerCarta') })}
-        </div>
-      )}
-      {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
-      {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
+      <CabecalhoJogo
+        sala={sala}
+        eu={eu}
+        enviar={enviar}
+        info={infoSimples(t('rdNome'), t('ajudaRei', { segurar: t('rdVerCarta') }), '#a32d2d')}
+        segredo={olhoFase(v.fase, ['carta', 'ronda', 'troca', 'aposta'], ['ir', 'lider'])}
+        tempo={!fim && v.fase !== 'ir' && v.fase !== 'carta' && (v.fase !== 'ronda' || !minha) && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        linha={<span>{t('rdNome')}</span>}
+        pausa={v.restante !== null}
+      />
       {fim ? (
         <>
           {minha && (

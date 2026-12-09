@@ -95,14 +95,52 @@ describe('Mona Lixa: regras', () => {
     expect(e.revelacao[e.revelacao.length - 1].verdadeiro).toBe(true);
   });
 
-  it('ninguém escolhe o próprio título; o autor não escolhe; só uma escolha', () => {
+  it('ninguém escolhe o próprio título; o autor não escolhe; pode mudar enquanto falta alguém', () => {
     let e = inventarTodos(desenharTodos(novoMona(ids(3), {}, T, C)));
     const a = autorAtual(e)!;
-    const x = e.participantes.find((id) => id !== a)!;
+    const [x, y] = e.participantes.filter((id) => id !== a);
     expect(reduzMona(e, { tipo: 'ml_escolher', id: x, i: iDe(e, x) }, T)).toBe(e);
     expect(reduzMona(e, { tipo: 'ml_escolher', id: a, i: iVerdadeiro(e) }, T)).toBe(e);
     e = reduzMona(e, { tipo: 'ml_escolher', id: x, i: iCasa(e) }, T);
-    expect(reduzMona(e, { tipo: 'ml_escolher', id: x, i: iVerdadeiro(e) }, T)).toBe(e);
+    // mudou de ideia: fica a última; a própria continua proibida
+    e = reduzMona(e, { tipo: 'ml_escolher', id: x, i: iVerdadeiro(e) }, T);
+    expect(e.escolhas[x]).toBe(iVerdadeiro(e));
+    expect(reduzMona(e, { tipo: 'ml_escolher', id: x, i: iDe(e, x) }, T)).toBe(e);
+    // o último a escolher fecha a fase: já não dá para mudar
+    e = reduzMona(e, { tipo: 'ml_escolher', id: y, i: iVerdadeiro(e) }, T);
+    expect(e.fase).toBe('revelar');
+    expect(reduzMona(e, { tipo: 'ml_escolher', id: x, i: iCasa(e) }, T)).toBe(e);
+  });
+
+  it('voltar atrás: tira o desenho ou o falso enviado e a fase espera por ele', () => {
+    let e = novoMona(ids(3), {}, T, C);
+    const [x, y, z] = e.participantes;
+    e = ap(e, [
+      { tipo: 'ml_desenho', id: x, tracos: TR, titulo: 'meu' },
+      { tipo: 'ml_desenho', id: y, tracos: TR },
+      { tipo: 'ml_desfazer', id: x },
+    ]);
+    expect(e.desenhos[x]).toBeUndefined();
+    e = reduzMona(e, { tipo: 'ml_desenho', id: z, tracos: TR }, T);
+    expect(e.fase).toBe('desenhar');
+    e = reduzMona(e, { tipo: 'ml_desenho', id: x, tracos: TR, titulo: 'outro' }, T);
+    expect(e.fase).toBe('inventar');
+    const a = autorAtual(e)!;
+    const [p, q] = e.participantes.filter((id) => id !== a);
+    e = ap(e, [
+      { tipo: 'ml_falso', id: p, texto: 'primeiro' },
+      { tipo: 'ml_desfazer', id: p },
+    ]);
+    expect(e.falsos[p]).toBeUndefined();
+    e = ap(e, [
+      { tipo: 'ml_falso', id: q, texto: 'do q' },
+      { tipo: 'ml_falso', id: p, texto: 'segundo' },
+    ]);
+    expect(e.fase).toBe('escolher');
+    expect(e.opcoes.some((o) => o.texto === 'segundo')).toBe(true);
+    expect(e.opcoes.some((o) => o.texto === 'primeiro')).toBe(false);
+    // noutras fases não faz nada
+    expect(reduzMona(e, { tipo: 'ml_desfazer', id: p }, T)).toBe(e);
   });
 
   it('falso igual ao verdadeiro: recusado, pede outro', () => {

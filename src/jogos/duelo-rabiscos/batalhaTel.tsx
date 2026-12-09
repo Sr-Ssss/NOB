@@ -19,6 +19,7 @@ import { acaoModo, faceAcao, modos, motivoPoder, opcoesModo, passoPoder, poderCo
 import { casasLobo, chegaParaComprar, cria, custoDado, foraDuelo, podeComprar, type AlvoPoder, type Cria, type Desenhos } from './regras';
 import type { Casa } from './tabuleiro';
 import { NOME_FACE, TEXTO_CRIATURA, TEXTO_PODER, TXT } from './textos';
+import { BotaoMudar } from '../../ui/mudar';
 
 type Enviar = (a: AcaoSala) => void;
 export type PropsBatalha = PropsDuelo & { eu: string; desenhos: Desenhos; enviar: Enviar };
@@ -99,7 +100,7 @@ function cartaDe(c: Cria, desenhos: Desenhos, apagada = false, podem: Modo[] = [
   };
 }
 
-function Rodar({ v, sala, eu, desenhos, enviar }: PropsBatalha) {
+function Rodar({ v, sala, eu, agora, desenhos, enviar }: PropsBatalha) {
   const m = v.magos[eu];
   return (
     <div class="cartao dr-bloco">
@@ -120,9 +121,13 @@ function Rodar({ v, sala, eu, desenhos, enviar }: PropsBatalha) {
         <Gemas n={m.gemas} />
       </div>
       {m.pronto ? (
-        <p class="dr-espera" role="status" aria-label={TXT.aEspera}>
-          ⏳
-        </p>
+        <>
+          <p class="dr-espera" role="status" aria-label={TXT.aEspera}>
+            ⏳
+          </p>
+          {/* enquanto falta alguém: voltar a relançar (src/ui/mudar.tsx) */}
+          <BotaoMudar terminaEm={v.terminaEm} restante={v.pausaRestante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'dr_voltar' })} />
+        </>
       ) : (
         <button class="botao grande dr-ok" aria-label={TXT.ficoAssim} onClick={() => jogo(enviar, { tipo: 'dr_pronto' })}>
           ✓

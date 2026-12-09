@@ -7,9 +7,10 @@ import { avatarDe, nomeDe } from '../5050/tv';
 import { equipaDe, type Carta, type PrivadoMaquinas, type VistaMaquinas } from './regras';
 import { Consola, ICONE_PAPEL, NaveHolo, Postos, Segurar, iconeNarra, nomePapel, narracao, type PropsMaquinas } from './comuns';
 import { Icone, type IconeNome } from './icones';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { infoMaquinas } from './info';
 import { chaveSegurar } from '../../ui/acessibilidade';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
@@ -99,13 +100,15 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
           <Frase texto={t('rmGoverno', { c: nome(v.comandante), p: nome(v.piloto) })} />
           <div class="rm-votar">
             <p>{t('rmAprovas')}</p>
-            <button class={'sim' + (voto === true ? ' on' : '')} disabled={voto !== undefined} onClick={() => jogo(enviar, { tipo: 'rm_votar', sim: true })}>
+            {/* pode trocar o voto enquanto falta alguém (o último a votar fecha) */}
+            <button class={'sim' + (voto === true ? ' on' : '')} disabled={voto === true} onClick={() => jogo(enviar, { tipo: 'rm_votar', sim: true })}>
               {t('rmSim')}
             </button>
-            <button class={'nao' + (voto === false ? ' on' : '')} disabled={voto !== undefined} onClick={() => jogo(enviar, { tipo: 'rm_votar', sim: false })}>
+            <button class={'nao' + (voto === false ? ' on' : '')} disabled={voto === false} onClick={() => jogo(enviar, { tipo: 'rm_votar', sim: false })}>
               {t('rmNao')}
             </button>
           </div>
+          {voto !== undefined && <p class="centro mini">{t('podeMudarToque')}</p>}
           <p class="centro rm-votaram">
             {t('rmVotaram', { n: v.votaram.length, t: vivos })}
             <span class="rm-leds">
@@ -299,30 +302,23 @@ function Nave({ alarme }: { alarme: boolean }) {
 }
 
 export function TelemovelMaquinas({ sala, v, agora, eu, privado, enviar, idAberta }: PropsMaquinas & { eu: string; privado: PrivadoMaquinas | null; enviar: Enviar; idAberta?: boolean }) {
-  const [ajuda, setAjuda] = useState(false);
   const fim = v.fase === 'fim';
   const papel = v.papeis[eu];
   const ganhei = fim && !!papel && equipaDe(papel) === v.vencedor;
   return (
     <div class={'pag jogo-maquinas tel' + (fim && v.vencedor === 'amotinados' ? ' alarme' : '')}>
       <Nave alarme={fim && v.vencedor === 'amotinados'} />
-      <div class="topo">
-        <span>{t('rmNome')}</span>
-        <OlhoSegredo segredo={olhoFase(v.fase, ['carta', 'votar', 'comandante', 'piloto', 'veto', 'ver'], ['nomear', 'votos', 'entrou', 'poder', 'discussao'])} />
-        <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
-          ⓘ
-        </button>
-        <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-        {/* 'carta' não tem tempo: espera que todos vejam a identidade */}
-        {!fim && v.fase !== 'carta' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-      </div>
-      {ajuda && (
-        <div class="cartao" onClick={() => setAjuda(false)}>
-          <b>{t('rmNome')}</b> — {t('ajudaMaquinas', { segurar: t(chaveSegurar('idSegurar')) })}
-        </div>
-      )}
-      {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
-      {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
+      <CabecalhoJogo
+        sala={sala}
+        eu={eu}
+        enviar={enviar}
+        info={infoMaquinas}
+        segredo={olhoFase(v.fase, ['carta', 'votar', 'comandante', 'piloto', 'veto', 'ver'], ['nomear', 'votos', 'entrou', 'poder', 'discussao'])}
+        // 'carta' não tem tempo: espera que todos vejam a identidade
+        tempo={!fim && v.fase !== 'carta' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        linha={<span>{t('rmNome')}</span>}
+        pausa={v.restante !== null}
+      />
       {fim ? (
         <>
           {v.participantes.includes(eu) && (

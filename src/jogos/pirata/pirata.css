@@ -11,7 +11,12 @@
 
 /* ---------- TV ---------- */
 .jogo-pirata.tv { height: 100cqh; overflow: hidden; display: flex; flex-direction: column; gap: 8px; }
-.pr-cabine { flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; border: 4px solid #000; border-radius: 18px; overflow: hidden; background-color: #6e4524; background-size: 100% 100%; }
+/* TV: a parede de madeira cobre o ecrã todo (sem margem da .pag.tv nem moldura); topo e aviso por cima */
+.pag.tv.jogo-pirata { position: relative; padding: 0; gap: 0; }
+.jogo-pirata.tv > .topo { position: absolute; top: 1.2cqh; left: 1.6cqw; z-index: 3; }
+.jogo-pirata.tv > .aviso { position: absolute; top: 1.2cqh; left: 50%; transform: translateX(-50%); z-index: 3; }
+.jogo-pirata.tv > .pr-cabine { border: 0; border-radius: 0; }
+.pr-cabine {flex: 1; min-height: 0; position: relative; display: flex; flex-direction: column; border: 4px solid #000; border-radius: 18px; overflow: hidden; background-color: #6e4524; background-size: 100% 100%; }
 /* luz quente da lanterna (canto de cima à direita) */
 .pr-cabine::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse at 88% 30%, rgba(255, 207, 122, 0.3), rgba(0, 0, 0, 0.35) 70%); pointer-events: none; }
 .pr-cabine.noite::before { background: radial-gradient(ellipse at 88% 30%, rgba(255, 207, 122, 0.28), rgba(8, 12, 44, 0.72) 55%); }

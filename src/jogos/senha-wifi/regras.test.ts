@@ -302,3 +302,28 @@ describe('Senha do Wi-Fi', () => {
     expect(e.fase).toBe('revelar');
   });
 });
+
+describe('voltar atrás enquanto falta alguém', () => {
+  it('"Pronto" desfaz-se e pode trocar palavras outra vez', () => {
+    let e = novoWifi(ids(4), {}, T, POOL);
+    const a = e.equipas.b[0];
+    e = ap(e, [{ tipo: 'prontas', id: a }]);
+    expect(reduzWifi(e, { tipo: 'trocar', id: a, i: 0 }, T)).toBe(e);
+    e = ap(e, [{ tipo: 'voltar', id: a }]);
+    expect(e.prontos).not.toContain(a);
+    expect(reduzWifi(e, { tipo: 'trocar', id: a, i: 0 }, T).trocadas.b[0]).toBe(true);
+    expect(e.fase).toBe('palavras');
+  });
+
+  it('o Criptógrafo tira as pistas enviadas e manda outras antes da outra equipa', () => {
+    let e = arrancar(4);
+    const c = criptografo(e, 'b');
+    e = ap(e, [pistasDe(e, 'b'), { tipo: 'voltar', id: c }]);
+    expect(e.pistas.b).toBeNull();
+    e = ap(e, [{ tipo: 'pistas', id: c, pistas: ['um', 'dois', 'tres'] }, pistasDe(e, 'p')]);
+    expect(e.fase).toBe('responder');
+    expect(e.pistas.b).toEqual(['um', 'dois', 'tres']);
+    // já não dá: a fase passou
+    expect(reduzWifi(e, { tipo: 'voltar', id: c }, T)).toBe(e);
+  });
+});

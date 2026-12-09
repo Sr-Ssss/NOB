@@ -5,7 +5,7 @@ import { novoRei, privadoRei, reduzRei, vistaRei, type AcaoRei, type CartaR, typ
 import { TelemovelRei } from './telemovel';
 import { TvRei } from './tv';
 
-/** só em dev: `#/demo-rei?fase=ir|carta|lider|ronda|refens|batata|votar|troca|aposta|fim&ecra=tv|tel[&eu=j1][&id=1][&semtv=1][&zoom=…]` */
+/** só em dev: `#/demo-rei?fase=ir|carta|lider|ronda|refens|batata|votar|troca|aposta|fim&ecra=tv|tel[&eu=j1][&arq=1][&id=1][&semtv=1][&zoom=…]` */
 const NOMES = ['Rita', 'Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê', 'Gabi', 'Hugo', 'Iris'];
 const CARTAS: CartaR[] = [
   { papel: 'batata', cor: 'cinza' },
@@ -24,7 +24,9 @@ function estado(fase: string, agora: number): EstadoRei {
   const ids = NOMES.map((_, i) => `j${i + 1}`);
   const T = agora;
   let e = novoRei(ids, {}, T);
-  e = { ...e, cartas: Object.fromEntries(ids.map((id, i) => [id, CARTAS[i]])), sala: Object.fromEntries(ids.map((id, i) => [id, (i % 2) as 0 | 1])), batata: 'j1' };
+  // &arq=1: a última Corte passa a Arqueiro (a aposta fica à espera dele e o Apostador pode mudar)
+  const cartas = paramsHash().get('arq') === '1' ? CARTAS.map((c, i) => (i === 9 ? { papel: 'arqueiro' as const, cor: 'cinza' as const } : c)) : CARTAS;
+  e = { ...e, cartas: Object.fromEntries(ids.map((id, i) => [id, cartas[i]])), sala: Object.fromEntries(ids.map((id, i) => [id, (i % 2) as 0 | 1])), batata: 'j1' };
   const ap = (...a: AcaoRei[]) => (e = a.reduce((s, x) => reduzRei(s, x, T), e));
   if (fase === 'ir') return ap({ tipo: 'rd_pronto', id: 'j2' }, { tipo: 'rd_pronto', id: 'j4' });
   ap(...ids.map((id) => ({ tipo: 'rd_pronto' as const, id })));

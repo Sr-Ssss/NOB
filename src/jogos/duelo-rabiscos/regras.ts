@@ -29,7 +29,7 @@ export const T_RODAR = 12;
 export const T_VEZ = 30;
 export const T_BATALHA = 8;
 export const T_LOBO = 10;
-export const TIPOS_DUELO = ['dr_mago', 'dr_exercito', 'dr_desenho', 'dr_rodar', 'dr_pronto', 'dr_andar', 'dr_atacar', 'dr_especial', 'dr_poder', 'dr_comprar', 'dr_passar', 'dr_lobo', 'dr_lutar'];
+export const TIPOS_DUELO = ['dr_mago', 'dr_exercito', 'dr_desenho', 'dr_rodar', 'dr_pronto', 'dr_voltar', 'dr_andar', 'dr_atacar', 'dr_especial', 'dr_poder', 'dr_comprar', 'dr_passar', 'dr_lobo', 'dr_lutar'];
 
 /** Habilidade: só para os especiais das criaturas (Velho Pescador, Múmia, Carvalho Vivo); a coringa serve para tudo */
 export type Face = 'andar' | 'fazer' | 'habilidade' | 'coringa';
@@ -163,6 +163,8 @@ type AcaoJogador =
   | { tipo: 'dr_desenho'; id: string; criatura: Criatura; tracos: Traco[]; pronto?: boolean }
   | { tipo: 'dr_rodar'; id: string; i: number }
   | { tipo: 'dr_pronto'; id: string }
+  /** voltar atrás enquanto falta alguém: refazer o exército, continuar a desenhar, ou voltar a relançar os dados */
+  | { tipo: 'dr_voltar'; id: string }
   | { tipo: 'dr_andar'; id: string; i: number; criatura: number; casa: Casa }
   | { tipo: 'dr_atacar'; id: string; i: number; criatura: number; alvo: number }
   | { tipo: 'dr_especial'; id: string; i: number; criatura: number; alvo?: number; casa?: Casa }
@@ -721,6 +723,21 @@ function agir(s: EstadoDuelo, a: AcaoJogador, agora: number, rnd?: Rodar): boole
   const todos = (f: (x: Mago) => boolean) => s.participantes.every((id) => f(s.magos[id]));
   const minhaVez = s.fase === 'vez' && s.vez === a.id;
   switch (a.tipo) {
+    case 'dr_voltar':
+      // o exército fica como estava (o telemóvel mostra-o para mudar); só deixa de contar como feito
+      if (s.fase === 'exercito' && m.exercito) {
+        m.exercito = null;
+        return true;
+      }
+      if (s.fase === 'desenhar' && s.acabaram.includes(a.id)) {
+        s.acabaram = s.acabaram.filter((x) => x !== a.id);
+        return true;
+      }
+      if (s.fase === 'rodar' && m.pronto) {
+        m.pronto = false;
+        return true;
+      }
+      return false;
     case 'dr_mago':
       if (s.fase !== 'mago' || !tem(MAGOS_PODERES, a.roupa) || s.participantes.some((id) => id !== a.id && s.magos[id].roupa === a.roupa)) return false;
       m.roupa = a.roupa;

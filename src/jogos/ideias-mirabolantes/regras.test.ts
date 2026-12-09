@@ -55,6 +55,39 @@ describe('Ideias Mirabolantes', () => {
     expect(novoIdeias(ids(8), {}, 9, P).apresentadores).toHaveLength(8);
   });
 
+  it('voltar atrás (enquanto falta alguém): problema, invenção e confirmação das notas', () => {
+    let e = novoIdeias(ids(3), {}, 0, P);
+    e = ap(e, [
+      { tipo: 'im_problema', id: 'j1', texto: 'um' },
+      { tipo: 'im_problema', id: 'j2', texto: 'dois' },
+      { tipo: 'im_desfazer', id: 'j1' },
+      { tipo: 'im_problema', id: 'j3', texto: 'três' },
+    ]);
+    expect(e.fase).toBe('problema');
+    e = ap(e, [{ tipo: 'im_problema', id: 'j1', texto: 'outro' }]);
+    expect(e.fase).toBe('inventar');
+    expect(e.problemas.j1).toBe('outro');
+    const [a, b] = e.apresentadores;
+    e = ap(e, [
+      { tipo: 'im_invencao', id: a, tracos: TR, nome: 'X', slogan: '' },
+      { tipo: 'im_desfazer', id: a },
+    ]);
+    expect(e.invencoes[a]).toBeUndefined();
+    e = ap(e, [{ tipo: 'im_invencao', id: b, tracos: TR, nome: 'Y', slogan: '' }]);
+    expect(e.fase).toBe('inventar');
+    let i = ateInvestir(3);
+    const [x, y] = i.participantes;
+    const outro = (id: string) => i.apresentadores.find((p) => p !== id)!;
+    i = ap(i, [
+      { tipo: 'im_investir', id: x, notas: { [outro(x)]: 3 }, confirmar: true },
+      { tipo: 'im_desfazer', id: x },
+    ]);
+    expect(i.confirmados).not.toContain(x);
+    expect(i.investimentos[x]).toEqual({ [outro(x)]: 3 });
+    i = ap(i, [{ tipo: 'im_investir', id: y, notas: { [outro(y)]: 3 }, confirmar: true }]);
+    expect(i.fase).toBe('investir');
+  });
+
   it('problema: editado vale; quem não envia fica com o sorteado; acaba quando todos enviam', () => {
     let e = novoIdeias(ids(3), {}, 0, P);
     e = ap(e, [{ tipo: 'im_problema', id: 'j1', texto: '  Meu problema  ' }]);

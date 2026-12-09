@@ -157,6 +157,8 @@
 .sj-acao.grande i { font-size: 58px; }
 .sj-acao.culpado { background: var(--verm); color: #fff; }
 .sj-acao.inocente { background: var(--azul); color: #fff; }
+/* o meu voto, ao mudar (src/ui/mudar.tsx) */
+.sj-acao.escolhida { outline: 5px solid #ffe27a; outline-offset: 2px; }
 .sj-acao:disabled { opacity: 0.35; }
 .sj-acao small { font-size: 13px; opacity: 0.85; }
 .sj-reagir { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }

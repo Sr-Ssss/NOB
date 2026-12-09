@@ -179,7 +179,10 @@ describe('Pirata', () => {
     e = r(e, { tipo: 'pr_votar', id: 'j2', alvo: 'j2' });
     expect(e.votos).toEqual({});
     e = r(e, { tipo: 'pr_votar', id: 'j2', alvo: 'j1' });
-    expect(r(e, { tipo: 'pr_votar', id: 'j2', alvo: 'j3' })).toBe(e); // só uma vez
+    // muda de ideia enquanto falta alguém: conta o último
+    e = r(e, { tipo: 'pr_votar', id: 'j2', alvo: 'j3' });
+    expect(e.votos.j2).toBe('j3');
+    e = r(e, { tipo: 'pr_votar', id: 'j2', alvo: 'j1' });
     expect(vistaPirata(e).votaram).toEqual(['j2']);
     for (const id of ['j3', 'j4', 'j5']) e = r(e, { tipo: 'pr_votar', id, alvo: 'j1' });
     e = r(e, { tipo: 'pr_votar', id: 'j6', alvo: null });

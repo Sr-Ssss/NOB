@@ -2,14 +2,18 @@ import { useState } from 'preact/hooks';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Temporizador } from '../../ui/comuns';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { infoSimples } from '../../ui/infoJogo';
 import { PodioEscada } from '../../ui/podio';
 import { nomeDe } from '../5050/tv';
 import { Carimbo, FolhaCaso, FotoProva, Letra, ProvaGrande, REACOES, Saco, Selo, Votos, ladoAgora, narrar, type PropsSemJuizo } from './comuns';
 import { Martelo } from './desenhos';
 import { MinhasProvas } from './galeria';
 import { MAX_CASO, ladoDe, objecoesPorGastar, podeInterromper, MAO, type AcaoSemJuizo, type Lado, type PrivadoSemJuizo } from './regras';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
+import { BotaoMudar } from '../../ui/mudar';
+import { useEnviarNoFim } from '../../ui/enviarNoFim';
+import { fotoPara } from '../se-vira/imagens';
 
 type Jogar = (a: Extract<AcaoSemJuizo, { id: string }>) => void;
 type P = PropsSemJuizo & { privado: PrivadoSemJuizo; jogar: Jogar; eu: string };
@@ -66,10 +70,21 @@ function MaoProvas({ provas, fotos, sel, escolher }: { provas: PrivadoSemJuizo['
 }
 
 /** o meu lado escolhe a prova e a ligação */
-function Escolher({ v, privado, jogar, lado }: P & { lado: Lado }) {
+function Escolher({ v, agora, privado, jogar, lado }: P & { lado: Lado }) {
   const [prova, setProva] = useState<string | null>(null);
   const [liga, setLiga] = useState<number | null>(null);
   const precisaLiga = v.mesa.length > 0;
+  // vai com a imagem da net que este telemóvel mostra (os outros ecrãs pesquisam à parte e podiam ver outra)
+  const mostrar = (l: number | null) => {
+    const p = privado.mao.find((x) => x.id === prova);
+    if (!p) return;
+    if (p.foto) return jogar({ tipo: 'sj_jogar', id: '', prova: p.id, liga: l });
+    // a imagem já está em cache se aparece na mão; pesquisa pendurada não atrasa o envio
+    const espera = new Promise<null>((ok) => setTimeout(() => ok(null), 800));
+    void Promise.race([fotoPara(p.busca, p.id), espera]).then((r) => jogar({ tipo: 'sj_jogar', id: '', prova: p.id, liga: l, ...(r ? { url: r.url } : {}) }));
+  };
+  // bug 09/12: tocar na prova e o tempo acabar = ia uma à sorte; agora entrega a escolhida (sem ligação: à sorte)
+  useEnviarNoFim(v.terminaEm, v.restante, agora, () => mostrar(liga));
   return (
     <>
       <MaoProvas provas={privado.mao} fotos={privado.fotos} sel={prova} escolher={setProva} />
@@ -85,7 +100,7 @@ function Escolher({ v, privado, jogar, lado }: P & { lado: Lado }) {
           </div>
         </>
       )}
-      <button class={'botao grande sj-mostrar ' + lado} disabled={!prova || (precisaLiga && liga === null)} onClick={() => prova && jogar({ tipo: 'sj_jogar', id: '', prova, liga })}>
+      <button class={'botao grande sj-mostrar ' + lado} disabled={!prova || (precisaLiga && liga === null)} onClick={() => mostrar(liga)}>
         📺 {t('sjJogar')}
       </button>
     </>
@@ -155,10 +170,24 @@ function Reagir({ jogar }: P) {
 }
 
 /** culpado / inocente (júri; juiz no desempate) */
-function Votar({ sala, privado, jogar }: P) {
-  if (privado.voto !== null) return <Selo>✅ {t('sjVotou')}</Selo>;
+function Votar({ sala, v, agora, privado, jogar }: P) {
+  // enquanto falta alguém votar: "Voltar e mudar" (src/ui/mudar.tsx); votar de novo substitui
+  const [mudar, setMudar] = useState(false);
+  if (privado.voto !== null && !mudar)
+    return (
+      <>
+        <Selo>✅ {t('sjVotou')}</Selo>
+        <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => setMudar(true)} />
+      </>
+    );
   const opcao = (sim: boolean) => (
-    <button class={'sj-acao grande ' + (sim ? 'culpado' : 'inocente')} onClick={() => jogar({ tipo: 'sj_votar', id: '', sim })}>
+    <button
+      class={'sj-acao grande ' + (sim ? 'culpado' : 'inocente') + (privado.voto === sim ? ' escolhida' : '')}
+      onClick={() => {
+        if (privado.voto !== sim) jogar({ tipo: 'sj_votar', id: '', sim });
+        setMudar(false);
+      }}
+    >
       <Martelo tam={72} cor={sim ? '#a82423' : '#1d4fb0'} />
       {t(sim ? 'sjCulpado' : 'sjInocente')}
     </button>
@@ -186,7 +215,6 @@ function Votar({ sala, privado, jogar }: P) {
 const VAZIO: PrivadoSemJuizo = { mao: [], oferta: [], dadas: null, maos: null, quota: 1, voto: null, votosJuri: null, fotos: {} };
 
 export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: PropsSemJuizo & { eu: string; enviar: (a: AcaoSala) => void; privado: PrivadoSemJuizo | null }) {
-  const [ajuda, setAjuda] = useState(false);
   const privado = pr ?? VAZIO;
   const jogar: Jogar = (acao) => enviar({ tipo: 'jogo', acao });
   const props: P = { sala, v, agora, privado, jogar, eu };
@@ -280,21 +308,16 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
 
   return (
     <div class={'pag tel-semjuizo papel-' + papel}>
-      <div class="topo">
-        <span>{t('sjNome')}</span>
-        <OlhoSegredo segredo={olhoFase(v.fase, ['provas', 'escolher', 'objecao', 'juri', 'desempate'], ['caso', 'explicar', 'objecao_res', 'testemunha', 'revelar'])} />
-        <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
-          ⓘ
-        </button>
-        <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-        {f !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-      </div>
-      {ajuda && (
-        <div class="cartao" onClick={() => setAjuda(false)}>
-          <b>{t('sjNome')}</b> — {t('ajudaSemJuizo')}
-        </div>
-      )}
-      {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
+      <CabecalhoJogo
+        sala={sala}
+        eu={eu}
+        enviar={enviar}
+        info={infoSimples(t('sjNome'), t('ajudaSemJuizo'), '#a32d2d')}
+        segredo={olhoFase(v.fase, ['provas', 'escolher', 'objecao', 'juri', 'desempate'], ['caso', 'explicar', 'objecao_res', 'testemunha', 'revelar'])}
+        tempo={f !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        linha={<span>{t('sjNome')}</span>}
+        pausa={v.restante !== null}
+      />
       {f !== 'fim' && <Letra cls="sj-papel">{titulo}</Letra>}
       {f !== 'fim' && frase && <p class="sj-sub">{frase}</p>}
       {f === 'caso' && !juiz && <p class="sj-sub">{t('sjAcusa', { a: nomeDe(sala, v.acusador), r: nomeDe(sala, v.reu) })}</p>}

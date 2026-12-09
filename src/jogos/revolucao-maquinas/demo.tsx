@@ -1,6 +1,7 @@
 import { paramsHash } from '../../core/ids';
 import { usarIdioma } from '../../core/i18n';
-import type { VistaSala } from '../../core/sala';
+import { useState } from 'preact/hooks';
+import type { AcaoSala, VistaSala } from '../../core/sala';
 import { elegiveis, novoMaquinas, privadoMaquinas, reduzMaquinas, vistaMaquinas, type AcaoMaquinas, type EstadoMaquinas, type PapelM } from './regras';
 import { TelemovelMaquinas } from './telemovel';
 import { TvMaquinas } from './tv';
@@ -49,7 +50,8 @@ export function DemoMaquinas() {
   const fase = p.get('fase') ?? 'nomear';
   usarIdioma('pt-BR');
   document.documentElement.classList.add('sem-anim');
-  const e = { ...estado(fase), terminaEm: Date.now() + 32_000 };
+  // a demo responde aos botões do telemóvel (antes `enviar` não fazia nada e o "Confirmar" parecia avariado)
+  const [e, setE] = useState<EstadoMaquinas>(() => ({ ...estado(fase), terminaEm: Date.now() + 32_000 }));
   const sala: VistaSala = {
     codigo: 'ABCD',
     idioma: 'pt-BR',
@@ -68,8 +70,11 @@ export function DemoMaquinas() {
   const zoom = Number(p.get('zoom') ?? 1);
   if (zoom !== 1) (document.documentElement.style as unknown as { zoom: string }).zoom = String(zoom);
   const eu = p.get('eu') ?? 'j1';
+  const enviar = (a: AcaoSala) => {
+    if (a.tipo === 'jogo') setE((s) => reduzMaquinas(s, { ...(a.acao as object), id: eu } as AcaoMaquinas, Date.now()));
+  };
   return p.get('ecra') === 'tel' ? (
-    <TelemovelMaquinas sala={sala} v={v} agora={Date.now} eu={eu} privado={privadoMaquinas(e, eu)} enviar={nada} idAberta={p.get('id') === '1'} />
+    <TelemovelMaquinas sala={sala} v={v} agora={Date.now} eu={eu} privado={privadoMaquinas(e, eu)} enviar={enviar} idAberta={p.get('id') === '1'} />
   ) : (
     <TvMaquinas sala={sala} v={v} agora={Date.now} onOutraVez={nada} onMenu={nada} />
   );

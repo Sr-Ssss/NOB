@@ -29,7 +29,7 @@ export const T_PLACAR = 8;
 export const PONTOS_ACERTO = 1000;
 export const PONTOS_ENGANO = 500;
 export const PONTOS_AUTOR = 500;
-export const TIPOS_MONA = ['ml_desenho', 'ml_falso', 'ml_escolher'];
+export const TIPOS_MONA = ['ml_desenho', 'ml_falso', 'ml_escolher', 'ml_desfazer'];
 
 export interface Titulo {
   id: string;
@@ -96,6 +96,8 @@ export type AcaoMona =
   | { tipo: 'ml_desenho'; id: string; tracos: Traco[]; titulo?: string }
   | { tipo: 'ml_falso'; id: string; texto: string }
   | { tipo: 'ml_escolher'; id: string; i: number }
+  /** voltar atrás: tira o desenho (desenhar) ou o título falso (inventar) enviado, para mudar */
+  | { tipo: 'ml_desfazer'; id: string }
   | { tipo: 'ligados'; ids: string[] }
   | { tipo: 'tick' };
 
@@ -346,10 +348,25 @@ export function reduzMona(e: EstadoMona, acao: AcaoMona, agora: number): EstadoM
       return todosResponderam(s) ? avancar(s, agora) : s;
     }
     case 'ml_escolher': {
-      if (e.fase !== 'escolher' || pausadoMona(e) || !escolhedores(e).includes(acao.id) || e.escolhas[acao.id] !== undefined) return e;
+      // pode mudar de escolha enquanto falta alguém (ao escolher o último, a fase fecha)
+      if (e.fase !== 'escolher' || pausadoMona(e) || !escolhedores(e).includes(acao.id) || e.escolhas[acao.id] === acao.i) return e;
       if (!podeEscolher(e, acao.id, acao.i)) return e;
       const s = { ...e, escolhas: { ...e.escolhas, [acao.id]: acao.i } };
       return todosResponderam(s) ? avancar(s, agora) : s;
+    }
+    case 'ml_desfazer': {
+      if (pausadoMona(e)) return e;
+      if (e.fase === 'desenhar' && e.desenhos[acao.id]) {
+        const desenhos = { ...e.desenhos };
+        delete desenhos[acao.id];
+        return { ...e, desenhos };
+      }
+      if (e.fase === 'inventar' && e.falsos[acao.id]) {
+        const falsos = { ...e.falsos };
+        delete falsos[acao.id];
+        return { ...e, falsos };
+      }
+      return e;
     }
     case 'tick':
       if (pausadoMona(e) || e.fase === 'fim') return e;

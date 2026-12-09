@@ -42,7 +42,7 @@ Lobisomem clássico com tema de navio mercante. Os piratas atiram marinheiros ao
   2. **Noite**: pergaminho com a lista + Confirmar, igual para todos. A ação de cada papel (atirar ao mar, revistar, proteger, vigiar) é dita só no ecrã da Identidade. Os votos dos outros piratas e o bloqueio do Médico também **só aparecem enquanto se segura a Identidade**, para nada ficar visível a quem espreita;
   3. **Amanhecer**: resultado privado só para quem tem (Vigia: "A Ana é/não é pirata"; marinheiros que chegaram a N: "A Ana saiu/não saiu da cabine"); os outros veem "Nada a reportar". Depois do amanhecer, o resultado fica guardado no ecrã da Identidade ("Noite 1: Ana é pirata!"), só para o próprio;
   4. **Discussão**: "Conversem, olhem para a TV" + timer + botão 👁 "O meu papel";
-  5. **Votação**: lista + "Ninguém" + Confirmar; o ecrã avisa que o voto não muda depois de confirmar;
+  5. **Votação**: lista + "Ninguém" + Confirmar; o voto pode mudar (escolher outro e confirmar de novo) enquanto falta alguém votar (09/12, antes era fixo);
   6. **Fora do jogo**: "Foste atirado ao mar. Agora és espectador, não fales." (Pescador: primeiro escolhe quem pesca, 20 s);
   7. **Fim**: "Ganhaste/Perdeste" + pontos; sem TV, o Painel mostra o convés.
 
@@ -87,4 +87,6 @@ Maquetes: `prints-montra/proposta-pirata-cartazes.html` (TV no jogo) e `proposta
 - **Telemóvel vivo** = cabine (`NoBarco`: tábuas sem esticar + lanterna); janela grande só nos ecrãs de espera.
 - **Vigia** (TV e telemóvel): ilha com coqueiro à esquerda, mesmo cenário de dia e de noite (ilha escurece), água em 2 camadas a balançar, pássaro de dia. TV: 27cqw, cortada pela parede à esquerda, sem tocar nos cartazes; no fim fica 12cqw.
 - **No mar** (`NoMar`): ecrã todo debaixo de água; quem já caiu flutua com plaquinha (🏴‍☠️ noite · 🗳️ votado · 🎣 pescado · 🚪 saiu + nome); `useFlutuar` = física em JS (ressalta nas bordas, choques entre si, só `transform`, 60 fps); textos em placas de madeira.
+- **09/12 — TV sem moldura**: a parede de madeira (`.pr-cabine`) cobre o ecrã todo em todas as fases (antes ficava a margem da `.pag.tv` + borda preta arredondada, com `var(--fundo)` à volta). `pirata.css`: `.pag.tv.jogo-pirata` sem padding; `.topo` e `.aviso` por cima (absolutos); cabine sem borda nem raio. Verificado 1280×720, 1920×1080, 1024×768.
+- **09/12 — Identidade explica o papel**: a caixa da identidade (telemóvel) abre sempre com o que o papel faz (`prFaz_<papel>`, pt-BR + en), em qualquer fase. A linha "Esta noite: …" só fica para Marinheiro e Pescador (explica a vigia dos marinheiros); nos outros era repetida.
 - Prints: `node prints-montra/prints-pirata.mjs` (fases) · `papeis-pirata.mjs` (identidades + Pescador).

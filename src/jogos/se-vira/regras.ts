@@ -128,10 +128,12 @@ export type AcaoSevira =
   | { tipo: 'sv_terminar'; id: string }
   | { tipo: 'sv_reagir'; id: string; r: string }
   | { tipo: 'sv_nota'; id: string; estrelas: number }
+  /** voltar atrás no preparar (enquanto falta alguém): deixa de estar enviado e pode mexer outra vez */
+  | { tipo: 'sv_desfazer'; id: string }
   | { tipo: 'ligados'; ids: string[] }
   | { tipo: 'tick' };
 
-export const TIPOS_SEVIRA = ['sv_imagem', 'sv_enviar', 'sv_slide', 'sv_terminar', 'sv_reagir', 'sv_nota'];
+export const TIPOS_SEVIRA = ['sv_imagem', 'sv_enviar', 'sv_slide', 'sv_terminar', 'sv_reagir', 'sv_nota', 'sv_desfazer'];
 
 const prox = (s: number) => (s * 1664525 + 1013904223) >>> 0;
 
@@ -359,6 +361,9 @@ export function reduzSevira(e: EstadoSevira, acao: AcaoSevira, agora: number): E
       const s = { ...e, titulos: { ...e.titulos, [acao.id]: t || null }, enviaram: [...e.enviaram, acao.id] };
       return todosFeito(s) ? avancar(s, agora) : s;
     }
+    case 'sv_desfazer':
+      if (e.fase !== 'preparar' || pausadoSevira(e) || !e.enviaram.includes(acao.id)) return e;
+      return { ...e, enviaram: e.enviaram.filter((x) => x !== acao.id) };
     case 'sv_slide': {
       if (e.fase !== 'apresentar' || pausadoSevira(e) || apresentador(e) !== acao.id) return e;
       const n = e.decks[acao.id]?.slides.length ?? 1;
@@ -389,7 +394,8 @@ export function reduzSevira(e: EstadoSevira, acao: AcaoSevira, agora: number): E
       if (!Number.isInteger(acao.estrelas) || acao.estrelas < 1 || acao.estrelas > 5) return e;
       const a = apresentador(e)!;
       const atuais = e.notas[a] ?? {};
-      if (acao.id in atuais) return e;
+      // pode mudar a nota enquanto falta alguém (a última nota fecha a fase)
+      if (atuais[acao.id] === acao.estrelas) return e;
       const s = { ...e, notas: { ...e.notas, [a]: { ...atuais, [acao.id]: acao.estrelas } } };
       return todosFeito(s) ? avancar(s, agora) : s;
     }

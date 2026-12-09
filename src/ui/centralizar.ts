@@ -4,7 +4,7 @@
  * - Android: `interactive-widget=resizes-content` (index.html) já encolhe a página.
  * - iPhone: a página não encolhe; `--alt-visivel` = altura visível (visualViewport), usada no CSS (estilo.css, "centralização").
  */
-const ALVO = '.centralizar, .tel-5050';
+const ALVO = '.tel-jogo';
 
 export function ligarCentralizar(): void {
   const vv = window.visualViewport;

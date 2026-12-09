@@ -358,7 +358,8 @@ export function reduzMaquinas(e: EstadoMaquinas, a: AcaoMaquinas, agora: number)
       if (e.fase !== 'nomear' || !cmd || !elegiveis(e).includes(a.alvo)) return e;
       return irPara({ ...e, piloto: a.alvo, votos: {} }, 'votar', T_ESCOLHA, agora);
     case 'rm_votar': {
-      if (e.fase !== 'votar' || a.id in e.votos) return e;
+      // pode mudar o voto enquanto falta alguém (o último a votar fecha)
+      if (e.fase !== 'votar' || e.votos[a.id] === a.sim) return e;
       const s = { ...e, votos: { ...e.votos, [a.id]: a.sim } };
       return s.vivos.every((id) => id in s.votos) ? fimVotacao(s, agora) : s;
     }

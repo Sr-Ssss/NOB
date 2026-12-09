@@ -87,6 +87,11 @@ describe('Se Vira! — preparar', () => {
     e = ap(e, [{ tipo: 'sv_enviar', id: 'j1', titulo: 'O meu' }, { tipo: 'sv_imagem', id: 'j1', i: 1, img: GIF }]);
     expect(e.rascunhos.j1).toEqual([GIF, null, null]);
     expect(e.enviaram).toEqual(['j1']);
+    // voltar atrás: pode mexer outra vez e reenviar (com outro título)
+    e = ap(e, [{ tipo: 'sv_desfazer', id: 'j1' }, { tipo: 'sv_imagem', id: 'j1', i: 1, img: GIF }, { tipo: 'sv_enviar', id: 'j1', titulo: 'Outro' }]);
+    expect(e.rascunhos.j1).toEqual([GIF, GIF, null]);
+    expect(e.titulos.j1).toBe('Outro');
+    expect(e.enviaram).toEqual(['j1']);
   });
 
   it('acaba quando todos enviam; o título editado e as imagens vão para quem apresenta', () => {
@@ -249,7 +254,10 @@ describe('Se Vira! — nota e pontos', () => {
     expect(e.terminaEm - T).toBeGreaterThanOrEqual(T_NOTA * 1000);
     const a = apresentador(e)!;
     const [x, y] = plateia(e);
-    e = ap(e, [{ tipo: 'sv_nota', id: a, estrelas: 5 }, { tipo: 'sv_nota', id: x, estrelas: 9 }, { tipo: 'sv_nota', id: x, estrelas: 2.5 }, { tipo: 'sv_nota', id: x, estrelas: 4 }, { tipo: 'sv_nota', id: x, estrelas: 1 }]);
+    e = ap(e, [{ tipo: 'sv_nota', id: a, estrelas: 5 }, { tipo: 'sv_nota', id: x, estrelas: 9 }, { tipo: 'sv_nota', id: x, estrelas: 2.5 }, { tipo: 'sv_nota', id: x, estrelas: 1 }]);
+    expect(e.notas[a]).toEqual({ [x]: 1 });
+    // muda de ideia enquanto falta alguém: fica a última
+    e = ap(e, [{ tipo: 'sv_nota', id: x, estrelas: 4 }]);
     expect(e.notas[a]).toEqual({ [x]: 4 });
     expect(vistaSevira(e, () => undefined).deram).toEqual([x]);
     e = ap(e, [{ tipo: 'sv_nota', id: y, estrelas: 5 }]);

@@ -7,11 +7,13 @@ import { nomeDe } from '../5050/tv';
 import { Campos, Circulo, Fichas, Letra, Resultado, nomeEquipa, palavrasDe, proximoCripto, rondaTexto, Tempo, textoPista } from './comuns';
 import { MAX_PISTA, alvoDe, outro, pistaBloqueada, textoPalavra, type Lado, type PrivadoWifi, type Resposta } from './regras';
 import { Palco, type PropsWifi } from './tv';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { infoWifi } from './info';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
 import { PodioEscada } from '../../ui/podio';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
+import { BotaoMudar } from '../../ui/mudar';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
@@ -227,6 +229,8 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
           <>
             <Imagem />
             <div class="wf-sub">✓ {t('swEsperaProntos')}</div>
+            {/* ainda falta alguém: pode voltar e trocar palavras */}
+            <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'voltar' })} />
           </>
         ) : (
           <button class="botao wf-botao" onClick={() => jogo(enviar, { tipo: 'prontas' })}>
@@ -290,6 +294,8 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
   return (
     <>
       {assiste ? <Papel ic={<IcoFecho />} txt={t('swPapelAssista')} sub={sub} /> : v.fase === 'pistas' ? <Papel ic={<IcoLapis />} txt={t('swPapelEspera')} sub={sub} /> : <Papel ic={<IcoOlhos />} txt={olhe} sub={sub} />}
+      {/* o Criptógrafo já enviou, mas a outra equipa ainda não: pode voltar e mudar as pistas */}
+      {v.fase === 'pistas' && souCripto && <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'voltar' })} />}
       <Palavras sala={sala} p={p} />
       <Imagem />
       {historico}
@@ -299,7 +305,6 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
 
 /** `privado`: as palavras da equipa (e o código, ao Criptógrafo), pelo canal privado */
 export function TelemovelWifi({ sala, v, agora, eu, privado, enviar }: PropsWifi & { eu: string; privado: PrivadoWifi | null; enviar: Enviar }) {
-  const [ajuda, setAjuda] = useState(false);
   const lider = sala.vipId === eu;
   const p = privado;
   useSoRascunho(v.fase === 'pistas' ? `${sala.codigo}:wifi:${v.ronda}` : null);
@@ -336,23 +341,21 @@ export function TelemovelWifi({ sala, v, agora, eu, privado, enviar }: PropsWifi
 
   return (
     <div class={cls}>
-      <div class="topo">
-        <span>{v.ronda ? rondaTexto(v) : t('swOpcoesNome')}</span>
-        {p && v.fase !== 'palavras' && v.fase !== 'equipas' && <Fichas f={v.fichas[p.lado]} />}
-        <OlhoSegredo segredo={olhoFase(v.fase, ['palavras', 'pistas', 'responder'], ['equipas', 'revelar'])} />
-        <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
-          ⓘ
-        </button>
-        <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-        <Tempo v={v} agora={agora} />
-      </div>
-      {ajuda && (
-        <div class="cartao" onClick={() => setAjuda(false)}>
-          <b>{t('swOpcoesNome')}</b> — {t('ajudaWifi')}
-        </div>
-      )}
-      {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
-      {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
+      <CabecalhoJogo
+        sala={sala}
+        eu={eu}
+        enviar={enviar}
+        info={infoWifi}
+        segredo={olhoFase(v.fase, ['palavras', 'pistas', 'responder'], ['equipas', 'revelar'])}
+        tempo={<Tempo v={v} agora={agora} />}
+        linha={
+          <>
+            <span>{v.ronda ? rondaTexto(v) : t('swOpcoesNome')}</span>
+            {p && v.fase !== 'palavras' && v.fase !== 'equipas' && <Fichas f={v.fichas[p.lado]} />}
+          </>
+        }
+        pausa={v.restante !== null}
+      />
       <Eu sala={sala} v={v} agora={agora} eu={eu} privado={privado} enviar={enviar} />
       {/* sem TV, a audiência vê as 2 metades (o que a TV mostraria) por baixo */}
       {sala.semTv && !p && v.ronda > 0 && (

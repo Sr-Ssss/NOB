@@ -1,5 +1,5 @@
 import { useState } from 'preact/hooks';
-import { IcoSeta } from '../tutorial/icones';
+import { Miniatura } from '../tutorial/Tutorial';
 import { TUTORIAIS } from '../tutorial/registo';
 import { t } from '../core/i18n';
 import { CATALOGO, descricao, motivo, nome, ordenarMenu, type InfoJogo } from '../core/jogos';
@@ -94,10 +94,8 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vist
           </div>
           {Tut ? (
             <button class="video video-tut" onClick={() => setVerTut(true)} aria-label={t('tutorial')}>
-              <span class="video-play">
-                <IcoSeta dir="dir" />
-              </span>
-              <span>{t('tutorial')}</span>
+              {/* o tutorial já a rodar em pequeno; tocar abre-o em grande */}
+              <Miniatura Tut={Tut} />
             </button>
           ) : (
             <div class="video">

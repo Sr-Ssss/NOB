@@ -79,7 +79,7 @@ Pedidos do utilizador: tirar a ⭐; mais interação júri ↔ partes; o juiz de
 - ✋ **Objeção** (2 por lado) → o juiz decide: aceite = prova do outro riscada (não conta); recusada = o outro +10 s.
 - 🐔 **Testemunha** (1 por lado): jurado à sorte fala 15 s a favor de quem chamou, no papel que este inventa. Continua a votar. Sem pontos extra.
 - Reações anónimas do júri na TV (😮 🤔 😂 👎).
-- 🔨 **Veredito**: júri por maioria em segredo; juiz só desempata (decide sozinho sem júri).
+- 🔨 **Veredito** (mudado 09/12 a pedido do utilizador): júri vota em segredo; depois o **juiz vota sempre, por último**, vendo os votos do júri (fase interna `desempate`). O voto do juiz vale 2 se júri + juiz for par (nunca há empate), senão 1. Juiz sem voto a tempo: segue a maioria do júri; empate ou sem júri, à sorte. Os pontos (100) dividem-se pelos votos ponderados. Sem juiz humano (só testes com bots): júri decide, empate à sorte.
 - Revelação: CULPADO/INOCENTE + votos + pontos (sem sentença).
 - Pontos: 100 pelos votos do júri + 50 a quem ganha; juiz e júri sem pontos.
 - Saem: ⭐ estrela, ⚡ Contradição, sentença parva, voto do juiz ×2, vários julgamentos.
@@ -107,3 +107,9 @@ Pedidos do utilizador: tirar a ⭐; mais interação júri ↔ partes; o juiz de
 - **Aplicado e aprovado (02/12, sem commit)**: `regras.ts` v2 (20 testes), `comuns.tsx` reescrito (`Letra`, `Circ` com peruca/anel/✓, `Saco`, `Poderes`, `Coluna`, `ProvaGrande`, `FolhaCaso`, `Juri`, `Reacoes`, `Barra` só transform, `Votos`, `Carimbo`, `Selo`, `narrar`, `REACOES`), `tv.tsx` (grelha coluna-acusação | centro | coluna-defesa; lado aceso; fim = `PodioEscada` com acusador e réu), `telemovel.tsx` (fundo da cor do papel: vermelho acusador, azul réu, menu juiz/júri; papel em letra grande; juiz: aprovar/🔄/✏️ caso, ✅/❌ objeção, desempate com votos; lados: escolher (3×2) + 🔗 ligar, ✋ objeção só contra o outro, 🐔; júri: 4 reações grandes e CULPADO/INOCENTE; selo ⚖️ nos ecrãs de espera), `semjuizo.css` reescrito, `definicoes.tsx` (papéis pelo líder) + `ecras.tsx`, `demo.tsx` (fases novas; papéis fixos Ana acusa, Beto réu, Caio juiz), i18n (bloco `sj*` reescrito + `sjProva`), e2e (`semjuizo.spec.ts`, listas em `tel-scroll`/`tv-scroll`). Lint 0, `npm test` 486 verdes, e2e tel/tv-scroll semjuizo 80/80. Falha à parte: `semjuizo.spec.ts` "sala de espera: galeria" (não encontra "Provas da galeria"; não mexido aqui). Capturas: `prints-montra/juizo-novo-tv.png`, `juizo-novo-tel.png`.
 - Fundo (02/12): textura do menu mais visível (traço branco a 16 % e 3.5 px, em vez de 5–6 %) nas cores dos lados; o mesmo no Wi-Fi.
 - Fundos mais escuros (02/12, aprovado): acusação `#c0393a→#9e2a2a→#7d1f20`, defesa `#2c63c4→#1f4ea6→#173c85` (o mesmo azul no Wi-Fi).
+
+## Bug 09/12: a prova escolhida não era a mostrada (corrigido, sem commit)
+- Causa 1: na fase `escolher` (15 s) só valia carregar em "Mostrar"; tocar na prova e o tempo acabar → `aSorte` punha uma da mão à sorte. Sem ligação escolhida o servidor também recusava.
+- Causa 2: cada ecrã pesquisava a imagem da net à parte (GIPHY/Pexels; limite de pedidos, ordem dos resultados) → a TV/outros podiam ver outra imagem.
+- Correção: telemóvel entrega a prova escolhida sozinho antes do fim (`useEnviarNoFim`); `sj_jogar` com `liga: null` e mesa não vazia = ligação à sorte; `sj_jogar.url` leva a imagem que o jogador viu (só https giphy.com/pexels.com, `urlProvaOk`) e fica em `Prova.url`; `FotoProva` usa-a sem nova pesquisa.
+- Testes: `regras.test.ts` "bug 09/12…" e "a imagem da net…" (falhavam antes).

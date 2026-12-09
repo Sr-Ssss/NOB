@@ -292,7 +292,8 @@ export function reduzPirata(e: EstadoPirata, acao: AcaoPirata, agora: number): E
       if (e.fase !== 'noite' || pausadoPirata(e) || !podeEscolher(e, acao.id, acao.alvo)) return e;
       return { ...e, escolhas: { ...e.escolhas, [acao.id]: acao.alvo } };
     case 'pr_votar': {
-      if (e.fase !== 'votar' || pausadoPirata(e) || !e.vivos.includes(acao.id) || acao.id in e.votos) return e;
+      // pode mudar o voto enquanto falta alguém (o último a votar fecha a votação)
+      if (e.fase !== 'votar' || pausadoPirata(e) || !e.vivos.includes(acao.id) || (acao.id in e.votos && e.votos[acao.id] === acao.alvo)) return e;
       if (acao.alvo !== null && (!e.vivos.includes(acao.alvo) || acao.alvo === acao.id)) return e;
       const s = { ...e, votos: { ...e.votos, [acao.id]: acao.alvo } };
       // acaba mais cedo quando todos os vivos votaram

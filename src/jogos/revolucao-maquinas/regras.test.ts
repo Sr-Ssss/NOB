@@ -130,8 +130,8 @@ describe('Revolução das Máquinas', () => {
     e = tick(e); // piloto sorteado
     expect(e.fase).toBe('votar');
     expect(e.piloto).not.toBeNull();
-    e = r(e, { tipo: 'rm_votar', id: 'j1', sim: true }, { tipo: 'rm_votar', id: 'j1', sim: false });
-    expect(e.votos.j1).toBe(true); // só uma vez
+    e = r(e, { tipo: 'rm_votar', id: 'j1', sim: false }, { tipo: 'rm_votar', id: 'j1', sim: true });
+    expect(e.votos.j1).toBe(true); // mudou de ideia enquanto faltava alguém: conta o último
     e = tick(e);
     expect(Object.values(e.ultimaVotacao!.votos).filter((x) => !x).length).toBe(4);
   });

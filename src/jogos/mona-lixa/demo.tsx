@@ -6,6 +6,7 @@ import { conteudoMona } from './conteudo';
 import { autorAtual, escolhedores, novoMona, reduzMona, vistaMona, type AcaoMona, type EstadoMona } from './regras';
 import { TelemovelMona } from './telemovel';
 import { TvMona } from './tv';
+import { VeuPausa } from '../../ui/acabarPartida';
 
 /** só em dev: `#/demo-mona?fase=desenhar|inventar|escolher|revelar|placar|fim&ecra=tv|tel[&semtv=1][&zoom=…]` (capturas) */
 const NOMES = ['Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê'];
@@ -75,5 +76,17 @@ export function DemoMona() {
   if (zoom !== 1) (document.documentElement.style as unknown as { zoom: string }).zoom = String(zoom);
   const autor = autorAtual(e);
   const eu = p.get('eu') ?? (fase === 'desenhar' ? 'j1' : NOMES.map((_, i) => `j${i + 1}`).find((x) => x !== autor && !e.escolhas[x])!);
-  return p.get('ecra') === 'tel' ? <TelemovelMona sala={sala} v={v} agora={Date.now} eu={eu} tag={'tag-' + eu} enviar={nada} /> : <TvMona sala={sala} v={v} agora={Date.now} onOutraVez={nada} onMenu={nada} />;
+  // `&pausa=1`: o véu da pausa do líder por cima (src/ui/acabarPartida.tsx)
+  const veu = p.get('pausa') === '1' && <VeuPausa sala={{ ...sala, pausaLider: true }} eu={eu} enviar={nada} tv={p.get('ecra') !== 'tel'} />;
+  return p.get('ecra') === 'tel' ? (
+    <>
+      <TelemovelMona sala={sala} v={v} agora={Date.now} eu={eu} tag={'tag-' + eu} enviar={nada} />
+      {veu}
+    </>
+  ) : (
+    <>
+      <TvMona sala={sala} v={v} agora={Date.now} onOutraVez={nada} onMenu={nada} />
+      {veu}
+    </>
+  );
 }

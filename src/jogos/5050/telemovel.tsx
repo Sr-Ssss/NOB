@@ -4,12 +4,15 @@ import { t } from '../../core/i18n';
 import { conteudoDe, textoEm, type Item } from '../../core/conteudo';
 import reserva from './conteudo.json';
 import { MAX_RESPOSTA, MAX_TEXTO, type Lado } from './regras';
-import { Balanca, Cabecalho, Placar, Premios, nomeDe, type PropsJogo } from './tv';
+import { Balanca, Placar, Premios, nomeDe, type PropsJogo } from './tv';
 import { Progresso } from '../../ui/ecraunico';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { info5050 } from './info';
+import { Temporizador } from '../../ui/comuns';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
+import { BotaoMudar } from '../../ui/mudar';
 
 interface Frase {
   id: string;
@@ -176,14 +179,14 @@ export function Telemovel5050({
   enviar,
 }: PropsJogo & { eu: string; tag: string; enviar: (a: AcaoSala) => void }) {
   const [meuVoto, setMeuVoto] = useState<{ chave: string; lado: Lado } | null>(null);
-  const [ajuda, setAjuda] = useState(false);
   const participa = v.participantes.includes(eu);
   const lider = sala.vipId === eu;
   const dil = v.dilema ?? (v.resultado ? { texto: v.resultado.texto, a: v.resultado.a, b: v.resultado.b, autorTag: undefined } : undefined);
   const chave = `${v.ronda}:${dil?.texto}`;
   const eAutor = !!v.dilema?.autorTag && v.dilema.autorTag === tag;
   const voto = meuVoto?.chave === chave ? meuVoto.lado : null;
-  useSoRascunho(v.fase === 'escrever' && participa && !v.enviaram.includes(eu) ? `${sala.codigo}:5050:${v.ronda}` : null);
+  // o rascunho fica depois de enviar: "Voltar e mudar" (src/ui/mudar.tsx) volta ao mesmo texto
+  useSoRascunho(v.fase === 'escrever' && participa ? `${sala.codigo}:5050:${v.ronda}` : null);
 
   const votar = (lado: Lado) => {
     setMeuVoto({ chave, lado });
@@ -192,27 +195,30 @@ export function Telemovel5050({
 
   return (
     <div class="pag tel-5050">
-      <div class="topo">
-        <Cabecalho v={v} agora={agora} />
-        <OlhoSegredo segredo={olhoFase(v.fase, ['escrever', 'votar'], ['mostrar', 'revelar'])} />
-        <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
-          ⓘ
-        </button>
-        <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-      </div>
-      {ajuda && (
-        <div class="cartao" onClick={() => setAjuda(false)}>
-          <b>50/50</b> — {t('ajuda5050')}
-        </div>
-      )}
-      {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
-      {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
+      <CabecalhoJogo
+        sala={sala}
+        eu={eu}
+        enviar={enviar}
+        info={info5050}
+        segredo={olhoFase(v.fase, ['escrever', 'votar'], ['mostrar', 'revelar'])}
+        tempo={v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        linha={
+          <span>
+            {t('ronda', { n: v.ronda, t: v.def.rondas })}
+            {v.ronda === v.def.rondas && v.fase === 'escrever' ? ' · ' + t('ultimaRonda') : ''}
+          </span>
+        }
+        pausa={v.restante !== null}
+      />
 
       {v.fase === 'escrever' &&
         (!participa ? (
           <p class="centro">{t('audiencia')}</p>
         ) : v.enviaram.includes(eu) ? (
-          <div class="cartao centro">✅ {t('enviado')}</div>
+          <div class="cartao centro">
+            ✅ {t('enviado')}
+            <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => enviar({ tipo: 'jogo', acao: { tipo: 'desfazer', id: '' } })} />
+          </div>
         ) : (
           <>
             <Progresso semTv={sala.semTv} ids={v.participantes} feitos={v.enviaram} />

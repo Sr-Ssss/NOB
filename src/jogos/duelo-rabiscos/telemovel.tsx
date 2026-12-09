@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { infoSimples } from '../../ui/infoJogo';
 import { Boneco18 } from '../../ui/bonecos';
 import { Temporizador } from '../../ui/comuns';
 import { Espera, Progresso } from '../../ui/ecraunico';
@@ -22,7 +23,8 @@ import { MAX_BYTES_DESENHO, PREPARACAO, feitosPreparacao, type Desenhos } from '
 import { MOTIVO, NOME_MAGO, TEXTO_CRIATURA, TEXTO_PODER, TXT } from './textos';
 import '../mona-lixa/mona.css';
 import './artes/carta.css';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
+import { BotaoMudar } from '../../ui/mudar';
 
 type Enviar = (a: AcaoSala) => void;
 /** `privado`: os desenhos de todos (canal privado, `privadoDuelo`); null até chegarem */
@@ -274,7 +276,14 @@ function Eu(p: Props) {
   const feitos = feitosPreparacao(v);
   const progresso = <Progresso semTv={sala.semTv} ids={v.participantes} feitos={feitos} />;
   // o mago pode mudar-se até todos escolherem
-  if (v.fase !== 'mago' && feitos.includes(eu)) return espero('✅ ' + TXT.espera);
+  // exército e desenhos: enquanto falta alguém, "Voltar e mudar" (src/ui/mudar.tsx)
+  if (v.fase !== 'mago' && feitos.includes(eu))
+    return (
+      <>
+        {espero('✅ ' + TXT.espera)}
+        <BotaoMudar terminaEm={v.terminaEm} restante={v.pausaRestante} agora={p.agora()} aoMudar={() => jogo(p.enviar, { tipo: 'dr_voltar' })} />
+      </>
+    );
   return (
     <>
       {progresso}
@@ -288,16 +297,21 @@ export function TelemovelDuelo(p: Props) {
   useSoRascunho(v.fase === 'exercito' ? `${sala.codigo}:duelo:e` : v.fase === 'desenhar' ? `${sala.codigo}:duelo:d` : null);
   return (
     <div class="pag jogo-duelo">
-      <div class="topo">
-        <span>
-          {TXT.nome}
-          {sala.semTv && v.volta > 0 && ' · ' + TXT.volta(v.volta)}
-        </span>
-        <OlhoSegredo segredo={olhoFase(v.fase, ['mago', 'exercito', 'desenhar'], ['rodar', 'vez', 'batalha', 'lobo'])} />
-        <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-        {v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.pausaRestante} agora={agora} />}
-      </div>
-      {v.pausaRestante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
+      <CabecalhoJogo
+        sala={sala}
+        eu={eu}
+        enviar={enviar}
+        info={infoSimples(TXT.nome, t('ajudaDuelo'), '#7f77dd')}
+        segredo={olhoFase(v.fase, ['mago', 'exercito', 'desenhar'], ['rodar', 'vez', 'batalha', 'lobo'])}
+        tempo={v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.pausaRestante} agora={agora} />}
+        linha={
+          <span>
+            {TXT.nome}
+            {sala.semTv && v.volta > 0 && ' · ' + TXT.volta(v.volta)}
+          </span>
+        }
+        pausa={v.pausaRestante !== null}
+      />
       <Eu {...p} />
     </div>
   );

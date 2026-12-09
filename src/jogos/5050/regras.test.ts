@@ -250,3 +250,27 @@ describe('vista pública', () => {
     expect(e.resultados[0].votosA.every((x) => x !== '')).toBe(true);
   });
 });
+
+describe('voltar atrás e mudar (enquanto falta alguém)', () => {
+  it('desfazer tira o dilema; a fase espera; o novo é o que conta', () => {
+    let e = novoJogo(ids(3), {}, 0);
+    e = aplicar(e, [{ tipo: 'enviar', id: 'j1', texto: 'Primeiro?', a: 'S', b: 'N' }, { tipo: 'enviar', id: 'j2', texto: 'Do j2?', a: 'S', b: 'N' }, { tipo: 'desfazer', id: 'j1' }], 1000);
+    expect(e.enviados.j1).toBeUndefined();
+    e = reduz5050(e, { tipo: 'enviar', id: 'j3', texto: 'Do j3?', a: 'S', b: 'N' }, 1000);
+    expect(e.fase).toBe('escrever');
+    e = reduz5050(e, { tipo: 'enviar', id: 'j1', texto: 'Segundo?', a: 'S', b: 'N' }, 1000);
+    expect(e.fase).not.toBe('escrever');
+    expect(e.enviados.j1.texto).toBe('Segundo?');
+    expect(reduz5050(e, { tipo: 'desfazer', id: 'j1' }, 1000)).toBe(e);
+  });
+
+  it('o voto pode trocar até todos votarem', () => {
+    let e = todosEnviam(novoJogo(ids(4), {}, 0), 1000);
+    e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
+    expect(e.fase).toBe('votar');
+    const [x] = votantes(e);
+    e = reduz5050(e, { tipo: 'votar', id: x, lado: 'a' }, e.terminaEm - 1);
+    e = reduz5050(e, { tipo: 'votar', id: x, lado: 'b' }, e.terminaEm - 1);
+    expect(e.votos[x]).toBe('b');
+  });
+});

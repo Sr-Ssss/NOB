@@ -8,10 +8,11 @@ import { limiarVigia, type Privado, type PrivadoPirata, type VistaPirata } from 
 import { Cartaz, Lanterna, Palco, Revelacao, TABUAS, Vigia, type PropsPirata } from './comuns';
 import { PodioEscada } from '../../ui/podio';
 import { Progresso } from '../../ui/ecraunico';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { infoSimples } from '../../ui/infoJogo';
 import { BotaoPopup } from '../../ui/verPopup';
 import { chaveSegurar, eventosSegurar } from '../../ui/acessibilidade';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
@@ -50,7 +51,9 @@ function Identidade({ sala, v, eu, p, aberta = false }: { sala: VistaSala; v: Vi
         <div class="pr-identidade" role="dialog" aria-live="assertive">
           <Cartaz sala={sala} id={eu} papel={p.papel} />
           <div class="pr-id-txt">
-          {v.fase === 'noite' && p.vivo && <p>{t(acao as Chave, { n: n ?? '' })}</p>}
+          <p>{t(('prFaz_' + p.papel) as Chave)}</p>
+          {/* a ação da noite só onde acrescenta algo (vigia dos marinheiros); os outros já a têm no texto do papel */}
+          {v.fase === 'noite' && p.vivo && (p.papel === 'marinheiro' || p.papel === 'artilheiro') && <p class="mini">{t(acao as Chave, { n: n ?? '' })}</p>}
           <p class="mini">{p.papel === 'pirata' ? t('prObjetivo_pirata') : t('prObjetivo_outro')}</p>
           {p.companheiros.length > 0 && <p>{t('prCompanheiros', { nomes: p.companheiros.map(nome).join(', ') })}</p>}
           {Object.entries(p.votosPiratas).map(([id, alvo]) => (
@@ -300,11 +303,11 @@ function Escolher({ sala, v, enviada, tipo, ninguem = false, enviar }: { sala: V
   // depois de confirmar não fica nada destacado: quem espreita o ecrã não vê a escolha (sigilo)
   const atual = sel;
   const feito = enviada !== undefined && sel === undefined;
-  const bloqueado = tipo === 'pr_votar' && enviada !== undefined;
+  // o voto também pode mudar enquanto falta alguém votar (pedido 09/12): escolher outro e confirmar de novo
   return (
     <>
       {/* altura livre para a grelha: a votação tem mais uma linha de aviso; o Artilheiro, uma frase de 2 linhas */}
-      <Pergaminho sala={sala} v={v} sel={atual} escolher={bloqueado ? undefined : setSel} ninguem={ninguem} alt={ninguem ? 300 : tipo === 'pr_levar' ? 330 : 370} />
+      <Pergaminho sala={sala} v={v} sel={atual} escolher={setSel} ninguem={ninguem} alt={ninguem ? 300 : tipo === 'pr_levar' ? 330 : 370} />
       {feito ? (
         <p class="centro pr-ok">{t('prConfirmado')}</p>
       ) : (
@@ -401,7 +404,6 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: s
 }
 
 export function TelemovelPirata({ sala, v, agora, eu, privado, enviar, idAberta }: PropsPirata & { eu: string; privado: PrivadoPirata | null; enviar: Enviar; idAberta?: boolean }) {
-  const [ajuda, setAjuda] = useState(false);
   const lider = sala.vipId === eu;
   const fim = v.fase === 'fim';
   // sem TV, um só ecrã: por baixo da minha parte, o que a TV mostraria (igual para todos os papéis)
@@ -414,22 +416,16 @@ export function TelemovelPirata({ sala, v, agora, eu, privado, enviar, idAberta 
   return (
     <div class={'pag jogo-pirata tel' + (noMar ? ' no-mar' : '')}>
       {noMar ? <NoMar sala={sala} v={v} /> : <NoBarco noite={v.fase === 'carta' || v.fase === 'noite'} />}
-      <div class="topo">
-        <span>{t('prNome')}</span>
-        <OlhoSegredo segredo={olhoFase(v.fase, ['carta', 'noite', 'votar'], ['amanhecer', 'artilheiro', 'disparo', 'discussao', 'resultado'])} />
-        <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
-          ⓘ
-        </button>
-        <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-        {!fim && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-      </div>
-      {ajuda && (
-        <div class="cartao" onClick={() => setAjuda(false)}>
-          <b>{t('prNome')}</b> — {t('ajudaPirata', { segurar: t(chaveSegurar('idSegurar')) })}
-        </div>
-      )}
-      {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
-      {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
+      <CabecalhoJogo
+        sala={sala}
+        eu={eu}
+        enviar={enviar}
+        info={infoSimples(t('prNome'), t('ajudaPirata', { segurar: t(chaveSegurar('idSegurar')) }), '#8a5a2b')}
+        segredo={olhoFase(v.fase, ['carta', 'noite', 'votar'], ['amanhecer', 'artilheiro', 'disparo', 'discussao', 'resultado'])}
+        tempo={!fim && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        linha={<span>{t('prNome')}</span>}
+        pausa={v.restante !== null}
+      />
       {fim ? (
         <>
           {v.participantes.includes(eu) && (

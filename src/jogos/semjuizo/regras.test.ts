@@ -92,8 +92,34 @@ describe('Sem Juízo: provas', () => {
     expect([e.fase, e.mesa[0].prova.id]).toEqual(['explicar', p]);
     e = tempo(e);
     const q = e.maos[e.reu][0].id;
-    for (const liga of [null, 1, -1, 0.5]) expect(r(e, { tipo: 'sj_jogar', id: e.reu, prova: q, liga })).toBe(e);
+    for (const liga of [1, -1, 0.5]) expect(r(e, { tipo: 'sj_jogar', id: e.reu, prova: q, liga })).toBe(e);
     expect(r(e, { tipo: 'sj_jogar', id: e.reu, prova: q, liga: 0 }).mesa[1].liga).toBe(0);
+  });
+
+  it('bug 09/12: a prova escolhida é a que vai à mesa, mesmo sem ligação (envio no fim do tempo) e nos dois lados', () => {
+    let e = fase(novo(4), 'escolher');
+    for (let k = 0; k < 4; k++) {
+      const dono = ladoDaVez(e) === 'reu' ? e.reu : e.acusador;
+      const p = e.maos[dono][MAO - 1 - k].id;
+      // escolhida sem ligação (o telemóvel entrega-a sozinho antes do fim): fica a escolhida, ligação à sorte
+      e = r(e, { tipo: 'sj_jogar', id: dono, prova: p, liga: null });
+      expect([e.fase, e.mesa[k].prova.id, e.mesa[k].lado]).toEqual(['explicar', p, k % 2 ? 'reu' : 'acusador']);
+      if (k) expect(e.mesa[k].liga).toBeGreaterThanOrEqual(0);
+      e = tempo(e);
+    }
+  });
+
+  it('a imagem da net que o jogador viu vai com a prova (todos os ecrãs mostram a mesma)', () => {
+    let e = fase(novo(4), 'escolher');
+    const p = e.maos[e.acusador][0];
+    const url = 'https://media2.giphy.com/media/abc/giphy.gif';
+    e = r(e, { tipo: 'sj_jogar', id: e.acusador, prova: p.id, liga: null, url });
+    expect(e.mesa[0].prova).toEqual({ ...p, url });
+    e = tempo(e);
+    const q = e.maos[e.reu][0];
+    // só links de imagens conhecidos
+    e = r(e, { tipo: 'sj_jogar', id: e.reu, prova: q.id, liga: 0, url: 'javascript:alert(1)' });
+    expect(e.mesa[1].prova).toEqual(q);
   });
 
   it('o júri escolhe: partes iguais, o resto vem à sorte; com 3 são sempre aleatórias', () => {
@@ -202,19 +228,28 @@ describe('Sem Juízo: interrupções', () => {
 });
 
 describe('Sem Juízo: veredito e pontos', () => {
-  it('decide o júri por maioria; o juiz não vota', () => {
+  it('o juiz vota sempre, por último, depois do júri; com júri ímpar vale 2 (nunca há empate)', () => {
     let e = fase(novo(6), 'juri');
     expect(r(e, { tipo: 'sj_votar', id: e.juiz!, sim: true })).toBe(e);
     e = votar(e, [true, true, false]);
-    expect(e.fase).toBe('revelar');
-    expect(e.resultado!.culpado).toBe(true);
-    expect(e.resultado!.desempate).toBe(false);
-    // acusador: 2/3 de 100 + 50; réu: 1/3
-    expect(e.resultado!.pontos).toEqual({ reu: 33, acusador: 117 });
+    expect(e.fase).toBe('desempate');
+    expect(aVotar(e)).toEqual([e.juiz]);
+    expect(privado(e, e.juiz!).votosJuri).toEqual({ [e.juri[0]]: true, [e.juri[1]]: true, [e.juri[2]]: false });
+    e = votar(e, false);
+    // 2 culpado contra 1 + juiz (2) inocente
+    expect([e.fase, e.resultado!.culpado, e.resultado!.desempate]).toEqual(['revelar', false, true]);
+    // réu: 3/5 de 100 + 50; acusador: 2/5
+    expect(e.resultado!.pontos).toEqual({ reu: 110, acusador: 40 });
     expect(tempo(e).fase).toBe('fim');
   });
 
-  it('empate: o juiz desempata e só ele vê os votos; a vista não os leva', () => {
+  it('juiz sem voto a tempo segue a maioria do júri', () => {
+    let e = votar(fase(novo(6), 'juri'), [true, true, false]);
+    e = tempo(e);
+    expect([e.votos[e.juiz!], e.resultado!.culpado]).toEqual([true, true]);
+  });
+
+  it('empate no júri: o juiz decide e só ele vê os votos; a vista não os leva', () => {
     let e = votar(fase(novo(5), 'juri'), [true, false]);
     expect(e.fase).toBe('desempate');
     expect(vistaSemJuizo(e).empate).toEqual({ sim: 1, nao: 1 });
@@ -242,7 +277,19 @@ describe('Sem Juízo: veredito e pontos', () => {
     e = r(e, { tipo: 'sj_votar', id: e.juri[0], sim: true });
     e = r(e, { tipo: 'sj_votar', id: e.juri[2], sim: true });
     expect(fora in e.votos).toBe(true);
-    expect(e.fase).toBe('revelar');
+    expect(e.fase).toBe('desempate');
+  });
+
+  it('o jurado pode mudar o voto enquanto falta alguém', () => {
+    let e = fase(novo(6), 'juri');
+    const [a, b] = e.juri;
+    e = r(e, { tipo: 'sj_votar', id: a, sim: true });
+    e = r(e, { tipo: 'sj_votar', id: a, sim: false });
+    expect(e.votos[a]).toBe(false);
+    expect(r(e, { tipo: 'sj_votar', id: a, sim: false })).toBe(e);
+    e = votar(e, true);
+    expect(e.fase).not.toBe('juri');
+    expect(r(e, { tipo: 'sj_votar', id: b, sim: false })).toBe(e);
   });
 });
 

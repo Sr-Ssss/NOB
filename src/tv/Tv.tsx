@@ -7,6 +7,7 @@ import { Boneco } from '../ui/comuns';
 import { IconeJogo } from '../ui/IconeJogo';
 import { emCurso } from '../jogos/ecras';
 import { AvisoSaidasTv } from '../ui/saidas';
+import { VeuPausa } from '../ui/acabarPartida';
 import { Qr, linkJogar } from '../ui/qr';
 import { EcraAbertura } from '../ui/abertura';
 import { PlacarTorneio, Roleta, textosDoModo } from '../ui/modos';
@@ -117,6 +118,7 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
         {ativo.j.e.tv({ g: ativo.g, v: emCurso(vista)!.g, sala: vista, agora, selFim, onOutraVez: () => acao({ tipo: 'outra_vez', id: '' }), onMenu: () => acao({ tipo: 'menu', id: '' }), acao })}
         <div class="rodape-codigo tv">{s.codigo}</div>
         <AvisoSaidasTv s={s} />
+        <VeuPausa sala={vista} tv />
       </>
     );
   }

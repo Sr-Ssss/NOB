@@ -7,6 +7,7 @@ import { Avatar, Boneco } from '../ui/comuns';
 import { emCurso } from '../jogos/ecras';
 import { MenuJogos, Preparar } from './MenuJogos';
 import { AvisosSaidas } from '../ui/saidas';
+import { VeuPausa } from '../ui/acabarPartida';
 import { CadeadoParty, EscolherLider, GerirJogadores, PopupBot, PopupCodigo, PopupJogador, avisoPorta } from '../ui/membros';
 import { linkJogar } from '../ui/qr';
 import { EcraAbertura } from '../ui/abertura';
@@ -440,6 +441,7 @@ export function EcraJogador(p: PropsEcra) {
       <>
         <AvisosSaidas vista={vista} eu={eu} enviar={enviar} />
         <GerirJogadores vista={vista} eu={eu} enviar={enviar} />
+        <VeuPausa sala={vista} eu={eu} enviar={enviar} />
       </>
     ) : null;
   if (!emJogo || !temBots)
@@ -489,7 +491,8 @@ function Ecra({ vista, eu, entrada, mudar, enviar, agora, privadoDe, impressao }
   if (ativo) {
     return (
       <>
-        {ativo.j.e.telemovel({ v: ativo.g, sala: vista, agora, eu, marca: () => minhaMarca(vista, entrada.tag), privado: privadoDe?.(eu) ?? null, enviar })}
+        {/* .tel-jogo: centralização de todos os jogos (estilo.css) */}
+        <div class="tel-jogo">{ativo.j.e.telemovel({ v: ativo.g, sala: vista, agora, eu, marca: () => minhaMarca(vista, entrada.tag), privado: privadoDe?.(eu) ?? null, enviar })}</div>
         <div class="rodape-codigo">{vista.codigo}</div>
       </>
     );

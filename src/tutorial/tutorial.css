@@ -63,7 +63,11 @@
 .tut.sem-nav { padding-bottom: 24px; }
 
 /* popup do jogo no menu: botão "Tutorial" no lugar do vídeo e o tutorial em ecrã inteiro por cima */
-.video.video-tut { cursor: pointer; color: #fff; font: inherit; font-weight: 900; font-size: 20px; gap: 10px; flex-direction: column; -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
-.video-play { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #fff; border: 3px solid #000; box-shadow: 0 4px 0 #000; color: #1b1747; font-size: 28px; -webkit-text-stroke: 0; }
+.video.video-tut { cursor: pointer; padding: 0; overflow: hidden; font: inherit; background: var(--noite, #2a2466); background-image: var(--fundo); }
+/* miniatura: o tutorial desenhado a 1280×720 (como na TV) e encolhido; sem botões, tocar abre em grande */
+.tut-mini { position: relative; width: 100%; height: 100%; overflow: hidden; }
+.tut-mini-in { position: absolute; top: 0; left: 0; width: 1280px; height: 720px; transform-origin: 0 0; container-type: size; pointer-events: none; }
+.tut-mini .tut-nav { display: none; }
+.tut-mini .tut { padding-bottom: 24px; }
 .tut-popup { position: fixed; inset: 0; z-index: 60; container-type: size; background: var(--noite, #2a2466); background-image: var(--fundo); }
 .tut-popup-fechar { position: absolute; top: 26px; right: 10px; z-index: 7; }

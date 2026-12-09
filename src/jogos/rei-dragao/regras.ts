@@ -422,12 +422,13 @@ export function reduzRei(e: EstadoRei, a: AcaoRei, agora: number): EstadoRei {
       const faltam = s.mudando.filter((id) => s.ligados.includes(id) && !s.chegaram.includes(id));
       return faltam.length ? s : depoisTroca(s, agora);
     }
+    // 09/12: enquanto o outro (Apostador/Arqueiro) ainda não escolheu, quem já escolheu pode mudar
     case 'rd_apostar': {
-      if (e.fase !== 'aposta' || e.cartas[a.id].papel !== 'apostador' || e.aposta) return e;
+      if (e.fase !== 'aposta' || e.cartas[a.id].papel !== 'apostador' || e.aposta === a.equipa) return e;
       return fimAposta({ ...s0, aposta: a.equipa }, agora);
     }
     case 'rd_apontar': {
-      if (e.fase !== 'aposta' || e.cartas[a.id].papel !== 'arqueiro' || e.apontado || a.alvo === a.id || !e.participantes.includes(a.alvo)) return e;
+      if (e.fase !== 'aposta' || e.cartas[a.id].papel !== 'arqueiro' || e.apontado === a.alvo || a.alvo === a.id || !e.participantes.includes(a.alvo)) return e;
       return fimAposta({ ...s0, apontado: a.alvo }, agora);
     }
   }

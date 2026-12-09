@@ -320,6 +320,11 @@ describe('O Rei e o Dragão — meia-noite e pontos', () => {
     expect(ap(e, { tipo: 'rd_apostar', id: 'j1', equipa: 'azul' }).aposta).toBeNull();
     e = ap(e, { tipo: 'rd_apostar', id: 'j3', equipa: 'azul' });
     expect(e.fase).toBe('aposta');
+    // enquanto o Arqueiro não escolheu, o Apostador pode mudar (09/12); a mesma aposta não muda nada
+    expect(ap(e, { tipo: 'rd_apostar', id: 'j3', equipa: 'azul' })).toBe(e);
+    e = ap(e, { tipo: 'rd_apostar', id: 'j3', equipa: 'vermelho' });
+    expect(e.aposta).toBe('vermelho');
+    expect(e.fase).toBe('aposta');
     e = ap(e, { tipo: 'rd_apontar', id: 'j4', alvo: 'j5' });
     expect(e.fase).toBe('fim');
     expect(e.apontado).toBe('j5');

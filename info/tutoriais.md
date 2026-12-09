@@ -5,7 +5,9 @@
 ## Formato
 - Slides: **8 passos, ~60 s**; passa sozinho a cada ~7 s; barra de progresso em cima; botões ◀ ❚❚ ▶ (desenhados, sem caracteres/emoji).
 - Só o **líder** controla; todos os ecrãs veem o mesmo slide (com TV: na TV).
-- Aparece antes do jogo ("Mostrar tutorial") **e** no popup do jogo no menu.
+- Aparece antes do jogo ("Mostrar tutorial") **e** no popup do jogo no menu, **já a rodar em pequeno** (`Miniatura`: desenhado a 1280×720 e encolhido; tocar abre em grande).
+- Pode ter mais de 8 slides se o jogo precisar (o nº tem de bater com `PASSOS_TUTORIAL` em `src/core/sala.ts`).
+- Barra: com a sala a mandar segue `passou` pela largura (um `animationDelay` mudado a cada render fazia a barra encher antes do slide passar); sem sala, a pausa guarda o tempo corrido.
 - Cada passo: `{ frase, cena, voz? }`. `voz` = texto para leitura futura (quando a frase tem desenhos, escrever a voz por extenso).
 - Ordem típica: equipas/jogadores → o que cada um tem → papel especial → o que faz → o que os outros fazem → regras de pontos → como se ganha.
 
@@ -35,7 +37,7 @@
 
 ## Estado
 - Senha do Wi-Fi: 8 passos feitos e aprovados; jogo sem emojis no ecrã (ícones em `src/jogos/senha-wifi/icones.tsx`).
-- Revolução das Máquinas (09/12): 8 passos feitos (passos aprovados; slides 1–2 aprovados). `src/jogos/revolucao-maquinas/tutorial.tsx` + `.css` (prefixo `tm-`), rota `#/demo-tutorial-maquinas`. Reutiliza o `Icone` do jogo numa pastilha escura (`Chip`) e as cartas creme; cargos (estrela coral / volante creme) por cima da cabeça.
+- Revolução das Máquinas (09/12): 13 passos aprovados (09/12; firewall com tijolos da cor das chamas). `src/jogos/revolucao-maquinas/tutorial.tsx` + `.css` (prefixo `tm-`), rota `#/demo-tutorial-maquinas`. Reutiliza o `Icone` do jogo numa pastilha escura (`Chip`) e as cartas creme; cargos (estrela dourada / volante prateado — coral/ciano confundiam-se com as equipas) por cima da cabeça.
 - Por fazer (todos os tutoriais): sincronizar pelo líder; ligar ao popup e ao "Mostrar tutorial"; i18n das frases; pré-carregar (1.º slide demora ~2 s).
 - Resto da app ainda com emojis (566, 155 distintos): uma sessão por jogo com `icones.tsx` no estilo do jogo, depois o comum + i18n; testes podem ficar com emojis.
 - Textos brancos ainda sem contorno: nomes do pódio na TV (`PodioEscada`, comum) e as pistas no ecrã de resposta do telemóvel.
@@ -61,7 +63,24 @@
 - **Feito (09/12): tutorial no jogo.** Antes do jogo (`src/ui/abertura.tsx`): se o jogo está em `TUTORIAIS` (`src/tutorial/registo.tsx`) e `PASSOS_TUTORIAL` (`src/core/sala.ts`), passam os slides desenhados em todos os ecrãs, sincronizados pelo tempo da sala; só o líder tem ◀ ❚❚ ▶ (ação `tutorial_passo`) e "Pular"; com TV os telemóveis dizem "Olhem para a TV!" e o do líder tem os botões. Popup do jogo no menu (`MenuJogos.tsx`): botão "Tutorial" abre os slides em ecrã inteiro com ✕. Teste em dev: `#/demo-abertura?ecra=tel` (`&tv=1`, `&lider=0`, `&menu=1`).
 - **Novo tutorial num jogo** = `tutorial.tsx` do jogo + entrada em `TUTORIAIS` + nº de passos em `PASSOS_TUTORIAL` (os dois têm de bater certo).
 
-## Revolução das Máquinas — os 8 passos
+## Revolução das Máquinas — os 13 passos (09/12)
+Cargos: Comandante estrela dourada `#ffd23f`, Piloto volante prateado `#e8ecf5`; poderes em ciano `#5fd3e0`.
+1. Duas equipes secretas — 3 azuis "contra" 2 vermelhas
+2. Um Hacker é a IA Rebelde — roxa `espiao` + cabeça de robô; cinzentos `pensa`
+3. O Comandante escolhe o Piloto — lado a lado, seta amarela a apontar para o Piloto
+4. Todos votam: aceitam estes dois? — Comandante e Piloto em cima; votantes com Sim/Não por cima da cabeça
+5. O Comandante queima 1 carta na firewall — 3 cartas, a do meio cai nas chamas (muro + chamas SVG)
+6. O Piloto queima 1. A outra entra no jogo! — 1 cai na firewall, a outra sobe a brilhar
+7. [Update] ajuda a Tripulação / [Vírus] ajuda os Hackers — espelhado
+8. Cada [Vírus] dá um poder. Só o Comandante usa! — os 4 poderes
+9. [lupa] Investigar: vê a equipe de alguém — "Só ele vê!"
+10. [olho] Espiar: vê as 3 próximas cartas
+11. [megafone] Escolhe o próximo Comandante — a estrela aparece no outro
+12. [foguete] Ejetar: alguém sai do jogo. Era a IA? Ganha a Tripulação! — roxa a voar
+13. 5 [Update] / 6 [Vírus] — troféu + 1 ícone e 2 pessoas por equipa (antes 11 ícones: demasiados)
+- Ficou de fora: veto e 3 falhas.
+
+### Versão anterior (8 passos)
 Cores do jogo: Tripulação azul `#4fb0ff`, Hacker vermelho `#ff5a48`, IA roxa `#c07cff`; pessoas sem equipa conhecida = cinzento.
 1. Duas equipes secretas: **Tripulação** contra **Hackers**! — 3 azuis "contra" 2 vermelhas
 2. Um Hacker é a **IA Rebelde**. Ninguém sabe quem é! — pessoa roxa `espiao` com a cabeça de robô; cinzentos `pensa` + `?`

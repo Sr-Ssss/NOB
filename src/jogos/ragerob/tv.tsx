@@ -74,6 +74,12 @@ function useMotor({ g, v, sala, agora, acao }: Pick<PropsTvRagerob, 'g' | 'v' | 
     // a física anda pelo relógio real: se o browser abrandar (separador escondido), apanha o atraso (até 2 s de cada vez)
     const avancar = (agoraMs: number) => {
       const s = sim.current!;
+      // pausa do líder (src/core/sala.ts): a física fica parada e não apanha o tempo parado ao continuar
+      if (gRef.current.pausaRestante !== null && !s.c.acabou) {
+        antes = agoraMs;
+        acumulado = 0;
+        return;
+      }
       let dt = Math.max(0, agoraMs - antes) / 1000;
       // ecrã a ~60 Hz: um passo certo por frame (senão há frames com 0 e com 2 passos, e nota-se aos soluços)
       if (Math.abs(dt - 1 / 60) < 0.002) dt = 1 / 60;

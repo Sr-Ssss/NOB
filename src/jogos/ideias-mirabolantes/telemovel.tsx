@@ -10,9 +10,11 @@ import { ETAPAS, MAX_NOME, MAX_PROBLEMA, MAX_SLOGAN, NOTAS, VALOR_NOTA, type Pro
 import { ETAPAS_TXT, Ficha, Palco, PlantaEnrolada, type PropsIdeias } from './comuns';
 import { PodioEscada } from '../../ui/podio';
 import { Espera, Progresso } from '../../ui/ecraunico';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { infoSimples } from '../../ui/infoJogo';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
+import { BotaoMudar } from '../../ui/mudar';
 
 type Enviar = (a: AcaoSala) => void;
 type FimTempo = { terminaEm: number; restante: number | null; agora: () => number };
@@ -124,7 +126,8 @@ function Comando({ etapa, enviar, semTv }: { etapa: number; enviar: Enviar; semT
 
 /** 3 notas de 100 € nas invenções dos outros */
 function Investir({ sala, v, eu, enviar }: Omit<PropsIdeias, 'agora'> & { eu: string; enviar: Enviar }) {
-  const [notas, setNotas] = useState<Record<string, number>>({});
+  // rascunho: depois de "Voltar e mudar" as notas continuam onde estavam
+  const [notas, setNotas] = useRascunho<Record<string, number>>(`${sala.codigo}:ideias:n`, 'notas', {});
   const usadas = Object.values(notas).reduce((a, b) => a + b, 0);
   const mudar = (inv: string, d: number) => {
     const n = Math.max(0, (notas[inv] ?? 0) + d);
@@ -195,15 +198,22 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsIdeias & { eu: string; tag
       </div>
     );
   const progresso = <Progresso semTv={sala.semTv} ids={v.espera} feitos={v.enviaram} />;
+  // já enviei, mas ainda falta alguém: posso voltar e mudar (src/ui/mudar.tsx)
+  const enviado = (txt: string) => (
+    <>
+      {espero('✅ ' + txt)}
+      <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'im_desfazer' })} />
+    </>
+  );
 
   if (v.fase === 'problema') {
     if (!participa) return espero(t('imPlateia'));
-    if (v.enviaram.includes(eu)) return espero('✅ ' + t('imEnviado'));
+    if (v.enviaram.includes(eu)) return enviado(t('imEnviado'));
     return <>{progresso}<EscreverProblema grupo={`${sala.codigo}:ideias:p`} sorteado={v.sorteados[tag]} idioma={sala.idioma} enviar={enviar} fim={{ terminaEm: v.terminaEm, restante: v.restante, agora }} /></>;
   }
   if (v.fase === 'inventar') {
     if (!v.apresentadores.includes(eu)) return espero(participa ? t('imNaoApresenta') : t('imPlateia'));
-    if (v.enviaram.includes(eu)) return espero('✅ ' + t('imEnviado'));
+    if (v.enviaram.includes(eu)) return enviado(t('imEnviado'));
     return <>{progresso}<Inventar grupo={`${sala.codigo}:ideias:i`} problema={v.recebidos[tag] ?? '?'} enviar={enviar} fim={{ terminaEm: v.terminaEm, restante: v.restante, agora }} /></>;
   }
   if (v.fase === 'pitch' && v.pitch) {
@@ -212,7 +222,7 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsIdeias & { eu: string; tag
     return espero(t('imOuvir', { nome: nomeDe(sala, v.pitch.inventor) }));
   }
   if (v.fase === 'investir') {
-    if (v.enviaram.includes(eu)) return espero('✅ ' + t('imConfirmado'));
+    if (v.enviaram.includes(eu)) return enviado(t('imConfirmado'));
     if (!v.espera.includes(eu)) return espero(t('mlEspera'));
     return (
       <>
@@ -242,31 +252,31 @@ function AvisoFim({ terminaEm, agora }: { terminaEm: number; agora: () => number
 }
 
 export function TelemovelIdeias({ sala, v, agora, eu, tag, enviar }: PropsIdeias & { eu: string; tag: string; enviar: Enviar }) {
-  const [ajuda, setAjuda] = useState(false);
   const lider = sala.vipId === eu;
   const fim = v.fase === 'fim';
-  const escreve = !v.enviaram.includes(eu);
+  // o rascunho fica também depois de enviar: "Voltar e mudar" continua o mesmo texto/desenho/notas
   useSoRascunho(
-    escreve && v.fase === 'problema' && v.participantes.includes(eu) ? `${sala.codigo}:ideias:p` : escreve && v.fase === 'inventar' && v.apresentadores.includes(eu) ? `${sala.codigo}:ideias:i` : null,
+    v.fase === 'problema' && v.participantes.includes(eu)
+      ? `${sala.codigo}:ideias:p`
+      : v.fase === 'inventar' && v.apresentadores.includes(eu)
+        ? `${sala.codigo}:ideias:i`
+        : v.fase === 'investir'
+          ? `${sala.codigo}:ideias:n`
+          : null,
   );
+  const escreve = !v.enviaram.includes(eu);
   return (
     <div class="pag jogo-ideias">
-      <div class="topo">
-        <span>{v.fase === 'pitch' && v.total ? t('imInvencao', { n: v.atual + 1, t: v.total }) : t('imOpcoesNome')}</span>
-        <OlhoSegredo segredo={olhoFase(v.fase, ['problema', 'inventar', 'investir'], ['pitch', 'revelar'])} />
-        <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
-          ⓘ
-        </button>
-        <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-        {!fim && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-      </div>
-      {ajuda && (
-        <div class="cartao" onClick={() => setAjuda(false)}>
-          <b>{t('imOpcoesNome')}</b> — {t('ajudaIdeias')}
-        </div>
-      )}
-      {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
-      {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
+      <CabecalhoJogo
+        sala={sala}
+        eu={eu}
+        enviar={enviar}
+        info={infoSimples(t('imOpcoesNome'), t('ajudaIdeias'), '#c0392b')}
+        segredo={olhoFase(v.fase, ['problema', 'inventar', 'investir'], ['pitch', 'revelar'])}
+        tempo={!fim && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        linha={<span>{v.fase === 'pitch' && v.total ? t('imInvencao', { n: v.atual + 1, t: v.total }) : t('imOpcoesNome')}</span>}
+        pausa={v.restante !== null}
+      />
       {/* quem não envia a invenção não apresenta: avisar nos últimos 15 s */}
       {v.fase === 'inventar' && escreve && v.apresentadores.includes(eu) && v.restante === null && <AvisoFim terminaEm={v.terminaEm} agora={agora} />}
       {fim ? (

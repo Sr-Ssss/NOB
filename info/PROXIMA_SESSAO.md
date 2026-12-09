@@ -1,11 +1,18 @@
 ﻿# Próxima sessão
 
+## 09/12/2026 — "Voltar e mudar" em todos os jogos + pausa do líder (FEITO; sem commit)
+- Regra (pedido das crianças): enquanto falta alguém e há tempo, quem já enviou pode mudar; tempo a acabar (ou todos enviaram) = passa de vez. Botão comum `src/ui/mudar.tsx` (`BotaoMudar`, some em pausa e nos últimos 3,5 s por causa do envio automático do fim). O rascunho fica guardado depois de enviar (`useSoRascunho` já não depende de "enviado").
+- Envios (tirar e voltar ao ecrã de edição; a fase espera): Mona `ml_desfazer` (desenho/falso), 50/50 `desfazer`, Ideias `im_desfazer` (problema/invenção/confirmação das notas, notas em rascunho), Se Vira `sv_desfazer`, Wi-Fi `voltar` (Pronto e pistas do Criptógrafo), Duelo `dr_voltar` (exército, desenhos, "Fico assim" dos dados).
+- Votos/escolhas (tocar noutra substitui): Mona escolher, Pirata votação (`prVotoFixo` reescrito), Sem Juízo júri, Revolução Sim/Não, Se Vira nota, Pensa-Dores (rever as 3 respostas e os 3 votos).
+- Já dava antes: 50/50 voto, Ragerob (montar/instalar), Rei votação de líder.
+- **Rei e o Dragão** (feito): Apostador/Arqueiro mudam a escolha enquanto o outro não escolheu (`rd_apostar`/`rd_apontar` só recusam a mesma escolha; `telemovel.tsx` mostra "Voltar e mudar" na espera). Testes 18/18; visto no browser: `#/demo-rei?fase=apostado&ecra=tel&eu=j7&arq=1` (`arq=1` põe um Arqueiro na demo).
+- Pausa do líder: no menu do ⏹ ("Pausar jogo"/"Continuar" + "Acabar partida"), `src/ui/acabarPartida.tsx`; véu `VeuPausa` no telemóvel (Jogar.tsx) e na TV (Tv.tsx). Sala: ação `pausar`, `pausaLider {em, meu}` (`src/core/sala.ts`, `pausarLider`); nada tira a pausa até "Continuar"; fases sem relógio continuam sem relógio; Ragerob para a física do combate. Testes: `src/core/sala-pausa.test.ts`. Demo: `#/demo-mona?fase=escolher&ecra=tel&eu=j1&pausa=1`.
+
 ## 09/12/2026 — Revisão dos ecrãs do Rei e o Dragão (FEITO, aprovado e commitado 09/12)
 - Tudo aprovado pelo utilizador; detalhe em `info/jogos/dois-lados.md` → "Revisão 04–09/12". `npx vitest run src/jogos/rei-dragao` 18/18, eslint e tsc a 0.
 - Ficheiros: `src/jogos/rei-dragao/{comuns,telemovel,tv,selo,simbolos,definicoes}.tsx`, `src/i18n/{pt-BR,en}.json` (só chaves rd*/ajudaRei; outras sessões também mexem nestes), `rei.css`; `package.json`/`package-lock.json` (+ `@fontsource/uncial-antiqua`).
 - Prints: `node prints-montra/prints-rei-troca.mjs [nome] [n] [fase]` (TV), `node prints-montra/prints-rei-tel.mjs so-tel` (telemóvel), selos: 1.ª linha de `prints-montra/prints-rei-brasoes.mjs`. Maquetes: `prints-montra/proposta-rei-{tel,botoes,neutro}.html`.
 - Sem emojis (09/12): `simbolos.tsx` (`SIMBOLO` dos 18 papéis, `SimboloPapel`, `Icone`: info/aviso/voto/relogio/lua/carta); textos rd*/ajudaRei sem emojis em `src/i18n/{pt-BR,en}.json`. Testes rei+core 144 verdes.
-
 
 ## 04/12/2026 — Revisão dos ecrãs da Revolução das Máquinas (FEITO e aprovado; commit 04/12)
 - Feito (aprovado): cartas = chips (azul/vermelho, pinos dourados); identidade = holograma projetado (`.rm-holo`); medidor = Núcleo de energia (anel de segmentos + número, `Manometro` em `comuns.tsx`, 30cqh na TV); TV com detalhes discretos (juntas, rebites, LEDs `.rm-led`).

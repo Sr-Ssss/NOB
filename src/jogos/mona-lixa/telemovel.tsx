@@ -7,10 +7,12 @@ import type { Traco } from '../../ui/tracos';
 import { MAX_TITULO, type Titulo } from './regras';
 import { fraseMona, Moldura, MolduraMini, Palco, PlacarMona, type PropsMona } from './comuns';
 import { Espera, Progresso } from '../../ui/ecraunico';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { infoSimples } from '../../ui/infoJogo';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
+import { BotaoMudar, podeMudar } from '../../ui/mudar';
 
 type Enviar = (a: AcaoSala) => void;
 type FimTempo = { terminaEm: number; restante: number | null; agora: () => number };
@@ -100,10 +102,17 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: 
       palco={<Palco sala={sala} v={v} compacto />}
     />
   );
+  // já enviei, mas ainda falta alguém: posso voltar e mudar (src/ui/mudar.tsx)
+  const enviado = () => (
+    <>
+      {espero('✅ ' + t('mlEnviado'))}
+      <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'ml_desfazer' })} />
+    </>
+  );
 
   if (v.fase === 'desenhar') {
     if (!participa) return espero(t('mlPlateia'));
-    if (v.enviaram.includes(eu)) return espero('✅ ' + t('mlEnviado'));
+    if (v.enviaram.includes(eu)) return enviado();
     return <><Progresso semTv={sala.semTv} ids={v.espera} feitos={v.enviaram} /><Desenhar key={v.ronda} grupo={grupoMona(sala.codigo, v, 'd')} sorteado={v.sorteados[tag]} idioma={sala.idioma} enviar={enviar} fim={fim} /></>;
   }
   if (v.fase === 'inventar' || v.fase === 'escolher') {
@@ -111,7 +120,7 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: 
     if (souAutor) return espero('🎨 ' + t('mlTeuDesenho'));
     if (v.fase === 'inventar') {
       if (!participa) return espero(t('mlPlateia'));
-      if (v.enviaram.includes(eu)) return espero('✅ ' + t('mlEnviado'));
+      if (v.enviaram.includes(eu)) return enviado();
       return (
         <>
           {obra}
@@ -121,6 +130,8 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: 
       );
     }
     const ja = v.enviaram.includes(eu);
+    // enquanto falta alguém, toca noutra placa para mudar
+    const mudar = podeMudar(v.terminaEm, v.restante, agora());
     return (
       <>
         {obra}
@@ -133,8 +144,9 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: 
               <button
                 key={i}
                 class={'placa' + (minha ? ' minha' : '') + (meu === i ? ' escolhida' : '')}
-                disabled={minha || ja}
+                disabled={minha || (ja && !mudar)}
                 onClick={() => {
+                  if (meu === i) return;
                   setEscolha({ chave, i });
                   jogo(enviar, { tipo: 'ml_escolher', i });
                 }}
@@ -148,7 +160,12 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: 
             );
           })}
         </div>
-        {ja && <p class="centro mini">{t('mlEscolheu')}</p>}
+        {ja && (
+          <p class="centro mini">
+            {t('mlEscolheu')}
+            {mudar && <><br />{t('podeMudarToque')}</>}
+          </p>
+        )}
         <Progresso semTv={sala.semTv} ids={v.espera} feitos={v.enviaram} />
       </>
     );
@@ -158,29 +175,23 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: 
 }
 
 export function TelemovelMona({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: string; enviar: Enviar }) {
-  const [ajuda, setAjuda] = useState(false);
   const lider = sala.vipId === eu;
   const fimOuPlacar = v.fase === 'placar' || v.fase === 'fim';
-  const escreve = v.participantes.includes(eu) && !v.enviaram.includes(eu);
+  // o rascunho fica também depois de enviar: "Voltar e mudar" continua o mesmo desenho/texto
+  const escreve = v.participantes.includes(eu);
   useSoRascunho(escreve && v.fase === 'desenhar' ? grupoMona(sala.codigo, v, 'd') : escreve && v.fase === 'inventar' && v.autorTag !== tag ? grupoMona(sala.codigo, v, 'i') : null);
   return (
     <div class="pag jogo-mona">
-      <div class="topo">
-        <span>{t('ronda', { n: v.ronda, t: v.rondas })}</span>
-        <OlhoSegredo segredo={olhoFase(v.fase, ['desenhar', 'inventar', 'escolher'], ['revelar'])} />
-        <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
-          ⓘ
-        </button>
-        <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-        {v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-      </div>
-      {ajuda && (
-        <div class="cartao" onClick={() => setAjuda(false)}>
-          <b>{t('mlOpcoesNome')}</b> — {t('ajudaMona')}
-        </div>
-      )}
-      {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
-      {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
+      <CabecalhoJogo
+        sala={sala}
+        eu={eu}
+        enviar={enviar}
+        info={infoSimples(t('mlOpcoesNome'), t('ajudaMona'), '#b5651d')}
+        segredo={olhoFase(v.fase, ['desenhar', 'inventar', 'escolher'], ['revelar'])}
+        tempo={v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        linha={<span>{t('ronda', { n: v.ronda, t: v.rondas })}</span>}
+        pausa={v.restante !== null}
+      />
       {fimOuPlacar ? (
         <>
           {v.fase === 'fim' && <h1 class="pergunta">{fraseMona(sala, v)}</h1>}

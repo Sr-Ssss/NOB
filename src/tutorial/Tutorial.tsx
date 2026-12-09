@@ -19,17 +19,29 @@ export function Tutorial({ passos, cenario, dur = 7000, aoAcabar, ctl }: { passo
   const [pausaLocal, setPausa] = useState(false);
   const i = ctl ? Math.max(0, Math.min(passos.length - 1, ctl.i)) : iLocal;
   const pausa = ctl ? ctl.pausa : pausaLocal;
+  // sem sala: ms já corridos do slide antes de uma pausa (o tempo e a barra continuam de onde pararam)
+  const [corrido, setCorrido] = useState(0);
+  const inicio = useRef(0);
   useEffect(() => {
     if (ctl || pausa) return;
-    const id = setTimeout(() => (i + 1 < passos.length ? setI(i + 1) : aoAcabar?.()), dur);
+    inicio.current = Date.now();
+    const id = setTimeout(() => (i + 1 < passos.length ? irLocal(i + 1) : aoAcabar?.()), Math.max(0, dur - corrido));
     return () => clearTimeout(id);
   }, [i, pausa, dur, passos.length, !!ctl]);
+  const irLocal = (n: number) => {
+    setCorrido(0);
+    setI(n);
+  };
   const ir = (k: number) => {
     const n = Math.max(0, Math.min(passos.length - 1, k));
     if (ctl) ctl.ir?.(n);
-    else setI(n);
+    else irLocal(n);
   };
-  const pausar = () => (ctl ? ctl.pausar?.(!pausa) : setPausa(!pausa));
+  const pausar = () => {
+    if (ctl) return ctl.pausar?.(!pausa);
+    if (!pausa) setCorrido((c) => Math.min(dur, c + Date.now() - inicio.current));
+    setPausa(!pausa);
+  };
   const comNav = !ctl || !!ctl.ir;
   const p = passos[i];
   const raiz = useRef<HTMLDivElement>(null);
@@ -46,7 +58,12 @@ export function Tutorial({ passos, cenario, dur = 7000, aoAcabar, ctl }: { passo
       <div class="tut-barras" aria-hidden="true">
         {passos.map((_, k) => (
           <span key={k} class={k < i ? 'feita' : k === i ? 'agora' + (pausa ? ' parada' : '') : ''}>
-            <i key={i} style={k === i && ctl ? { animationDelay: -ctl.passou + 'ms' } : undefined} />
+            {/* com a sala a mandar, a barra segue o tempo dela (redesenha a cada 100 ms); um animationDelay negativo
+                mudado a cada render adiantava a animação e a barra enchia antes de o slide passar */}
+            <i
+              key={i + '-' + corrido}
+              style={k !== i ? undefined : ctl ? { animation: 'none', width: Math.min(100, (ctl.passou / dur) * 100) + '%' } : { animationDelay: -corrido + 'ms' }}
+            />
           </span>
         ))}
       </div>
@@ -62,6 +79,30 @@ export function Tutorial({ passos, cenario, dur = 7000, aoAcabar, ctl }: { passo
         </div>
       </div>
       {comNav && <NavTutorial pausa={pausa} primeiro={i === 0} ant={() => ir(i - 1)} pausar={pausar} prox={() => (i + 1 < passos.length ? ir(i + 1) : aoAcabar?.())} />}
+    </div>
+  );
+}
+
+/** tutorial em pequeno, sempre a rodar (popup do jogo): desenhado como na TV (1280×720) e encolhido para caber na caixa */
+export function Miniatura({ Tut }: { Tut: (p: PropsTutorial) => preact.JSX.Element }) {
+  const caixa = useRef<HTMLDivElement>(null);
+  const [m, setM] = useState({ k: 0.25, x: 0, y: 0 });
+  const [volta, setVolta] = useState(0);
+  useEffect(() => {
+    const el = caixa.current;
+    if (!el) return;
+    const o = new ResizeObserver(() => {
+      const k = Math.min(el.clientWidth / 1280, el.clientHeight / 720);
+      setM({ k, x: (el.clientWidth - 1280 * k) / 2, y: (el.clientHeight - 720 * k) / 2 });
+    });
+    o.observe(el);
+    return () => o.disconnect();
+  }, []);
+  return (
+    <div ref={caixa} class="tut-mini" aria-hidden="true">
+      <div class="tut-mini-in" style={{ scale: String(m.k), left: m.x + 'px', top: m.y + 'px' }}>
+        <Tut key={volta} aoAcabar={() => setVolta(volta + 1)} />
+      </div>
     </div>
   );
 }

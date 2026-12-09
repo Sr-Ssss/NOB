@@ -17,7 +17,7 @@ export const T_TUTORIAL = 15 * 1000;
 /** cada slide dos tutoriais desenhados (src/tutorial) */
 export const T_PASSO = 7 * 1000;
 /** jogos com tutorial desenhado: nº de passos (tem de bater com a lista do `tutorial.tsx` do jogo) */
-export const PASSOS_TUTORIAL: Record<string, number> = { wifi: 8, maquinas: 8 };
+export const PASSOS_TUTORIAL: Record<string, number> = { wifi: 8, maquinas: 13 };
 /** duração do tutorial de um jogo: slides × 7 s, ou o tempo antigo */
 export const duracaoTutorial = (jogo: string) => (PASSOS_TUTORIAL[jogo] ? PASSOS_TUTORIAL[jogo] * T_PASSO : T_TUTORIAL);
 /** antes de cada jogo, em todos os ecrãs: nome do jogo + barra (pré-carrega o que o jogo precisa) */
@@ -75,6 +75,11 @@ export interface EstadoSala extends EstadosJogos, DefsJogos {
   dispensados?: string[];
   /** o jogo está em pausa porque saiu alguém que faz falta */
   pausaSaida?: boolean;
+  /**
+   * o líder pausou o jogo (menu do ⏹): `em` = quando; `meu` = foi esta pausa que parou o relógio do jogo
+   * (se o jogo já estava parado por conta própria, ao continuar fica como estava)
+   */
+  pausaLider?: { em: number; meu: boolean } | null;
   /** quem pode entrar (src/core/membros.ts): party fechada pelo líder, aparelhos à porta e expulsos */
   fechada?: boolean;
   barrados?: string[];
@@ -130,6 +135,8 @@ export type AcaoSala =
   | { tipo: 'ausente_trocar'; id: string; alvo: string; por: string }
   /** o líder acaba o jogo a meio e volta ao menu */
   | { tipo: 'acabar'; id: string }
+  /** o líder pausa (true) ou continua (false) o jogo em curso */
+  | { tipo: 'pausar'; id: string; pausa: boolean }
   /** quem pode entrar (src/core/membros.ts), só o líder: fechar/abrir a party e expulsar um jogador */
   | { tipo: 'fechar'; id: string; fechada: boolean }
   | { tipo: 'expulsar'; id: string; alvo: string }
@@ -157,7 +164,8 @@ function escolherVip(s: EstadoSala, agora?: number): EstadoSala {
 }
 
 /** um jogo novo começa sem ninguém "saído" */
-const limparSaidas = (s: EstadoSala): EstadoSala => (s.dispensados?.length || s.ausentes?.length || s.pausaSaida ? { ...s, dispensados: [], ausentes: [], pausaSaida: false } : s);
+const limparSaidas = (s: EstadoSala): EstadoSala =>
+  s.dispensados?.length || s.ausentes?.length || s.pausaSaida || s.pausaLider ? { ...s, dispensados: [], ausentes: [], pausaSaida: false, pausaLider: null } : s;
 
 /**
  * Quem saiu a meio (src/core/saidas.ts): atualiza a lista e, se alguém que faz falta saiu, pausa o jogo
@@ -195,7 +203,37 @@ function passarAoJogo(s: EstadoSala, acao: AcaoJogo | { tipo: 'ligados'; ids: st
   if (acao.tipo !== 'ligados' && acao.tipo !== 'tick' && !j.aceita(acao)) return s;
   if ('id' in acao && j.soLider?.includes(acao.tipo) && !manda(s, acao.id)) return s;
   if ('id' in acao && j.soTvManda?.includes(acao.tipo) && acao.id !== ID_TV) return s;
-  return com(s, j.chave, j.reduz(g, acao, agora));
+  const novo = j.reduz(g, acao, agora);
+  // pausa do líder: nada (ex.: alguém voltar a ligar-se) põe o relógio a andar até ele carregar em "Continuar"
+  if (s.pausaLider && novo.fase !== 'fim' && novo.pausaRestante === null) {
+    return { ...com(s, j.chave, { ...novo, pausaRestante: Math.max(0, novo.terminaEm - agora) }), pausaLider: { ...s.pausaLider, meu: true } };
+  }
+  return com(s, j.chave, novo);
+}
+
+/**
+ * Pausa do líder (menu do ⏹ no telemóvel): para o relógio do jogo em curso; "Continuar" retoma-o com o tempo
+ * que faltava. Fases sem relógio continuam sem relógio. Com uma pausa por saída ativa, essa decide o resto.
+ */
+function pausarLider(s: EstadoSala, pausa: boolean, agora: number): EstadoSala {
+  const ativo = jogoEmCurso(s);
+  if (!ativo || ativo.g.fase === 'fim' || s.tutorial) return s.pausaLider && !pausa ? { ...s, pausaLider: null } : s;
+  const { j, g } = ativo;
+  if (pausa) {
+    if (s.pausaLider) return s;
+    const meu = g.pausaRestante === null;
+    const r: EstadoSala = { ...s, pausaLider: { em: agora, meu } };
+    return meu ? com(r, j.chave, { ...g, pausaRestante: Math.max(0, g.terminaEm - agora) }) : r;
+  }
+  if (!s.pausaLider) return s;
+  const { em, meu } = s.pausaLider;
+  let r: EstadoSala = { ...s, pausaLider: null };
+  if (!meu || r.pausaSaida || g.pausaRestante === null) return r;
+  // relógio parado antes da pausa (fase sem relógio): fica como estava
+  const terminaEm = g.terminaEm > em ? agora + g.pausaRestante : g.terminaEm;
+  r = com(r, j.chave, { ...g, terminaEm, pausaRestante: null });
+  // o jogo vê se pode mesmo continuar (ex.: menos de 3 ligados volta a pausar)
+  return passarAoJogo(r, { tipo: 'ligados', ids: ligados(r) }, agora);
 }
 
 /** por tick, cada bot com IA joga com esta probabilidade (tick = 250 ms → ~2 s de "pensar") */
@@ -205,7 +243,7 @@ const MAX_POR_CHAVE = 1;
 
 /** "IA jogável": cada bot com a IA ligada experimenta jogadas ao acaso; fica a primeira que o jogo aceita */
 function jogarBots(s: EstadoSala, agora: number, ja = false): EstadoSala {
-  if (s.tutorial || s.pausaSaida) return s;
+  if (s.tutorial || s.pausaSaida || s.pausaLider) return s;
   for (const b of s.jogadores) {
     const ativo = jogoEmCurso(s);
     if (!ativo?.j.bot || ativo.g.fase === 'fim') return s;
@@ -466,6 +504,8 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       // sair para o menu também acaba o torneio
       return limparSaidas({ ...s, ...semJogo, preparar: null, roleta: null, torneio: null, jogadores: s.jogadores.map((j) => ({ ...j, pronto: false })) });
     }
+    case 'pausar':
+      return manda(s, a.id) ? pausarLider(s, !!a.pausa, agora) : s;
     case 'fechar':
       return manda(s, a.id) ? fecharParty(s, !!a.fechada) : s;
     case 'expulsar': {
@@ -590,6 +630,8 @@ export interface VistaSala extends VistasJogos {
   ausentes?: Ausente[];
   espectadores?: string[];
   pausaSaida?: boolean;
+  /** o líder pausou o jogo */
+  pausaLider?: boolean;
   /** quem pode entrar (src/core/membros.ts): o telemóvel barrado ou expulso mostra o aviso */
   fechada?: boolean;
   barrados?: string[];
@@ -641,6 +683,7 @@ export function vistaSala(s: EstadoSala): VistaSala {
     ausentes: s.ausentes ?? [],
     espectadores: espectadores(s),
     pausaSaida: !!s.pausaSaida,
+    pausaLider: !!s.pausaLider,
     fechada: !!s.fechada,
     barrados: s.barrados ?? [],
     expulsos: s.expulsos ?? [],

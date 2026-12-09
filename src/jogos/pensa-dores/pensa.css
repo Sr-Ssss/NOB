@@ -31,6 +31,8 @@ button.pd-nuvem:disabled { cursor: default; }
 .pd-cauda i + i { width: calc(var(--pd-cauda) * 0.6); height: calc(var(--pd-cauda) * 0.6); margin: calc(var(--pd-cauda) * 0.25) 0 0 calc(var(--pd-cauda) * -0.6); }
 .pd-cauda.dir i + i { margin-left: calc(var(--pd-cauda) * 1.1); }
 .pd-nuvem.minha .pd-nuvem-svg ellipse { fill: #8c87b8; }
+/* o meu voto (ao rever, src/ui/mudar.tsx) */
+.pd-nuvem.escolhida .pd-nuvem-svg ellipse { fill: #ffe27a; }
 .pd-nuvem.escolhida .pd-nuvem-svg .tr { stroke: var(--pd-ok); }
 
 /* círculos, ✓, cabeças "?" */

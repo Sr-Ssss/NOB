@@ -74,6 +74,8 @@ export interface Estado5050 {
 export type Acao5050 =
   | { tipo: 'enviar'; id: string; texto: string; a: string; b: string; fraseId?: string }
   | { tipo: 'votar'; id: string; lado: Lado }
+  /** voltar atrás: tira o dilema enviado, para o mudar (a fase volta a esperar por ele) */
+  | { tipo: 'desfazer'; id: string }
   | { tipo: 'ligados'; ids: string[] }
   | { tipo: 'tick' };
 
@@ -222,6 +224,12 @@ export function reduz5050(e: Estado5050, acao: Acao5050, agora: number): Estado5
       const usadas = acao.fraseId && !e.usadas.includes(acao.fraseId) ? [...e.usadas, acao.fraseId] : e.usadas;
       const s = { ...e, enviados: { ...e.enviados, [acao.id]: dil }, usadas };
       return todosResponderam(s) ? avancar(s, agora) : s;
+    }
+    case 'desfazer': {
+      if (e.fase !== 'escrever' || pausado(e) || !e.enviados[acao.id]) return e;
+      const enviados = { ...e.enviados };
+      delete enviados[acao.id];
+      return { ...e, enviados };
     }
     case 'votar': {
       // o autor também "vota" (não conta: fecharVotar só soma os votantes)

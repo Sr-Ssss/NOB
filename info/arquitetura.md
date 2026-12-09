@@ -211,6 +211,8 @@ android/       projeto Capacitor (Fase 3)
 - `tempo_esgotado` e `todos_responderam` passam pelo mesmo reducer, por isso é testável sem rede.
 - Fases genéricas: `escrever`, `desenhar`, `votar`, `revelar`, `placar`.
 - Sem resposta a tempo: entra uma resposta de recurso, marcada "🤖 sem resposta".
+- Cabeçalho do telemóvel comum a todos os jogos (09/12): `src/ui/cabecalhoJogo.tsx`. Fundo transparente; esquerda = pausa do líder (menu de `acabarPartida.tsx`) + ⓘ; meio = olho pode/não pode mostrar; direita = tempo; por baixo, ao centro, linha pequena do jogo + aviso de pausa. Mudar só aí. Nada de botões ⓘ/⏹ próprios nos jogos.
+- Popup de informação comum: `src/ui/infoJogo.tsx` (por cima de tudo). Conteúdo completo em `src/jogos/<jogo>/info.tsx` (feito: Senha do Wi-Fi); os outros usam `infoSimples(nome, texto de ajuda)` até terem o seu `info.tsx`.
 
 ## Qualidade
 - Testes do reducer em cada jogo: 3 e 8 jogadores, desligar a meio, tempo esgotado, empates.

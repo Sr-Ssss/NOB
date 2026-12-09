@@ -7,10 +7,12 @@ import { Circulo, PlacarSevira, Projetor, SlideBranco, fraseSevira, txt } from '
 import { buscarGiphy, reduzirGaleria, temGiphy } from './imagens';
 import { MAX_IMAGENS, MAX_LINK, MAX_TITULO, REACOES, type Imagem, type PrivadoSevira } from './regras';
 import { Reacoes, type PropsSevira } from './tv';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { infoSimples } from '../../ui/infoJogo';
 import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
+import { BotaoMudar } from '../../ui/mudar';
 
 /** nome das reações para leitores de ecrã */
 const NOME_REACAO: Record<string, string> = { '😂': 'Hahaha', '👏': 'Palmas', '🤯': 'Uau', '😴': 'Zzz' };
@@ -128,7 +130,13 @@ function Preparar({ sala, v, agora, tag, eu, enviar }: Pick<PropsSevira, 'sala' 
   useEnviarNoFim(v.terminaEm, v.restante, agora, () => {
     if (!v.enviaram.includes(eu) && (imgs.some(Boolean) || (titulo.trim() && titulo.trim() !== sorteado))) entregar();
   });
-  if (v.enviaram.includes(eu)) return <Espera texto={`✅ ${t('svEnviado')}`} />;
+  if (v.enviaram.includes(eu))
+    return (
+      <>
+        <Espera texto={`✅ ${t('svEnviado')}`} />
+        <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'sv_desfazer', id: '' })} />
+      </>
+    );
   const mudar = (i: number, img: Imagem | null) => {
     setImgs(imgs.map((x, k) => (k === i ? img : x)));
     jogo(enviar, { tipo: 'sv_imagem', id: '', i, img });
@@ -228,10 +236,17 @@ export function SliderNota({ valor, mudar }: { valor: number; mudar: (n: number)
   );
 }
 
-function Nota({ enviar }: { enviar: Enviar }) {
+function Nota({ v, agora, enviar }: Pick<PropsSevira, 'v' | 'agora'> & { enviar: Enviar }) {
   const [n, setN] = useState(3);
   const [foi, setFoi] = useState(false);
-  if (foi) return <Espera texto={`✅ ${t('svNotaEnviada')}`} />;
+  // enquanto falta alguém dar nota: voltar e mudar (reenviar substitui)
+  if (foi)
+    return (
+      <>
+        <Espera texto={`✅ ${t('svNotaEnviada')}`} />
+        <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => setFoi(false)} />
+      </>
+    );
   return (
     <>
       <SliderNota valor={n} mudar={setN} />
@@ -264,27 +279,21 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
   const a = v.apresentador;
   const souEu = a === eu;
   const semTv = !!sala.semTv;
-  useSoRascunho(v.fase === 'preparar' && v.participantes.includes(eu) && !v.enviaram.includes(eu) ? `${sala.codigo}:sevira:p` : null);
+  // o rascunho fica depois de enviar: "Voltar e mudar" volta às mesmas imagens e título
+  useSoRascunho(v.fase === 'preparar' && v.participantes.includes(eu) ? `${sala.codigo}:sevira:p` : null);
   const lider = sala.vipId === eu;
-  const [ajuda, setAjuda] = useState(false);
   return (
     <div class="pag tel-sevira jogo-sevira">
-      <div class="topo">
-        <span>{t('svOpcoesNome')}</span>
-        <OlhoSegredo segredo={olhoFase(v.fase, ['preparar', 'nota'], ['tema', 'apresentar'])} />
-        <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
-          ⓘ
-        </button>
-        <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-        {v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-      </div>
-      {ajuda && (
-        <div class="cartao" onClick={() => setAjuda(false)}>
-          <b>{t('svOpcoesNome')}</b> — {t('ajudaSevira')}
-        </div>
-      )}
-      {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
-      {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
+      <CabecalhoJogo
+        sala={sala}
+        eu={eu}
+        enviar={enviar}
+        info={infoSimples(t('svOpcoesNome'), t('ajudaSevira'), '#534ab7')}
+        segredo={olhoFase(v.fase, ['preparar', 'nota'], ['tema', 'apresentar'])}
+        tempo={v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        linha={<span>{t('svOpcoesNome')}</span>}
+        pausa={v.restante !== null}
+      />
 
       {v.fase === 'preparar' &&
         (v.participantes.includes(eu) ? <Preparar key={tag} sala={sala} v={v} agora={agora} tag={tag} eu={eu} enviar={enviar} /> : <Espera texto={t(semTv ? 'svEsperaPreparar' : 'mlOlheTv')} />)}
@@ -356,7 +365,7 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
               <Circulo sala={sala} id={a} tam={64} />
               <h2 class="sv-letra">{t('svNotaPara', { nome: nomeDe(sala, a) })}</h2>
             </div>
-            <Nota key={a} enviar={enviar} />
+            <Nota key={a} v={v} agora={agora} enviar={enviar} />
           </>
         ))}
 

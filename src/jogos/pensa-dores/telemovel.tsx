@@ -1,13 +1,16 @@
 import { useState } from 'preact/hooks';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
-import { Autor, Circulo, Numero, Nuvem, PlacarPensa, Topo, frasePensa, textoP } from './comuns';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { Autor, Circulo, Numero, Nuvem, PlacarPensa, frasePensa, textoP } from './comuns';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { infoSimples } from '../../ui/infoJogo';
+import { Temporizador } from '../../ui/comuns';
 import { lerRascunhoSessao, useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
-import { POR_RONDA } from './regras';
+import { POR_RONDA, multiplicador } from './regras';
 import type { PropsPensa } from './tv';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
+import { BotaoMudar } from '../../ui/mudar';
 
 type Enviar = (a: AcaoSala) => void;
 
@@ -60,8 +63,11 @@ function Escrever({ sala, v, agora, eu, enviar }: Pick<PropsPensa, 'sala' | 'v' 
   const g = `${sala.codigo}:pensa:${v.ronda}`;
   const [feitos, setFeitos] = useRascunho<number[]>(g, 'feitos', []);
   const [pos, setPos] = useRascunho(g, 'pos', 0);
+  // "Voltar e mudar" (src/ui/mudar.tsx): revê as 3 respostas; reenviar substitui a anterior
+  const [rever, setRever] = useState(false);
   const ja = [...feitos, ...(v.feitas[eu] ?? [])];
-  const falta = Array.from({ length: POR_RONDA }, (_, q) => q).filter((q) => !ja.includes(q));
+  const todas = Array.from({ length: POR_RONDA }, (_, q) => q);
+  const falta = todas.filter((q) => !ja.includes(q));
   const responder = (q: number, texto: string) => enviar({ tipo: 'jogo', acao: { tipo: 'responder', id: '', q, texto } });
   // tempo a acabar: envia todas as respostas com texto (também as saltadas com "Seguinte")
   useEnviarNoFim(v.terminaEm, v.restante, agora, () => {
@@ -70,8 +76,23 @@ function Escrever({ sala, v, agora, eu, enviar }: Pick<PropsPensa, 'sala' | 'v' 
       if (typeof texto === 'string' && texto.trim()) responder(q, texto);
     }
   });
-  if (!falta.length) return <Espera sala={sala} eu={eu} texto={t('pdAcabou')} ok />;
-  const q = falta[pos % falta.length];
+  if (!falta.length && !rever)
+    return (
+      <>
+        <Espera sala={sala} eu={eu} texto={t('pdAcabou')} ok />
+        <BotaoMudar
+          terminaEm={v.terminaEm}
+          restante={v.restante}
+          agora={agora()}
+          aoMudar={() => {
+            setRever(true);
+            setPos(0);
+          }}
+        />
+      </>
+    );
+  const lista = rever ? todas : falta;
+  const q = lista[pos % lista.length];
   return (
     <>
       <Numero i={q} n={POR_RONDA} />
@@ -82,10 +103,13 @@ function Escrever({ sala, v, agora, eu, enviar }: Pick<PropsPensa, 'sala' | 'v' 
         eu={eu}
         q={q}
         grupo={g}
-        seguinte={falta.length > 1 ? () => setPos(pos + 1) : undefined}
+        seguinte={lista.length > 1 ? () => setPos(pos + 1) : undefined}
         aoEnviar={(texto) => {
           responder(q, texto);
-          setFeitos([...feitos, q]);
+          if (!rever) return setFeitos([...feitos, q]);
+          // a rever: segue para a próxima; depois da última, volta ao "acabou"
+          if (pos + 1 >= todas.length) setRever(false);
+          else setPos(pos + 1);
         }}
       />
     </>
@@ -93,13 +117,24 @@ function Escrever({ sala, v, agora, eu, enviar }: Pick<PropsPensa, 'sala' | 'v' 
 }
 
 /** as 3 grelhas ao próprio ritmo: 1 voto por pergunta, a própria em cinzento */
-function Votar({ sala, v, eu, tag, enviar }: Pick<PropsPensa, 'sala' | 'v'> & { eu: string; tag: string; enviar: Enviar }) {
+function Votar({ sala, v, agora, eu, tag, enviar }: Pick<PropsPensa, 'sala' | 'v' | 'agora'> & { eu: string; tag: string; enviar: Enviar }) {
   const [feitos, setFeitos] = useState<number[]>([]);
+  // "Voltar e mudar": revê as grelhas pela ordem; tocar noutra nuvem troca o voto (o último conta)
+  const [rever, setRever] = useState<number | null>(null);
+  const [meus, setMeus] = useState<Record<number, number>>({});
   const ja = [...feitos, ...(v.feitas[eu] ?? [])];
-  const falta = v.opcoes.map((ops, q) => (ops.some((o) => o.tag !== tag) && !ja.includes(q) ? q : -1)).filter((q) => q >= 0);
+  const votaveis = v.opcoes.map((ops, q) => (ops.some((o) => o.tag !== tag) ? q : -1)).filter((q) => q >= 0);
+  const falta = votaveis.filter((q) => !ja.includes(q));
   if (!v.votantes.includes(eu)) return <Espera sala={sala} eu={eu} texto={t('olhaTv')} />;
-  if (!falta.length) return <Espera sala={sala} eu={eu} texto={t('pdVotou')} ok />;
-  const q = falta[0];
+  if (!falta.length && rever === null)
+    return (
+      <>
+        <Espera sala={sala} eu={eu} texto={t('pdVotou')} ok />
+        <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => setRever(0)} />
+      </>
+    );
+  const q = rever !== null ? votaveis[rever] : falta[0];
+  const seguinte = () => setRever(rever !== null && rever + 1 < votaveis.length ? rever + 1 : null);
   return (
     <div class="pd-votar">
       <Numero i={q} n={POR_RONDA} />
@@ -110,25 +145,32 @@ function Votar({ sala, v, eu, tag, enviar }: Pick<PropsPensa, 'sala' | 'v'> & { 
           return (
             <Nuvem
               key={i}
-              class={minha ? 'minha' : ''}
+              class={minha ? 'minha' : meus[q] === i ? 'escolhida' : ''}
               disabled={minha}
               onClick={() => {
                 // a TV traduz a posição para o autor: aqui só sabemos a posição
-                enviar({ tipo: 'jogo', acao: { tipo: 'votar', id: '', q, autor: `#${i}` } });
-                setFeitos([...feitos, q]);
+                if (meus[q] !== i) enviar({ tipo: 'jogo', acao: { tipo: 'votar', id: '', q, autor: `#${i}` } });
+                setMeus({ ...meus, [q]: i });
+                if (rever !== null) seguinte();
+                else setFeitos([...feitos, q]);
               }}
             >
+              {meus[q] === i && '✓ '}
               {o.texto}
             </Nuvem>
           );
         })}
       </div>
+      {rever !== null && (
+        <button class="botao sec" onClick={seguinte}>
+          {t('pdSeguinte')}
+        </button>
+      )}
     </div>
   );
 }
 
 export function TelemovelPensa({ sala, v, agora, eu, tag, enviar }: PropsPensa & { eu: string; tag: string; enviar: Enviar }) {
-  const [ajuda, setAjuda] = useState(false);
   const participa = v.participantes.includes(eu);
   const lider = sala.vipId === eu;
   const r = v.fase === 'revelar' ? v.resultados[v.atual] : undefined;
@@ -136,30 +178,25 @@ export function TelemovelPensa({ sala, v, agora, eu, tag, enviar }: PropsPensa &
 
   return (
     <div class="pag tel-pensa">
-      <Topo
-        v={v}
-        agora={agora}
-        extra={
-          <>
-            <OlhoSegredo segredo={olhoFase(v.fase, ['escrever', 'votar'], ['revelar'])} />
-            <button class="chip" aria-label={t('comoJogar')} onClick={() => setAjuda(!ajuda)}>
-              ⓘ
-            </button>
-            <AcabarPartida sala={sala} eu={eu} enviar={enviar} />
-          </>
+      <CabecalhoJogo
+        sala={sala}
+        eu={eu}
+        enviar={enviar}
+        info={infoSimples(t('pdOpcoesNome'), t('ajudaPensa'), '#7f77dd')}
+        segredo={olhoFase(v.fase, ['escrever', 'votar'], ['revelar'])}
+        tempo={v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        linha={
+          <span>
+            {t('ronda', { n: v.ronda, t: v.def.rondas })}
+            {v.fase !== 'fim' && v.fase !== 'placar' && multiplicador(v) > 1 ? ' · ' + t('pdRondaDupla') : ''}
+          </span>
         }
+        pausa={v.restante !== null}
       />
-      {ajuda && (
-        <div class="cartao" onClick={() => setAjuda(false)}>
-          <b>{t('pdOpcoesNome')}</b> — {t('ajudaPensa')}
-        </div>
-      )}
-      {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
-      {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
 
       {v.fase === 'escrever' && (participa ? <Escrever key={v.ronda} sala={sala} v={v} agora={agora} eu={eu} enviar={enviar} /> : <Espera sala={sala} eu={eu} texto={t('audiencia')} />)}
 
-      {v.fase === 'votar' && <Votar key={v.ronda} sala={sala} v={v} eu={eu} tag={tag} enviar={enviar} />}
+      {v.fase === 'votar' && <Votar key={v.ronda} sala={sala} v={v} agora={agora} eu={eu} tag={tag} enviar={enviar} />}
 
       {r && (
         <div class="pd-votar">

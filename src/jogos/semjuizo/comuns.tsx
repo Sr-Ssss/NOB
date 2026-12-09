@@ -27,6 +27,18 @@ export function Letra({ children, cls = '' }: { children: ComponentChildren; cls
   return <div class={'sj-letra ' + cls}>{children}</div>;
 }
 
+/** a imagem que quem jogou a prova viu: sem nova pesquisa (outra pesquisa podia dar outra imagem) */
+function Fixa({ p, url }: { p: Prova; url: string }) {
+  const [falhou, setFalhou] = useState(false);
+  if (falhou) return <span class="sj-emoji">{p.emoji}</span>;
+  return (
+    <>
+      <img src={url} alt={p.busca} referrerpolicy="no-referrer" onError={() => setFalhou(true)} />
+      {url.includes('giphy.com') && <span class="sj-giphy">{t('svPowered')}</span>}
+    </>
+  );
+}
+
 function DaNet({ p }: { p: Prova }) {
   const r = useFoto(p.busca, p.id);
   const [falhou, setFalhou] = useState<string | null>(null);
@@ -41,7 +53,7 @@ function DaNet({ p }: { p: Prova }) {
 
 /** a imagem de uma prova: a da galeria (chega à parte), a da net ou o emoji */
 export function FotoProva({ p, fotos }: { p: Prova; fotos: Record<string, string> }) {
-  return <span class="sj-foto">{p.foto ? fotos[p.foto] ? <img src={fotos[p.foto]} alt="" /> : <span class="sj-emoji">{p.emoji}</span> : <DaNet key={p.id} p={p} />}</span>;
+  return <span class="sj-foto">{p.foto ? fotos[p.foto] ? <img src={fotos[p.foto]} alt="" /> : <span class="sj-emoji">{p.emoji}</span> : p.url ? <Fixa key={p.url} p={p} url={p.url} /> : <DaNet key={p.id} p={p} />}</span>;
 }
 
 /** boneco num círculo branco; `peruca` = de peruca (juiz, acusador, réu); `fala` = anel dourado; `ok` = ✓ */

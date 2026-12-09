@@ -166,7 +166,7 @@ export const JOGOS = [
     novo: (ids, def, agora, usadas) => novoJogo(ids, def, agora, usadas),
     reduz: reduz5050,
     // o "votar" do 50/50 leva um lado (o do Pensa-Dores leva um autor)
-    aceita: (a) => a.tipo === 'enviar' || (a.tipo === 'votar' && 'lado' in a),
+    aceita: (a) => a.tipo === 'enviar' || a.tipo === 'desfazer' || (a.tipo === 'votar' && 'lado' in a),
     vista: vista5050,
     bot: BOT_5050,
   }),

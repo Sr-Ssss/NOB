@@ -341,14 +341,17 @@
 .tv .rm-encaixe { background: rgba(8, 12, 24, 0.9); border-width: 0.25cqw; }
 .tv .rm-ranhura { background: #05070d; }
 
-/* Comandante (laranja, estrela) e Piloto (ciano, volante): o monitor e a moldura mudam de design, sem texto; no fim manda a cor do papel */
-.rm-posto.cmd { --cargo: #ff8a5c; --cargo-ecra: #5a2a14; }
-.rm-posto.pil { --cargo: #5fd3e0; --cargo-ecra: #0f3a48; }
+/* Comandante (dourado, estrela) e Piloto (prateado, volante): o monitor e a moldura mudam de design, sem texto; no fim manda a cor do papel.
+   Laranja/ciano confundiam-se com as equipas (utilizador 09/12) */
+.rm-posto.cmd { --cargo: #ffd23f; --cargo-ecra: #4a3a08; }
+.rm-posto.pil { --cargo: #e8ecf5; --cargo-ecra: #2b3140; }
 .rm-posto:is(.cmd, .pil) .rm-mon:not(.eq-tripulacao, .eq-amotinado, .eq-ia) { background: linear-gradient(color-mix(in srgb, var(--cargo) 70%, #fff), var(--cargo)); box-shadow: 0 0 1.2cqw color-mix(in srgb, var(--cargo) 70%, transparent); }
 .rm-posto:is(.cmd, .pil) .rm-mon:not(.eq-tripulacao, .eq-amotinado, .eq-ia) .rm-ecra { background: radial-gradient(circle at 50% 45%, color-mix(in srgb, var(--cargo) 45%, var(--cargo-ecra)), var(--cargo-ecra) 75%); }
 .rm-cargo-ic { position: absolute; top: -0.85em; left: 50%; transform: translateX(-50%); z-index: 2; display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--cargo); color: #1a1f2b; border: 3px solid #000; font-size: clamp(12px, 1.3cqw, 26px); }
 .rm-cargo-ic .rm-ic { filter: none; }
 .compacto .rm-cargo-ic { font-size: 9px; border-width: 2px; top: -0.7em; }
+/* cargo no canto de cima à esquerda e voto no da direita: ao centro o voto tapava a estrela/volante e a meio tapava o nome (utilizador 09/12) */
+.rm-cargo-ic { left: -0.5em; transform: none; }
 /* maior (utilizador 04/12): peças do cockpit sobem um pouco para o vidro; robôs maiores; o título some enquanto escolhem (mantém o espaço) */
 .rm-tv-cockpit > div:not(.rm-mesa) { height: 36cqh; transform: translate(-50%, -11cqh); }
 .rm-ck-l { left: 21.5%; } .rm-ck-r { left: 78.5%; }

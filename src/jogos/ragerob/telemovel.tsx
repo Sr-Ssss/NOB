@@ -5,14 +5,15 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../core/i18n';
 import type { AcaoSala, VistaSala } from '../../core/sala';
 import { Temporizador } from '../../ui/comuns';
-import { AcabarPartida } from '../../ui/acabarPartida';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { infoSimples } from '../../ui/infoJogo';
 import { ArenaSvg, ModuloMini, PecaSvg, RoboCartao } from './desenho';
 import { T_QUADRO, arenaDe, entre, type Quadro } from './quadro';
 import { CABECAS, CORPOS, LOCOS, PRECO, type Cabeca, type Corpo, type Loco } from './pecas';
 import { Apostadores, Palco, Premios, QuemEnviou, Rosto, etiquetaModulo, infoModulo, moeda, nomeCabeca, nomeCorpo, nomeFase, nomeLoco, nomeRobo, roboPorId } from './comuns';
 import { PASSOS_LANCE, PRECO_CONTROLO, T_COMBATE, T_CONTROLO, ativos, classificacao, posicoes, prometido, roboDe, type VistaRagerob } from './regras';
 import './ragerob.css';
-import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { olhoFase } from '../../ui/olhoSegredo';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Extract<AcaoSala, { tipo: 'jogo' }>['acao']) => enviar({ tipo: 'jogo', acao });
@@ -420,14 +421,21 @@ export function TelemovelRagerob(p: PropsTelRagerob) {
   }
   return (
     <div class="pag jogo-ragerob tel">
-      <div class="rr-topo-tel">
-        <span>{nomeFase(v)}</span>
-        <b>{moeda(din)}</b>
-        {v.fase !== 'fim' && v.fase !== 'resultado' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-        <OlhoSegredo segredo={v.fase === 'loja' ? v.def.loja !== 'leilao' : olhoFase(v.fase, ['montar', 'aposta', 'instalar'], ['combate', 'resultado'])} />
-        <AcabarPartida sala={p.sala} eu={eu} enviar={p.enviar} />
-      </div>
-      {v.restante !== null && <div class="aviso">{t('pausa')}</div>}
+      <CabecalhoJogo
+        sala={p.sala}
+        eu={eu}
+        enviar={p.enviar}
+        info={infoSimples('Ragerob', t('ajudaRagerob'), '#8a5a2b')}
+        segredo={v.fase === 'loja' ? v.def.loja !== 'leilao' : olhoFase(v.fase, ['montar', 'aposta', 'instalar'], ['combate', 'resultado'])}
+        tempo={v.fase !== 'fim' && v.fase !== 'resultado' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
+        linha={
+          <>
+            <span>{nomeFase(v)}</span>
+            <b>{moeda(din)}</b>
+          </>
+        }
+        pausa={v.restante !== null}
+      />
       {(v.inventario[eu]?.length ?? 0) > 0 && v.fase !== 'instalar' && (
         <div class="rr-inv" role="img" aria-label={t('rrInventario') + ': ' + v.inventario[eu].map(etiquetaModulo).join(', ')}>
           🎒

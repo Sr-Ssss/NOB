@@ -30,7 +30,7 @@ export const PONTOS_POR_EURO = 10;
 export const BONUS_VENCEDORA = 1000;
 export const BONUS_PROBLEMA = 500;
 export const ETAPAS = 3; // problema → desenho → nome + slogan
-export const TIPOS_IDEIAS = ['im_problema', 'im_invencao', 'im_etapa', 'im_acabei', 'im_investir'];
+export const TIPOS_IDEIAS = ['im_problema', 'im_invencao', 'im_etapa', 'im_acabei', 'im_investir', 'im_desfazer'];
 
 export interface Problema {
   id: string;
@@ -82,6 +82,8 @@ export type AcaoIdeias =
   | { tipo: 'im_etapa'; id: string; etapa: number }
   | { tipo: 'im_acabei'; id: string }
   | { tipo: 'im_investir'; id: string; notas: Record<string, number>; confirmar?: boolean }
+  /** voltar atrás enquanto falta alguém: tira o problema / a invenção enviada, ou a confirmação das notas */
+  | { tipo: 'im_desfazer'; id: string }
   | { tipo: 'ligados'; ids: string[] }
   | { tipo: 'tick' };
 
@@ -306,6 +308,19 @@ export function reduzIdeias(e: EstadoIdeias, acao: AcaoIdeias, agora: number): E
       const confirmar = !!acao.confirmar && soma === NOTAS;
       const s = { ...e, investimentos: { ...e.investimentos, [acao.id]: notas }, confirmados: confirmar ? [...e.confirmados, acao.id] : e.confirmados };
       return todosResponderam(s) ? avancar(s, agora) : s;
+    }
+    case 'im_desfazer': {
+      if (pausadoIdeias(e)) return e;
+      const sem = <T,>(r: Record<string, T>) => {
+        const c = { ...r };
+        delete c[acao.id];
+        return c;
+      };
+      if (e.fase === 'problema' && e.problemas[acao.id] !== undefined) return { ...e, problemas: sem(e.problemas) };
+      if (e.fase === 'inventar' && e.invencoes[acao.id]) return { ...e, invencoes: sem(e.invencoes) };
+      // as notas ficam onde estavam; só deixa de estar confirmado
+      if (e.fase === 'investir' && e.confirmados.includes(acao.id)) return { ...e, confirmados: e.confirmados.filter((x) => x !== acao.id) };
+      return e;
     }
     case 'tick':
       if (pausadoIdeias(e) || e.fase === 'fim') return e;

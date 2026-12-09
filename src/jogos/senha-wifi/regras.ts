@@ -100,11 +100,13 @@ export type AcaoWifi =
   | { tipo: 'pistas'; id: string; pistas: string[] }
   | { tipo: 'resposta'; id: string; linha: number; num: number | null }
   | { tipo: 'confirmar'; id: string }
+  /** voltar atrás enquanto falta alguém: deixa de estar "Pronto" (palavras) ou tira as pistas enviadas (Criptógrafo) */
+  | { tipo: 'voltar'; id: string }
   | { tipo: 'ligados'; ids: string[] }
   | { tipo: 'tick' };
 
 export const SO_LIDER_WIFI = ['mover', 'fechar_equipas'];
-export const TIPOS_WIFI = ['mover', 'fechar_equipas', 'trocar', 'prontas', 'pistas', 'resposta', 'confirmar'];
+export const TIPOS_WIFI = ['mover', 'fechar_equipas', 'trocar', 'prontas', 'pistas', 'resposta', 'confirmar', 'voltar'];
 
 const vazia = (): Resposta => ({ nums: [null, null, null], mudouPor: [null, null, null], confirmados: [] });
 
@@ -381,6 +383,13 @@ export function reduzWifi(e: EstadoWifi, acao: AcaoWifi, agora: number): EstadoW
       if (e.fase !== 'palavras' || pausadoWifi(e) || !ladoDe(e, acao.id) || e.prontos.includes(acao.id)) return e;
       const s = { ...e, prontos: [...e.prontos, acao.id] };
       return prontasFeitas(s) ? avancar(s, agora) : s;
+    }
+    case 'voltar': {
+      const l = ladoDe(e, acao.id);
+      if (pausadoWifi(e) || !l) return e;
+      if (e.fase === 'palavras' && e.prontos.includes(acao.id)) return { ...e, prontos: e.prontos.filter((x) => x !== acao.id) };
+      if (e.fase === 'pistas' && criptografo(e, l) === acao.id && e.pistas[l]) return { ...e, pistas: { ...e.pistas, [l]: null } };
+      return e;
     }
     case 'pistas': {
       const l = ladoDe(e, acao.id);

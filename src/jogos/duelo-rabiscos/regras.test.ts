@@ -131,6 +131,29 @@ describe('preparação', () => {
     expect(new Set(e.criaturas.map((x) => x.casa)).size).toBe(5);
     expect(e.magos.j1.dados).toHaveLength(4);
   });
+  it('voltar atrás enquanto falta alguém: exército, desenhos e dados', () => {
+    let e = novoDuelo(ids(2), {}, T);
+    e = ap(e, { tipo: 'dr_mago', id: 'j1', roupa: 'peles' });
+    e = ap(e, { tipo: 'dr_mago', id: 'j2', roupa: 'lencol' });
+    e = ap(e, { tipo: 'dr_exercito', id: 'j1', exercito: { golem: 2, lobo: 1 } });
+    e = ap(e, { tipo: 'dr_voltar', id: 'j1' });
+    expect(e.magos.j1.exercito).toBeNull();
+    e = ap(e, { tipo: 'dr_exercito', id: 'j2', exercito: { ogre: 2 } });
+    expect(e.fase).toBe('exercito');
+    e = ap(e, { tipo: 'dr_exercito', id: 'j1', exercito: { ogre: 1, elfo: 1 } });
+    expect(e.fase).toBe('desenhar');
+    e = ap(e, { tipo: 'dr_desenho', id: 'j2', criatura: 'ogre', tracos: [], pronto: true });
+    e = ap(e, { tipo: 'dr_voltar', id: 'j2' });
+    expect(e.acabaram).not.toContain('j2');
+    e = ap(e, { tipo: 'dr_desenho', id: 'j1', criatura: 'elfo', tracos: [], pronto: true });
+    expect(e.fase).toBe('desenhar');
+    e = ap(e, { tipo: 'dr_desenho', id: 'j2', criatura: 'ogre', tracos: [], pronto: true });
+    expect(e.fase).toBe('rodar');
+    e = ap(e, { tipo: 'dr_pronto', id: 'j1' });
+    e = ap(e, { tipo: 'dr_voltar', id: 'j1' });
+    expect(e.magos.j1.pronto).toBe(false);
+    expect(ap(e, { tipo: 'dr_voltar', id: 'j2' })).toBe(e);
+  });
   it('sem ninguém tocar, os relógios chegam ao jogo', () => {
     let e = novoDuelo(ids(4), { tinta: 30, obstaculos: 'muitos' }, T);
     for (let i = 0; i < 3; i++) e = reduzDuelo(e, { tipo: 'tick' }, e.terminaEm);

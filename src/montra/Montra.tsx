@@ -144,7 +144,7 @@ export function Montra() {
         {ids.map((id) => (
           <figure key={id} style={{ width: 412 * kTel, height: 915 * kTel }}>
             <div class="montra-tel" style={{ transform: `scale(${kTel})` }}>
-              {ecras.telemovel({ v, sala: vista, agora, eu: id, marca: () => minhaMarca(vista, TAGS[id] ?? ''), privado: privadoSala(f.s, id), enviar: nada })}
+              <div class="tel-jogo">{ecras.telemovel({ v, sala: vista, agora, eu: id, marca: () => minhaMarca(vista, TAGS[id] ?? ''), privado: privadoSala(f.s, id), enviar: nada })}</div>
               <div class="rodape-codigo">{vista.codigo}</div>
             </div>
             <figcaption>{id === 'eu' ? 'líder (parado)' : id}</figcaption>
