@@ -1,8 +1,8 @@
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { Jogador, Seta, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
+import { Jogador, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoTrofeu, type Rosto } from '../../tutorial/icones';
-import { Coroa, Lua, Sol } from './comuns';
+import { Coroa, PregoSala } from './comuns';
 import type { PapelR } from './regras';
 import { Selo } from './selo';
 import { SIMBOLO } from './simbolos';
@@ -44,7 +44,11 @@ function Simb({ papel, cor = '#fff', class: cls, atraso }: { papel: PapelR; cor?
 
 /** sol (sala 1) ou lua (sala 2) do jogo */
 function SimSala({ k, class: cls }: { k: 0 | 1; class?: string }) {
-  return <span class={'trd-sim-sala' + (cls ? ' ' + cls : '')}>{k ? <Lua /> : <Sol />}</span>;
+  return (
+    <span class={'trd-sim-sala' + (cls ? ' ' + cls : '')}>
+      <PregoSala k={k} />
+    </span>
+  );
 }
 
 /** coroa do líder */
@@ -56,12 +60,12 @@ function CoroaT({ class: cls }: { class?: string }) {
   );
 }
 
-/** pessoa com o papel por cima da cabeça */
-function ComPapel({ papel, cor, rosto, f }: { papel: PapelR; cor: string; rosto: Rosto; f: number }) {
+/** pessoa com o papel por cima da cabeça (o símbolo pode ter outra cor: missões extra a branco) */
+function ComPapel({ papel, cor, rosto, f, corSimb = cor, class: cls }: { papel: PapelR; cor: string; rosto: Rosto; f: number; corSimb?: string; class?: string }) {
   const b = useLado(f);
   return (
     <div class="trd-papel">
-      <Simb papel={papel} cor={cor} class="trd-papel-ic" />
+      <Simb papel={papel} cor={corSimb} class={'trd-papel-ic' + (cls ? ' ' + cls : '')} />
       <Jogador cor={cor} rosto={rosto} tam={b} />
     </div>
   );
@@ -133,7 +137,7 @@ function Cena2() {
     <div class="trd-c2">
       <div class="trd-par afasta">
         <ComPapel papel="rei" cor={DO} rosto="contente" f={0.24} />
-        <ComPapel papel="dragao" cor={VE} rosto="espiao" f={0.24} />
+        <ComPapel papel="dragao" cor={VE} rosto="preocupado" f={0.24} />
       </div>
       <div class="trd-par junta">
         <ComPapel papel="rei" cor={DO} rosto="preocupado" f={0.24} />
@@ -178,9 +182,8 @@ function Cena4() {
 function Cena5() {
   return (
     <div class="trd-c5">
-      <Simb papel="gemeo" class="trd-grande" atraso={0.2} />
-      <Simb papel="medroso" class="trd-grande" atraso={0.6} />
-      <Simb papel="curioso" class="trd-grande" atraso={1} />
+      <ComPapel papel="curioso" cor={DO} corSimb="#fff" rosto="contente" f={0.32} class="trd-sai" />
+      <ComPapel papel="duque" cor={VE} corSimb="#fff" rosto="espreita" f={0.32} class="trd-sai tarde" />
     </div>
   );
 }
@@ -197,7 +200,7 @@ function Cena6() {
   );
 }
 
-/* 7. mostrar a cor ou a carta a alguém (só ele vê) */
+/* 7. mostrar a cor ou a carta a alguém */
 function Cena7() {
   const b = useLado(0.28);
   return (
@@ -213,10 +216,7 @@ function Cena7() {
           </span>
         </Cel>
       </div>
-      <div class="trd-alvo">
-        <Seta dir="esq">Só ele vê!</Seta>
-        <Jogador cor={CINZA} rosto="espreita" tam={b} />
-      </div>
+      <Jogador cor={CINZA} rosto="espreita" tam={b} />
     </div>
   );
 }
@@ -252,18 +252,25 @@ function Cena9() {
   );
 }
 
-/* 10. foi escolhido: vá para a outra sala */
+/* 10. foi escolhido: vá para a outra sala (troca: um de cada sala, cada um para o lugar vazio do outro) */
 function Cena10() {
-  const b = useLado(0.22);
+  const b = useLado(0.17);
   return (
-    <div class="trd-c10">
+    <div class="trd-c10" style={{ '--b': b + 'px' }}>
       <Sala k={0} class="trd-meia">
         <Jogador cor={CINZA} rosto="normal" tam={b} />
+        <div class="trd-vaga">
+          <div class="trd-passa ida">
+            <Jogador cor={CINZA} rosto="contente" tam={b} />
+          </div>
+        </div>
       </Sala>
-      <div class="trd-passa">
-        <Jogador cor={CINZA} rosto="contente" tam={b} />
-      </div>
       <Sala k={1} class="trd-meia">
+        <div class="trd-vaga">
+          <div class="trd-passa volta">
+            <Jogador cor={CINZA} rosto="preocupado" tam={b} />
+          </div>
+        </div>
         <Jogador cor={CINZA} rosto="normal" tam={b} />
       </Sala>
     </div>

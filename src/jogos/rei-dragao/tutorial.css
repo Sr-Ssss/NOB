@@ -22,7 +22,7 @@
 
 /* sol/lua e coroa do jogo (tiram o tamanho de rei.css) */
 .trd-sim-sala { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
-.trd-sim-sala .rd-simbolo { width: 100%; height: 100%; filter: drop-shadow(0 0 0.04em #000) drop-shadow(0 0 0.04em #000); }
+.trd-sim-sala .rd-prego-sala { width: 100%; height: 100%; }
 .trd-coroa { display: inline-grid; place-items: center; width: 1.4em; height: 1em; vertical-align: -0.15em; }
 .trd-coroa .rd-coroa { position: static; transform: none; width: 100%; height: auto; }
 
@@ -51,7 +51,7 @@
 /* salas: moldura de pedra com o sol/lua por cima */
 .trd-sala { position: relative; display: flex; flex-direction: column; align-items: center; }
 .trd-sala-ic { font-size: 11cqmin; margin-bottom: -5.5cqmin; position: relative; z-index: 2; }
-.trd-sala-dentro { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 48cqmin; min-height: 34cqmin; padding: 6cqmin 3cqmin 2cqmin; box-sizing: border-box; border: 1cqmin solid #000; border-radius: 3cqmin; background: #5a5068cc; box-shadow: inset 0 0 0 0.8cqmin #8a8098; overflow: hidden; }
+.trd-sala-dentro { position: relative; display: flex; align-items: flex-end; justify-content: center; min-width: 48cqmin; min-height: 34cqmin; padding: 6cqmin 3cqmin 2cqmin; box-sizing: border-box; border: 1cqmin solid #000; border-radius: 3cqmin; background: repeating-linear-gradient(90deg, #93343f 0 4cqmin, #6e2530 4cqmin 8cqmin); box-shadow: inset 0 0 0 1.4cqmin #6e2530, inset 0 0 0 2cqmin #d9a84a; overflow: hidden; }
 
 /* passo 3: entra na sala */
 .trd-entra { animation: trd-entra 3s 0.6s ease-out infinite both; }
@@ -66,13 +66,20 @@
 .trd-c4 .trd-cel { margin-left: -6cqmin; }
 
 /* passo 5: 3 missões */
-.trd-c5 { display: flex; flex-wrap: wrap; justify-content: center; gap: 4cqmin; max-width: 80cqmin; }
+.trd-c5 { display: flex; align-items: flex-end; gap: 12cqmin; }
+.trd-c5 .trd-papel-ic { font-size: 17cqmin; margin-bottom: 1cqmin; }
+.trd-sai { animation: trd-sai 3s 0.3s ease-out infinite both; }
+.trd-sai.tarde { animation-delay: 0.9s; }
+@keyframes trd-sai {
+  0% { transform: translateY(14cqmin) scale(0.1); opacity: 0; }
+  35%, 100% { transform: none; opacity: 1; }
+}
 
 /* passo 6: "?" a abanar */
 .trd-duvida { color: #ffe066; font-weight: 900; font-size: 14cqmin; line-height: 1; animation: trd-abana 1.4s ease-in-out infinite; }
 
 /* passo 7: mostra a cor, depois a carta; "Só ele vê!" */
-.trd-c7 { gap: 4cqmin; }
+.trd-c7 { flex-direction: row; align-items: flex-end; gap: 6cqmin; }
 .trd-mostra { display: flex; align-items: flex-end; }
 .trd-mostra .trd-cel { margin-left: -4cqmin; width: 20cqmin; height: 33cqmin; }
 .trd-lado { position: absolute; inset: 0; display: grid; place-items: center; }
@@ -80,9 +87,6 @@
 .trd-lado.b { animation: trd-b 5s infinite; }
 @keyframes trd-a { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } 100% { opacity: 1; } }
 @keyframes trd-b { 0%, 45% { opacity: 0; } 50%, 95% { opacity: 1; } 100% { opacity: 0; } }
-.trd-alvo { position: relative; display: flex; flex-direction: column; align-items: center; }
-.trd-alvo .tut-seta { left: 100%; top: 25%; margin-left: 4cqmin; font-size: 5.5cqmin; }
-.trd-c7 > .trd-alvo { translate: -16cqmin 0; }
 
 /* passo 8: a coroa passa para outro */
 .trd-lideres { position: relative; display: flex; gap: 1cqmin; align-items: flex-end; padding-top: 9cqmin; }
@@ -98,12 +102,20 @@
 @keyframes trd-brilha { to { filter: drop-shadow(0 0 1.5cqmin #fff) drop-shadow(0 0 3cqmin #ffe066); } }
 
 /* passo 10: passa de uma sala para a outra */
-.trd-c10 { position: relative; display: flex; align-items: flex-end; gap: 20cqmin; }
-.trd-meia .trd-sala-dentro { min-width: 30cqmin; }
-.trd-passa { position: absolute; z-index: 4; left: 50%; bottom: 2.8cqmin; translate: -50% 0; animation: trd-passa 3.4s 0.4s ease-in-out infinite both; }
-@keyframes trd-passa {
-  0%, 10% { transform: translateX(-25cqmin); }
-  60%, 100% { transform: translateX(25cqmin); }
+.trd-c10 { --g: 6cqmin; --d: calc(var(--b) + var(--g) + 8cqmin); display: flex; align-items: flex-end; gap: var(--g); }
+.trd-meia .trd-sala-dentro { min-width: 0; gap: 1cqmin; overflow: visible; }
+.trd-vaga { position: relative; width: var(--b); align-self: stretch; }
+.trd-passa { position: absolute; left: 0; bottom: 0; z-index: 4; animation: 4s 0.4s ease-in-out infinite both; }
+.trd-passa.ida { animation-name: trd-ida; }
+.trd-passa.volta { animation-name: trd-volta; }
+@keyframes trd-ida {
+  0%, 15% { transform: none; }
+  40% { transform: translate(calc(var(--d) / 2), -6cqmin); }
+  65%, 100% { transform: translateX(var(--d)); }
+}
+@keyframes trd-volta {
+  0%, 15% { transform: none; }
+  65%, 100% { transform: translateX(calc(var(--d) * -1)); }
 }
 
 /* passo 11: fogo na sala do Dragão */
@@ -122,23 +134,17 @@
   .trd-c1, .trd-c3, .trd-c12 { flex-direction: row; gap: 8cqmin; }
   .trd-c2 { flex-direction: row; gap: 14cqmin; }
   .trd-c6 { gap: 2cqmin; }
-  .trd-c7 { flex-direction: row; align-items: flex-end; gap: 10cqmin; }
-  .trd-c7 > .trd-alvo { translate: none; }
+  .trd-c7 { gap: 12cqmin; }
   .trd-vira { rotate: 0deg; }
   .trd-grande { font-size: 26cqmin; }
   .trd-ponto { font-size: 18cqmin; }
   .trd-trofeu svg { width: 46cqmin; height: 46cqmin; }
-  .trd-c10 { gap: 40cqmin; }
-  .trd-passa { animation-name: trd-passa-tv; }
-}
-@keyframes trd-passa-tv {
-  0%, 10% { transform: translateX(-35cqmin); }
-  60%, 100% { transform: translateX(35cqmin); }
+  .trd-c10 { --g: 22cqmin; }
 }
 
 /* texto branco com contorno preto (lê-se sobre qualquer fundo) */
 .trd-do, .trd-ve, .trd-vs, .trd-duvida { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
 
 @media (prefers-reduced-motion: reduce) {
-  .trd-entra, .trd-passa, .trd-coroa-anda, .trd-par > *, .trd-fogo { animation: none; }
+  .trd-entra, .trd-passa, .trd-coroa-anda, .trd-par > *, .trd-fogo, .trd-sai { animation: none; }
 }
