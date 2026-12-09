@@ -1,5 +1,12 @@
 ﻿# Próxima sessão
 
+## 09/12/2026 — Revisão dos ecrãs do Rei e o Dragão (FEITO, aprovado e commitado 09/12)
+- Tudo aprovado pelo utilizador; detalhe em `info/jogos/dois-lados.md` → "Revisão 04–09/12". `npx vitest run src/jogos/rei-dragao` 18/18, eslint e tsc a 0.
+- Ficheiros: `src/jogos/rei-dragao/{comuns,telemovel,tv,selo,simbolos,definicoes}.tsx`, `src/i18n/{pt-BR,en}.json` (só chaves rd*/ajudaRei; outras sessões também mexem nestes), `rei.css`; `package.json`/`package-lock.json` (+ `@fontsource/uncial-antiqua`).
+- Prints: `node prints-montra/prints-rei-troca.mjs [nome] [n] [fase]` (TV), `node prints-montra/prints-rei-tel.mjs so-tel` (telemóvel), selos: 1.ª linha de `prints-montra/prints-rei-brasoes.mjs`. Maquetes: `prints-montra/proposta-rei-{tel,botoes,neutro}.html`.
+- Sem emojis (09/12): `simbolos.tsx` (`SIMBOLO` dos 18 papéis, `SimboloPapel`, `Icone`: info/aviso/voto/relogio/lua/carta); textos rd*/ajudaRei sem emojis em `src/i18n/{pt-BR,en}.json`. Testes rei+core 144 verdes.
+
+
 ## 04/12/2026 — Revisão dos ecrãs da Revolução das Máquinas (FEITO e aprovado; commit 04/12)
 - Feito (aprovado): cartas = chips (azul/vermelho, pinos dourados); identidade = holograma projetado (`.rm-holo`); medidor = Núcleo de energia (anel de segmentos + número, `Manometro` em `comuns.tsx`, 30cqh na TV); TV com detalhes discretos (juntas, rebites, LEDs `.rm-led`).
 - Fundo do telemóvel (`Nave` em `telemovel.tsx`): braço do robô em baixo + pulso a projetar um holograma azul (#5ab8ff; vermelho em alarme) onde fica o conteúdo. Utilizador: "ficou melhor".

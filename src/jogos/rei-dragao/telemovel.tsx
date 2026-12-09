@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AcaoSala, VistaSala } from '../../core/sala';
 import { t, type Chave } from '../../core/i18n';
-import { Avatar, Temporizador } from '../../ui/comuns';
+import { Temporizador } from '../../ui/comuns';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { T_REFENS, type CartaR, type PapelR, type PrivadoRei, type VistaRei } from './regras';
-import { BOLA, COR_EQ, Castelos, Emblema, ICONE, ORLA_DE, Simbolo, narracao, nomeEquipa, nomePapel, nomeSala, type PropsRei } from './comuns';
+import { COR_EQ, Castelos, NomePapel, Emblema, ORLA_DE, PAREDE, PregoSala, Coroa, narracao, nomeEquipa, nomeSala, type PropsRei } from './comuns';
 import { AcabarPartida } from '../../ui/acabarPartida';
 import { BotaoPopup } from '../../ui/verPopup';
 import { PodioEscada } from '../../ui/podio';
 import { eventosSegurar, tocarParaMostrar } from '../../ui/acessibilidade';
 import { OlhoSegredo, olhoFase } from '../../ui/olhoSegredo';
+import { Selo } from './selo';
+import { Icone, SimboloPapel } from './simbolos';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
@@ -20,14 +22,24 @@ function Escuro({ children }: { children: preact.ComponentChildren }) {
   return <div class="rd-escuro">{children}</div>;
 }
 
-/** mini estandarte da sala (sol na Sala 1, lua na Sala 2) */
-function MiniEstandarte({ k }: { k: 0 | 1 }) {
+/** fundo do telemóvel: parede de pedra da TV e um pergaminho aberto entre 2 rolos de madeira, onde fica o conteúdo (como o holograma da Nave nas Máquinas) */
+function Pergaminho() {
   return (
-    <div class="rd-mini" aria-hidden="true">
-      <div class="rd-mini-vara" />
-      <div class="rd-mini-pano">
-        <Simbolo k={k} />
+    <div class="rd-perg-fundo" aria-hidden="true" style={{ backgroundImage: PAREDE() }}>
+      <div class="rd-perg">
+        <i class="rd-rolo cima" />
+        <i class="rd-rolo baixo" />
       </div>
+    </div>
+  );
+}
+
+/** a sala: só o prego dourado (sol na Sala 1, lua na Sala 2) e, se pedido, o nome por baixo */
+function MiniEstandarte({ k, nome }: { k: 0 | 1; nome?: string }) {
+  return (
+    <div class="rd-mini">
+      <PregoSala k={k} />
+      {nome && <b class="rd-mini-sala">{nome}</b>}
     </div>
   );
 }
@@ -40,10 +52,6 @@ function Carta({ c, n, p }: { c: CartaR; n: number; p?: PrivadoRei | null }) {
       <i class="rd-canto c2" />
       <i class="rd-canto c3" />
       <i class="rd-canto c4" />
-      <span class="rd-carta-icone" aria-hidden="true">
-        {ICONE[c.papel]}
-      </span>
-      <h2>{nomePapel(c.papel)}</h2>
       <Emblema n={n} orla={ORLA_DE[c.cor]} />
       <div class="rd-equipa">
         <span class="rd-bolinha" style={{ background: COR_EQ[c.cor] }} />
@@ -52,7 +60,17 @@ function Carta({ c, n, p }: { c: CartaR; n: number; p?: PrivadoRei | null }) {
       <hr />
       <p>{t(('rdObj_' + c.papel) as Chave)}</p>
       {p?.equipa && c.papel === 'traidor' && <p>{t('rdJogaPor', { eq: nomeEquipa(p.equipa) })}</p>}
-      {p?.batata && <p>{t('rdComBatata')}</p>}
+      {p?.batata && (
+        <p>
+          <SimboloPapel papel="batata" /> {t('rdComBatata')}
+        </p>
+      )}
+      <div class="rd-carta-papel">
+        <Selo cor={c.cor} papel={c.papel} />
+        <h2>
+          <NomePapel papel={c.papel} cor={c.cor} />
+        </h2>
+      </div>
     </div>
   );
 }
@@ -63,6 +81,7 @@ function MinhaCor({ c, n }: { c: CartaR; n: number }) {
     <div class="rd-minha-cor">
       <small>{t('rdMinhaCor')}</small>
       <Emblema n={n} orla={ORLA_DE[c.cor]} />
+      <Selo cor={c.cor} />
       <b>{nomeEquipa(c.cor)}</b>
     </div>
   );
@@ -70,7 +89,7 @@ function MinhaCor({ c, n }: { c: CartaR; n: number }) {
 
 const PAPEIS_INFO: PapelR[] = ['rei', 'dragao', 'corte', 'rebelde', 'escudeiro', 'domador', 'traidor', 'gemeo', 'rival', 'medroso', 'curioso', 'pajem', 'duque', 'apostador', 'arqueiro', 'alvo', 'isco', 'batata'];
 
-/** ℹ️ Informações: regras e papéis, letra grande */
+/** Informações: regras e papéis, letra grande */
 function Info({ fechar }: { fechar: () => void }) {
   return (
     <div class="rd-info" role="dialog">
@@ -81,14 +100,16 @@ function Info({ fechar }: { fechar: () => void }) {
         {PAPEIS_INFO.map((p) => (
           <li key={p}>
             <b>
-              {ICONE[p]} {nomePapel(p)}
+              <SimboloPapel papel={p} /> <NomePapel papel={p} />
             </b>{' '}
             — {t(('rdObj_' + p) as Chave)}
           </li>
         ))}
       </ul>
       <p>{t('rdInfoPontos')}</p>
-      <h3>⚠️</h3>
+      <h3>
+        <Icone nome="aviso" />
+      </h3>
       <p>{t('rdInfoCasa')}</p>
       <button class="botao grande" onClick={fechar}>
         {t('rdFechar')}
@@ -106,7 +127,7 @@ function Escolher({ sala, ids, n = 1, rotulo, ok }: { sala: VistaSala; ids: stri
       <div class="rd-lista">
         {ids.map((id) => (
           <button key={id} class={'rd-linha' + (sel.includes(id) ? ' on' : '')} onClick={() => tocar(id)}>
-            <Avatar n={avatarDe(sala, id)} tam={36} />
+            <Emblema n={avatarDe(sala, id)} />
             <span class="cresce">{nomeDe(sala, id)}</span>
           </button>
         ))}
@@ -186,7 +207,7 @@ function Ronda({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei
   return (
     <>
       <div class="rd-tel-topo">
-        {nomeSala(v, k)} · <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} /> · {t('rdLider', { nome: nomeDe(sala, v.lideres[k]) })}
+        {nomeSala(v, k)} · <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />
       </div>
       {p.pedido && (
         <div class="rd-pedido">
@@ -211,7 +232,9 @@ function Ronda({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei
       )}
       {menu === 'batata' && p.batata && !p.pedi && outros.length > 0 && (
         <div class="cartao">
-          <h3>{t('rdTrocaCom')}</h3>
+          <h3>
+            <SimboloPapel papel="batata" /> {t('rdTrocaCom')}
+          </h3>
           <Escolher
             sala={sala}
             ids={outros}
@@ -241,7 +264,7 @@ function Ronda({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei
           <div class="rd-lista">
             {aqui.map((id) => (
               <button key={id} class={'rd-linha' + (p.voto === id ? ' on' : '')} onClick={() => jogo(enviar, { tipo: 'rd_votar', alvo: id })}>
-                <Avatar n={avatarDe(sala, id)} tam={36} />
+                <Emblema n={avatarDe(sala, id)} />
                 <span class="cresce">{nomeDe(sala, id)}</span>
                 <b>{votacao[id] ?? 0}</b>
               </button>
@@ -253,7 +276,7 @@ function Ronda({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei
         </div>
       ) : votacao ? (
         <button class="botao sec" onClick={() => setMenu('votar')}>
-          🗳️ {t('rdVotacao')}
+          <Icone nome="voto" /> {t('rdVotacao')}
         </button>
       ) : (
         <button
@@ -271,18 +294,18 @@ function Ronda({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei
         <SegurarMostrar rotulo={t('rdMostrarCor')} conteudo={<MinhaCor c={p.carta} n={avatarDe(sala, eu)} />} />
         <SegurarMostrar rotulo={t('rdMostrarCarta')} conteudo={<Carta c={p.carta} n={avatarDe(sala, eu)} />} aoLargar={() => p.batata && !p.pedi && setMenu('batata')} />
       </div>
-      {aqui.length <= 6 && !p.pedido && !p.pedi && menu === 'nada' && !(lider && ultimos) && <MiniEstandarte k={k} />}
+      {aqui.length <= 6 && !p.pedido && !p.pedi && menu === 'nada' && !(lider && ultimos) && <MiniEstandarte k={k} nome={nomeSala(v, k)} />}
       <h3>{t('rdNaSala')}</h3>
       <div class="rd-lista">
         {[...aqui]
           .sort((a, b) => (a === v.lideres[k] ? -1 : b === v.lideres[k] ? 1 : 0))
           .map((id) => (
             <div key={id} class="rd-linha">
-              <Avatar n={avatarDe(sala, id)} tam={32} />
-              <span class="cresce">
-                {id === v.lideres[k] ? '👑 ' : ''}
-                {nomeDe(sala, id)}
+              <span class="rd-av">
+                <Emblema n={avatarDe(sala, id)} />
+                {id === v.lideres[k] && <Coroa />}
               </span>
+              <span class="cresce">{nomeDe(sala, id)}</span>
             </div>
           ))}
       </div>
@@ -330,7 +353,7 @@ function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; e
           <Carta c={p.carta} n={avatarDe(sala, eu)} p={p} />
           <div class="rd-carta-botoes">
             <button class="botao rd-btn-info" aria-label={t('rdInfo')} onClick={() => setInfo(true)}>
-              ℹ️
+              <Icone nome="info" />
             </button>
             <button class="botao rd-btn-ok" onClick={() => jogo(enviar, { tipo: 'rd_ok' })}>
               {t('rdOk')}
@@ -341,16 +364,19 @@ function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; e
     case 'lider':
       return (
         <>
-          <Frase texto={'👑 ' + t('rdLideres')} />
+          <Frase texto={t('rdLideres')} />
           <div class="rd-minis">
             {([0, 1] as const).map((s) => (
               <div key={s}>
                 <MiniEstandarte k={s} />
-                <p class="rd-mini-nome">
-                  {nomeSala(v, s)}
-                  <br />
-                  👑 {nomeDe(sala, v.lideres[s])}
-                </p>
+                <p class="rd-mini-nome">{nomeSala(v, s)}</p>
+                <div class="rd-linha">
+                  <span class="rd-av">
+                    <Emblema n={avatarDe(sala, v.lideres[s])} />
+                    <Coroa />
+                  </span>
+                  <span class="cresce">{nomeDe(sala, v.lideres[s])}</span>
+                </div>
               </div>
             ))}
           </div>
@@ -384,8 +410,8 @@ function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; e
             <Frase texto={t('rdApostaEu')} />
             <div class="rd-botoes">
               {(['azul', 'vermelho'] as const).map((c) => (
-                <button key={c} class="botao grande" onClick={() => jogo(enviar, { tipo: 'rd_apostar', equipa: c })}>
-                  {BOLA[c]} {nomeEquipa(c)}
+                <button key={c} class={'botao grande rd-bt-' + c} onClick={() => jogo(enviar, { tipo: 'rd_apostar', equipa: c })}>
+                  {nomeEquipa(c)}
                 </button>
               ))}
             </div>
@@ -395,12 +421,12 @@ function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; e
         return (
           <>
             <Frase texto={t('rdArqueiroEu')} />
-            <Escolher sala={sala} ids={v.participantes.filter((id) => id !== eu)} rotulo={'🏹 ' + t('rdConfirmar')} ok={([alvo]) => jogo(enviar, { tipo: 'rd_apontar', alvo })} />
+            <Escolher sala={sala} ids={v.participantes.filter((id) => id !== eu)} rotulo={t('rdConfirmar')} ok={([alvo]) => jogo(enviar, { tipo: 'rd_apontar', alvo })} />
           </>
         );
       return (
         <>
-          <MiniEstandarte k={1} />
+          <MiniEstandarte k={k} nome={nomeSala(v, k)} />
           <Frase texto={t('rdAntesMeiaNoite') + ' ' + t('rdEspera')} />
         </>
       );
@@ -422,6 +448,7 @@ export function TelemovelRei({ sala, v, agora, eu, privado, enviar }: PropsRei &
   const ganhei = !!v.ganhou[eu];
   return (
     <div class="pag jogo-rei tel">
+      <Pergaminho />
       <div class="topo">
         <span>{t('rdNome')}</span>
         <OlhoSegredo segredo={olhoFase(v.fase, ['carta', 'ronda', 'troca', 'aposta'], ['ir', 'lider'])} />
@@ -449,7 +476,13 @@ export function TelemovelRei({ sala, v, agora, eu, privado, enviar }: PropsRei &
             <>
               <h2 class="centro">{narracao(sala, v)}</h2>
               {/* as torres com as cartas de todos não cabem por cima do placar: abrem-se pelo botão */}
-              <BotaoPopup rotulo="🏰 🃏">
+              <BotaoPopup
+                rotulo={
+                  <>
+                    <SimboloPapel papel="corte" /> <Icone nome="carta" />
+                  </>
+                }
+              >
                 <Castelos sala={sala} v={v} agora={agora} compacto />
               </BotaoPopup>
             </>

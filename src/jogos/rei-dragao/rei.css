@@ -1,13 +1,18 @@
 /* O Rei e o Dragão: parede de pedra, estandartes vermelhos e emblemas bordados (design de 27/11; info/jogos/dois-lados.md → "Design novo") */
 .jogo-rei { min-height: 100cqh; box-sizing: border-box; background: var(--fundo); }
 .jogo-rei.tv { height: 100cqh; position: relative; overflow: hidden; display: flex; flex-direction: column; background-color: #241f30; background-size: cover; background-position: center; }
+/* mensagem de cima numa fita vermelha (SVG esticado por trás do texto) */
+.rd-faixa { position: relative; z-index: 2; align-self: center; margin: -5.5cqh 0 -1.5cqh; min-width: 46cqw; box-sizing: border-box; padding: 3.4cqh 9cqw 6.8cqh; white-space: nowrap; font-size: clamp(24px, 3.1cqw, 62px); line-height: 1.15; color: #f3d27a; -webkit-text-stroke: 0.35cqw #2a0f14; paint-order: stroke fill; text-align: center; }
+.rd-faixa svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; filter: drop-shadow(0 0.4cqw 0.5cqw #0008); }
+.rd-faixa-txt { position: relative; z-index: 1; }
+.rd-faixa-txt > i { display: inline-block; font-style: normal; white-space: pre; transform-origin: 50% 50%; }
 .rd-narra { text-align: center; margin: 4px 0; font-size: clamp(22px, 3.2cqw, 60px); color: #f3e6c8; text-shadow: 0 3px 0 #1b1526, 0 0 12px #1b1526; }
 
 /* parede: tochas, 2 estandartes e o meio */
 .rd-castelos { --lb: 31cqw; position: relative; flex: 1; display: flex; align-items: stretch; justify-content: center; gap: 1.5cqw; width: 100%; min-height: 0; }
 .rd-castelos.fim { --lb: 27cqw; }
 .rd-estandarte { position: relative; flex: none; width: var(--lb); display: flex; flex-direction: column; margin-top: 1cqh; margin-bottom: 2cqh; }
-.rd-vara { position: absolute; z-index: 2; top: 0; left: -6%; width: 112%; height: auto; }
+.rd-vara { position: absolute; z-index: 2; top: 0; left: -6%; width: 112%; height: auto; overflow: visible; }
 .rd-pano-caixa { position: absolute; z-index: 0; left: 0; right: 0; bottom: 0; top: calc(var(--lb) * 0.218); }
 .rd-pano-caixa.espelho .rd-pano { transform: scaleX(-1); }
 .rd-pano { width: 100%; height: 100%; display: block; overflow: visible; }
@@ -20,7 +25,7 @@
 .rd-pessoa { display: flex; flex-direction: column; align-items: center; width: calc(var(--emb) + 0.6cqw); font-weight: 800; }
 .rd-pessoa.novo { animation: rd-chega 1.2s ease-out; }
 .rd-av { position: relative; display: block; }
-.rd-coroa { position: absolute; top: -0.6em; left: 50%; transform: translateX(-50%); font-size: calc(var(--emb) * 0.32); }
+.rd-coroa { position: absolute; z-index: 1; top: calc(var(--emb, 64px) * -0.22); left: 50%; width: calc(var(--emb, 64px) * 0.42); height: auto; transform: translateX(-50%); filter: drop-shadow(0 2px 1px #0008); }
 .rd-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(13px, 1.45cqw, 30px); color: #f3e6c8; text-shadow: 0 2px 0 #1b1526; }
 .rd-fita { position: relative; z-index: 1; margin-top: -0.5cqw; padding: 0.1cqw 1.2cqw; background: #efe3c4; color: #3d2a1a; font-size: clamp(11px, calc(var(--emb) * 0.21), 26px); width: max-content; white-space: nowrap; clip-path: polygon(0 0, 100% 0, 91% 50%, 100% 100%, 0 100%, 9% 50%); }
 
@@ -35,10 +40,15 @@
 .fim .rd-meio-caixa { width: 36cqw; justify-content: flex-start; }
 .rd-meio { display: flex; flex-direction: column; align-items: center; gap: 2cqh; width: 100%; }
 .rd-relogio { font-size: clamp(22px, 4cqw, 80px); font-weight: 800; color: #f3d27a; background: radial-gradient(circle at 40% 35%, #4a3726, #241a12); border: 0.5cqw solid #c8901e; box-shadow: 0 0 0 0.25cqw #5b3c25, 0 1cqw 2cqw #0008; border-radius: 50%; min-width: 2.6em; aspect-ratio: 1; display: grid; place-items: center; }
-.rd-atravessa { display: flex; flex-direction: column; align-items: center; gap: 1cqh; width: 100%; }
-.rd-viajante { display: flex; flex-direction: column; align-items: center; color: #f3e6c8; font-size: clamp(14px, 1.4cqw, 28px); text-shadow: 0 2px 0 #1b1526; animation: rd-atravessa 2.4s ease-in-out infinite alternate; }
-.rd-viajante.chegou { animation: none; opacity: 0.4; }
-.rd-viajante .boneco18 { width: 5cqw; height: 5cqw; }
+/* troca: selo em cima (vai para a direita), relógio com as setas ao meio, selo em baixo (vai para a esquerda) */
+.rd-troca { gap: 1.5cqh; --emb: 6cqw; }
+.rd-troca-centro { position: relative; display: grid; place-items: center; padding: 3.2cqw; }
+.rd-setas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0.3cqw 0.4cqw #0008); }
+.rd-troca-gente { display: flex; justify-content: center; gap: 0.8cqw; min-height: 1px; }
+.rd-viajante { display: flex; flex-direction: column; align-items: center; color: #f3e6c8; font-size: clamp(14px, 1.4cqw, 28px); text-shadow: 0 2px 0 #1b1526; }
+.rd-troca-gente.cima .rd-viajante { animation: rd-vai-dir 2.4s ease-in-out infinite alternate; }
+.rd-troca-gente.baixo .rd-viajante { animation: rd-vai-esq 2.4s ease-in-out infinite alternate; }
+.rd-viajante.chegou { animation: none !important; opacity: 0.4; }
 
 /* fim: meia-noite, placa de quem ganhou e pódio no meio */
 .rd-meio-fim { display: flex; flex-direction: column; align-items: center; gap: 1.2cqh; width: 100%; padding-top: 1cqh; }
@@ -60,9 +70,9 @@
 .rd-meio-fim .linha { justify-content: center; }
 
 /* tochas de parede */
-.rd-tocha { position: absolute; z-index: 0; top: 18cqh; width: 12cqw; height: 12cqw; pointer-events: none; }
-.rd-tocha.esq { left: -1.5cqw; }
-.rd-tocha.dir { right: -1.5cqw; }
+.rd-tocha { position: absolute; z-index: 0; top: 7cqh; width: 24cqw; height: 24cqw; pointer-events: none; }
+.rd-tocha.esq { left: -10cqw; }
+.rd-tocha.dir { right: -10cqw; }
 .rd-chama { transform-box: view-box; transform-origin: 0 -4px; animation: rd-tremer 0.9s ease-in-out infinite alternate; }
 .rd-tocha.dir .rd-chama { animation-delay: -0.4s; }
 .rd-tocha-luz { animation: rd-luz 1.3s ease-in-out infinite alternate; }
@@ -83,7 +93,8 @@
 .rd-fumo i:nth-child(2) { left: 50%; animation-delay: 2s; }
 .rd-fumo i:nth-child(3) { left: 10%; animation-delay: 4s; }
 
-@keyframes rd-atravessa { from { transform: translateX(-30%); } to { transform: translateX(30%); } }
+@keyframes rd-vai-dir { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+@keyframes rd-vai-esq { from { transform: translateX(12%); } to { transform: translateX(-12%); } }
 @keyframes rd-chega { from { transform: scale(0.3); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes rd-revela { 0% { transform: scale(1); } 40% { transform: scale(1.18); } 100% { transform: scale(1); } }
 @keyframes rd-tremer { from { transform: scale(1, 1) skewX(0deg); } to { transform: scale(0.93, 1.08) skewX(3deg); } }
@@ -114,26 +125,36 @@
 .compacto .rd-emb { width: 34px; }
 .compacto .rd-nome { font-size: 10px; }
 .compacto .rd-fita { font-size: 9px; padding: 0 6px; margin-top: -3px; }
-.compacto .rd-coroa { font-size: 12px; }
+
 .compacto .rd-meio-caixa { width: 14cqw; }
 .compacto .rd-relogio { font-size: 13px; border-width: 2px; box-shadow: none; }
 .compacto .rd-viajante { font-size: 10px; }
-.compacto .rd-viajante svg { width: 26px; height: 26px; }
+.compacto .rd-troca { --emb: 30px; gap: 4px; }
+.compacto .rd-troca-centro { padding: 12px; }
 .compacto .rd-explosao { width: 80%; }
 
 /* telemóvel */
+/* fundo: parede de pedra + pergaminho entre 2 rolos (o conteúdo fica por cima do papel) */
+.jogo-rei.tel { background: transparent; color: #3d2a1a; padding-left: 32px; padding-right: 32px; }
+.jogo-rei.tel > .topo { color: #f3e6c8; margin-left: -18px; margin-right: -18px; }
+.rd-perg-fundo { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-color: #3a3346; background-size: cover; background-position: center; }
+.rd-perg { position: absolute; left: 16px; right: 16px; top: 64px; bottom: 24px; background: linear-gradient(90deg, #cdb584, #f1e4c3 12%, #efe1bd 88%, #cdb584); border: solid #8a6a3a; border-width: 0 2px; box-shadow: 0 8px 20px #000a; }
+.rd-perg::before { content: ''; position: absolute; inset: 22px 18px; border: solid #b89a62; border-width: 2px 0; border-radius: 50% / 6px; opacity: 0.7; }
+.rd-rolo { position: absolute; left: -10px; right: -10px; height: 24px; border-radius: 12px; background: linear-gradient(#8a5a32, #c48a52 45%, #4e2f18); border: 2px solid #2a180c; box-sizing: border-box; }
+.rd-rolo.cima { top: -14px; }
+.rd-rolo.baixo { bottom: -14px; }
+.rd-rolo::before, .rd-rolo::after { content: ''; position: absolute; top: 50%; width: 26px; height: 26px; margin-top: -13px; border-radius: 50%; background: #e9c062; border: 3px solid #7a4a10; box-sizing: border-box; }
+.rd-rolo::before { left: -15px; }
+.rd-rolo::after { right: -15px; }
 .rd-tel-topo { text-align: center; font-weight: 800; font-size: 18px; margin: 4px 0 8px; }
 .rd-vai { text-align: center; font-size: clamp(30px, 9cqw, 54px); margin: 16px 0; }
-/* mini estandarte (ecrãs do telemóvel) */
-.rd-mini { width: 104px; margin: 6px auto 0; }
-.rd-mini-vara { position: relative; z-index: 1; height: 10px; margin: 0 -12px; border-radius: 5px; background: linear-gradient(#a8794a, #5b3c25); }
-.rd-mini-vara::before, .rd-mini-vara::after { content: ''; position: absolute; top: -3px; width: 16px; height: 16px; border-radius: 50%; background: #e9c062; border: 2px solid #b8862a; box-sizing: border-box; }
-.rd-mini-vara::before { left: -8px; }
-.rd-mini-vara::after { right: -8px; }
-.rd-mini-pano { height: 120px; margin-top: -4px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding-bottom: 18px; box-sizing: border-box; background: repeating-linear-gradient(90deg, #6e2530 0 13px, #93343f 13px 26px); box-shadow: inset 0 0 0 5px #6e2530, inset 0 0 0 7px #d9a84a; clip-path: polygon(0 0, 100% 0, 100% 84%, 50% 100%, 0 84%); }
-.rd-mini .rd-simbolo { width: 54px; height: 54px; }
+/* a sala no telemóvel: prego dourado (sol/lua) + nome */
+.rd-mini { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 6px auto 0; }
+.rd-prego-sala { width: 92px; height: 92px; filter: drop-shadow(0 3px 3px #0006); }
+.rd-mini-sala { font-size: 22px; color: #5b2a20; }
 .rd-minis { display: flex; justify-content: center; gap: 44px; }
 .rd-minis .rd-mini { margin: 6px 0 0; }
+.rd-minis .rd-linha { margin-top: 18px; }
 .rd-mini-nome { text-align: center; font-weight: 800; font-size: 18px; margin: 4px 0 0; }
 .rd-espera-emb { display: flex; justify-content: center; margin: 12px 0; --emb: 120px; }
 .rd-botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 10px 0; }
@@ -149,7 +170,7 @@
 .rd-pedido { border: 4px solid #000; border-radius: 16px; background: var(--coral); color: var(--tinta); padding: 12px; margin: 8px 0; text-align: center; font-weight: 800; font-size: 20px; }
 
 /* a carta: ecrã escuro, cartão de couro com moldura dourada fina e cantos */
-.rd-escuro { margin: 4px -4px 0; border-radius: 18px; background: #15111c; color: #f3e6c8; display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 12px; box-sizing: border-box; }
+.rd-escuro { margin: 4px -4px 0; border-radius: 18px; background: transparent; color: #f3e6c8; display: flex; flex-direction: column; align-items: stretch; gap: 12px; padding: 14px 12px; box-sizing: border-box; }
 .rd-carta { position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 18px 18px 20px; border: 3px solid #d9a84a; border-radius: 18px; background: linear-gradient(#2c2236, #1c1524); text-align: center; }
 .rd-carta::before { content: ''; position: absolute; inset: 7px; border: 1.5px solid #b8862a80; border-radius: 12px; pointer-events: none; }
 .rd-canto { position: absolute; width: 22px; height: 22px; border: solid #d9a84acc; border-width: 3px 0 0 3px; pointer-events: none; }
@@ -158,8 +179,23 @@
 .rd-canto.c2 { right: 12px; top: 12px; transform: scaleX(-1); }
 .rd-canto.c3 { left: 12px; bottom: 12px; transform: scaleY(-1); }
 .rd-canto.c4 { right: 12px; bottom: 12px; transform: scale(-1); }
-.rd-carta-icone { font-size: 28px; line-height: 1; }
-.rd-carta h2 { margin: 0; font-size: 34px; line-height: 1.1; color: #f3d27a; }
+/* selo da equipa com o símbolo do papel (em baixo à esquerda da carta; sem símbolo no "Mostrar cor") */
+.rd-selo { width: 76px; height: auto; flex: none; }
+/* o papel: selo de cera + nome ao lado, em baixo à esquerda */
+.rd-carta-papel { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 1; display: flex; align-items: center; gap: 10px; text-align: left; }
+.rd-carta-papel h2 { flex: 1; }
+.rd-minha-cor .rd-selo { width: 110px; }
+/* a carta ocupa o pergaminho todo (botões em baixo) */
+.rd-escuro { position: fixed; left: 26px; right: 26px; top: 80px; bottom: 44px; margin: 0; }
+.rd-escuro .rd-carta, .rd-revelado .rd-carta { flex: 1; justify-content: center; padding-bottom: 100px; }
+.rd-escuro .rd-carta, .rd-revelado .rd-carta { gap: 12px; }
+.rd-escuro .rd-carta h2, .rd-revelado .rd-carta h2 { font-size: 40px; }
+.rd-escuro .rd-carta .rd-emb, .rd-revelado .rd-carta .rd-emb { --emb: 150px; }
+.rd-escuro .rd-carta p, .rd-revelado .rd-carta p { font-size: 21px; }
+.rd-escuro .rd-equipa, .rd-revelado .rd-equipa { font-size: 20px; }
+.rd-escuro .rd-carta .rd-selo, .rd-revelado .rd-carta .rd-selo { width: 92px; }
+.rd-carta h2 { margin: 0; font-size: 30px; line-height: 1.1; color: #f3d27a; }
+.rd-carta:not(:has(.rd-carta-papel)) { padding-bottom: 20px; }
 .rd-carta .rd-emb { --emb: 104px; margin: 4px 0; }
 .rd-equipa { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; color: #d8d2e4; }
 .rd-bolinha { width: 13px; height: 13px; border-radius: 50%; flex: none; }
@@ -184,17 +220,55 @@
 .rd-revelado { position: fixed; inset: 0 0 180px; z-index: 40; background: #15111c; color: #f3e6c8; display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 14px; padding: 16px; text-align: center; }
 .rd-aviso { position: fixed; left: 12px; right: 12px; bottom: 176px; z-index: 42; background: var(--tinta); color: var(--creme); border: 3px solid #000; border-radius: 12px; padding: 10px; text-align: center; font-weight: 800; }
 /* telemóvel sem scroll (360×640): listas em 2 colunas, barra Mostrar mais baixa (o conteúdo acaba antes dela) */
-.jogo-rei.tel .rd-mostrar { padding: 6px 12px 48px; gap: 8px; }
+.jogo-rei.tel .rd-mostrar { padding: 6px 36px 48px; gap: 8px; background: transparent; border-top: 0; }
 .jogo-rei.tel .rd-segurar { height: 48px; font-size: 16px; }
 .jogo-rei.tel .rd-revelado { bottom: 110px; }
 .jogo-rei.tel .rd-aviso { bottom: 112px; }
 .jogo-rei.tel .rd-tel-topo { margin: 0; font-size: 16px; }
-.jogo-rei.tel .rd-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 0; }
-.jogo-rei.tel .rd-linha { padding: 3px 6px; gap: 6px; font-size: 15px; min-height: 40px; }
+.jogo-rei.tel .rd-lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 4px; margin: 4px 0; }
+.jogo-rei.tel .rd-linha { padding: 2px; gap: 0; font-size: 16px; min-height: 0; }
 .jogo-rei.tel .rd-pedido { padding: 6px; margin: 0; font-size: 17px; }
 .jogo-rei.tel .rd-pedido p { margin: 0 0 4px; }
 .jogo-rei.tel h3 { margin: 0; font-size: 17px; }
 .jogo-rei.tel .botao { min-height: 44px; padding: 8px 14px; font-size: 18px; }
-.jogo-rei.tel .rd-linha svg { width: 28px; height: 28px; }
-.jogo-rei.tel .rd-linha { min-height: 36px; }
+.rd-linha .rd-emb { --emb: 36px; flex: none; }
+.jogo-rei.tel .rd-linha .rd-emb { --emb: 68px; }
+/* cada pessoa: o seu selo bordado e o nome numa fita vermelha por baixo */
+.jogo-rei .rd-linha { position: relative; flex-direction: column; align-items: center; border: 0; background: none; color: inherit; text-align: center; }
+.jogo-rei .rd-linha .cresce { position: relative; z-index: 1; margin-top: -8px; max-width: 100%; box-sizing: border-box; padding: 1px 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; background: #93343f; color: #f3e6c8; font-weight: 800; clip-path: polygon(0 0, 100% 0, 92% 50%, 100% 100%, 0 100%, 8% 50%); }
+.jogo-rei .rd-linha.on { background: none; }
+.jogo-rei .rd-linha.on .rd-emb { filter: drop-shadow(0 0 6px #ffb84a) drop-shadow(0 0 3px #ffb84a); }
+.jogo-rei .rd-linha.on .cresce { background: #c8901e; color: #2a180c; }
+.jogo-rei .rd-linha > b { position: absolute; top: 0; right: 6px; min-width: 22px; border-radius: 11px; background: #3d2a1a; color: #f3e6c8; font-size: 13px; }
 .jogo-rei.tel .rd-vai { margin: 0; font-size: 24px; }
+
+/* telemóvel no pergaminho: botões de couro com costura dourada e títulos em letra Uncial (escolha do utilizador 09/12) */
+.jogo-rei.tel .rd-vai, .jogo-rei.tel .rm-frase, .jogo-rei.tel h3, .rd-mini-sala, .rd-carta h2 { font-family: 'Uncial Antiqua', 'Baloo 2', serif; font-weight: 400; color: #3b2a22; }
+.rd-carta h2 { color: #f3d27a; }
+.jogo-rei.tel .botao, .jogo-rei.tel .rd-segurar { position: relative; overflow: hidden; border: 2px solid #1a110c; border-radius: 14px; background: linear-gradient(#4a3428, #2e2019); color: #f3d27a; font-family: 'Uncial Antiqua', 'Baloo 2', serif; font-weight: 400; box-shadow: inset 0 0 0 4px #2e2019, inset 0 0 0 5.5px #d9a44199, 0 3px 6px #0006; outline: 1.5px dashed #d9a441aa; outline-offset: -7px; }
+.jogo-rei.tel .botao:disabled { opacity: 0.5; }
+.jogo-rei.tel .botao.sec { background: linear-gradient(#3b2a22, #241812); color: #e8d8b0; }
+.jogo-rei.tel .rd-segurar.on, .jogo-rei.tel .rd-btn-ok { background: linear-gradient(#6e2530, #4a1820); }
+.jogo-rei.tel .rd-btn-info { width: 64px; flex: none; }
+.jogo-rei.tel .rd-progresso { background: linear-gradient(90deg, #93343f, #c8505a); }
+.jogo-rei.tel .rd-linha .cresce { background: #3b2a22; color: #f3d27a; clip-path: none; border-radius: 10px; padding: 0 10px; outline: 1px dashed #d9a441aa; outline-offset: -3px; }
+.jogo-rei.tel .rd-linha.on .cresce { background: #6e2530; }
+
+/* ícones SVG no lugar dos emojis (do tamanho da letra) */
+.rd-simb { width: 1.1em; height: 1.1em; vertical-align: -0.18em; flex: none; }
+.rd-relogio .rd-simb { width: 1em; height: 1em; }
+.rd-fita .rd-simb { margin-left: 0.2em; }
+.jogo-rei.tel .rd-btn-info .rd-simb { width: 26px; height: 26px; }
+
+/* nome do papel na cor da equipa; "ambas" = metade dourado, metade verde (contorno escuro para se ler em qualquer fundo) */
+.rd-nome-papel { filter: drop-shadow(1px 0 0 #2a180c) drop-shadow(-1px 0 0 #2a180c) drop-shadow(0 1px 0 #2a180c) drop-shadow(0 -1px 0 #2a180c); }
+.rd-nome-papel.eq-azul { color: #f0b93a; }
+.rd-nome-papel.eq-vermelho { color: #3fbf5f; }
+.rd-nome-papel.eq-cinza { color: #f3efe6; }
+.rd-nome-papel.eq-ambas { background: linear-gradient(90deg, #f0b93a 50%, #3fbf5f 50%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+/* botões das equipas na cor da equipa */
+.jogo-rei.tel .botao.rd-bt-azul { background: linear-gradient(#f3d27a, #b8862a); color: #3d2a10; outline-color: #7a4a10aa; }
+.jogo-rei.tel .botao.rd-bt-vermelho { background: linear-gradient(#5fc46e, #1f7a3a); color: #f3fbe9; outline-color: #123d1eaa; }
+/* fim: estandartes mais perto das bordas → tochas mais para fora (podem ficar cortadas) */
+.fim .rd-tocha.esq { left: -12.5cqw; }
+.fim .rd-tocha.dir { right: -12.5cqw; }

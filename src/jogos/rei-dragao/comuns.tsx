@@ -1,9 +1,12 @@
 import type { ComponentChildren } from 'preact';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { VistaSala } from '../../core/sala';
 import { t, type Chave } from '../../core/i18n';
 import { Avatar, Temporizador } from '../../ui/comuns';
 import { avatarDe, nomeDe } from '../5050/tv';
-import type { CartaR, Cor, PapelR, VistaRei } from './regras';
+import type { Cor, PapelR, VistaRei } from './regras';
+import '@fontsource/uncial-antiqua/latin-400.css';
+import { Icone, SimboloPapel } from './simbolos';
 import './rei.css';
 
 export { Segurar } from '../revolucao-maquinas/comuns';
@@ -17,17 +20,20 @@ export interface PropsRei {
 /* Design de 27/11 (info/jogos/dois-lados.md → "Design novo"; maquetes em prints-montra/proposta-rei-*.html):
    parede de pedra, estandartes vermelhos, bonecos em emblemas bordados; equipa do Rei = dourado, do Dragão = verde.
    Os nomes internos das cores (azul/vermelho) ficam em regras.ts; só a cor mostrada muda. */
-export const BOLA: Record<Cor, string> = { azul: '🟡', vermelho: '🟢', cinza: '⚪' };
 /** cor de cada equipa (bolinha, placa do vencedor) */
 export const COR_EQ: Record<Cor, string> = { azul: '#e0a92a', vermelho: '#2f9a4a', cinza: '#e8e4da' };
-export const ICONE: Record<PapelR, string> = {
-  rei: '👑', dragao: '🐉', corte: '🏰', rebelde: '🗡️', escudeiro: '🛡️', domador: '🔥', traidor: '🎭', gemeo: '👯', rival: '⚔️',
-  medroso: '🏃', curioso: '🤩', pajem: '🙇', duque: '😤', apostador: '🔮', arqueiro: '🏹', alvo: '🦊', isco: '🎭', batata: '🐸',
-};
 export const nomePapel = (p: PapelR) => t(('rdPapel_' + p) as Chave);
+/** de que equipa pode ser cada papel: só uma, as duas (o sorteio decide) ou neutro (regras.ts → cartas) */
+export const EQUIPA_PAPEL: Record<PapelR, Cor | 'ambas'> = {
+  rei: 'azul', corte: 'azul', escudeiro: 'azul',
+  dragao: 'vermelho', rebelde: 'vermelho', domador: 'vermelho',
+  traidor: 'ambas', gemeo: 'ambas', rival: 'ambas', medroso: 'ambas', curioso: 'ambas', pajem: 'ambas', duque: 'ambas',
+  apostador: 'cinza', batata: 'cinza', arqueiro: 'cinza', alvo: 'cinza', isco: 'cinza',
+};
+/** nome do papel na cor da equipa (metade dourado, metade verde se pode ser das duas); `cor` força a cor da carta */
+export const NomePapel = ({ papel, cor }: { papel: PapelR; cor?: Cor }) => <span class={'rd-nome-papel eq-' + (cor ?? EQUIPA_PAPEL[papel])}>{nomePapel(papel)}</span>;
 export const nomeEquipa = (c: Cor) => t(('rdEquipa_' + c) as Chave);
 export const nomeSala = (v: Pick<VistaRei, 'def'>, k: 0 | 1) => v.def.salas[k]?.trim() || t(k ? 'rdSala2' : 'rdSala1');
-export const textoCarta = (c: CartaR) => `${ICONE[c.papel]} ${nomePapel(c.papel)}`;
 
 /** semente fixa → sempre o mesmo desenho */
 function aleatorio(semente: number) {
@@ -57,6 +63,17 @@ function paredeSvg(semente: number): string {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 let parede: string | null = null;
+/** coroa do líder (SVG, por cima do emblema; tamanho pela variável --emb) */
+export function Coroa() {
+  return (
+    <svg class="rd-coroa" viewBox="0 0 100 70" aria-hidden="true">
+      <path d="M8 62V18l22 20L50 6l20 32 22-20v44z" fill="#e9c062" stroke="#7a4a10" stroke-width="6" stroke-linejoin="round" />
+      <path d="M8 52h84" stroke="#7a4a10" stroke-width="5" />
+      <circle cx="50" cy="38" r="6" fill="#c8323c" />
+    </svg>
+  );
+}
+
 /** fundo de pedra (gerado uma vez) */
 export const PAREDE = () => (parede ??= paredeSvg(7));
 
@@ -65,8 +82,8 @@ export type Orla = 'neutro' | 'ouro' | 'verde' | 'bran';
 /** orla da equipa na revelação */
 export const ORLA_DE: Record<Cor, Orla> = { azul: 'ouro', vermelho: 'verde', cinza: 'bran' };
 /** [ponto cheio, contorno/costura, brilho] */
-const ORLA: Record<Orla, [string, string, string]> = {
-  neutro: ['#6d6a78', '#3e3c48', '#a9a6b4'],
+export const ORLA: Record<Orla, [string, string, string]> = {
+  neutro: ['#b8bcc6', '#5c6170', '#eef0f4'], // prata (escolha do utilizador 09/12): neutra, não se confunde com o branco nem com as equipas
   ouro: ['#e0a92a', '#7a4a10', '#ffe08a'],
   verde: ['#2f9a4a', '#123d1e', '#7fdc8a'],
   bran: ['#e8e4da', '#8a8270', '#ffffff'],
@@ -193,20 +210,106 @@ function Pano({ k, queimado }: { k: 0 | 1; queimado: boolean }) {
 }
 
 /** vara de madeira, cordão e pontas douradas (por cima do pano) */
-function Vara() {
+/** prego dourado que segura o estandarte: sol (Sala 1) ou lua (Sala 2) */
+function PregoDesenho({ k }: { k: 0 | 1 }) {
   return (
-    <svg class="rd-vara" viewBox="0 0 420 96" aria-hidden="true">
-      <path d="M14 82 L210 14 L406 82" stroke="#c9a66a" stroke-width="5" fill="none" />
-      <circle cx="210" cy="11" r="9" fill="#5b3c25" />
-      <path d="M10 82 H410" stroke="#5b3c25" stroke-width="18" stroke-linecap="round" />
-      <path d="M12 78 H408" stroke="#a8794a" stroke-width="6" stroke-linecap="round" />
-      <circle cx="10" cy="82" r="14" fill="#e9c062" stroke="#b8862a" stroke-width="3" />
-      <circle cx="410" cy="82" r="14" fill="#e9c062" stroke="#b8862a" stroke-width="3" />
+    <>
+      <circle r="31" fill="#1b1820" stroke="#000" stroke-width="3" />
+      <circle r="26" fill="none" stroke="#5a5566" stroke-width="1.5" stroke-dasharray="3 3" opacity=".8" />
+      {k === 0 ? (
+        <>
+          <path d="M0 -18v-9M0 18v9M-18 0h-9M18 0h9M-13 -13l-6 -6M13 13l6 6M-13 13l-6 6M13 -13l6 -6" stroke="#e0b04a" stroke-width="4.5" stroke-linecap="round" />
+          <circle r="14" fill="#e9c062" stroke="#7a4a10" stroke-width="2.5" />
+          <circle r="5" fill="#b8862a" />
+          <circle cx="-5" cy="-6" r="3" fill="#fff1b8" opacity=".85" />
+        </>
+      ) : (
+        <>
+          <path d="M6 -19a20 20 0 1 0 0 38a15 15 0 1 1 0 -38z" fill="#e9c062" stroke="#7a4a10" stroke-width="2.5" />
+          <circle cx="-8" cy="0" r="4.5" fill="#b8862a" />
+          <circle cx="-11" cy="-9" r="2.5" fill="#fff1b8" opacity=".85" />
+          <circle cx="16" cy="-14" r="2.5" fill="#e0b04a" />
+          <circle cx="20" cy="6" r="2" fill="#e0b04a" />
+        </>
+      )}
+    </>
+  );
+}
+function Prego({ k }: { k: 0 | 1 }) {
+  return (
+    <g class="rd-prego" transform="translate(210 14) scale(1.6)">
+      <PregoDesenho k={k} />
+    </g>
+  );
+}
+/** o prego da sala sozinho (telemóvel) */
+export function PregoSala({ k }: { k: 0 | 1 }) {
+  return (
+    <svg class="rd-prego-sala" viewBox="-34 -34 68 68" aria-hidden="true">
+      <PregoDesenho k={k} />
     </svg>
   );
 }
 
-/** tocha de parede (TV): chama em 3 camadas que tremeluz */
+function Vara({ k }: { k: 0 | 1 }) {
+  return (
+    <svg class="rd-vara" viewBox="0 0 420 96" aria-hidden="true">
+      <path d="M14 82 L210 14 L406 82" stroke="#c9a66a" stroke-width="5" fill="none" />
+      <path d="M10 82 H410" stroke="#5b3c25" stroke-width="18" stroke-linecap="round" />
+      <path d="M12 78 H408" stroke="#a8794a" stroke-width="6" stroke-linecap="round" />
+      <circle cx="10" cy="82" r="14" fill="#e9c062" stroke="#b8862a" stroke-width="3" />
+      <circle cx="410" cy="82" r="14" fill="#e9c062" stroke="#b8862a" stroke-width="3" />
+      <Prego k={k} />
+    </svg>
+  );
+}
+
+/* arco da fita (viewBox 0 0 400 100): o centro da faixa desce ARCO×altura do meio (u = 0) para as pontas (u = ±1) */
+const ARCO = 0.19;
+
+/** fita da cor do estandarte (pontas dobradas, linha dourada) com a mensagem de cima da TV a seguir o arco, letra a letra */
+export function Faixa({ texto }: { texto: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  useLayoutEffect(() => {
+    const h1 = ref.current;
+    if (!h1) return;
+    const curvar = () => {
+      const W = h1.offsetWidth;
+      const H = h1.offsetHeight;
+      const caixa = h1.getBoundingClientRect();
+      h1.querySelectorAll<HTMLElement>('.rd-faixa-txt > i').forEach((l) => {
+        l.style.transform = '';
+        const r = l.getBoundingClientRect();
+        const u = (((r.left + r.width / 2 - caixa.left) / caixa.width) * 400 - 200) / 160;
+        const graus = (Math.atan((2 * ARCO * u * H * 400) / (160 * W)) * 180) / Math.PI;
+        l.style.transform = `translateY(${ARCO * u * u * H}px) rotate(${graus}deg)`;
+      });
+    };
+    curvar();
+    const ro = new ResizeObserver(curvar);
+    ro.observe(h1);
+    return () => ro.disconnect();
+  }, [texto]);
+  return (
+    <h1 class="rd-faixa" ref={ref} aria-label={texto}>
+      <svg viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M60 44 L3 48 L22 71 L3 97 L60 93 Z" fill="#6e2530" stroke="#2a0f14" stroke-width="3" stroke-linejoin="round" />
+        <path d="M340 44 L397 48 L378 71 L397 97 L340 93 Z" fill="#6e2530" stroke="#2a0f14" stroke-width="3" stroke-linejoin="round" />
+        <path d="M40 82 L60 93 L60 72 Z" fill="#3d1219" />
+        <path d="M360 82 L340 93 L340 72 Z" fill="#3d1219" />
+        <path d="M40 34 Q200 -4 360 34 L360 82 Q200 44 40 82 Z" fill="#93343f" stroke="#2a0f14" stroke-width="3" stroke-linejoin="round" />
+        <path d="M60 37 Q200 4 340 37" stroke="#d9a441" stroke-width="2.5" fill="none" opacity=".9" />
+        <path d="M60 77 Q200 44 340 77" stroke="#d9a441" stroke-width="2.5" fill="none" opacity=".9" />
+      </svg>
+      <span class="rd-faixa-txt" aria-hidden="true">
+        {[...texto].map((c, k) => (
+          <i key={k}>{c}</i>
+        ))}
+      </span>
+    </h1>
+  );
+}
+
 export function Tocha({ lado }: { lado: 'esq' | 'dir' }) {
   return (
     <svg class={'rd-tocha ' + lado} viewBox="-100 -100 200 200" aria-hidden="true">
@@ -319,7 +422,7 @@ function Explosao({ esq }: { esq: boolean }) {
 /** a cor da orla no fim (cor da carta) */
 const orlaDe = (v: VistaRei, id: string): Orla => (v.fase === 'fim' && v.cartas[id] ? ORLA_DE[v.cartas[id].cor] : 'neutro');
 /** tamanho do emblema conforme quantos há no estandarte */
-const tamEmb = (n: number, fim: boolean) => (n <= 3 ? 7 : n <= 6 ? 6 : n <= 9 ? 5 : 4.2) * (fim ? 0.9 : 1);
+const tamEmb = (n: number, fim: boolean) => (n <= 3 ? 9 : n <= 6 ? 8 : n <= 9 ? 6.4 : 5) * (fim ? 0.9 : 1);
 
 /** quem está num estandarte (líder primeiro) */
 function Gente({ sala, v, k }: { sala: VistaSala; v: VistaRei; k: 0 | 1 }) {
@@ -334,12 +437,12 @@ function Gente({ sala, v, k }: { sala: VistaSala; v: VistaRei; k: 0 | 1 }) {
           <div key={id} class={'rd-pessoa' + (v.mudando.includes(id) ? ' novo' : '')}>
             <span class="rd-av">
               <Emblema n={avatarDe(sala, id)} orla={orlaDe(v, id)} />
-              {id === lider && !fim && <span class="rd-coroa">👑</span>}
+              {id === lider && !fim && <Coroa />}
             </span>
             {fim && c ? (
               <span class="rd-fita">
                 {nomePapel(c.papel)}
-                {v.batata === id ? ' 🐸' : ''}
+                {v.batata === id && <SimboloPapel papel="batata" />}
               </span>
             ) : null}
             <span class="rd-nome">{nomeDe(sala, id)}</span>
@@ -350,21 +453,53 @@ function Gente({ sala, v, k }: { sala: VistaSala; v: VistaRei; k: 0 | 1 }) {
   );
 }
 
-/** o meio (entre os estandartes): relógio e quem está a mudar de sala */
-function Meio({ sala, v, agora }: PropsRei) {
+/** símbolo de troca à volta do relógio: seta de cima para a direita (Sala 1 → Sala 2), seta de baixo para a esquerda */
+function SetasTroca() {
+  const seta = (d: string, ponta: string) => (
+    <g>
+      <path d={d} fill="none" stroke="#1b1526" stroke-width="13" stroke-linecap="round" />
+      <path d={ponta} fill="#1b1526" stroke="#1b1526" stroke-width="6" stroke-linejoin="round" />
+      <path d={d} fill="none" stroke="#f3d27a" stroke-width="6" stroke-linecap="round" />
+      <path d={ponta} fill="#f3d27a" />
+    </g>
+  );
   return (
-    <div class="rd-meio">
-      <div class="rd-relogio">{v.fase === 'fim' ? '🕛' : <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}</div>
-      {v.fase === 'troca' && (
-        <div class="rd-atravessa">
-          {v.mudando.map((id) => (
-            <span key={id} class={'rd-viajante' + (v.chegaram.includes(id) ? ' chegou' : '')}>
-              <Avatar n={avatarDe(sala, id)} tam={56} />
-              <b>{nomeDe(sala, id)}</b>
-            </span>
-          ))}
-        </div>
-      )}
+    <svg class="rd-setas" viewBox="-100 -100 200 200" aria-hidden="true">
+      {seta('M-78 -22 A80 80 0 0 1 64 -48', 'M78 -30 L50 -56 L74 -66 Z')}
+      {seta('M78 22 A80 80 0 0 1 -64 48', 'M-78 30 L-50 56 L-74 66 Z')}
+    </svg>
+  );
+}
+
+/** quem atravessa num dos sentidos (cada um no seu selo) */
+function Viajantes({ sala, v, ids, lado }: { sala: VistaSala; v: VistaRei; ids: string[]; lado: 'cima' | 'baixo' }) {
+  return (
+    <div class={'rd-troca-gente ' + lado}>
+      {ids.map((id) => (
+        <span key={id} class={'rd-viajante' + (v.chegaram.includes(id) ? ' chegou' : '')}>
+          <Emblema n={avatarDe(sala, id)} />
+          <b>{nomeDe(sala, id)}</b>
+        </span>
+      ))}
+    </div>
+  );
+}
+
+/** o meio (entre os estandartes): relógio; na troca, o relógio ao meio com as setas e quem muda (em cima vai para a Sala 2, em baixo para a Sala 1) */
+function Meio({ sala, v, agora }: PropsRei) {
+  const relogio = <div class="rd-relogio">{v.fase === 'fim' ? <Icone nome="relogio" /> : <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}</div>;
+  if (v.fase !== 'troca') return <div class="rd-meio">{relogio}</div>;
+  // a sala já mudou: quem está agora na Sala 2 veio da Sala 1
+  const paraDir = v.mudando.filter((id) => v.salas[1].includes(id));
+  const paraEsq = v.mudando.filter((id) => !v.salas[1].includes(id));
+  return (
+    <div class="rd-meio rd-troca">
+      <Viajantes sala={sala} v={v} ids={paraDir} lado="cima" />
+      <div class="rd-troca-centro">
+        <SetasTroca />
+        {relogio}
+      </div>
+      <Viajantes sala={sala} v={v} ids={paraEsq} lado="baixo" />
     </div>
   );
 }
@@ -386,13 +521,12 @@ export function Castelos({ sala, v, agora, compacto = false, meio }: PropsRei & 
       {!compacto && <Tocha lado="dir" />}
       {([0, 1] as const).map((k) => (
         <div key={k} class={'rd-estandarte' + (fogo === k ? ' fogo' : '')} style={{ order: k === 0 ? 0 : 2 }}>
-          <Vara />
+          <Vara k={k} />
           <div class={'rd-pano-caixa' + (fogo === 0 ? ' espelho' : '')}>
             <Pano k={k} queimado={fogo === k} />
           </div>
           <div class="rd-dentro">
             <h2 class="rd-titulo">{nomeSala(v, k)}</h2>
-            <Simbolo k={k} />
             {!fim && v.lideres[k] && <p class="rd-lider">{t('rdLider', { nome: nomeDe(sala, v.lideres[k]) })}</p>}
             <Gente sala={sala} v={v} k={k} />
           </div>
@@ -421,14 +555,14 @@ export function narracao(sala: VistaSala, v: VistaRei): string {
     case 'carta':
       return t('rdSuaCarta') + ' · ' + t('rdEsperam', { n: v.prontos.length, t: v.participantes.length });
     case 'lider':
-      return '👑 ' + t('rdLideres');
+      return t('rdLideres');
     case 'ronda':
       return v.novoLider ? t('rdNovoLider', { sala: nomeSala(v, v.novoLider.sala), nome: nomeDe(sala, v.novoLider.id) }) : t('rdRonda', { r: v.ronda, t: v.rondas });
     case 'troca':
-      return '🚶 ' + t('rdMudando') + ': ' + v.mudando.map((id) => nomeDe(sala, id)).join(', ');
+      return t('rdMudando') + ': ' + v.mudando.map((id) => nomeDe(sala, id)).join(', ');
     case 'aposta':
-      return '🌙 ' + t('rdAntesMeiaNoite');
+      return t('rdAntesMeiaNoite');
     case 'fim':
-      return v.vencedor ? '🕛 ' + t(('rdVence_' + v.vencedor) as Chave) : '';
+      return v.vencedor ? t(('rdVence_' + v.vencedor) as Chave) : '';
   }
 }

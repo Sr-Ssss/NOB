@@ -1,6 +1,7 @@
 import { t } from '../../core/i18n';
 import { EXTRAS, MAX_NOME_SALA, OPCOES_REI, type DefRei, type Extra, type PapelR } from './regras';
-import { ICONE, nomePapel } from './comuns';
+import { NomePapel } from './comuns';
+import { SimboloPapel } from './simbolos';
 
 const ROTULO: Record<Extra, PapelR[]> = {
   escudeiro: ['escudeiro'], domador: ['domador'], traidor: ['traidor'], gemeos: ['gemeo'], rivais: ['rival'], medroso: ['medroso'], curioso: ['curioso'],
@@ -39,7 +40,12 @@ export function DefinicoesRei({ def, mudar }: { def: DefRei; mudar: (d: Partial<
         <div class="opcoes">
           {EXTRAS.map((x) => (
             <button key={x} class={'opcao' + (def.extras[x] ? ' on' : '')} onClick={() => mudar({ extras: { ...def.extras, [x]: !def.extras[x] } })}>
-              {ROTULO[x].map((p) => ICONE[p] + ' ' + nomePapel(p)).join(' + ')}
+              {ROTULO[x].map((p, k) => (
+                <span key={p}>
+                  {k > 0 && ' + '}
+                  <SimboloPapel papel={p} /> <NomePapel papel={p} />
+                </span>
+              ))}
             </button>
           ))}
         </div>

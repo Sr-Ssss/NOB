@@ -1,7 +1,8 @@
 import { t, type Chave } from '../../core/i18n';
 import { PodioEscada } from '../../ui/podio';
 import { nomeDe } from '../5050/tv';
-import { Castelos, PAREDE, narracao, nomeEquipa, type PropsRei } from './comuns';
+import { SimboloPapel } from './simbolos';
+import { Castelos, Faixa, PAREDE, narracao, nomeEquipa, type PropsRei } from './comuns';
 
 export function TvRei({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: PropsRei & { selFim?: number; onOutraVez: () => void; onMenu: () => void }) {
   const fim = v.fase === 'fim';
@@ -12,7 +13,16 @@ export function TvRei({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: PropsR
       {v.vencedor && <div class={'rd-placa ' + v.vencedor}>{t(('rdVence_' + v.vencedor) as Chave)}</div>}
       {(v.aposta || v.apontado) && (
         <p class="rd-extra">
-          {v.aposta && t('rdApostou', { eq: nomeEquipa(v.aposta) })} {v.apontado && t('rdApontou', { nome: nomeDe(sala, v.apontado) })}
+          {v.aposta && (
+            <>
+              <SimboloPapel papel="apostador" /> {t('rdApostou', { eq: nomeEquipa(v.aposta) })}
+            </>
+          )}{' '}
+          {v.apontado && (
+            <>
+              <SimboloPapel papel="arqueiro" /> {t('rdApontou', { nome: nomeDe(sala, v.apontado) })}
+            </>
+          )}
         </p>
       )}
       <PodioEscada sala={sala} podio={v.podio} tv />
@@ -34,7 +44,7 @@ export function TvRei({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: PropsR
       </div>
       {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
-      {!fim && <h1 class="rd-narra">{narracao(sala, v)}</h1>}
+      {!fim && <Faixa texto={narracao(sala, v)} />}
       <Castelos sala={sala} v={v} agora={agora} meio={meio} />
     </div>
   );
