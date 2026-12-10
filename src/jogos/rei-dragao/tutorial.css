@@ -58,28 +58,21 @@
 /* passo 5: 3 missões */
 .trd-c5 { display: flex; align-items: flex-end; gap: 6cqmin; }
 .trd-c5 .trd-papel-ic { font-size: 15cqmin; margin-bottom: 1cqmin; }
-.trd-sai { animation: trd-sai 3s 0.3s ease-out infinite both; }
+.trd-sai { animation: trd-sai 1.2s 0.3s ease-out both; }
 .trd-sai.tarde { animation-delay: 0.9s; }
 .trd-sai.mais { animation-delay: 1.5s; }
 /* o neutro fica um pouco à parte */
 .trd-neutro { margin-left: 8cqmin; }
-@keyframes trd-sai {
-  0% { transform: translateY(14cqmin) scale(0.1); opacity: 0; }
-  35%, 100% { transform: none; opacity: 1; }
-}
+@keyframes trd-sai { from { transform: translateY(14cqmin) scale(0.1); opacity: 0; } }
 
 /* passo 6: "?" a abanar */
 .trd-duvida { color: #ffe066; font-weight: 900; font-size: 14cqmin; line-height: 1; animation: trd-abana 1.4s ease-in-out infinite; }
 
-/* passo 7: cor ou carta; em baixo, quem não mostra (cadeado) */
+/* passo 7: cor ou carta */
 .trd-c7 { gap: 6cqmin; }
-.trd-opcoes, .trd-nao { display: flex; align-items: center; gap: 4cqmin; }
-.trd-nao { align-items: flex-end; gap: 0; }
-.trd-nao .trd-cel { margin-left: -4cqmin; }
+.trd-opcoes { display: flex; align-items: center; gap: 4cqmin; }
 .trd-op { width: 22cqmin; height: 36cqmin; }
 .trd-op.tarde { animation-delay: 0.5s; }
-.trd-op.mais { animation-delay: 1.2s; }
-.trd-cadeado svg { width: 13cqmin; height: 13cqmin; display: block; }
 
 /* passo 8: a coroa passa para outro */
 .trd-lideres { position: relative; display: flex; gap: 1cqmin; align-items: flex-end; padding-top: 9cqmin; }

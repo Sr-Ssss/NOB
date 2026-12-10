@@ -1,7 +1,7 @@
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { Jogador, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
-import { IcoCadeado, IcoTrofeu, type Rosto } from '../../tutorial/icones';
+import { IcoTrofeu, type Rosto } from '../../tutorial/icones';
 import { Coroa, PregoSala } from './comuns';
 import type { PapelR } from './regras';
 import { Selo } from './selo';
@@ -189,9 +189,8 @@ function Cena6() {
   );
 }
 
-/* 7. mostrar a cor OU a carta; ou não mostrar nada (cadeado) */
+/* 7. mostrar a cor OU a carta */
 function Cena7() {
-  const b = useLado(0.26);
   return (
     <div class="trd-c7">
       <div class="trd-opcoes">
@@ -201,14 +200,6 @@ function Cena7() {
         <span class="trd-vs">ou</span>
         <Cel class="trd-op tarde">
           <Selo cor="azul" papel="corte" />
-        </Cel>
-      </div>
-      <div class="trd-nao">
-        <Jogador cor={CINZA} rosto="silencio" tam={b} />
-        <Cel class="trd-op mais">
-          <span class="trd-cadeado">
-            <IcoCadeado />
-          </span>
         </Cel>
       </div>
     </div>
