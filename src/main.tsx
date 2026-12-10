@@ -40,6 +40,7 @@ import { DemoSemJuizo } from './jogos/semjuizo/demo';
 import { TutorialSemJuizo } from './jogos/semjuizo/tutorial';
 import { TutorialPensaDores } from './jogos/pensa-dores/tutorial';
 import { Tutorial5050 } from './jogos/5050/tutorial';
+import { TutorialSeVira } from './jogos/se-vira/tutorial';
 import { DemoRagerob } from './jogos/ragerob/demo';
 import { DemoDuelo } from './jogos/duelo-rabiscos/demo';
 import { Definicoes } from './ui/Definicoes';
@@ -49,8 +50,8 @@ import { NpnTeste } from './npn/Npn';
 import { Avatar } from './ui/comuns';
 import { CHAVE_AVISO } from './core/ligacao';
 import { ligarCentralizar } from './ui/centralizar';
-
 import { SvgEngrenagem, SvgHistorico, SvgLivro } from './ui/iconesMenu';
+
 function rota(): string {
   return location.hash.replace(/^#/, '').split('?')[0] || '/';
 }
@@ -165,6 +166,7 @@ const DEMOS: Record<string, () => JSX.Element> = {
   '/demo-tutorial-semjuizo': () => <TutorialSemJuizo />,
   '/demo-tutorial-pensadores': () => <TutorialPensaDores />,
   '/demo-tutorial-5050': () => <Tutorial5050 />,
+  '/demo-tutorial-sevira': () => <TutorialSeVira />,
   '/demo-sevira': DemoSevira,
   '/demo-mona': DemoMona,
   '/demo-ideias': DemoIdeias,

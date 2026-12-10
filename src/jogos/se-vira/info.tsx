@@ -9,7 +9,7 @@ const AM = '#e0a100';
 const VD = '#1d9e75';
 
 /** slide branco com cabeçalho azul-noite */
-const Slide = () => (
+export const Slide = () => (
   <svg {...P}>
     <rect x="8" y="18" width="84" height="64" rx="4" fill="#fff" />
     <path d="M8 22 Q8 18 12 18 H88 Q92 18 92 22 V36 H8 Z" fill={NOITE} />
@@ -19,7 +19,7 @@ const Slide = () => (
   </svg>
 );
 /** imagem (montanha e sol) */
-const Imagem = () => (
+export const Imagem = () => (
   <svg {...P}>
     <rect x="10" y="16" width="80" height="68" rx="8" fill="#9fc5e8" />
     <circle cx="68" cy="36" r="8" fill="#ffd23f" />
@@ -27,7 +27,7 @@ const Imagem = () => (
   </svg>
 );
 /** setas ◀ ▶ do apresentador */
-const Setas = () => (
+export const Setas = () => (
   <svg {...P}>
     <rect x="6" y="26" width="40" height="48" rx="10" fill={RX} />
     <rect x="54" y="26" width="40" height="48" rx="10" fill={RX} />
@@ -35,14 +35,14 @@ const Setas = () => (
   </svg>
 );
 /** carinha a rir (reação) */
-const Riso = () => (
+export const Riso = () => (
   <svg {...P}>
     <circle cx="50" cy="50" r="40" fill="#ffd23f" />
     <path d="M30 40 q6 -8 12 0 M58 40 q6 -8 12 0" />
     <path d="M28 56 Q50 84 72 56 Z" fill="#fff" />
   </svg>
 );
-const Estrela = () => (
+export const Estrela = () => (
   <svg {...P}>
     <path d="M50 8 L61 36 L92 38 L68 58 L76 90 L50 72 L24 90 L32 58 L8 38 L39 36 Z" fill="#ffd23f" />
   </svg>
