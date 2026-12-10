@@ -1,7 +1,10 @@
 /** Sons do Duelo, feitos na hora (Web Audio, sem ficheiros): dados a rolar e o golpe. Se o browser não deixar, fica calado. */
+import { somLigado } from '../../ui/acessibilidade';
+
 let ctx: AudioContext | null = null;
 
 function audio(): AudioContext | null {
+  if (!somLigado()) return null; // Configurações → Som
   try {
     ctx ??= new AudioContext();
     if (ctx.state === 'suspended') void ctx.resume();

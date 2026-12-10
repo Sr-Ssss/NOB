@@ -680,3 +680,5 @@ html.texto-grande { zoom: 1.2; }
 .menu-tel .item-tel.como-funciona { flex-direction: row; gap: 10px; padding: 10px; }
 .menu-tel .item-tel.como-funciona .ico { width: 26px; height: 26px; }
 .menu-tel .item-tel.como-funciona b { font-size: 18px; }
+/* Configurações → Menos animações (classe no <html>, src/ui/acessibilidade.ts): tudo salta logo para o estado final */
+html.menos-animacoes *, html.menos-animacoes *::before, html.menos-animacoes *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }

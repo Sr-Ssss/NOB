@@ -163,6 +163,27 @@ export const SvgAntena = () => (
   </svg>
 );
 
+export const SvgSom = () => (
+  <svg {...svgP} class="ico">
+    <path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" />
+    <path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" />
+  </svg>
+);
+
+export const SvgVibrar = () => (
+  <svg {...svgP} class="ico">
+    <rect x="8" y="3.5" width="8" height="17" rx="2" />
+    <path d="M4.5 8.5v7M19.5 8.5v7M2 10.5v3M22 10.5v3" />
+  </svg>
+);
+
+export const SvgAnimar = () => (
+  <svg {...svgP} class="ico">
+    <circle cx="15" cy="12" r="5" />
+    <path d="M3 9h4M2 12h5M3 15h4" />
+  </svg>
+);
+
 export const SvgSegue = () => (
   <svg {...svgP} class="ico">
     <path d="M9 5l7 7-7 7" />

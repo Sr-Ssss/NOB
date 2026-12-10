@@ -14,6 +14,7 @@ import { SvgComando, SvgCoroa, SvgLapis, SvgPlay, SvgRobo, SvgSeta, SvgTv, marca
 import { EcraAbertura } from '../ui/abertura';
 import { PlacarTorneio, Roleta, textosDoModo } from '../ui/modos';
 import { nomeBoneco } from '../ui/bonecos';
+import { vibrar } from '../ui/acessibilidade';
 
 /** tags dos bots que este aparelho criou (o líder precisa delas para "és tu o autor") */
 function tagsBots(): Record<string, string> {
@@ -162,7 +163,7 @@ const NOME_TECLA: Partial<Record<Tecla, string>> = { cima: '↑', baixo: '↓', 
 function Comando({ enviar, fechar, codigo }: { enviar: (a: AcaoSala) => void; fechar: () => void; codigo: string }) {
   const tecla = (k: Tecla) => {
     try {
-      navigator.vibrate?.(15);
+      vibrar(15);
     } catch {
       /* sem vibração */
     }
@@ -387,7 +388,7 @@ export function Jogar() {
   const fase = ativo ? ativo.j.e.vibrar(ativo.g) : 'lobby';
   useEffect(() => {
     try {
-      navigator.vibrate?.(60);
+      vibrar(60);
     } catch {
       /* sem vibração (iPhone) */
     }

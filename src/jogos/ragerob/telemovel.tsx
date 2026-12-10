@@ -1,5 +1,6 @@
 import { PodioEscada } from '../../ui/podio';
 import { podio } from '../../core/jogo';
+import { vibrar } from '../../ui/acessibilidade';
 import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../../core/i18n';
@@ -42,7 +43,7 @@ function Comando({ enviar }: { enviar: Enviar }) {
   const botao = (rot: number, eixo: 'f' | 'r', val: number, nome: string) => {
     const on = () => {
       estado.current = { ...estado.current, [eixo]: val };
-      navigator.vibrate?.(15);
+      vibrar(15);
       mandar();
     };
     const off = () => {
@@ -164,7 +165,7 @@ function Leilao({ v, sala, eu, enviar }: PropsTelRagerob) {
   if (!l) return null;
   const livre = (v.carteira[eu] ?? 0) - prometido(v, eu);
   const lance = (item: number, valor: number) => {
-    navigator.vibrate?.(15);
+    vibrar(15);
     jogo(enviar, { tipo: 'rr_lance', id: '', item, valor });
   };
   return (
@@ -228,7 +229,7 @@ function Apostar({ v, sala, eu, enviar }: PropsTelRagerob) {
     <div class="rr-coluna">
       <div class="rr-lista-robos">
         {(v.grupos[v.combateIdx] ?? []).map((id) => (
-          <button key={id} class={'rr-escolha' + (robo === id ? ' on' : '') + (robo ? '' : ' pisca')} aria-pressed={robo === id} onClick={() => (navigator.vibrate?.(15), jogo(enviar, { tipo: 'rr_apostar', id: '', robo: id }))}>
+          <button key={id} class={'rr-escolha' + (robo === id ? ' on' : '') + (robo ? '' : ' pisca')} aria-pressed={robo === id} onClick={() => (vibrar(15), jogo(enviar, { tipo: 'rr_apostar', id: '', robo: id }))}>
             <RoboCartao robo={roboPorId(v, id)!} tam={96} />
             <span>
               {robo === id && <Icone nome="certo" />} 
@@ -253,7 +254,7 @@ function Instalar({ v, sala, eu, enviar }: PropsTelRagerob) {
   const troca = sel !== null && robo.modulos.some(Boolean) ? Math.ceil(PRECO[inv[sel]] / 2) : 0;
   const tocar = (k: number) => {
     if (sel === null) return;
-    navigator.vibrate?.(15);
+    vibrar(15);
     jogo(enviar, { tipo: 'rr_instalar', id: '', inv: sel, encaixe: k });
     setSel(null);
   };

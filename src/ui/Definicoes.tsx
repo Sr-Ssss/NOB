@@ -1,10 +1,18 @@
 import { Capacitor } from '@capacitor/core';
 import { useState } from 'preact/hooks';
-import { t } from '../core/i18n';
+import { nomeJogo, t } from '../core/i18n';
 import type { Idioma } from '../core/sala';
 import type { JSX } from 'preact';
-import { mudarTextoGrande, mudarTocarParaMostrar, textoGrande, tocarParaMostrar } from './acessibilidade';
-import { SvgAntena, SvgCadeado, SvgGlobo, SvgLetra, SvgSegue, SvgSeta, SvgToque } from './iconesMenu';
+import { menosAnimacoes, mudarMenosAnimacoes, mudarSom, mudarTextoGrande, mudarTocarParaMostrar, mudarVibracao, somLigado, textoGrande, tocarParaMostrar, vibracaoLigada, vibrar } from './acessibilidade';
+import { SvgAnimar, SvgAntena, SvgCadeado, SvgGlobo, SvgLetra, SvgSegue, SvgSeta, SvgSom, SvgToque, SvgVibrar } from './iconesMenu';
+
+/** textos só deste ecrã (fora dos i18n/*.json, que outras partes da app mexem muito) */
+const TXT = {
+  som: { pt: 'Som', en: 'Sound' },
+  vibrar: { pt: 'Vibração', en: 'Vibration' },
+  anim: { pt: 'Menos animações', en: 'Fewer animations' },
+  animDica: { pt: 'Para quem fica enjoado ou tem um celular lento.', en: 'For motion sensitivity or slow phones.' },
+};
 
 /** vem da `version` do package.json (vite.config.ts → define) */
 declare const __VERSAO__: string;
@@ -25,6 +33,9 @@ export function Definicoes({ idioma, mudar }: { idioma: Idioma; mudar: (i: Idiom
   const [toques, setToques] = useState(0);
   const [tocar, setTocar] = useState(tocarParaMostrar);
   const [grande, setGrande] = useState(textoGrande);
+  const [som, setSom] = useState(somLigado);
+  const [vibra, setVibra] = useState(vibracaoLigada);
+  const [anim, setAnim] = useState(menosAnimacoes);
   /** linha com ícone, texto e interruptor */
   const interruptor = (ico: JSX.Element, texto: string, on: boolean, mudar: (x: boolean) => void, dica?: string) => (
     <button class="def-linha" role="switch" aria-checked={on} onClick={() => mudar(!on)}>
@@ -68,9 +79,14 @@ export function Definicoes({ idioma, mudar }: { idioma: Idioma; mudar: (i: Idiom
           </span>
         </div>
       </div>
+      <div class="def-grupo">
+        {interruptor(<SvgSom />, nomeJogo(TXT.som), som, (x) => (mudarSom(x), setSom(x)))}
+        {interruptor(<SvgVibrar />, nomeJogo(TXT.vibrar), vibra, (x) => (mudarVibracao(x), setVibra(x), vibrar(40)))}
+      </div>
       <div class="def-grupo" role="group" aria-label={t('a11yTitulo')}>
         {interruptor(<SvgToque />, t('a11yTocar'), tocar, (x) => (mudarTocarParaMostrar(x), setTocar(x)), t('a11yTocarDica'))}
         {interruptor(<SvgLetra />, t('a11yGrande'), grande, (x) => (mudarTextoGrande(x), setGrande(x)))}
+        {interruptor(<SvgAnimar />, nomeJogo(TXT.anim), anim, (x) => (mudarMenosAnimacoes(x), setAnim(x)), nomeJogo(TXT.animDica))}
       </div>
       <div class="def-grupo">
         <a href="./privacidade.html" class="def-linha">

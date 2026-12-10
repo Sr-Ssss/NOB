@@ -2,7 +2,8 @@
  * Acessibilidade (info/auditoria/2026-11-17.md → A1–A5). Preferências por aparelho, em Definições:
  * - "tocar para mostrar": os botões de segurar (Identidade, Mostrar carta…) passam a abrir com um toque
  *   e a fechar com outro (para quem não consegue segurar 3 s);
- * - "texto grande": aumenta a app toda.
+ * - "texto grande": aumenta a app toda;
+ * - som, vibração e "menos animações" (10/12): som e vibração ligados por defeito.
  * Os botões de segurar também funcionam com o teclado (Espaço/Enter seguro).
  */
 
@@ -10,6 +11,9 @@ import type { Chave } from '../core/i18n';
 
 const CHAVE_TOCAR ='nob.a11y.tocar';
 const CHAVE_GRANDE = 'nob.a11y.grande';
+const CHAVE_SEM_SOM = 'nob.som.off';
+const CHAVE_SEM_VIBRAR = 'nob.vibrar.off';
+const CHAVE_MENOS_ANIM = 'nob.a11y.menosAnim';
 
 function ler(chave: string): boolean {
   try {
@@ -41,10 +45,27 @@ export function mudarTextoGrande(on: boolean) {
   gravar(CHAVE_GRANDE, on);
   aplicarTextoGrande();
 }
-/** põe/tira a classe `texto-grande` no <html> (chamar ao arrancar) */
+export const somLigado = (): boolean => !ler(CHAVE_SEM_SOM);
+export const mudarSom = (on: boolean) => gravar(CHAVE_SEM_SOM, !on);
+
+export const vibracaoLigada = (): boolean => !ler(CHAVE_SEM_VIBRAR);
+export const mudarVibracao = (on: boolean) => gravar(CHAVE_SEM_VIBRAR, !on);
+/** vibra (se o aparelho deixar e a vibração estiver ligada nas Configurações) */
+export function vibrar(ms: number | number[]) {
+  if (vibracaoLigada()) navigator.vibrate?.(ms);
+}
+
+export const menosAnimacoes = (): boolean => ler(CHAVE_MENOS_ANIM);
+export function mudarMenosAnimacoes(on: boolean) {
+  gravar(CHAVE_MENOS_ANIM, on);
+  aplicarTextoGrande();
+}
+
+/** põe/tira as classes `texto-grande` e `menos-animacoes` no <html> (chamar ao arrancar) */
 export function aplicarTextoGrande() {
   try {
     document.documentElement.classList.toggle('texto-grande', textoGrande());
+    document.documentElement.classList.toggle('menos-animacoes', menosAnimacoes());
   } catch {
     /* fora do browser (testes) */
   }

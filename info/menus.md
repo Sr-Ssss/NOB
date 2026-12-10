@@ -21,6 +21,8 @@ Commits: `e457362` (menus jogos/TV), `17f9563` (lobby B, inicial, robô). Tudo p
 - Feito: torneio — ⏹ "Acabar partida" fecha só o jogo (conta como jogado, 0 pontos) e vai ao placar; "Sair do torneio" mostra o pódio; só o "Menu" do pódio apaga o torneio (`sala.ts` case `menu`/`acabar`, teste em `modos.test.ts`). Verificado no browser: 2 jogos + pódio.
 - Feito: botões roxo-claro (`--noite-2`) passaram a creme com sombra (ícones redondos, cartões de jogos, linhas das Configurações) — bloco no fim de `estilo.css`. Utilizador escolheu o creme entre 4 opções.
 - Feito: cartão "Como funciona" no topo do Como jogar (criar, entrar, TV, robôs, jogar) — `COMO_FUNCIONA` em `ComoJogar.tsx`, mesmo `PopupInfo`.
+- Feito: Configurações → Som, Vibração (ligados por defeito) e Menos animações (classe `menos-animacoes` no <html>, CSS no fim de `estilo.css`). Em `ui/acessibilidade.ts`: `vibrar()` (usar sempre em vez de `navigator.vibrate`) e `somLigado()` (sons do Duelo). Textos PT/EN em `TXT` no `Definicoes.tsx`, fora dos i18n.
+- Ideias de configurações por fazer: boneco/nome padrão, cores para daltónicos, apagar os meus dados, enviar opinião, manter ecrã ligado.
 - Por fazer: placar/pódio do torneio ainda usam emojis (🏆🥇) — trocar por SVG no redesenho do item 1.
 
 ## Pedido (10/12) — feito
