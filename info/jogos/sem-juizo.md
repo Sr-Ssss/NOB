@@ -108,6 +108,16 @@ Pedidos do utilizador: tirar a ⭐; mais interação júri ↔ partes; o juiz de
 - Fundo (02/12): textura do menu mais visível (traço branco a 16 % e 3.5 px, em vez de 5–6 %) nas cores dos lados; o mesmo no Wi-Fi.
 - Fundos mais escuros (02/12, aprovado): acusação `#c0393a→#9e2a2a→#7d1f20`, defesa `#2c63c4→#1f4ea6→#173c85` (o mesmo azul no Wi-Fi).
 
+## Revisão dos ecrãs (10/12, APROVADO; commit + push)
+- Pedido do utilizador: tirar os emojis + melhorar o fim + no desempate o juiz vê, por baixo de cada botão, o boneco e o nome de quem votou nesse lado e o total de votos.
+- Feito: `icones.tsx` (`Icone`, `NomeIcone`, `REACOES` = riso/espanto/pensa/vaia; traço castanho dos desenhos). `narrar` devolve `Frase {ic, txt}` (render com `Fr`). Emojis tirados de comuns/tv/telemovel/galeria/definicoes e das chaves sjSorte/sjPapel*/sjAprovar/sjTrocar/sjEscrever (pt-BR/en). Chaves novas: sjUmVoto, sjNVotos, sjSentenca. Desempate: `.sj-lado-voto` (contagem + `Circ` + nome) em `Votar`.
+- Ícones em letra sobre fundo escuro ficam num círculo branco (`.sj-letra .sj-ic-txt`).
+- Fim (escolhida a B, aplicada na TV e no telemóvel): `FimJulgamento` (comuns.tsx, `tel` para o telemóvel) = folha "Sentença" creme com lacre vermelho (balança); o **réu** em grande (gorro às riscas) + nome + carimbo CULPADO/INOCENTE (pedido do utilizador: o acusado e o veredito, não o acusador). Para isso a vista leva `resultado` também na fase `fim` (`regras.ts`, null = julgamento anulado → sem carimbo). Saiu o `PodioEscada` do jogo. Rejeitadas: A pódio de 2 degraus, C balança.
+- Roupa por papel (pedido do utilizador): só o juiz tem peruca; acusador = gravata vermelha, réu = gorro às riscas preto/branco com pompom. `Emperucado({veste})`, `Veste` em desenhos.tsx; `Circ({veste})` e `vesteDe(v, id)` em comuns.tsx. O tutorial já tinha peruca só no juiz.
+- Prints: `node prints-montra/prints-juizo.mjs [tel|tv|tudo] [nome]` → `prints-montra/todos/sj_<ecra>_<nome>.png`; montagens `sj-rev-tv.png`, `sj-rev-tel.png`.
+- Por ver: as provas sem imagem (net falha) mostram o emoji da prova (`p.emoji`, conteúdo) — perguntar se quer desenho no lugar.
+- Verificado: `npx vitest run src/jogos/semjuizo` 24/24, eslint 0, tsc sem erros no semjuizo.
+
 ## Bug 09/12: a prova escolhida não era a mostrada (corrigido, sem commit)
 - Causa 1: na fase `escolher` (15 s) só valia carregar em "Mostrar"; tocar na prova e o tempo acabar → `aSorte` punha uma da mão à sorte. Sem ligação escolhida o servidor também recusava.
 - Causa 2: cada ecrã pesquisava a imagem da net à parte (GIPHY/Pexels; limite de pedidos, ordem dos resultados) → a TV/outros podiam ver outra imagem.

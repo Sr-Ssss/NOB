@@ -595,7 +595,8 @@ export function vistaSemJuizo(e: EstadoSemJuizo): VistaSemJuizo {
     feitos,
     empate: e.fase === 'desempate' ? { sim, nao: e.juri.length - sim } : null,
     reacoes: e.reacoes,
-    resultado: e.fase === 'revelar' ? e.resultado : null,
+    // no fim também: a sentença mostra o réu com o veredito (null = julgamento anulado)
+    resultado: e.fase === 'revelar' || e.fase === 'fim' ? e.resultado : null,
     pontos: e.pontos,
     podio: e.fase === 'fim' ? podio(e.participantes, e.pontos) : [],
   };

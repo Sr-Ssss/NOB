@@ -168,21 +168,49 @@ export function Cena({ cena }: { cena: string[] }) {
   );
 }
 
-/** boneco da app de peruca branca */
-export function Emperucado({ n, tam }: { n: number; tam: number }) {
+/** o que cada papel veste: juiz = peruca branca, acusador = gravata vermelha, réu = gorro às riscas de prisioneiro */
+export type Veste = 'peruca' | 'gravata' | 'riscas';
+
+/** boneco da app vestido para o tribunal (por defeito, de peruca) */
+export function Emperucado({ n, tam, veste = 'peruca' }: { n: number; tam: number; veste?: Veste }) {
   return (
-    <span class="sj-perucado" style={{ width: tam, height: tam }}>
+    <span class={'sj-perucado ' + veste} style={{ width: tam, height: tam }}>
       <Avatar n={n} tam={tam} />
       <svg viewBox="0 0 100 100" aria-hidden="true">
-        <g fill="#f7f3ea" stroke="#8c8474" stroke-width="2.5">
-          <path d="M16 34Q18 0 50 0t34 34q-12-16-34-16T16 34z" />
-          {[0, 1, 2].map((i) => (
-            <>
-              <ellipse cx="12" cy={38 + i * 13} rx="10" ry="7.5" />
-              <ellipse cx="88" cy={38 + i * 13} rx="10" ry="7.5" />
-            </>
-          ))}
-        </g>
+        {veste === 'peruca' && (
+          <g fill="#f7f3ea" stroke="#8c8474" stroke-width="2.5">
+            <path d="M16 34Q18 0 50 0t34 34q-12-16-34-16T16 34z" />
+            {[0, 1, 2].map((i) => (
+              <>
+                <ellipse cx="12" cy={38 + i * 13} rx="10" ry="7.5" />
+                <ellipse cx="88" cy={38 + i * 13} rx="10" ry="7.5" />
+              </>
+            ))}
+          </g>
+        )}
+        {veste === 'gravata' && (
+          <g stroke="#2b1a10" stroke-width="3" stroke-linejoin="round">
+            <path d="M36 92l14 8 14-8-4 10H40z" fill="#fff" />
+            <path d="M44 100h12l-2 6H46z" fill="#c0393a" />
+            <path d="M46 106h8l5 24-9 8-9-8z" fill="#e0413f" />
+            <path d="M47 116l7-5M45 124l11-7" fill="none" stroke="#a82423" stroke-width="2" />
+          </g>
+        )}
+        {veste === 'riscas' && (
+          <g stroke="#2b1a10" stroke-width="3" stroke-linejoin="round">
+            <clipPath id="sj-gorro">
+              <path d="M18 34Q16 -8 50 -8t32 42z" />
+            </clipPath>
+            <path d="M18 34Q16 -8 50 -8t32 42z" fill="#fff" />
+            <g clip-path="url(#sj-gorro)" stroke="none" fill="#2b1a10">
+              <rect x="0" y="-2" width="100" height="8" />
+              <rect x="0" y="14" width="100" height="8" />
+            </g>
+            <path d="M18 34Q16 -8 50 -8t32 42z" fill="none" />
+            <circle cx="50" cy="-10" r="5" fill="#fff" />
+            <rect x="15" y="30" width="70" height="9" rx="4" fill="#2b1a10" />
+          </g>
+        )}
       </svg>
     </span>
   );

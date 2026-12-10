@@ -1,7 +1,7 @@
 import { t } from '../../core/i18n';
-import { PodioEscada } from '../../ui/podio';
 import { nomeDe } from '../5050/tv';
-import { Barra, Carimbo, Circ, Coluna, FolhaCaso, Juri, Letra, Poderes, ProvaGrande, Reacoes, Votos, ladoAgora, narrar, txt, type PropsSemJuizo } from './comuns';
+import { Barra, Carimbo, Circ, Coluna, FimJulgamento, FolhaCaso, Fr, Juri, Letra, Poderes, ProvaGrande, Reacoes, Votos, ladoAgora, narrar, txt, type PropsSemJuizo } from './comuns';
+import { Icone } from './icones';
 
 /** TV = o monitor de provas na parede do tribunal: acusação à esquerda (vermelho), defesa à direita (azul), juiz em cima, júri em baixo */
 export function TvSemJuizo({
@@ -28,9 +28,9 @@ export function TvSemJuizo({
       <div class="sj-centro">
         {v.juiz && (
           <div class="sj-juiz">
-            <Circ sala={sala} id={v.juiz} tam={110} peruca fala={juizDecide} />
+            <Circ sala={sala} id={v.juiz} tam={110} veste="peruca" fala={juizDecide} />
             <span class={'sj-martelo' + (juizDecide ? ' alto' : '')} aria-hidden="true">
-              🔨
+              <Icone n="martelo" />
             </span>
           </div>
         )}
@@ -46,11 +46,17 @@ export function TvSemJuizo({
           {(f === 'provas' || f === 'escolher') && (ultima >= 0 ? <ProvaGrande v={v} i={ultima} fotos={fotos} /> : <div class="sj-grande vazio">?</div>)}
           {comProva && (
             <ProvaGrande v={v} i={f.startsWith('objecao') && v.objecao ? v.objecao.i : ultima} fotos={fotos}>
-              {f === 'objecao' && <Letra cls="sj-objecao">✋ {t('sjObjecao')}</Letra>}
+              {f === 'objecao' && <Letra cls="sj-objecao">
+                  <span>
+                    <Icone n="mao" /> {t('sjObjecao')}
+                  </span>
+                </Letra>}
               {f === 'testemunha' && v.testemunha && (
                 <span class="sj-testemunha">
                   <Circ sala={sala} id={v.testemunha.id} tam={170} fala />
-                  <i aria-hidden="true">🐔</i>
+                  <i aria-hidden="true">
+                    <Icone n="galinha" />
+                  </i>
                 </span>
               )}
             </ProvaGrande>
@@ -64,7 +70,7 @@ export function TvSemJuizo({
           )}
           {f === 'fim' && (
             <>
-              <PodioEscada sala={sala} podio={v.podio.filter((p) => p.id === v.reu || p.id === v.acusador)} tv />
+              <FimJulgamento sala={sala} v={v} />
               <div class="linha">
                 <button class={'botao' + (selFim === 0 ? ' foco' : '')} onClick={onOutraVez}>
                   {t('jogarOutraVez')}
@@ -79,7 +85,9 @@ export function TvSemJuizo({
 
         {f !== 'fim' && (
           <div class="sj-baixo">
-            <Letra cls="sj-narra">{narrar(sala, v)}</Letra>
+            <Letra cls="sj-narra">
+              <Fr f={narrar(sala, v)} />
+            </Letra>
             <Barra v={v} agora={agora} />
             <div class="sj-baixo-juri">
               <Reacoes v={v} />

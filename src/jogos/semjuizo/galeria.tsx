@@ -2,6 +2,7 @@ import { useRef, useState } from 'preact/hooks';
 import { t } from '../../core/i18n';
 import { reduzirGaleria } from '../se-vira/imagens';
 import { FotoProva } from './comuns';
+import { Icone } from './icones';
 import { BYTES_FOTO, MAX_BUSCA, MAX_FOTOS, type AcaoSemJuizo, type PrivadoSemJuizo } from './regras';
 
 /** réu e acusador, enquanto o juiz escolhe o caso: até 3 provas suas (galeria ou net); as fotos vão só para o host */
@@ -14,7 +15,8 @@ export function MinhasProvas({ privado, jogar }: { privado: PrivadoSemJuizo; jog
   return (
     <div class="cartao" style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
       <b>
-        📷 {t('sjMinhasProvas')} {minhas.length}/{MAX_FOTOS}
+        <Icone n="camara" cls="sj-ic-txt" />
+        {t('sjMinhasProvas')} {minhas.length}/{MAX_FOTOS}
       </b>
       <p class="mini" style={{ margin: 0 }}>
         {t('sjGaleriaAviso')}
@@ -28,7 +30,10 @@ export function MinhasProvas({ privado, jogar }: { privado: PrivadoSemJuizo; jog
           ))}
         </div>
       )}
-      {erro && <p class="mini">⚠ {t('svSemImagem')}</p>}
+      {erro && <p class="mini">
+          <Icone n="aviso" cls="sj-ic-txt" />
+          {t('svSemImagem')}
+        </p>}
       {!cheio && (
         <>
           <button class="botao" onClick={() => ficheiro.current?.click()}>
@@ -45,7 +50,7 @@ export function MinhasProvas({ privado, jogar }: { privado: PrivadoSemJuizo; jog
           >
             <input class="cresce" maxLength={MAX_BUSCA} placeholder={t('sjBuscaNet')} value={busca} onInput={(e) => setBusca(e.currentTarget.value)} />
             <button class="botao sec" disabled={busca.trim().length < 2}>
-              🌐 +
+              <Icone n="globo" cls="sj-ic-txt" />+
             </button>
           </form>
         </>

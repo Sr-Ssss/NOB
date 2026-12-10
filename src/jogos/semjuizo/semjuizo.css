@@ -165,8 +165,36 @@
 .sj-reagir button { font-size: 56px; padding: 14px 0; border-radius: 22px; border: 3px solid #000; background: #fff; box-shadow: 0 5px 0 #0006; line-height: 1; }
 .sj-reagir button:active { transform: scale(0.94); }
 .sj-escrever { width: 100%; box-sizing: border-box; font: inherit; font-size: 18px; padding: 10px; border-radius: 12px; border: 3px solid #000; }
-.sj-votos-juri { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 10px; font-size: 15px; background: #fff; color: var(--tinta); border: 3px solid #000; border-radius: 12px; padding: 6px 10px; }
-.sj-votos-juri > b { grid-column: 1 / -1; }
+/* fim do julgamento (B, aprovado 10/12): folha da sentença com lacre */
+.sj-fim { position: relative; display: flex; flex-direction: column; align-items: center; gap: 1.2cqh; background: var(--creme); color: var(--tinta); border: 5px solid #000; border-radius: 18px; padding: 2cqh 4cqw 3cqh; box-shadow: 0 10px 0 #0005; }
+.sj-fim-tit { font-size: 3.4cqw; text-transform: uppercase; }
+.sj-fim-nome { font-weight: 900; font-size: 2.6cqw; line-height: 1.1; }
+.sj-fim .sj-carimbo { font-size: 4.4cqw; margin: 1cqh 0; }
+.sj-fim-lacre { position: absolute; right: -5cqw; top: -4cqh; width: 8cqw; height: 8cqw; display: grid; place-items: center; border-radius: 50%; background: #b3261e; border: 4px solid #000; font-size: 4.6cqw; transform: rotate(-12deg); box-shadow: 0 6px 0 #0005; }
+.sj-palco > .sj-fim + .linha { margin-top: 1cqh; }
+.sj-fim.tel { gap: 8px; padding: 14px 28px 18px; margin: 18px auto 12px; }
+.sj-fim.tel .sj-fim-tit { font-size: 30px; }
+.sj-fim.tel .sj-fim-nome { font-size: 24px; }
+.sj-fim.tel .sj-carimbo { font-size: 32px; margin: 6px 0; }
+.sj-fim.tel .sj-fim-lacre { right: -18px; top: -20px; width: 66px; height: 66px; font-size: 38px; }
+
+/* desempate: por baixo de cada botão, quantos votos e quem do júri votou nesse lado */
+.sj-acoes-cima { align-items: start; }
+.sj-lado-voto { display: flex; flex-direction: column; gap: 8px; }
+.sj-conta { align-self: center; font-size: 18px; background: #fff; border: 3px solid #000; border-radius: 99px; padding: 2px 14px; box-shadow: 0 3px 0 #0005; }
+.sj-lado-voto.culpado .sj-conta { color: var(--verm); }
+.sj-lado-voto.inocente .sj-conta { color: var(--azul); }
+.sj-quem { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 17px; color: #fff; text-shadow: 0 2px 0 #0008; min-width: 0; }
+.sj-quem .sj-circ { flex: none; }
+
+/* ícones desenhados (icones.tsx) no lugar dos emojis */
+.sj-ic { display: inline-block; vertical-align: -0.15em; flex: none; }
+.sj-ic-txt { margin-right: 0.3em; }
+/* em letra sobre o fundo escuro: dentro de um círculo branco, como as fichas */
+.sj-letra .sj-ic-txt, .sj-sub .sj-ic-txt { width: 1.35em; height: 1.35em; padding: 0.15em; box-sizing: border-box; background: #fff; border: 2px solid #000; border-radius: 50%; vertical-align: -0.3em; }
+.sj-acao > .sj-ic { font-size: 40px; }
+.sj-acao.grande > .sj-ic { font-size: 58px; }
+.sj-acao small .sj-ic { font-size: 16px; }
 .tel-semjuizo .sj-carimbo { font-size: 34px; border-width: 5px; }
 .tel-semjuizo .sj-votos .sj-circ { width: 44px !important; height: 44px !important; }
 .tel-semjuizo .sj-votos svg { width: 26px; height: 26px; }

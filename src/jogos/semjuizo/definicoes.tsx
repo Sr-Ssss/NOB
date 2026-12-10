@@ -2,13 +2,14 @@ import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Avatar } from '../../ui/comuns';
 import type { DefSemJuizo } from './regras';
+import { Icone, type NomeIcone } from './icones';
 
 type Papel = 'acusador' | 'reu' | 'juiz';
 const PAPEIS = [
-  ['juiz', '⚖️', 'sjJuiz'],
-  ['acusador', '👉', 'sjAcusador'],
-  ['reu', '🙈', 'sjReu'],
-] as const;
+  ['juiz', 'balanca', 'sjJuiz'],
+  ['acusador', 'dedo', 'sjAcusador'],
+  ['reu', 'algemas', 'sjReu'],
+] as const satisfies readonly (readonly [Papel, NomeIcone, string])[];
 
 /** provas + papéis escolhidos pelo líder (vazio = à sorte; o juiz é sempre humano) */
 export function DefinicoesSemJuizo({ def, sala, mudar }: { def: DefSemJuizo; sala: VistaSala; mudar: (d: Partial<DefSemJuizo>) => void }) {
@@ -32,9 +33,11 @@ export function DefinicoesSemJuizo({ def, sala, mudar }: { def: DefSemJuizo; sal
       {PAPEIS.map(([p, icone, nome]) => (
         <div key={p} class="opcoes sj-def-papel">
           <b>
-            {icone} {t(nome)}
+            <Icone n={icone} cls="sj-ic-txt" />
+            {t(nome)}
           </b>
           <button class={'opcao' + (!def[p] ? ' on' : '')} aria-pressed={!def[p]} onClick={() => mudar({ [p]: '' })}>
+            <Icone n="dado" cls="sj-ic-txt" />
             {t('sjSorte')}
           </button>
           {sala.jogadores

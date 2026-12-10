@@ -4,10 +4,10 @@ import { t } from '../../core/i18n';
 import { Temporizador } from '../../ui/comuns';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
 import { infoSemJuizo } from './info';
-import { PodioEscada } from '../../ui/podio';
 import { nomeDe } from '../5050/tv';
-import { Carimbo, FolhaCaso, FotoProva, Letra, ProvaGrande, REACOES, Saco, Selo, Votos, ladoAgora, narrar, type PropsSemJuizo } from './comuns';
+import { Carimbo, Circ, FimJulgamento, FolhaCaso, FotoProva, Fr, Letra, ProvaGrande, REACOES, Saco, Selo, Votos, ladoAgora, narrar, type Frase, type PropsSemJuizo } from './comuns';
 import { Martelo } from './desenhos';
+import { Icone, type NomeIcone } from './icones';
 import { MinhasProvas } from './galeria';
 import { MAX_CASO, ladoDe, objecoesPorGastar, podeInterromper, MAO, type AcaoSemJuizo, type Lado, type PrivadoSemJuizo } from './regras';
 import { olhoFase } from '../../ui/olhoSegredo';
@@ -34,13 +34,16 @@ function Caso({ sala, v, jogar }: P) {
     <>
       <FolhaCaso sala={sala} caso={v.caso} />
       <button class="botao grande" onClick={() => jogar({ tipo: 'sj_caso', id: '' })}>
+        <Icone n="ok" cls="sj-ic-txt" />
         {t('sjAprovar')}
       </button>
       <div class="sj-acoes">
         <button class="botao sec" onClick={() => jogar({ tipo: 'sj_caso', id: '', trocar: true })}>
+          <Icone n="trocar" cls="sj-ic-txt" />
           {t('sjTrocar')}
         </button>
         <button class="botao sec" onClick={() => setEscrever('')}>
+          <Icone n="lapis" cls="sj-ic-txt" />
           {t('sjEscrever')}
         </button>
       </div>
@@ -91,7 +94,10 @@ function Escolher({ v, agora, privado, jogar, lado }: P & { lado: Lado }) {
       {precisaLiga && (
         <>
           <p class="centro">
-            <b>🔗 {t('sjLigar')}</b>
+            <b>
+              <Icone n="elo" cls="sj-ic-txt" />
+              {t('sjLigar')}
+            </b>
           </p>
           <div class="sj-ligas">
             {v.mesa.map((m, i) => (
@@ -101,7 +107,8 @@ function Escolher({ v, agora, privado, jogar, lado }: P & { lado: Lado }) {
         </>
       )}
       <button class={'botao grande sj-mostrar ' + lado} disabled={!prova || (precisaLiga && liga === null)} onClick={() => mostrar(liga)}>
-        📺 {t('sjJogar')}
+        <Icone n="tv" cls="sj-ic-txt" />
+        {t('sjJogar')}
       </button>
     </>
   );
@@ -143,13 +150,13 @@ function Interromper({ v, jogar, lado }: P & { lado: Lado }) {
     <div class="sj-acoes">
       {ladoAgora(v) !== lado && (
       <button class="sj-acao grande" disabled={!podeInterromper(v, lado, 'objecao')} onClick={() => jogar({ tipo: 'sj_objecao', id: '' })}>
-        <i>✋</i>
+        <Icone n="mao" />
         {t('sjObjecao')}
-        <small>{'✋'.repeat(obj) || '—'}</small>
+        <small>{obj ? Array.from({ length: obj }, (_, i) => <Icone key={i} n="mao" />) : '—'}</small>
       </button>
       )}
       <button class="sj-acao grande" disabled={!podeInterromper(v, lado, 'testemunha')} onClick={() => jogar({ tipo: 'sj_testemunha', id: '' })}>
-        <i>🐔</i>
+        <Icone n="galinha" />
         {t('sjTestemunha')}
       </button>
     </div>
@@ -162,7 +169,7 @@ function Reagir({ jogar }: P) {
     <div class="sj-reagir">
       {REACOES.map((r, i) => (
         <button key={r} aria-label={r} onClick={() => jogar({ tipo: 'sj_reagir', id: '', r: i })}>
-          {r}
+          <Icone n={r} />
         </button>
       ))}
     </div>
@@ -176,35 +183,54 @@ function Votar({ sala, v, agora, privado, jogar }: P) {
   if (privado.voto !== null && !mudar)
     return (
       <>
-        <Selo>✅ {t('sjVotou')}</Selo>
+        <Selo>
+          <span>
+            <Icone n="ok" cls="sj-ic-txt" />
+            {t('sjVotou')}
+          </span>
+        </Selo>
         <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => setMudar(true)} />
       </>
     );
-  const opcao = (sim: boolean) => (
-    <button
-      class={'sj-acao grande ' + (sim ? 'culpado' : 'inocente') + (privado.voto === sim ? ' escolhida' : '')}
-      onClick={() => {
-        if (privado.voto !== sim) jogar({ tipo: 'sj_votar', id: '', sim });
-        setMudar(false);
-      }}
-    >
-      <Martelo tam={72} cor={sim ? '#a82423' : '#1d4fb0'} />
-      {t(sim ? 'sjCulpado' : 'sjInocente')}
-    </button>
-  );
+  // desempate: o juiz vê quem do júri votou em cada lado (boneco + nome por baixo do botão) e quantos votos tem cada um
+  const votosJuri = privado.votosJuri && Object.keys(privado.votosJuri).length > 0 ? Object.entries(privado.votosJuri) : null;
+  const opcao = (sim: boolean) => {
+    const quem = votosJuri?.filter(([, s]) => s === sim).map(([id]) => id) ?? [];
+    const botao = (
+      <button
+        class={'sj-acao grande ' + (sim ? 'culpado' : 'inocente') + (privado.voto === sim ? ' escolhida' : '')}
+        onClick={() => {
+          if (privado.voto !== sim) jogar({ tipo: 'sj_votar', id: '', sim });
+          setMudar(false);
+        }}
+      >
+        <Martelo tam={72} cor={sim ? '#a82423' : '#1d4fb0'} />
+        {t(sim ? 'sjCulpado' : 'sjInocente')}
+      </button>
+    );
+    if (!votosJuri) return botao;
+    return (
+      <div class={'sj-lado-voto ' + (sim ? 'culpado' : 'inocente')}>
+        {botao}
+        <b class="sj-conta">{t(quem.length === 1 ? 'sjUmVoto' : 'sjNVotos', { n: quem.length })}</b>
+        {quem.map((id) => (
+          <span key={id} class="sj-quem">
+            <Circ sala={sala} id={id} tam={40} />
+            {nomeDe(sala, id)}
+          </span>
+        ))}
+      </div>
+    );
+  };
   return (
     <>
-      {privado.votosJuri && Object.keys(privado.votosJuri).length > 0 && (
-        <div class="sj-votos-juri">
-          <b>🔒 {t('sjVotosJuri')}</b>
-          {Object.entries(privado.votosJuri).map(([id, sim]) => (
-            <span key={id}>
-              {nomeDe(sala, id)}: <b>{t(sim ? 'sjCulpado' : 'sjInocente')}</b>
-            </span>
-          ))}
-        </div>
+      {votosJuri && (
+        <p class="sj-sub">
+          <Icone n="cadeado" cls="sj-ic-txt" />
+          {t('sjVotosJuri')}
+        </p>
       )}
-      <div class="sj-acoes">
+      <div class={'sj-acoes' + (votosJuri ? ' sj-acoes-cima' : '')}>
         {opcao(true)}
         {opcao(false)}
       </div>
@@ -228,7 +254,10 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
   const fala = ['explicar', 'objecao', 'objecao_res', 'testemunha'].includes(f);
   const ultima = f.startsWith('objecao') && v.objecao ? v.objecao.i : v.mesa.length - 1;
   const chave = `${f}:${v.mesa.length}`;
-  const titulo = t(({ acusador: 'sjPapelAcusador', reu: 'sjPapelReu', juiz: 'sjPapelJuiz', juri: 'sjPapelJuri', assiste: 'sjAssiste' } as const)[papel]);
+  const titulo: Frase = {
+    ic: ({ acusador: 'dedo', reu: 'algemas', juiz: 'balanca', juri: 'olho', assiste: undefined } as const satisfies Record<string, NomeIcone | undefined>)[papel],
+    txt: t(({ acusador: 'sjPapelAcusador', reu: 'sjPapelReu', juiz: 'sjPapelJuiz', juri: 'sjPapelJuri', assiste: 'sjAssiste' } as const)[papel]),
+  };
 
   // o que este telemóvel mostra no meio
   let meio;
@@ -244,30 +273,30 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
     );
   else if (f === 'provas') meio = jurado && privado.oferta.length > 0 && !v.feitos.includes(eu) ? <Dar {...props} /> : <Selo />;
   else if (f === 'escolher' && lado === vez) {
-    frase = t('sjEscolha');
+    frase = { txt: t('sjEscolha') };
     meio = <Escolher key={chave} {...props} lado={lado} />;
   } else if (f === 'objecao' && juiz) {
-    frase = '🔨 ' + t('sjDecida', { nome: nomeDe(sala, v.objecao?.quem === 'reu' ? v.reu : v.acusador) });
+    frase = { ic: 'martelo', txt: t('sjDecida', { nome: nomeDe(sala, v.objecao?.quem === 'reu' ? v.reu : v.acusador) }) };
     meio = (
       <>
         <ProvaGrande v={v} i={ultima} fotos={privado.fotos} />
         <div class="sj-acoes">
           <button class="sj-acao grande" onClick={() => jogar({ tipo: 'sj_decidir', id: '', aceite: true })}>
-            <i>✅</i>
+            <Icone n="ok" />
             {t('sjAceite')}
           </button>
           <button class="sj-acao grande" onClick={() => jogar({ tipo: 'sj_decidir', id: '', aceite: false })}>
-            <i>❌</i>
+            <Icone n="nao" />
             {t('sjRecusada')}
           </button>
         </div>
       </>
     );
   } else if (f === 'testemunha' && v.testemunha?.id === eu) {
-    frase = '🐔 ' + t('sjTestemunhaDica', { nome: nomeDe(sala, v.testemunha.quem === 'reu' ? v.reu : v.acusador) });
+    frase = { ic: 'galinha', txt: t('sjTestemunhaDica', { nome: nomeDe(sala, v.testemunha.quem === 'reu' ? v.reu : v.acusador) }) };
     meio = <Selo />;
   } else if (fala) {
-    if (f === 'explicar' && lado === vez) frase = '🗣️ ' + t('sjExplique');
+    if (f === 'explicar' && lado === vez) frase = { ic: 'fala', txt: t('sjExplique') };
     const prova = (semTv || lado === vez || juiz) && v.mesa[ultima] ? <ProvaGrande v={v} i={ultima} fotos={privado.fotos} /> : null;
     meio = (
       <>
@@ -278,7 +307,7 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
       </>
     );
   } else if ((f === 'juri' && jurado) || (f === 'desempate' && juiz)) {
-    if (f === 'desempate') frase = '⚖️ ' + t('sjDesempateTel');
+    if (f === 'desempate') frase = { ic: 'balanca', txt: t('sjDesempateTel') };
     meio = <Votar {...props} />;
   } else if (f === 'revelar' && v.resultado) {
     meio = (
@@ -291,7 +320,7 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
   } else if (f === 'fim') {
     meio = (
       <>
-        <PodioEscada sala={sala} podio={v.podio.filter((p) => p.id === v.reu || p.id === v.acusador)} />
+        <FimJulgamento sala={sala} v={v} tel />
         {sala.vipId === eu && (
           <div class="linha">
             <button class="botao cresce" onClick={() => enviar({ tipo: 'outra_vez', id: '' })}>
@@ -318,8 +347,16 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
         linha={<span>{t('sjNome')}</span>}
         pausa={v.restante !== null}
       />
-      {f !== 'fim' && <Letra cls="sj-papel">{titulo}</Letra>}
-      {f !== 'fim' && frase && <p class="sj-sub">{frase}</p>}
+      {f !== 'fim' && (
+        <Letra cls="sj-papel">
+          <Fr f={titulo} />
+        </Letra>
+      )}
+      {f !== 'fim' && frase.txt && (
+        <p class="sj-sub">
+          <Fr f={frase} />
+        </p>
+      )}
       {f === 'caso' && !juiz && <p class="sj-sub">{t('sjAcusa', { a: nomeDe(sala, v.acusador), r: nomeDe(sala, v.reu) })}</p>}
       {meio}
     </div>
