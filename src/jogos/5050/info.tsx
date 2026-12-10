@@ -17,7 +17,7 @@ const Balanca = () => (
   </svg>
 );
 /** lápis a escrever */
-const Lapis = () => (
+export const Lapis = () => (
   <svg {...P}>
     <path d="M20 80 L26 60 L70 16 L84 30 L40 74 Z" fill="#ffd23f" />
     <path d="M20 80 L26 60 L40 74 Z" fill="#f6c89f" />
@@ -49,13 +49,13 @@ const Mascara = () => (
   </svg>
 );
 /** estrela */
-const Estrela = () => (
+export const Estrela = () => (
   <svg {...P}>
     <path d="M50 8 L62 36 L92 38 L68 58 L76 88 L50 72 L24 88 L32 58 L8 38 L38 36 Z" fill="#ffd23f" />
   </svg>
 );
 /** ×2 */
-const Dobro = () => (
+export const Dobro = () => (
   <svg {...P}>
     <circle cx="50" cy="50" r="40" fill="#ffd23f" />
     <path d="M26 38 L46 62 M46 38 L26 62" />

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ID_TV, T_CARREGAR, T_TUTORIAL, assumirSemTv, novaSala, reduzSala, todosProntos, virarTv, vistaSala, type EstadoSala } from './sala';
+import { ID_TV, T_CARREGAR, duracaoTutorial, assumirSemTv, novaSala, reduzSala, todosProntos, virarTv, vistaSala, type EstadoSala } from './sala';
 
 /** party sem TV com `n` jogadores (j1 = líder) */
 function com(n: number, semTv = true): EstadoSala {
@@ -53,9 +53,9 @@ describe('Jogar → prontos → abertura (20/11)', () => {
     s = reduzSala(s, { tipo: 'tick' }, 100 + T_CARREGAR - 1);
     expect(s.tutorial?.fase).toBe('carregar');
     s = reduzSala(s, { tipo: 'tick' }, 100 + T_CARREGAR);
-    expect(s.tutorial).toEqual({ jogo: '5050', ate: 100 + T_CARREGAR + T_TUTORIAL, fase: 'tutorial' });
+    expect(s.tutorial).toEqual({ jogo: '5050', ate: 100 + T_CARREGAR + duracaoTutorial('5050'), fase: 'tutorial' });
     expect(s.jogo).toBeNull();
-    s = reduzSala(s, { tipo: 'tick' }, 100 + T_CARREGAR + T_TUTORIAL);
+    s = reduzSala(s, { tipo: 'tick' }, 100 + T_CARREGAR + duracaoTutorial('5050'));
     expect(s.tutorial).toBeNull();
     expect(s.jogo).not.toBeNull();
   });

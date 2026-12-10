@@ -1,0 +1,104 @@
+/* tutorial do 50/50: cenas grandes e simples, sobre o fundo da app; desenhos = os do jogo (lápis, máscara, estrela, ×2, balança) */
+@keyframes t50-surge { from { transform: scale(0); } }
+@keyframes t50-pulsa { 50% { scale: 1.12; } }
+
+.t50-linha { display: block; }
+.t50-grupo { display: flex; gap: 2cqmin; align-items: flex-end; justify-content: center; }
+.t50-c1 { display: flex; align-items: flex-end; justify-content: center; gap: 3cqmin; }
+.t50-c8, .t50-cb { display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
+
+/* desenho sem moldura; na frase segue o tamanho do texto */
+.t50-ic { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
+.t50-ic svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.t50-surge { animation: t50-surge 0.45s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+/* celular desenhado */
+.t50-cel { flex: none; width: 56cqmin; height: 86cqmin; padding: 2cqmin 1.4cqmin; box-sizing: border-box; background: #22252e; border: 0.8cqmin solid #000; border-radius: 4cqmin; }
+.t50-cel-ecra { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5cqmin; width: 100%; height: 100%; border-radius: 2cqmin; background: #2b2660; }
+
+/* pergunta (rabiscos) + botões Sim / Não */
+.t50-perg { display: flex; flex-direction: column; align-items: center; gap: 4cqmin; }
+.t50-folha { display: flex; flex-direction: column; gap: 3cqmin; width: 46cqmin; padding: 4cqmin 3cqmin; box-sizing: border-box; background: #fff; border: 0.6cqmin solid #000; border-radius: 2cqmin; }
+.t50-risco { display: block; height: 2cqmin; border-radius: 1cqmin; background: #1b1747; transform-origin: left; animation: t50-escreve 1.2s 0.5s ease-out both; }
+.t50-risco.b { width: 60%; animation-delay: 1.7s; }
+@keyframes t50-escreve { from { transform: scaleX(0); } }
+.t50-lacuna { display: block; width: 70%; height: 5cqmin; border-bottom: 0.6cqmin dashed #1b1747; }
+.t50-lacuna span { display: block; height: 2.4cqmin; margin-top: 1.4cqmin; border-radius: 1cqmin; background: #e0a100; transform-origin: left; animation: t50-escreve 1.2s 2s ease-out both; }
+.t50-botoes { display: flex; gap: 2cqmin; }
+.t50-botoes span { display: grid; place-items: center; width: 22cqmin; height: 16cqmin; border: 0.6cqmin solid #000; border-radius: 2.4cqmin; font-size: 6cqmin; font-weight: 900; color: #fff; -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+.t50-lapis { position: absolute; right: -6cqmin; top: 12cqmin; font-size: 16cqmin; animation: t50-pulsa 1s ease-in-out 3; }
+.t50-modo { display: flex; padding: 0.8cqmin; background: #1b1747; border: 0.5cqmin solid #000; border-radius: 6cqmin; }
+.t50-modo span { padding: 1.6cqmin 2.4cqmin; border-radius: 5cqmin; font-size: 5.4cqmin; font-weight: 800; color: #fff; }
+.t50-modo .on { background: #ffd23f; color: #1b1747; }
+
+/* troca de cara/cor (uma vez) */
+.t50-troca { display: grid; place-items: end center; }
+.t50-antes, .t50-depois { grid-area: 1 / 1; }
+.t50-antes { animation: t50-sai 0.2s var(--t, 3.3s) both; }
+.t50-depois { animation: t50-aparece 0.5s var(--t, 3.3s) cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes t50-sai { to { opacity: 0; } }
+@keyframes t50-aparece { from { opacity: 0; transform: scale(0.6); } }
+/* passo 3: 2 salas (Sim azul / Não vermelho) e a amarela no meio */
+.t50-c3 { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: center; gap: 6cqmin 3cqmin; }
+.t50-meio { order: -1; flex-basis: 100%; display: flex; justify-content: center; }
+.t50-sala { display: flex; flex-direction: column; align-items: center; gap: 2cqmin; padding: 2cqmin 2cqmin 0; border: 0.8cqmin solid #000; border-bottom: none; border-radius: 4cqmin 4cqmin 0 0; background: color-mix(in srgb, var(--c) 35%, transparent); box-shadow: inset 0 -1.6cqmin 0 var(--c); }
+.t50-sala .t50-grupo { gap: 1cqmin; }
+.t50-sala-txt { font-size: 7cqmin; font-weight: 900; color: #fff; -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+.t50-entra { animation: t50-entra 0.6s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes t50-entra { from { transform: translateY(30cqmin) scale(0.4); opacity: 0; } }
+
+/* passos 5–7: balança; o braço pende e os pratos ficam direitos (rodam ao contrário) */
+.t50-balanca { display: block; width: 98cqmin; height: auto; overflow: visible; }
+.t50-braco, .t50-prato { transform-box: view-box; }
+.t50-braco { transform-origin: 200px 80px; }
+.t50-txt { font-size: 26px; font-weight: 900; fill: #fff; stroke: #000; stroke-width: 5px; paint-order: stroke fill; text-anchor: middle; }
+.t50-cai { animation: t50-cai 0.5s cubic-bezier(0.5, 0, 0.8, 0.6) both; }
+@keyframes t50-cai { from { transform: translateY(-160px); opacity: 0; } 30% { opacity: 1; } }
+.t50-b-meio { animation: t50-meio 3.2s linear both; }
+.t50-inv-meio { animation: t50-meio-i 3.2s linear both; }
+@keyframes t50-meio { 0%, 16% { rotate: 0deg; } 22%, 38% { rotate: -8deg; } 44%, 59% { rotate: 0deg; } 65%, 81% { rotate: -8deg; } 87%, 100% { rotate: 0deg; } }
+@keyframes t50-meio-i { 0%, 16% { rotate: 0deg; } 22%, 38% { rotate: 8deg; } 44%, 59% { rotate: 0deg; } 65%, 81% { rotate: 8deg; } 87%, 100% { rotate: 0deg; } }
+.t50-b-tudo { animation: t50-tudo 2.8s linear both; }
+.t50-inv-tudo { animation: t50-tudo-i 2.8s linear both; }
+@keyframes t50-tudo { 0%, 18% { rotate: 0deg; } 24%, 34% { rotate: -4deg; } 40%, 52% { rotate: -8deg; } 58%, 70% { rotate: -12deg; } 78%, 100% { rotate: -16deg; } }
+@keyframes t50-tudo-i { 0%, 18% { rotate: 0deg; } 24%, 34% { rotate: 4deg; } 40%, 52% { rotate: 8deg; } 58%, 70% { rotate: 12deg; } 78%, 100% { rotate: 16deg; } }
+.t50-b-quase { animation: t50-quase 3.4s linear both; }
+.t50-inv-quase { animation: t50-quase-i 3.4s linear both; }
+@keyframes t50-quase { 0%, 15% { rotate: 0deg; } 20%, 32% { rotate: -8deg; } 37%, 50% { rotate: 0deg; } 55%, 68% { rotate: -8deg; } 73%, 85% { rotate: 0deg; } 90%, 100% { rotate: -4deg; } }
+@keyframes t50-quase-i { 0%, 15% { rotate: 0deg; } 20%, 32% { rotate: 8deg; } 37%, 50% { rotate: 0deg; } 55%, 68% { rotate: 8deg; } 73%, 85% { rotate: 0deg; } 90%, 100% { rotate: 4deg; } }
+
+/* a amarela com os pontos */
+.t50-autora { display: flex; align-items: center; gap: 2cqmin; }
+.t50-pts { display: inline-flex; align-items: center; gap: 0.1em; font-size: 10cqmin; font-weight: 900; color: #ffe066; animation-delay: 3.2s; }
+
+/* passo 8: ×2 + troféu e quem ganhou */
+.t50-dobro { font-size: 36cqmin; }
+.t50-ganha { position: relative; display: flex; align-items: flex-end; gap: 3cqmin; }
+.t50-trofeu svg { width: 36cqmin; height: 36cqmin; display: block; animation: t50-surge 0.6s 0.6s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.4s 1.2s ease-in-out infinite; }
+.t50-confetes { position: absolute; inset: -30cqmin -10cqmin 0; pointer-events: none; overflow: hidden; }
+.t50-confetes i { position: absolute; top: 0; width: 3cqmin; height: 5cqmin; border: 0.4cqmin solid #000; border-radius: 0.6cqmin; opacity: 0; animation: t50-confete 2.2s ease-in forwards; }
+@keyframes t50-confete { 0% { opacity: 1; transform: translateY(-5cqmin) rotate(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(var(--y, 60cqmin)) rotate(var(--r)); } }
+.t50-pula { animation: tut-salta 0.9s 1s ease-in-out infinite; }
+
+/* ecrã deitado (TV): lado a lado */
+@container (min-aspect-ratio: 4/3) {
+  .t50-c1 { gap: 10cqmin; }
+  .t50-c8, .t50-cb { flex-direction: row; align-items: flex-end; gap: 10cqmin; }
+  .t50-grupo { gap: 3cqmin; }
+  .t50-c3 { flex-wrap: nowrap; gap: 6cqmin; }
+  .t50-meio { order: 0; flex-basis: auto; }
+  .t50-sala-txt { font-size: 10cqmin; }
+  .t50-balanca { width: 130cqmin; }
+  .t50-autora { flex-direction: column; }
+  .t50-pts { font-size: 14cqmin; }
+  .t50-dobro { font-size: 46cqmin; }
+  .t50-trofeu svg { width: 50cqmin; height: 50cqmin; }
+}
+
+/* texto branco/amarelo com contorno preto */
+.t50-pts { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+
+@media (prefers-reduced-motion: reduce) {
+  .t50-risco, .t50-lacuna span, .t50-antes, .t50-depois, .t50-confetes i, .t50-cai, .t50-braco, .t50-prato { animation: none; }
+  .t50-antes { opacity: 0; }
+}

@@ -39,6 +39,7 @@ import { DemoRei } from './jogos/rei-dragao/demo';
 import { DemoSemJuizo } from './jogos/semjuizo/demo';
 import { TutorialSemJuizo } from './jogos/semjuizo/tutorial';
 import { TutorialPensaDores } from './jogos/pensa-dores/tutorial';
+import { Tutorial5050 } from './jogos/5050/tutorial';
 import { DemoRagerob } from './jogos/ragerob/demo';
 import { DemoDuelo } from './jogos/duelo-rabiscos/demo';
 import { Definicoes } from './ui/Definicoes';
@@ -162,6 +163,7 @@ const DEMOS: Record<string, () => JSX.Element> = {
   '/demo-tutorial-rei': () => <TutorialRei />,
   '/demo-tutorial-semjuizo': () => <TutorialSemJuizo />,
   '/demo-tutorial-pensadores': () => <TutorialPensaDores />,
+  '/demo-tutorial-5050': () => <Tutorial5050 />,
   '/demo-sevira': DemoSevira,
   '/demo-mona': DemoMona,
   '/demo-ideias': DemoIdeias,
