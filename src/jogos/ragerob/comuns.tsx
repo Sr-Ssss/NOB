@@ -1,9 +1,10 @@
 import { t, type Chave } from '../../core/i18n';
 import type { VistaSala } from '../../core/sala';
 import { nomeDe } from '../5050/tv';
-import { Avatar, Feito } from '../../ui/comuns';
+import { Avatar, Pensando } from '../../ui/comuns';
+import { Icone, Medalha, Moeda } from './icones';
 import { ModuloMini, RoboCartao } from './desenho';
-import { CORES, ICONE_MODULO, NOME_CABECA, PRECO, type Cabeca, type Corpo, type Evento, type Loco, type Modulo, type Perigo, type Robo } from './pecas';
+import { CORES, NOME_CABECA, PRECO, type Cabeca, type Corpo, type Evento, type Loco, type Modulo, type Perigo, type Robo } from './pecas';
 import { premiosDe, type VistaRagerob } from './regras';
 
 const en = () => t('rrLang') === 'en';
@@ -24,7 +25,7 @@ export const nomeLoco = (l: Loco) => t(('rrL' + l) as Chave);
 export const nomeCorpo = (c: Corpo) => t(('rrB' + c) as Chave);
 export const nomePerigo = (p: Perigo) => t(('rrP' + p) as Chave);
 export const nomeEvento = (e: Evento) => t(('rrE' + e) as Chave);
-export const etiquetaModulo = (m: Modulo) => `${ICONE_MODULO[m]} ${nomeModulo(m)}`;
+export const etiquetaModulo = (m: Modulo) => nomeModulo(m);
 
 export function nomeFase(v: VistaRagerob): string {
   if (v.fase === 'combate' || v.fase === 'resultado') {
@@ -34,15 +35,30 @@ export function nomeFase(v: VistaRagerob): string {
   return t(('rrFase' + v.fase) as Chave);
 }
 
-export const moeda = (n: number) => `🪙 ${n}`;
+/** fundo (10/12): pavilhão visto de cima (chão de betão); fica por trás do conteúdo.
+ *  `fechado` (fora do combate): o portão da arena fecha por cima e por baixo; no combate abre. */
+export function Estadio({ fechado = false }: { fechado?: boolean }) {
+  return (
+    <div class={'rr-estadio' + (fechado ? ' fechado' : '')} aria-hidden="true">
+      <div class="rr-porta cima">
+        <i />
+      </div>
+      <div class="rr-porta baixo">
+        <i />
+      </div>
+    </div>
+  );
+}
 
-/** ✅ / balão de pensamento de quem já enviou */
+export const moeda = (n: number) => <Moeda n={n} />;
+
+/** certo / balão de pensamento de quem já enviou */
 export function QuemEnviou({ sala, ids, feitos }: { sala: VistaSala; ids: string[]; feitos: string[] }) {
   return (
     <div class="rr-quem">
       {ids.map((id) => (
         <span key={id} class={'rr-chip' + (feitos.includes(id) ? ' ok' : '')}>
-          <Feito ok={feitos.includes(id)} /> {nomeDe(sala, id)}
+          {feitos.includes(id) ? <Icone nome="certo" /> : <Pensando />} {nomeDe(sala, id)}
         </span>
       ))}
     </div>
@@ -55,7 +71,7 @@ export function Rosto({ v, sala, id, tam = 48 }: { v: Pick<VistaRagerob, 'robos'
   const robo = j ? undefined : roboPorId(v, id);
   return (
     <span class="rr-rosto" role="img" aria-label={robo ? nomeRobo(robo, sala) : nomeDe(sala, id)}>
-      {j ? <Avatar n={j.avatar} tam={tam} /> : robo ? <RoboCartao robo={robo} tam={tam} /> : '🙂'}
+      {j ? <Avatar n={j.avatar} tam={tam} /> : robo ? <RoboCartao robo={robo} tam={tam} /> : <Icone nome="carinha" tam={tam} />}
     </span>
   );
 }
@@ -79,7 +95,7 @@ export function Premios({ v }: { v: VistaRagerob }) {
     <div class="rr-premios">
       {premiosDe(v.grupos[v.combateIdx]?.length ?? 4).map((n, i) => (
         <span key={i}>
-          {['🥇', '🥈', '🥉', '4️⃣'][i]} <b>{n}</b>
+          <Medalha lugar={i} /> <b>{n}</b>
         </span>
       ))}
     </div>
@@ -106,10 +122,10 @@ export function Palco({ v, sala, tv = false, botao }: { v: VistaRagerob; sala: V
                   <b>{moeda(x.valor)}</b>
                 </span>
               ) : (
-                <b class="rr-preco-base">{l.martelo ? '💨' : moeda(PRECO[m])}</b>
+                <b class="rr-preco-base">{l.martelo ? '—' : moeda(PRECO[m])}</b>
               )}
             </div>
-            {l.martelo ? <span class="rr-martelo">🔨 {t(x ? 'rrVendido' : 'rrNinguemQuis')}</span> : botao?.(k)}
+            {l.martelo ? <span class="rr-martelo"><Icone nome="martelo" /> {t(x ? 'rrVendido' : 'rrNinguemQuis')}</span> : botao?.(k)}
           </div>
         );
       })}

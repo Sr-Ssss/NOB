@@ -10,10 +10,11 @@ import { infoRagerob } from './info';
 import { ArenaSvg, ModuloMini, PecaSvg, RoboCartao } from './desenho';
 import { T_QUADRO, arenaDe, entre, type Quadro } from './quadro';
 import { CABECAS, CORPOS, LOCOS, PRECO, type Cabeca, type Corpo, type Loco } from './pecas';
-import { Apostadores, Palco, Premios, QuemEnviou, Rosto, etiquetaModulo, infoModulo, moeda, nomeCabeca, nomeCorpo, nomeFase, nomeLoco, nomeRobo, roboPorId } from './comuns';
+import { Apostadores, Estadio, Palco, Premios, QuemEnviou, Rosto, etiquetaModulo, infoModulo, moeda, nomeCabeca, nomeCorpo, nomeFase, nomeLoco, nomeRobo, roboPorId } from './comuns';
 import { PASSOS_LANCE, PRECO_CONTROLO, T_COMBATE, T_CONTROLO, ativos, classificacao, posicoes, prometido, roboDe, type VistaRagerob } from './regras';
 import './ragerob.css';
 import { olhoFase } from '../../ui/olhoSegredo';
+import { Icone, Medalha, Moeda } from './icones';
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Extract<AcaoSala, { tipo: 'jogo' }>['acao']) => enviar({ tipo: 'jogo', acao });
@@ -26,7 +27,7 @@ export interface PropsTelRagerob {
   enviar: Enviar;
 }
 
-/** comando de carrinho telecomandado: ▲▼ à esquerda, ◀▶ à direita; envia ao carregar e ao largar */
+/** comando de carrinho telecomandado: frente/trás à esquerda, rodar à direita; envia ao carregar e ao largar */
 function Comando({ enviar }: { enviar: Enviar }) {
   const estado = useRef({ f: 0, r: 0 });
   const mandar = () => jogo(enviar, { tipo: 'rr_conduzir', id: '', ...estado.current });
@@ -38,7 +39,7 @@ function Comando({ enviar }: { enviar: Enviar }) {
       estado.current = { f: 0, r: 0 };
     };
   }, []);
-  const botao = (rot: string, eixo: 'f' | 'r', val: number, nome: string) => {
+  const botao = (rot: number, eixo: 'f' | 'r', val: number, nome: string) => {
     const on = () => {
       estado.current = { ...estado.current, [eixo]: val };
       navigator.vibrate?.(15);
@@ -63,19 +64,19 @@ function Comando({ enviar }: { enviar: Enviar }) {
         onKeyUp={(e) => (e.key === ' ' || e.key === 'Enter') && off()}
         onContextMenu={(e) => e.preventDefault()}
       >
-        {rot}
+        <Icone nome="seta" tam={44} rodar={rot} />
       </button>
     );
   };
   return (
     <div class="rr-comando">
       <div class="rr-esq">
-        {botao('▲', 'f', 1, t('rrFrente'))}
-        {botao('▼', 'f', -1, t('rrTras'))}
+        {botao(0, 'f', 1, t('rrFrente'))}
+        {botao(180, 'f', -1, t('rrTras'))}
       </div>
       <div class="rr-dir">
-        {botao('◀', 'r', -1, t('rrRodarEsq'))}
-        {botao('▶', 'r', 1, t('rrRodarDir'))}
+        {botao(-90, 'r', -1, t('rrRodarEsq'))}
+        {botao(90, 'r', 1, t('rrRodarDir'))}
       </div>
     </div>
   );
@@ -137,7 +138,9 @@ function Montar({ v, sala, eu, enviar }: PropsTelRagerob) {
   return (
     <div class="rr-coluna">
       <div class="centro">
-        <RoboCartao robo={previa} tam={150} />
+        <div class="rr-planta">
+          <RoboCartao robo={previa} tam={150} />
+        </div>
       </div>
       {linha(t('rrCarrocaria'), CORPOS, corpo, setCorpo, nomeCorpo, (x) => (
         <PecaSvg robo={{ ...previa, corpo: x }} peca="corpo" />
@@ -148,8 +151,7 @@ function Montar({ v, sala, eu, enviar }: PropsTelRagerob) {
       {linha(t('rrCabeca'), CABECAS, cabeca, setCabeca, nomeCabeca, (x) => (
         <PecaSvg robo={{ ...previa, cabeca: x }} peca="cabeca" />
       ))}
-      <button class="rr-btn-grande" onClick={() => jogo(enviar, { tipo: 'rr_montar', id: '', corpo, loco, cabeca })}>
-        {feito ? '✅ ' : ''}
+      <button class={'rr-btn-grande' + (feito ? ' feito' : '')} aria-pressed={feito} onClick={() => jogo(enviar, { tipo: 'rr_montar', id: '', corpo, loco, cabeca })}>
         {t('rrMontar')}
       </button>
     </div>
@@ -167,17 +169,17 @@ function Leilao({ v, sala, eu, enviar }: PropsTelRagerob) {
   };
   return (
     <div class="rr-coluna">
-      <p class="rr-livre">{t('rrLivre', { n: livre })}</p>
+      <p class="rr-livre">{t('rrLivre')} <Moeda n={livre} /></p>
       <Palco
         v={v}
         sala={sala}
         botao={(k) => {
           const x = l.lances[k];
-          if (x?.id === eu) return <span class="rr-btn-lance meu">✅</span>;
+          if (x?.id === eu) return <span class="rr-btn-lance meu"><Icone nome="certo" tam={30} /></span>;
           const n = x ? x.valor + PASSOS_LANCE[0] : PRECO[v.loja[k]];
           return (
             <button class={'rr-btn-lance' + (x ? '' : ' entrada')} disabled={n > livre} aria-label={x ? t('rrCobrir', { n: PASSOS_LANCE[0], v: n }) : t('rrDarEntrada')} onClick={() => lance(k, n)}>
-              {x ? `+${PASSOS_LANCE[0]}` : '🙋'}
+              {x ? `+${PASSOS_LANCE[0]}` : <Icone nome="raquete" tam={26} />}
               <small>{moeda(n)}</small>
             </button>
           );
@@ -208,13 +210,12 @@ function LojaPrivada({ v, eu, enviar }: PropsTelRagerob) {
                 <b>{moeda(PRECO[m])}</b>
               </>
             ) : (
-              <span class="rr-grande">✅</span>
+              <span class="rr-grande"><Icone nome="certo" /></span>
             )}
           </button>
         ))}
       </div>
-      <button class="rr-btn-grande" onClick={() => jogo(enviar, { tipo: 'rr_pronto', id: '' })}>
-        {v.enviaram.includes(eu) ? '✅ ' : ''}
+      <button class={'rr-btn-grande' + (v.enviaram.includes(eu) ? ' feito' : '')} aria-pressed={v.enviaram.includes(eu)} onClick={() => jogo(enviar, { tipo: 'rr_pronto', id: '' })}>
         {t('rrPronto')}
       </button>
     </div>
@@ -230,7 +231,7 @@ function Apostar({ v, sala, eu, enviar }: PropsTelRagerob) {
           <button key={id} class={'rr-escolha' + (robo === id ? ' on' : '') + (robo ? '' : ' pisca')} aria-pressed={robo === id} onClick={() => (navigator.vibrate?.(15), jogo(enviar, { tipo: 'rr_apostar', id: '', robo: id }))}>
             <RoboCartao robo={roboPorId(v, id)!} tam={96} />
             <span>
-              {robo === id ? '✅ ' : ''}
+              {robo === id && <Icone nome="certo" />} 
               {nomeRobo(roboPorId(v, id), sala)}
             </span>
             <Apostadores v={v} sala={sala} robo={id} tam={32} />
@@ -260,11 +261,13 @@ function Instalar({ v, sala, eu, enviar }: PropsTelRagerob) {
     <div class="rr-coluna">
       <b class="centro">{nomeRobo(robo, sala)}</b>
       <div class="centro">
-        <RoboCartao robo={robo} tam={240} seta pisca={sel !== null} nomeEncaixe={(k) => t('rrEncaixe', { n: k + 1 })} aoTocar={tocar} />
+        <div class="rr-planta">
+          <RoboCartao robo={robo} tam={240} seta pisca={sel !== null} nomeEncaixe={(k) => t('rrEncaixe', { n: k + 1 })} aoTocar={tocar} />
+        </div>
       </div>
       {/* hint: trocar (encaixe laranja) custa isto */}
       <span class="rr-troca" style={{ visibility: troca ? 'visible' : 'hidden' }}>
-        🔁 {moeda(troca)}
+        <Icone nome="troca" /> {moeda(troca)}
       </span>
       <div class="rr-pecas">
         {inv.map((m, k) => (
@@ -273,8 +276,7 @@ function Instalar({ v, sala, eu, enviar }: PropsTelRagerob) {
           </button>
         ))}
       </div>
-      <button class="rr-btn-grande" onClick={() => jogo(enviar, { tipo: 'rr_pronto', id: '' })}>
-        {v.prontos.includes(eu) ? '✅ ' : ''}
+      <button class={'rr-btn-grande' + (v.prontos.includes(eu) ? ' feito' : '')} aria-pressed={v.prontos.includes(eu)} onClick={() => jogo(enviar, { tipo: 'rr_pronto', id: '' })}>
         {t('rrPronto')}
       </button>
     </div>
@@ -304,7 +306,7 @@ function Luta({ v, sala, eu, agora, enviar }: PropsTelRagerob) {
       <>
         {topo}
         {arena}
-        <p class="centro rr-grande">💥 {t('rrKo')}</p>
+        <p class="centro rr-grande"><Icone nome="pum" /> {t('rrKo')}</p>
         {!sala.semTv && <p class="centro">{t('rrOlhaTv')}</p>}
       </>
     );
@@ -326,18 +328,18 @@ function Luta({ v, sala, eu, agora, enviar }: PropsTelRagerob) {
         <div class="rr-coluna">
           <button class="rr-btn-grande rr-controlar" aria-label={naFila >= 0 ? t('rrNaFila', { n: naFila + 1 }) : t('rrControlar', { n: PRECO_CONTROLO })} disabled={naFila >= 0 || (v.carteira[eu] ?? 0) < PRECO_CONTROLO} onClick={() => jogo(enviar, { tipo: 'rr_controlar', id: '' })}>
             {naFila >= 0 ? (
-              <span>⏳ {naFila + 1}º</span>
+              <span><Icone nome="ampulheta" /> {naFila + 1}º</span>
             ) : (
               <>
-                <span>🎮</span>
-                <span>⏱️ {T_CONTROLO} s</span>
+                <Icone nome="comando" tam={40} />
+                <span><Icone nome="relogio" /> {T_CONTROLO} s</span>
                 <span>{moeda(PRECO_CONTROLO)}</span>
               </>
             )}
           </button>
           {cond && cond.ate > agora() && (
             <p class="centro rr-apostadores" aria-label={t('rrOutroConduz')}>
-              <Rosto v={v} sala={sala} id={cond.id} tam={44} /> 🎮 {Math.max(0, Math.ceil((cond.ate - agora()) / 1000))} s
+              <Rosto v={v} sala={sala} id={cond.id} tam={44} /> <Icone nome="comando" /> {Math.max(0, Math.ceil((cond.ate - agora()) / 1000))} s
             </p>
           )}
         </div>
@@ -355,7 +357,7 @@ function OrdemTel({ v, sala }: Pick<PropsTelRagerob, 'v' | 'sala'>) {
       {r.ordem.flatMap((gr, i) =>
         gr.map((id) => (
           <li key={id}>
-            <span>{['🥇', '🥈', '🥉', '4.º'][Math.min(3, i)]}</span> {nomeRobo(roboPorId(v, id), sala)} · 💥 {r.dano[id] ?? 0}
+            <Medalha lugar={i} /> {nomeRobo(roboPorId(v, id), sala)} · <Icone nome="pum" /> {r.dano[id] ?? 0}
           </li>
         )),
       )}
@@ -377,7 +379,12 @@ export function TelemovelRagerob(p: PropsTelRagerob) {
   else if (v.fase === 'loja') corpo = v.def.loja === 'leilao' ? <Leilao {...p} /> : !ativo ? <p class="centro">{t('rrSemDinheiro')}</p> : <LojaPrivada {...p} />;
   else if (v.fase === 'aposta') corpo = <Apostar {...p} />;
   else if (v.fase === 'instalar') corpo = <Instalar {...p} />;
-  else if (v.fase === 'combate' && v.combate) return <div class="pag jogo-ragerob tel"><Luta {...p} /></div>;
+  else if (v.fase === 'combate' && v.combate) return (
+      <div class="pag jogo-ragerob tel">
+        <Estadio />
+        <Luta {...p} />
+      </div>
+    );
   else if (v.fase === 'resultado' && v.resultado) {
     const g = v.resultado.ganhos[eu] ?? 0;
     const meu = roboDe(v, eu);
@@ -385,7 +392,7 @@ export function TelemovelRagerob(p: PropsTelRagerob) {
     const lugar = meu ? (posicoes(v.resultado.ordem)[meu] ?? 0) : 0;
     corpo = (
       <div class="rr-coluna centro">
-        <p class="rr-grande">{meu ? (ganhei ? '🏆 ' + t('rrGanhaste') : t('rrLugar', { n: lugar + 1 })) : t('rrSemApostaRes')}</p>
+        <p class="rr-grande">{meu ? (ganhei ? <><Icone nome="taca" /> {t('rrGanhaste')}</> : t('rrLugar', { n: lugar + 1 })) : t('rrSemApostaRes')}</p>
         <p class="rr-grande">
           <b class={g >= 0 ? 'rr-mais' : 'rr-menos'}>{g >= 0 ? '+' + g : g}</b>
         </p>
@@ -397,7 +404,7 @@ export function TelemovelRagerob(p: PropsTelRagerob) {
     const lugar = lista.findIndex((x) => x.id === eu);
     corpo = (
       <div class="rr-coluna centro">
-        <p class="rr-grande">{lugar === 0 ? '🏆 ' : ''}{t('rrLugar', { n: lugar + 1 })}</p>
+        <p class="rr-grande">{lugar === 0 && <Icone nome="taca" />} {t('rrLugar', { n: lugar + 1 })}</p>
         {semTv ? (
           <>
             {/* sem TV: a classificação e (só o líder) jogar outra vez / menu */}
@@ -421,6 +428,7 @@ export function TelemovelRagerob(p: PropsTelRagerob) {
   }
   return (
     <div class="pag jogo-ragerob tel">
+      <Estadio fechado />
       <CabecalhoJogo
         sala={p.sala}
         eu={eu}
@@ -438,7 +446,7 @@ export function TelemovelRagerob(p: PropsTelRagerob) {
       />
       {(v.inventario[eu]?.length ?? 0) > 0 && v.fase !== 'instalar' && (
         <div class="rr-inv" role="img" aria-label={t('rrInventario') + ': ' + v.inventario[eu].map(etiquetaModulo).join(', ')}>
-          🎒
+          <Icone nome="caixa" tam={30} />
           {v.inventario[eu].map((m, k) => (
             <ModuloMini key={k} m={m} tam={34} />
           ))}

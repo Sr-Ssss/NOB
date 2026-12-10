@@ -5,7 +5,7 @@
  */
 import type { ComponentChild } from 'preact';
 import { useEffect, useRef } from 'preact/hooks';
-import { ArenaDentro, RoboSvg } from './desenho';
+import { ArenaDentro, LuzesRobos, RoboSvg } from './desenho';
 import { ALT, LARG } from './fisica';
 import type { Arena, RoboArena } from './quadro';
 
@@ -195,6 +195,7 @@ function novoPintor(x: Ctx, escala: number) {
     }
     x.drawImage(fundo, 0, 0, LARG, ALT);
     pintar(x, <ArenaDentro parte="chao" c={c} />);
+    pintar(x, <LuzesRobos c={c} />);
     for (const r of c.robos) if (r.ko) robo(r, t);
     for (const r of c.robos) {
       if (r.ko) continue;

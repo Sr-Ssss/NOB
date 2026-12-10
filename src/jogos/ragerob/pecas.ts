@@ -26,12 +26,6 @@ export const PRECO: Record<Modulo, number> = {
   chamas: 200, martelo: 200, fogos: 200, bobina: 200,
 };
 
-export const ICONE_MODULO: Record<Modulo, string> = {
-  picos: '🔩', martelo: '🔨', chamas: '🔥', escudo: '🛡️', propulsor: '🚀', oleo: '🛢️', fogos: '🎆', pistao: '🥊', agua: '💧', bobina: '⚡',
-};
-export const ICONE_CABECA: Record<Cabeca, string> = { galo: '🐓', crocodilo: '🐊', rino: '🦏', bode: '🐐', ourico: '🦔' };
-export const ICONE_PERIGO: Record<Perigo, string> = { serra: '⚙️', parede: '🧱', martelo: '🔨', espinhos: '📌', pistao: '🟧', tapete: '➡️', prato: '🌀' };
-export const ICONE_EVENTO: Record<Evento, string> = { ima: '🧲', parafusos: '🔩', encolher: '🔥' };
 
 /** cor fixa por animal (a carroçaria é que é sorteada) */
 export const COR_CABECA: Record<Cabeca, string> = { galo: '#d93a2b', crocodilo: '#3f9a3a', rino: '#8b8f95', bode: '#e9dcb8', ourico: '#8a5a33' };

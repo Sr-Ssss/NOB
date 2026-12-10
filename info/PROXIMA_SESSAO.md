@@ -8,6 +8,11 @@
 - **Rei e o Dragão** (feito): Apostador/Arqueiro mudam a escolha enquanto o outro não escolheu (`rd_apostar`/`rd_apontar` só recusam a mesma escolha; `telemovel.tsx` mostra "Voltar e mudar" na espera). Testes 18/18; visto no browser: `#/demo-rei?fase=apostado&ecra=tel&eu=j7&arq=1` (`arq=1` põe um Arqueiro na demo).
 - Pausa do líder: no menu do ⏹ ("Pausar jogo"/"Continuar" + "Acabar partida"), `src/ui/acabarPartida.tsx`; véu `VeuPausa` no telemóvel (Jogar.tsx) e na TV (Tv.tsx). Sala: ação `pausar`, `pausaLider {em, meu}` (`src/core/sala.ts`, `pausarLider`); nada tira a pausa até "Continuar"; fases sem relógio continuam sem relógio; Ragerob para a física do combate. Testes: `src/core/sala-pausa.test.ts`. Demo: `#/demo-mona?fase=escolher&ecra=tel&eu=j1&pausa=1`.
 
+## 10/12/2026 — Revisão dos ecrãs do Ragerob (feito, à espera de aprovação; sem commit)
+- Estádio à noite com holofotes a balançar, arena de aço escura, cartas de metal, sem emojis (ícones em `src/jogos/ragerob/icones.tsx`). Detalhe em `info/jogos/rinha-de-robos.md` → "Revisão dos ecrãs (09–10/12)".
+- 2.ª volta (10/12, aprovada): pernas de pistões; círculo de luz debaixo de cada robô (apaga no KO); portão de cima/baixo com nervuras e faixa em dentes fora do combate (sem holofotes); no combate o fundo é só a arena vista de cima (chão de betão com linha amarela, sem holofotes) com parede de vidro quadriculada; portão anima a fechar/abrir; robô de montar/instalar num quadrado de blueprint. Resultado/fim do telemóvel numa placa escura; botões de metal com relevo e pontas amarelo/preto. Testes 28 verdes, eslint 0, tsc sem erros no ragerob.
+- Ficheiros: `src/jogos/ragerob/{comuns,telemovel,tv,desenho,icones,arenaCanvas}.tsx`, `pecas.ts`, `ragerob.css`; i18n só chaves rr* (tv.tsx e i18n têm linhas de outras sessões: no commit, só as desta).
+
 ## 09/12/2026 — Revisão dos ecrãs do Rei e o Dragão (FEITO, aprovado e commitado 09/12)
 - Tudo aprovado pelo utilizador; detalhe em `info/jogos/dois-lados.md` → "Revisão 04–09/12". `npx vitest run src/jogos/rei-dragao` 18/18, eslint e tsc a 0.
 - Ficheiros: `src/jogos/rei-dragao/{comuns,telemovel,tv,selo,simbolos,definicoes}.tsx`, `src/i18n/{pt-BR,en}.json` (só chaves rd*/ajudaRei; outras sessões também mexem nestes), `rei.css`; `package.json`/`package-lock.json` (+ `@fontsource/uncial-antiqua`).

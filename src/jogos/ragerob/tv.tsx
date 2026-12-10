@@ -9,8 +9,11 @@ import { ArenaCanvas, type Desenhar } from './arenaCanvas';
 import { RoboCartao } from './desenho';
 import { Combate, type ComandoF } from './fisica';
 import { T_QUADRO, quadroDe } from './quadro';
-import { ICONE_EVENTO } from './pecas';
-import { Apostadores, Palco, Premios, QuemEnviou, Rosto, moeda, nomeEvento, nomeFase, nomeRobo, roboPorId } from './comuns';
+import { Icone, Medalha, type IconeRr } from './icones';
+import type { Evento } from './pecas';
+
+const ICONE_EVENTO: Record<Evento, IconeRr> = { ima: 'ima', parafusos: 'parafuso', encolher: 'fogo' };
+import { Apostadores, Estadio, Palco, Premios, QuemEnviou, Rosto, moeda, nomeEvento, nomeFase, nomeRobo, roboPorId } from './comuns';
 import { T_COMBATE, ativos, classificacao, tabela, type EstadoRagerob, type VistaRagerob } from './regras';
 import './ragerob.css';
 
@@ -175,11 +178,11 @@ function Luta({ g, v, sala, agora, acao }: PropsTvRagerob) {
         <div class="rr-faixa-aviso" role="status" aria-live="assertive">
           {ev && (
             <div key={ev.ini} class="rr-aviso-perigo">
-              <span class="rr-alerta" aria-hidden="true">⚠️</span>
+              <span class="rr-alerta" aria-hidden="true"><Icone nome="perigo" /></span>
               <span class="rr-aviso-texto">
-                {ICONE_EVENTO[ev.tipo]} {nomeEvento(ev.tipo)}
+                <Icone nome={ICONE_EVENTO[ev.tipo]} /> {nomeEvento(ev.tipo)}
               </span>
-              <span class="rr-alerta" aria-hidden="true">⚠️</span>
+              <span class="rr-alerta" aria-hidden="true"><Icone nome="perigo" /></span>
             </div>
           )}
         </div>
@@ -199,7 +202,13 @@ function Luta({ g, v, sala, agora, acao }: PropsTvRagerob) {
           <Tabela v={v} sala={sala} destacar={c.robos} />
         )}
         <h3>{t('rrCombos')}</h3>
-        <p class="rr-mini">{combos.length ? combos.map((x) => t(x === 'fogo' ? 'rrComboFogo' : x === 'eletrica' ? 'rrComboEletrica' : 'rrComboVapor')).join(' · ') : '—'}</p>
+        <p class="rr-mini">{combos.length
+            ? combos.map((x) => (
+                <span key={x} class="rr-combo">
+                  <Icone nome={x === 'fogo' ? 'fogo' : x === 'eletrica' ? 'raio' : 'vapor'} /> {t(x === 'fogo' ? 'rrComboFogo' : x === 'eletrica' ? 'rrComboEletrica' : 'rrComboVapor')}
+                </span>
+              ))
+            : '—'}</p>
       </aside>
     </div>
   );
@@ -243,6 +252,7 @@ export function TvRagerob(p: PropsTvRagerob) {
   const grupo = v.grupos[v.combateIdx] ?? [];
   return (
     <div class="pag tv jogo-ragerob">
+      <Estadio fechado={v.fase !== 'combate'} />
       <div class="topo rr-topo">
         <span>Ragerob · {v.def.modo === 'pilotos' ? t('rrPilotos') : t('rrNormal')}</span>
         <span>
@@ -276,14 +286,14 @@ export function TvRagerob(p: PropsTvRagerob) {
       )}
       {v.fase === 'resultado' && v.resultado && (
         <div class="rr-resultado">
-          <h1 class="rr-titulo">{v.resultado.vencedor ? t('rrVenceu', { nome: nomeRobo(roboPorId(v, v.resultado.vencedor), sala) }) : t('rrEmpateKo')}</h1>
+          <h1 class="rr-titulo">{v.resultado.vencedor && <Icone nome="taca" />} {v.resultado.vencedor ? t('rrVenceu', { nome: nomeRobo(roboPorId(v, v.resultado.vencedor), sala) }) : t('rrEmpateKo')}</h1>
           <div class="rr-colunas">
             <ol class="rr-ordem">
               {v.resultado.ordem.flatMap((gr, i) =>
                 gr.map((id) => (
                   <li key={id}>
-                    <span>{['🥇', '🥈', '🥉', '4.º'][Math.min(3, i)]}</span> {nomeRobo(roboPorId(v, id), sala)} · 💥 {v.resultado!.dano[id] ?? 0}
-                    {v.def.modo === 'normal' && v.resultado!.passam.includes(id) && grupo.length > 2 && <b> ✔ {t('rrPassa')}</b>}
+                    <Medalha lugar={i} /> {nomeRobo(roboPorId(v, id), sala)} · <Icone nome="pum" /> {v.resultado!.dano[id] ?? 0}
+                    {v.def.modo === 'normal' && v.resultado!.passam.includes(id) && grupo.length > 2 && <b> <Icone nome="certo" /> {t('rrPassa')}</b>}
                   </li>
                 )),
               )}

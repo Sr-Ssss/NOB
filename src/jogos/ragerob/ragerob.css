@@ -1,5 +1,5 @@
 /* Ragerob: "sucata no quintal" (estilo próprio, foge às cores da app de propósito) */
-.jogo-ragerob { --rr-terra: #d8c29a; --rr-chapa: #9aa3ab; --rr-castanho: #4a3220; --rr-creme: #efe2c4; --rr-preto: #1a1a1a; background: var(--fundo); color: var(--creme); }
+.jogo-ragerob { --rr-terra: #1c2128; --rr-chapa: #9aa3ab; --rr-castanho: #4a3220; --rr-creme: #efe2c4; --rr-preto: #1a1a1a; background: var(--fundo); color: var(--creme); }
 .jogo-ragerob :is(.rr-chapa, .rr-cartao-robo, .rr-cartao-mod, .rr-chip, .rr-ordem, .rr-escolha) { color: var(--rr-preto); }
 .jogo-ragerob.tv { background: var(--fundo); padding-bottom: 70px; min-height: 100cqh; }
 .rr-topo { background: var(--rr-castanho); color: var(--rr-creme); padding: 10px 24px; display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: 28px; }
@@ -44,11 +44,34 @@
 .rr-podio { max-width: 760px; margin: 12px auto; }
 .rr-mais { color: #2f7a1f; }
 .rr-menos { color: #b0261a; }
+/* fundo (10/12): pavilhão visto de cima — chão de betão com juntas e linha amarela; sem holofotes (vista de cima). Fora do combate o portão cobre-o */
+.jogo-ragerob, .jogo-ragerob.tv { background: transparent; }
+.jogo-ragerob.tv { position: relative; isolation: isolate; }
+.rr-estadio { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden;
+  background: radial-gradient(ellipse at 50% 40%, rgba(255, 250, 235, 0.06), transparent 70%),
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0 3px, transparent 3px 160px), repeating-linear-gradient(rgba(0, 0, 0, 0.3) 0 3px, transparent 3px 160px),
+    url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%22200%22%20height%3D%22200%22%3E%3Crect%20width%3D%22200%22%20height%3D%22200%22%20fill%3D%22%232a2d33%22%2F%3E%3Ccircle%20cx%3D%2240%22%20cy%3D%2260%22%20r%3D%222%22%20fill%3D%22%23202227%22%2F%3E%3Ccircle%20cx%3D%22150%22%20cy%3D%2230%22%20r%3D%221.5%22%20fill%3D%22%2336393f%22%2F%3E%3Ccircle%20cx%3D%22110%22%20cy%3D%22150%22%20r%3D%222.5%22%20fill%3D%22%23202227%22%2F%3E%3C%2Fsvg%3E"); }
+/* linha de segurança amarela tracejada à volta */
+.rr-estadio::after { content: ""; position: absolute; inset: 14px; border: 8px dashed #f2c230; border-radius: 4px; opacity: 0.8; }
+.jogo-ragerob.tv > .rr-estadio { position: absolute; }
 /* telemóvel */
 .jogo-ragerob.tel { min-height: 100cqh; padding: 0 16px 80px; }
 .rr-topo-tel { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--rr-castanho); color: var(--rr-creme); margin: 0 -16px 10px; padding: 10px 16px; }
 .rr-coluna { display: flex; flex-direction: column; gap: 10px; }
-.rr-btn-grande, .rr-btn-metal { background: #9aa3ab; color: var(--rr-preto); border: 4px solid var(--rr-preto); border-radius: 10px; font: 700 22px 'Baloo 2', sans-serif; padding: 12px; min-height: 56px; }
+/* botões de metal com relevo (10/12): chapa com brilho em cima, sombra dura em baixo, letra grossa; o grande leva pontas amarelo/preto */
+.rr-btn-grande, .rr-btn-metal { background: linear-gradient(#e2e7eb, #a9b2ba 55%, #838d97); color: var(--rr-preto); border: 4px solid var(--rr-preto); border-radius: 10px;
+  font: 800 22px 'Baloo 2', sans-serif; letter-spacing: 0.03em; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.7); padding: 12px; min-height: 56px;
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.75), inset 0 -5px 0 rgba(0, 0, 0, 0.22), 0 5px 0 var(--rr-preto); transition: transform 0.08s, box-shadow 0.08s; }
+.rr-btn-grande { font-size: 26px; text-transform: uppercase; padding-inline: 24px;
+  background: var(--rebite) 5px 5px / 12px 12px no-repeat, var(--rebite) calc(100% - 5px) 5px / 12px 12px no-repeat, var(--rebite) 5px calc(100% - 5px) / 12px 12px no-repeat,
+    var(--rebite) calc(100% - 5px) calc(100% - 5px) / 12px 12px no-repeat, linear-gradient(#e2e7eb, #a9b2ba 55%, #838d97); }
+.rr-btn-grande:not(:disabled):active, .rr-btn-metal:not(:disabled):active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.75), inset 0 -5px 0 rgba(0, 0, 0, 0.22), 0 1px 0 var(--rr-preto); }
+/* letra de metal escuro gravada na chapa: cinzento-escuro com brilho por baixo e sombra por cima */
+.rr-btn-grande:not(.rr-controlar) { font-size: 34px; letter-spacing: 0.32em; text-indent: 0.32em; line-height: 1; }
+.rr-btn-grande { color: #2b3038; text-shadow: 0 1px 0 rgba(255, 255, 255, 0.85), 0 -1px 0 rgba(0, 0, 0, 0.45); }
+/* já carregou: fica afundado e mais escuro (sem visto) */
+.rr-btn-grande.feito { transform: translateY(4px); filter: brightness(0.78);
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.45), 0 1px 0 var(--rr-preto); }
 .rr-btn-grande:disabled, .rr-btn-metal:disabled { opacity: 0.5; }
 .rr-btn-metal.pequeno { font-size: 16px; min-height: 48px; padding: 6px 10px; }
 .rr-btn-metal:focus-visible, .rr-btn-grande:focus-visible { outline: 3px solid #f08a1c; outline-offset: 2px; }
@@ -91,7 +114,12 @@
 .rr-mesa.grande .rr-lance b { font-size: 48px; line-height: 1.1; }
 .rr-mesa.grande .rr-martelo { font-size: 32px; }
 .rr-btn-lance { background: #f2c230; color: var(--rr-preto); border: 4px solid var(--rr-preto); border-radius: 10px; font: 800 22px 'Baloo 2', sans-serif; min-height: 56px; padding: 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.05; }
-.rr-btn-lance.meu { background: #5fbf3a; }
+/* lances (10/12): chapa amarela com relevo e número gravado, como os botões de metal */
+.rr-btn-lance { background: linear-gradient(#ffdf7a, #f2c230 55%, #c7971a); color: #3a2a06; letter-spacing: 0.04em;
+  text-shadow: 0 1px 0 rgba(255, 248, 220, 0.9), 0 -1px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.6), inset 0 -5px 0 rgba(0, 0, 0, 0.2), 0 5px 0 var(--rr-preto); transition: transform 0.08s, box-shadow 0.08s; }
+.rr-btn-lance:not(:disabled):active { transform: translateY(4px); box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.6), inset 0 -5px 0 rgba(0, 0, 0, 0.2), 0 1px 0 var(--rr-preto); }
+.rr-btn-lance.meu { background: linear-gradient(#8fdc6a, #5fbf3a 55%, #3f8f24); color: #0f2a06; transform: translateY(4px); box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.35), 0 1px 0 var(--rr-preto); }
 .rr-btn-lance small { font-size: 15px; }
 .rr-btn-lance:disabled { background: #9aa3ab; opacity: 0.55; }
 .rr-btn-lance:focus-visible, .rr-escolha:focus-visible { outline: 3px solid #f08a1c; outline-offset: 2px; }
@@ -105,7 +133,7 @@
 .rr-troca { align-self: center; font-weight: 700; color: #f08a1c; }
 .rr-inv { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 4px; min-height: 40px; }
 .rr-inv svg { background: var(--rr-creme); border-radius: 6px; }
-.rr-controlar { display: flex; justify-content: space-around; align-items: center; font-size: 26px; min-height: 84px; }
+.rr-controlar { display: flex; justify-content: space-around; align-items: center; font-size: 30px; letter-spacing: 0.06em; text-transform: none; min-height: 84px; }
 .rr-encaixe-pisca { stroke: #5fbf3a; stroke-width: 4px; stroke-dasharray: 5 3; cursor: pointer; }
 .rr-encaixe-pisca.ocupado { stroke: #f08a1c; }
 @media (prefers-reduced-motion: no-preference) {
@@ -117,3 +145,53 @@
 @keyframes rr-hint { 50% { box-shadow: 0 0 0 5px #f2c230; } }
 @keyframes rr-encaixe { 50% { opacity: 0.3; } }
 @keyframes rr-salta { 0% { transform: scale(0.6); } 70% { transform: scale(1.12); } 100% { transform: scale(1); } }
+/* ícones SVG (sem emojis, 10/12) */
+.rr-icone { vertical-align: -0.15em; flex: none; overflow: visible; }
+.rr-moeda { display: inline-flex; align-items: center; gap: 0.25em; white-space: nowrap; }
+.rr-combo { display: inline-flex; align-items: center; gap: 4px; margin-right: 10px; }
+.rr-alerta .rr-icone { width: 1.1em; height: 1.1em; }
+/* portão da arena (10/12): fora do combate fecha de cima e de baixo (nervuras + faixa em dentes); no combate abre */
+.rr-porta { position: absolute; left: 0; right: 0; height: 50%; z-index: 1; box-shadow: inset 0 0 70px rgba(0, 0, 0, 0.6);
+  background: repeating-linear-gradient(#171b21 0 6px, #4a5462 6px 10px, #323a45 10px 34px, #232930 34px 40px); }
+.rr-porta.cima { top: 0; }
+.rr-porta.baixo { bottom: 0; }
+.rr-porta > i { position: absolute; left: 0; right: 0; height: 46px; background: repeating-linear-gradient(45deg, #9c7a1c 0 18px, #14171b 18px 36px);
+  clip-path: polygon(0 0, 100% 0, 100% 50%, 97% 100%, 94% 50%, 91% 100%, 88% 50%, 85% 100%, 82% 50%, 79% 100%, 76% 50%, 73% 100%, 70% 50%, 67% 100%, 64% 50%, 61% 100%, 58% 50%, 55% 100%, 52% 50%, 49% 100%, 46% 50%, 43% 100%, 40% 50%, 37% 100%, 34% 50%, 31% 100%, 28% 50%, 25% 100%, 22% 50%, 19% 100%, 16% 50%, 13% 100%, 10% 50%, 7% 100%, 4% 50%, 1% 100%, 0 50%); }
+.rr-porta.cima > i { bottom: -23px; z-index: 1; }
+.rr-porta.baixo > i { top: -23px; transform: scaleY(-1); }
+.rr-estadio:not(.fechado) .rr-porta.cima { transform: translateY(-110%); }
+.rr-estadio:not(.fechado) .rr-porta.baixo { transform: translateY(110%); }
+/* resultado / fim no telemóvel: o texto vai numa placa escura, para a faixa do portão não o tapar */
+.jogo-ragerob.tel .rr-coluna.centro { position: relative; z-index: 2; margin-block: auto; padding: 16px 12px; border: 3px solid #5b6470; border-radius: 12px;
+  background: var(--rebite) 4px 4px / 12px 12px no-repeat, var(--rebite) calc(100% - 4px) 4px / 12px 12px no-repeat, var(--rebite) 4px calc(100% - 4px) / 12px 12px no-repeat,
+    var(--rebite) calc(100% - 4px) calc(100% - 4px) / 12px 12px no-repeat, linear-gradient(#232930, #171b21);
+  box-shadow: 0 0 0 3px var(--rr-preto), 0 8px 20px rgba(0, 0, 0, 0.5); }
+/* montar / instalar (10/12): o robô grande fica num quadrado de "blueprint" (planta azul com grelha) */
+.rr-planta { display: inline-block; padding: 10px; border: 3px solid var(--rr-preto); border-radius: 8px; box-shadow: inset 0 0 0 2px rgba(232, 241, 255, 0.7);
+  background: repeating-linear-gradient(90deg, rgba(232, 241, 255, 0.35) 0 2px, transparent 2px 50px), repeating-linear-gradient(rgba(232, 241, 255, 0.35) 0 2px, transparent 2px 50px),
+    repeating-linear-gradient(90deg, rgba(232, 241, 255, 0.13) 0 1px, transparent 1px 10px), repeating-linear-gradient(rgba(232, 241, 255, 0.13) 0 1px, transparent 1px 10px),
+    radial-gradient(ellipse at 50% 40%, #2a64a8, #173f70); }
+/* parede de vidro quadriculada à volta da arena, vista de cima */
+.rr-arena-caixa, .rr-arena-tel { position: relative; isolation: isolate; }
+.rr-arena-caixa::before, .rr-arena-tel::before { content: ''; position: absolute; inset: -30px; z-index: -1; border-radius: 10px; border: 4px solid #5b6470;
+  background: repeating-linear-gradient(90deg, rgba(200, 215, 235, 0.75) 0 2px, transparent 2px 16px), repeating-linear-gradient(rgba(200, 215, 235, 0.75) 0 2px, transparent 2px 16px), rgba(160, 200, 255, 0.22);
+  box-shadow: 0 0 0 3px #1a1a1a, 0 0 24px rgba(160, 200, 255, 0.35); }
+.rr-arena-tel::before { inset: -8px -8px -2px; border-width: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .rr-estadio:not(.fechado) .rr-porta.cima { animation: rr-abre-cima 0.9s ease-in both; }
+  .rr-estadio:not(.fechado) .rr-porta.baixo { animation: rr-abre-baixo 0.9s ease-in both; }
+  .rr-estadio.fechado .rr-porta.cima { animation: rr-fecha-cima 0.7s cubic-bezier(0.5, 0, 0.75, 1.15) both; }
+  .rr-estadio.fechado .rr-porta.baixo { animation: rr-fecha-baixo 0.7s cubic-bezier(0.5, 0, 0.75, 1.15) both; }
+}
+/* nomes diferentes para abrir e fechar: assim a animação recomeça sempre que muda a fase */
+@keyframes rr-abre-cima { from { transform: none; } to { transform: translateY(-110%); } }
+@keyframes rr-abre-baixo { from { transform: none; } to { transform: translateY(110%); } }
+@keyframes rr-fecha-cima { from { transform: translateY(-110%); } to { transform: none; } }
+@keyframes rr-fecha-baixo { from { transform: translateY(110%); } to { transform: none; } }
+/* cartas = placas de metal com rebites (10/12); a escolhida fica laranja */
+.jogo-ragerob { --rebite: radial-gradient(circle, #5f666d 0 2.5px, #1a1a1a 2.6px 3.4px, transparent 3.5px); }
+.jogo-ragerob :is(.rr-escolha, .rr-mesa, .rr-cartao-robo, .rr-ordem) {
+  background: var(--rebite) 2px 2px / 12px 12px no-repeat, var(--rebite) calc(100% - 2px) 2px / 12px 12px no-repeat, var(--rebite) 2px calc(100% - 2px) / 12px 12px no-repeat, var(--rebite) calc(100% - 2px) calc(100% - 2px) / 12px 12px no-repeat, linear-gradient(160deg, #d5dade, #8f99a3);
+  border-color: var(--rr-preto); color: var(--rr-preto); }
+.jogo-ragerob :is(.rr-escolha.on, .opcao.on) { background: var(--rebite) 2px 2px / 12px 12px no-repeat, var(--rebite) calc(100% - 2px) 2px / 12px 12px no-repeat, var(--rebite) 2px calc(100% - 2px) / 12px 12px no-repeat, var(--rebite) calc(100% - 2px) calc(100% - 2px) / 12px 12px no-repeat, linear-gradient(160deg, #ffb45a, #f08a1c); box-shadow: 0 0 16px #f08a1c; }
+.jogo-ragerob .rr-mesa .rr-lote { background: rgba(255, 255, 255, 0.22); }

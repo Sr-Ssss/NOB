@@ -156,18 +156,23 @@ export function Loco({ robo }: { robo: Robo }) {
         )}
       </g>
     );
-  // pernas de caranguejo: anca redonda + 2 segmentos
-  const passo = Math.sin(Date.now() / 120) * 4;
+  return <Pistoes />;
+}
+
+/** pernas de pistão (escolhidas 10/12): 4 patas hidráulicas com pé redondo de centro amarelo; desenhadas para +x e espelhadas */
+function Pistoes() {
+  const passo = Math.sin(Date.now() / 120);
   return (
     <g>
       {[-1, 1].flatMap((s) =>
-        [-0.5, 0.5].map((f, i) => {
-          const y = f * R * 1.1 + (i ? passo : -passo);
+        [0, 1].map((k) => {
+          const ext = 4 + (k ? 1 : -1) * passo * 4;
           return (
-            <g key={s + ':' + i}>
-              <path d={`M${s * R * 0.7} ${y} L${s * R * 1.25} ${y - 10} L${s * R * 1.5} ${y + 8}`} fill="none" stroke={P} stroke-width={7} stroke-linecap="round" stroke-linejoin="round" />
-              <path d={`M${s * R * 0.7} ${y} L${s * R * 1.25} ${y - 10} L${s * R * 1.5} ${y + 8}`} fill="none" stroke="#3a3d42" stroke-width={4} stroke-linecap="round" stroke-linejoin="round" />
-              <circle cx={s * R * 0.7} cy={y} r={6} fill="#5b5f66" stroke={P} stroke-width={2} />
+            <g key={s + ':' + k} transform={`translate(${s * R * 0.7} ${(k ? 1 : -1) * R * 0.45}) scale(${s} 1) rotate(${k ? 40 : -40})`}>
+              <rect x={0} y={-6} width={18} height={12} rx={3} fill="#5b6470" stroke={P} stroke-width={2.5} />
+              <rect x={17} y={-3} width={8 + ext} height={6} fill="#c9d1da" stroke={P} stroke-width={2} />
+              <circle cx={29 + ext} cy={0} r={8} fill="#8b95a1" stroke={P} stroke-width={2.5} />
+              <circle cx={29 + ext} cy={0} r={3.5} fill="#f2c230" stroke={P} stroke-width={1.5} />
             </g>
           );
         }),
@@ -348,19 +353,19 @@ export function RoboCartao({ robo, tam = 110, seta, destaque, pisca, nomeEncaixe
   );
 }
 
-/** uma camada da arena (sem os robôs): fundo parado, o que está no chão, e o que fica por cima dos robôs; `terra` = chão com pedras (canvas) */
+/** uma camada da arena (sem os robôs): fundo parado, o que está no chão, e o que fica por cima dos robôs; `terra` = chão de chapa xadrez (canvas) */
 export function ArenaDentro({ parte, c, terra }: { parte: 'fundo' | 'chao' | 'cima'; c: Arena; terra?: boolean }) {
   const t = c.t;
   if (parte === 'fundo')
     return (
       <g>
         {terra && <Terra />}
-        <rect x={40} y={34} width={LARG - 80} height={ALT - 68} rx={10} fill="none" stroke="#7a5230" stroke-width={5} stroke-dasharray="22 14" />
+        <rect x={40} y={34} width={LARG - 80} height={ALT - 68} rx={10} fill="none" stroke="#f2c230" stroke-width={10} stroke-dasharray="30 30" />
         {/* decoração parada: pneus nos cantos, chapas e latas */}
         {[[30, 30], [LARG - 30, ALT - 30], [LARG - 30, 30], [30, ALT - 30]].map(([x, y], i) => (
           <g key={i}>
             <circle cx={x} cy={y} r={26} fill="#2b2b2e" stroke={P} stroke-width={3} />
-            <circle cx={x} cy={y} r={11} fill="#cdb489" stroke={P} stroke-width={2} />
+            <circle cx={x} cy={y} r={11} fill="#4a5564" stroke={P} stroke-width={2} />
             <circle cx={x + (i % 2 ? -18 : 18)} cy={y + 4} r={20} fill="#2b2b2e" stroke={P} stroke-width={3} />
           </g>
         ))}
@@ -377,9 +382,9 @@ export function ArenaDentro({ parte, c, terra }: { parte: 'fundo' | 'chao' | 'ci
           const rot = (x.a * 180) / Math.PI;
           return (
             <g key={i} transform={`translate(${x.x} ${x.y}) rotate(${rot})`} opacity={op}>
-              {x.loco === 'rodas' && <path d="M-30 -6 v12 M30 -6 v12" stroke="#7a5230" stroke-width={2} stroke-dasharray="3 3" />}
-              {x.loco === 'lagartas' && <path d="M-32 -6 v12 M32 -6 v12" stroke="#7a5230" stroke-width={12} stroke-dasharray="3 3" />}
-              {x.loco === 'pernas' && <path d="M-46 0 h0.1 M46 0 h0.1" stroke="#7a5230" stroke-width={7} stroke-linecap="round" />}
+              {x.loco === 'rodas' && <path d="M-30 -6 v12 M30 -6 v12" stroke="#8592a3" stroke-width={2} stroke-dasharray="3 3" />}
+              {x.loco === 'lagartas' && <path d="M-32 -6 v12 M32 -6 v12" stroke="#8592a3" stroke-width={12} stroke-dasharray="3 3" />}
+              {x.loco === 'pernas' && <path d="M-46 0 h0.1 M46 0 h0.1" stroke="#8592a3" stroke-width={7} stroke-linecap="round" />}
             </g>
           );
         })}
@@ -421,21 +426,20 @@ export function ArenaDentro({ parte, c, terra }: { parte: 'fundo' | 'chao' | 'ci
   );
 }
 
-/** o chão da arena sem `pattern` (o canvas pinta-o uma vez) */
+/** o chão da arena (ringue de aço escuro, 10/12) sem `pattern` (o canvas pinta-o uma vez) */
 function Terra() {
   const pedras = [];
   for (let x = 0; x < LARG; x += 60)
     for (let y = 0; y < ALT; y += 60)
       pedras.push(
         <g key={`${x}:${y}`} transform={`translate(${x} ${y})`}>
-          <circle cx={12} cy={18} r={2.4} fill="#a8916c" />
-          <circle cx={44} cy={40} r={1.8} fill="#9c8462" />
-          <circle cx={30} cy={8} r={1.2} fill="#b39d78" />
+          <path d="M8 20l16-10M38 50l16-10" stroke="#353e49" stroke-width={7} stroke-linecap="round" />
+          <path d="M38 10l16 10M8 40l16 10" stroke="#0f1216" stroke-width={7} stroke-linecap="round" />
         </g>,
       );
   return (
     <g>
-      <rect width={LARG} height={ALT} fill="#d8c29a" />
+      <rect width={LARG} height={ALT} fill="#1c2128" />
       {pedras}
     </g>
   );
@@ -448,15 +452,15 @@ export function ArenaSvg({ c, nomes, condutores }: { c: Arena; nomes: Record<str
     <svg viewBox={`0 0 ${LARG} ${ALT}`} class="rr-arena" role="img" aria-label="Arena">
       <defs>
         <pattern id="rr-terra" width="60" height="60" patternUnits="userSpaceOnUse">
-          <rect width="60" height="60" fill="#d8c29a" />
-          <circle cx="12" cy="18" r="2.4" fill="#a8916c" />
-          <circle cx="44" cy="40" r="1.8" fill="#9c8462" />
-          <circle cx="30" cy="8" r="1.2" fill="#b39d78" />
+<rect width="60" height="60" fill="#1c2128" />
+          <path d="M8 20l16-10M38 50l16-10" stroke="#353e49" stroke-width="7" stroke-linecap="round" />
+          <path d="M38 10l16 10M8 40l16 10" stroke="#0f1216" stroke-width="7" stroke-linecap="round" />
         </pattern>
       </defs>
       <rect width={LARG} height={ALT} fill="url(#rr-terra)" />
       <ArenaDentro parte="fundo" c={c} />
       <ArenaDentro parte="chao" c={c} />
+      <LuzesRobos c={c} />
       {c.robos.filter((r) => r.ko).map((r) => (
         <g key={r.id} transform={`translate(${r.corpo.position.x} ${r.corpo.position.y}) rotate(${(r.corpo.angle * 180) / Math.PI})`} opacity={0.45}>
           <RoboSvg robo={r.robo} />
@@ -467,6 +471,23 @@ export function ArenaSvg({ c, nomes, condutores }: { c: Arena; nomes: Record<str
       ))}
       <ArenaDentro parte="cima" c={c} />
     </svg>
+  );
+}
+
+/** círculo de luz (holofote por cima) debaixo de cada robô vivo: dá contraste às rodas e pistões no chão escuro; apaga no KO (10/12) */
+export function LuzesRobos({ c }: { c: Arena }) {
+  return (
+    <g>
+      {c.robos
+        .filter((r) => !r.ko)
+        .map((r) => (
+          <g key={r.id} transform={`translate(${r.corpo.position.x} ${r.corpo.position.y})`}>
+            {[2.4, 1.95, 1.5].map((k, i) => (
+              <circle key={i} r={R * k} fill="#fff3c4" opacity={0.12 + i * 0.03} />
+            ))}
+          </g>
+        ))}
+    </g>
   );
 }
 
