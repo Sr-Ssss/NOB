@@ -18,6 +18,10 @@ Commits: `e457362` (menus jogos/TV), `17f9563` (lobby B, inicial, robô). Tudo p
 1. Separar o popup "Aleatório" do "Torneio" (hoje os 2 botões do menu abrem o mesmo `PopupModos` em `src/ui/modos.tsx`).
 2. Concluir o Torneio: o utilizador diz que não mostra ecrã final e não passa vários jogos. Lógica em `src/core/modos.ts` + `sala.ts` (`torneio`, `torneio_prox`, `outra_vez` → `fecharJogoTorneio`, roleta no tick ~l.585). Suspeitas por confirmar: depois do 1.º jogo o "Preparar" fica à espera de "Pronto" de todos; o `menu` de algum fim de jogo acaba o torneio. Reproduzir antes de mexer (e2e `e2e/modos.spec.ts` só cobre 1 jogo).
 3. Reorganizar o menu de configuração dos jogos (melhor dividido) — mostrar mockup antes.
+- Feito: torneio — ⏹ "Acabar partida" fecha só o jogo (conta como jogado, 0 pontos) e vai ao placar; "Sair do torneio" mostra o pódio; só o "Menu" do pódio apaga o torneio (`sala.ts` case `menu`/`acabar`, teste em `modos.test.ts`). Verificado no browser: 2 jogos + pódio.
+- Feito: botões roxo-claro (`--noite-2`) passaram a creme com sombra (ícones redondos, cartões de jogos, linhas das Configurações) — bloco no fim de `estilo.css`. Utilizador escolheu o creme entre 4 opções.
+- Feito: cartão "Como funciona" no topo do Como jogar (criar, entrar, TV, robôs, jogar) — `COMO_FUNCIONA` em `ComoJogar.tsx`, mesmo `PopupInfo`.
+- Por fazer: placar/pódio do torneio ainda usam emojis (🏆🥇) — trocar por SVG no redesenho do item 1.
 
 ## Pedido (10/12) — feito
 - Escolher boneco: `form.pag.lobby-b.boneco-b` (← · código; boneco 140px + nome com lápis; grelha 6×3; Entrar). e2e espera `.boneco-b` (já não há o texto "Escolha seu boneco").

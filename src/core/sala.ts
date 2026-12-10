@@ -326,12 +326,13 @@ function girar(s: EstadoSala, jogos: string[], tutorial: boolean, agora: number)
 }
 
 /** fim de um jogo do torneio: pontos por lugar, o jogo sai e segue o placar (ou o pódio) */
-function fecharJogoTorneio(s: EstadoSala): EstadoSala {
+function fecharJogoTorneio(s: EstadoSala, contar = true): EstadoSala {
   const ativo = jogoEmCurso(s);
   if (!ativo || !s.torneio) return s;
   const { j, g } = ativo;
   const pontos = (j.resultado as ((x: JogoComum) => Record<string, number>) | undefined)?.(g) ?? (g as JogoComum & { pontos?: Record<string, number> }).pontos ?? {};
-  const torneio = registarJogo(s.torneio, j.id, pontosPorLugar(g.participantes, pontos));
+  // jogo acabado a meio (⏹): conta como jogado, sem pontos para ninguém
+  const torneio = registarJogo(s.torneio, j.id, contar ? pontosPorLugar(g.participantes, pontos) : {});
   return limparSaidas({ ...s, [j.chave]: null, torneio });
 }
 
@@ -501,7 +502,14 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       // "menu" só no fim; "acabar" é a saída do líder a qualquer momento (ex.: saiu alguém de quem o jogo depende)
       if (!manda(s, a.id) || (a.tipo === 'menu' && j && j.fase !== 'fim')) return s;
       const semJogo = Object.fromEntries(LISTA.map((x) => [x.chave, null]));
-      // sair para o menu também acaba o torneio
+      // torneio a meio: ⏹ fecha só o jogo em curso (segue o placar); "Sair do torneio" mostra o pódio final
+      if (s.torneio && s.torneio.fase !== 'fim') {
+        const r = j ? fecharJogoTorneio(s, j.fase === 'fim') : s;
+        const tn = r.torneio!;
+        const fase = a.tipo === 'menu' || !j ? 'fim' : tn.fase;
+        if (tn.feitos.length) return limparSaidas({ ...r, ...semJogo, preparar: null, roleta: null, torneio: { ...tn, fase } });
+      }
+      // sair para o menu (do pódio, ou sem nenhum jogo feito) acaba o torneio
       return limparSaidas({ ...s, ...semJogo, preparar: null, roleta: null, torneio: null, jogadores: s.jogadores.map((j) => ({ ...j, pronto: false })) });
     }
     case 'pausar':

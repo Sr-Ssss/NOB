@@ -658,3 +658,25 @@ html.texto-grande { zoom: 1.2; }
 .podio.tv .podio-resto li { font-size: clamp(20px, 2.2cqw, 34px); padding: 6px 18px; }
 .podio.tv .podio-resto .lugar { font-size: inherit; }
 @media (prefers-reduced-motion: reduce) { .degrau, .icone-balanca { animation: none; } }
+/* 10/12: o roxo-claro (--noite-2) não parecia botão; ícones redondos, cartões de jogos e linhas das Configurações
+   passam a creme com sombra por baixo, como o .botao.sec */
+.chip.so-icone, .chip.voltar-canto, .lobby-base .comando-tv, .botao-icone, .menu-tel .item-tel, .menu-tel .item-tel:has(> .icone-jogo), .def-grupo {
+  background: var(--creme); color: var(--tinta); box-shadow: 0 4px 0 #bdb8a8;
+}
+.chip.so-icone.on { background: var(--coral); }
+.menu-tel .item-tel .meta { color: #5c5880; }
+.def-linha { color: var(--tinta); }
+.def-linha > .ico { color: var(--coral); }
+.def-linha > .ico:last-child { color: #8a86a8; }
+.def-linha + .def-linha { border-top-color: #26215c1a; }
+.def-linha:focus-visible { outline-color: var(--tinta); }
+.def-txt small { color: #5c5880; }
+.def-int { background: #26215c2e; }
+.def-int::after { background: #fff; box-shadow: 0 1px 3px #0004; }
+.def-idiomas { background: #26215c14; }
+.def-idiomas button { color: #5c5880; }
+.def-idiomas button.on { background: var(--tinta); color: var(--creme); }
+/* Como jogar: cartão "Como funciona" (largura toda) por cima dos jogos */
+.menu-tel .item-tel.como-funciona { flex-direction: row; gap: 10px; padding: 10px; }
+.menu-tel .item-tel.como-funciona .ico { width: 26px; height: 26px; }
+.menu-tel .item-tel.como-funciona b { font-size: 18px; }

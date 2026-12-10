@@ -73,6 +73,20 @@ describe('modos', () => {
     expect(s.torneio).toBeNull();
   });
 
+  it('torneio: ⏹ a meio fecha só esse jogo (sem pontos) e segue; "Sair do torneio" mostra o pódio', () => {
+    let s = r(sala(), { tipo: 'torneio', id: 'eu', jogos: ['5050', 'pensa', 'mona'], n: 3 });
+    let t = 100;
+    ({ s, t } = ateAoJogo(s, t));
+    s = r(s, { tipo: 'acabar', id: 'eu' }, t);
+    expect(jogoAtivo(s)).toBeNull();
+    expect(s.torneio).toMatchObject({ fase: 'placar', feitos: [expect.any(String)], placar: { eu: 0 } });
+    s = r(s, { tipo: 'torneio_prox', id: 'eu' }, t);
+    ({ s, t } = ateAoJogo(s, t));
+    s = r(acabar(s, { eu: 9, 'bot-1': 5 }), { tipo: 'menu', id: 'eu' }, t);
+    expect(s.torneio).toMatchObject({ fase: 'fim', placar: { eu: 4 } });
+    expect(r(s, { tipo: 'menu', id: 'eu' }, t).torneio).toBeNull();
+  });
+
   it('torneio: se nenhum jogo que falta dá, acaba com o pódio', () => {
     let s = r(sala(), { tipo: 'torneio', id: 'eu', jogos: ['pensa', 'ragerob'], n: 3 });
     expect(s.torneio?.total).toBe(2);
