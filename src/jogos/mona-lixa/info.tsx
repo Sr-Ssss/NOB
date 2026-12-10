@@ -25,7 +25,7 @@ const Placa = ({ cor = '#e6c06a' }: { cor?: string }) => (
     <path d="M30 44 H70 M30 58 H60" stroke-width="5" />
   </svg>
 );
-const Pincel = () => (
+export const Pincel = () => (
   <svg {...P}>
     <path d="M28 72 L72 18 L82 26 L38 80 Z" fill="#e0a26a" />
     <path d="M28 72 Q14 76 12 90 Q28 92 38 80 Z" fill="#d85a30" />
@@ -70,6 +70,6 @@ export const infoMona: InfoJogo = {
   fim: [
     { ico: <Certo />, cor: VD, titulo: { pt: 'Acertar', en: 'Guess right' }, texto: { pt: '+1000.', en: '+1000.' } },
     { ico: <Mascara />, cor: VM, titulo: { pt: 'Enganar', en: 'Fool someone' }, texto: { pt: '+500 por cada pessoa que escolheu o seu título falso.', en: '+500 for each person who picked your fake title.' } },
-    { ico: <Pincel />, cor: OURO, titulo: { pt: 'Artista', en: 'Artist' }, texto: { pt: '+500 por acerto, mas fica com 0 se todos acertarem.', en: '+500 per right guess, but 0 if everyone guesses right.' } },
+    { ico: <Pincel />, cor: OURO, titulo: { pt: 'Artista', en: 'Artist' }, texto: { pt: '+1000 por cada pessoa que acertou.', en: '+1000 for each person who guessed right.' } },
   ],
 };

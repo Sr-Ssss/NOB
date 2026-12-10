@@ -24,7 +24,7 @@ Desenha algo secreto; os outros inventam títulos falsos; todos tentam adivinhar
 ## Pontos
 - Acertar no verdadeiro: +1000.
 - Título falso: +500 por cada pessoa enganada.
-- Autor: +500 por cada pessoa que acertou; se todos acertarem, o autor fica com 0.
+- Autor: +1000 por cada pessoa que acertou (como no Drawful 2; a regra "todos acertaram = 0" saiu a 10/12).
 
 ## Canvas (partilhado com Invenções Inúteis)
 - 8 cores, 2 grossuras, desfazer e limpar. Formato 4:3.

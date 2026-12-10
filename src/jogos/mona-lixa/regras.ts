@@ -28,7 +28,7 @@ export const T_REVELAR = 10;
 export const T_PLACAR = 8;
 export const PONTOS_ACERTO = 1000;
 export const PONTOS_ENGANO = 500;
-export const PONTOS_AUTOR = 500;
+export const PONTOS_AUTOR = 1000;
 export const TIPOS_MONA = ['ml_desenho', 'ml_falso', 'ml_escolher', 'ml_desfazer'];
 
 export interface Titulo {
@@ -263,9 +263,7 @@ export function pontuar(e: EstadoMona): { revelacao: OpcaoRevelada[]; ganhos: Re
     for (const a of o.autores) somar(a, o.pontos);
   }
   const autor = autorAtual(e)!;
-  const todos = escolhedores(e);
-  const todosAcertaram = todos.length > 0 && certo.escolheram.length === todos.length;
-  certo.pontos = todosAcertaram ? 0 : PONTOS_AUTOR * certo.escolheram.length;
+  certo.pontos = PONTOS_AUTOR * certo.escolheram.length;
   if (certo.pontos) somar(autor, certo.pontos);
   // revelação: um de cada vez, os menos escolhidos primeiro; o verdadeiro no fim
   const falsos = rev.filter((o) => !o.verdadeiro && (o.escolheram.length || !o.casa)).sort((x, y) => x.escolheram.length - y.escolheram.length);

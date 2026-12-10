@@ -72,11 +72,11 @@ describe('Mona Lixa: regras', () => {
       }
     }
     expect(e.fase).toBe('fim');
-    // todos acertaram em tudo: +1000 por desenho alheio; autor fica com 0
-    for (const id of ids(3)) expect(e.pontos[id]).toBe(2 * 2 * 1000);
+    // todos acertaram em tudo: +1000 por desenho alheio e +1000 por acerto no seu (2 por desenho)
+    for (const id of ids(3)) expect(e.pontos[id]).toBe(2 * 2 * 1000 + 2 * 2 * 1000);
   });
 
-  it('pontos: acertar +1000, enganar +500 por pessoa, autor +500 por acerto', () => {
+  it('pontos: acertar +1000, enganar +500 por pessoa, autor +1000 por acerto', () => {
     let e = desenharTodos(novoMona(ids(4), {}, T, C));
     const a = autorAtual(e)!;
     const [x, y, z] = e.participantes.filter((id) => id !== a);
@@ -90,7 +90,7 @@ describe('Mona Lixa: regras', () => {
     expect(e.pontos[x]).toBe(1000);
     expect(e.pontos[z]).toBe(500);
     expect(e.pontos[y]).toBe(0);
-    expect(e.pontos[a]).toBe(500);
+    expect(e.pontos[a]).toBe(1000);
     // revelação: o verdadeiro no fim
     expect(e.revelacao[e.revelacao.length - 1].verdadeiro).toBe(true);
   });

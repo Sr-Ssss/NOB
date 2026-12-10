@@ -1,0 +1,115 @@
+/* tutorial da Mona Lixa: cenas grandes e simples, sobre o fundo da app; desenhos = os do jogo (moldura dourada, placas de latão, parede bordô) */
+@keyframes tml-surge { from { transform: scale(0); } }
+
+.tml-lado { display: flex; flex-direction: column; align-items: center; gap: 3cqmin; }
+.tml-col { display: flex; flex-direction: column; align-items: center; gap: 4cqmin; }
+.tml-grupo { display: flex; gap: 3cqmin; align-items: flex-end; justify-content: center; }
+
+/* desenho sem moldura; na frase segue o tamanho do texto */
+.tml-ic { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
+.tml-ic svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tml-surge { animation: tml-surge 0.45s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+/* letra das placas: branca com contorno preto (o jogo pinta-a de dourado no título) */
+.tml-letra { color: #fff; -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; letter-spacing: 0.02em; line-height: 1.15; }
+
+/* celular desenhado */
+.tml-cel { flex: none; width: 60cqmin; padding: 2cqmin 1.4cqmin; box-sizing: border-box; background: #22252e; border: 0.8cqmin solid #000; border-radius: 4cqmin; }
+.tml-cel-ecra { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 2.4cqmin; padding: 3cqmin 2.4cqmin; box-sizing: border-box; border-radius: 2cqmin; background: #2b2660; }
+
+/* troca de cara / de coisa (uma vez) */
+.tml-troca { display: grid; place-items: end center; }
+.tml-antes, .tml-depois { grid-area: 1 / 1; }
+.tml-antes { animation: tml-sai 0.2s var(--t, 3s) both; }
+.tml-depois { animation: tml-aparece 0.5s var(--t, 3s) cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes tml-sai { to { opacity: 0; visibility: hidden; } }
+@keyframes tml-aparece { from { opacity: 0; transform: scale(0.6); } }
+
+/* placa de latão (como .placa do jogo) */
+.tml-placa { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.2em; padding: 0.5em 0.6em; box-sizing: border-box; background: #efe3c2; color: #2c2117; border: 0.6cqmin solid #8a6d12; border-radius: 1.4cqmin; box-shadow: 0.8cqmin 1.1cqmin 0 rgba(0, 0, 0, 0.35); font-weight: 800; text-align: center; font-size: 4.2cqmin; }
+.tml-placa small { font-size: 0.75em; color: #4a4840; }
+
+/* passo 1: título sorteado + chip lápis, tela de moldura dourada, Enviar */
+.tml-tit { flex-direction: row; justify-content: flex-start; gap: 1.6cqmin; padding: 1.4cqmin 2cqmin; font-size: 5cqmin; }
+.tml-tit > span:first-child { color: #6b1f2a; font-size: 0.8em; }
+.tml-tit .tml-letra { flex: 1; color: #f0a830; text-align: left; }
+.tml-chip { flex: none; display: grid; place-items: center; width: 7cqmin; height: 7cqmin; border-radius: 50%; background: #f0997b; }
+.tml-chip svg { width: 70%; height: 70%; }
+.tml-tela { aspect-ratio: 4 / 3; background: #fff; border: 1.2cqmin solid #d4ad45; box-shadow: 0 0 0 0.4cqmin #5a420a, inset 0 0 0 0.4cqmin #5a420a; display: grid; place-items: center; }
+.tml-gato { width: 70%; height: 90%; }
+.tml-traco { stroke-dasharray: 1; animation: tml-traco 0.7s ease-out both; }
+@keyframes tml-traco { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+.tml-botao { align-self: stretch; padding: 1.6cqmin; border-radius: 2cqmin; background: #f0795a; color: #26215c; border: 0.5cqmin solid #000; box-shadow: 0 1cqmin 0 #b9644a; font-weight: 900; font-size: 4.6cqmin; text-align: center; }
+
+/* passo 2: TV = parede bordô com chão de madeira; a obra na moldura dourada */
+.tml-c2 { display: flex; flex-direction: column; align-items: center; gap: 4cqmin; }
+.tml-tv { flex: none; width: 84cqmin; padding: 1.6cqmin; background: #111; border: 0.8cqmin solid #000; border-radius: 2cqmin; }
+.tml-tv-ecra { display: grid; place-items: center; aspect-ratio: 16 / 9; border-radius: 1cqmin; background: linear-gradient(to bottom, transparent 86%, #c79a3a 86%, #c79a3a 88%, #3a2418 88%), #6b1f2a; }
+.tml-moldura { height: 72%; aspect-ratio: 4 / 3.1; padding: 2cqmin; box-sizing: border-box; background: linear-gradient(135deg, #8a6d12, #e6c35c 30%, #b8901f 55%, #f2d77a 75%, #8a6d12); border: 0.4cqmin solid #5a420a; box-shadow: 1cqmin 1.4cqmin 0 rgba(0, 0, 0, 0.35); display: grid; }
+.tml-moldura .tml-tela { border-width: 0.4cqmin; box-shadow: none; }
+.tml-escreve { display: flex; flex-direction: column; align-items: center; gap: 1.4cqmin; }
+.tml-placa.peq { width: 15cqmin; height: 8cqmin; padding: 1cqmin; }
+.tml-rabisco { display: block; width: 100%; height: 1.4cqmin; border-radius: 1cqmin; background: #8a6d12; transform-origin: left; animation: tml-escreve 1s ease-out both; box-shadow: 0 2.6cqmin 0 #8a6d12; }
+@keyframes tml-escreve { from { transform: scaleX(0); } }
+.tml-aparte { margin-left: 5cqmin; }
+
+/* passo 3: "Qual é o título verdadeiro?" + placas em 2 colunas */
+.tml-pergunta { color: #fff; font-size: 5cqmin; text-align: center; line-height: 1.15; }
+.tml-placas { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6cqmin; }
+.tml-placas .tml-placa { min-height: 15cqmin; font-size: 4.6cqmin; padding: 1cqmin; }
+.tml-placa.minha { background: #9a9890; border-color: #6f6d66; box-shadow: none; }
+.tml-placa.minha .tml-letra { color: #c9c6bc; }
+.tml-escolhe { animation: tml-escolhe 0.3s 1.8s both; }
+@keyframes tml-escolhe { from { border-color: #8a6d12; } to { border-color: #f0997b; border-width: 1cqmin; } }
+.tml-visto { position: absolute; right: -2cqmin; top: -2cqmin; width: 7cqmin; height: 7cqmin; animation: tml-surge 0.45s 1.8s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tml-visto svg { display: block; width: 100%; height: 100%; }
+
+/* passos 4–6: placa revelada (verde = verdadeira, vermelha = falsa), dono no círculo, pontos no canto, votos por baixo */
+.tml-rev { width: 76cqmin; font-size: 7cqmin; align-items: stretch; gap: 1.4cqmin; padding: 1.6cqmin 2cqmin; }
+.tml-rev.falsa { background: #f3b6b0; border-color: #a3122a; }
+.tml-rev.certa { background: #c9efc0; border-color: #1f7a3a; border-width: 1cqmin; box-shadow: 0 0 0 1cqmin rgba(255, 246, 160, 0.5), 0.8cqmin 1.1cqmin 0 rgba(0, 0, 0, 0.35); }
+.tml-rev-cima { display: flex; align-items: center; gap: 2cqmin; min-height: 11cqmin; }
+.tml-rev-cima .tml-letra { flex: 1; }
+.tml-medalha { flex: none; display: grid; place-items: center; width: 10cqmin; height: 10cqmin; border-radius: 50%; background: #fffdf6; border: 0.5cqmin solid #1f7a3a; overflow: hidden; }
+.falsa .tml-medalha { border-color: #a3122a; }
+.tml-medalha svg { width: 86%; height: 86%; }
+.tml-votos { display: flex; gap: 1cqmin; min-height: 9cqmin; border-top: 0.5cqmin solid rgba(0, 0, 0, 0.18); padding-top: 1cqmin; }
+.tml-votos svg { width: 9cqmin; height: 9cqmin; }
+.tml-cai { animation: tml-cai 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes tml-cai { from { transform: translateY(-6cqmin); opacity: 0; } }
+.tml-pontos { display: inline-block; background: #3aa35a; color: #fff; border: 0.4cqmin solid #000; border-radius: 99px; padding: 0 0.5em; font-size: 5cqmin; font-weight: 900; }
+.tml-rev .tml-pontos { position: absolute; right: -2cqmin; top: -3cqmin; }
+.tml-rev.certa .tml-pontos { background: #f2d77a; color: #4a1b0c; }
+.tml-ganho { display: flex; flex-direction: column; align-items: center; gap: 1.4cqmin; }
+.tml-ganho > .tml-pontos { font-size: 6cqmin; }
+.tml-mais { display: flex; gap: 2cqmin; }
+.tml-mais .tml-pontos { font-size: 6cqmin; }
+
+/* passo 7: troféu e quem ganhou */
+.tml-ganha { position: relative; display: flex; align-items: flex-end; gap: 3cqmin; }
+.tml-trofeu svg { width: 36cqmin; height: 36cqmin; display: block; animation: tml-surge 0.6s 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.4s 1s ease-in-out infinite; }
+.tml-confetes { position: absolute; inset: -30cqmin -10cqmin 0; pointer-events: none; overflow: hidden; }
+.tml-confetes i { position: absolute; top: 0; width: 3cqmin; height: 5cqmin; border: 0.4cqmin solid #000; border-radius: 0.6cqmin; opacity: 0; animation: tml-confete 2.2s ease-in forwards; }
+@keyframes tml-confete { 0% { opacity: 1; transform: translateY(-5cqmin) rotate(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(60cqmin) rotate(var(--r)); } }
+.tml-pula { animation: tut-salta 0.9s 1s ease-in-out infinite; }
+
+/* ecrã deitado (TV): lado a lado */
+@container (min-aspect-ratio: 4/3) {
+  .tml-lado { flex-direction: row; align-items: flex-end; gap: 8cqmin; }
+  .tml-c2 { flex-direction: row; align-items: center; gap: 5cqmin; }
+  .tml-tv { width: 110cqmin; }
+  .tml-grupo { gap: 4cqmin; }
+  .tml-col { flex-direction: row; align-items: center; gap: 8cqmin; }
+  .tml-c2 { flex-direction: column; gap: 3cqmin; }
+  .tml-c2 .tml-tv { width: 96cqmin; }
+  .tml-cel { width: 68cqmin; }
+  .tml-aparte { margin-left: 0; }
+  .tml-rev { width: 96cqmin; font-size: 8cqmin; }
+  .tml-trofeu svg { width: 50cqmin; height: 50cqmin; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tml-traco, .tml-antes, .tml-depois, .tml-rabisco, .tml-escolhe, .tml-confetes i, .tml-cai { animation: none; }
+  .tml-antes { opacity: 0; }
+  .tml-escolhe { border-color: #f0997b; }
+}
