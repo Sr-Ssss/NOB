@@ -1,0 +1,121 @@
+/* tutorial do Pensa-Dores: cenas grandes e simples, sobre o fundo da app; desenhos = os do jogo (balão de pensamento, lápis, visto, estrela) */
+@keyframes tpd-surge { from { transform: scale(0); } }
+@keyframes tpd-pulsa { 50% { scale: 1.12; } }
+@keyframes tpd-abana { 0%, 100% { rotate: -10deg; } 50% { rotate: 10deg; } }
+
+.tpd-linha { display: block; }
+.tpd-grupo, .tpd-fila { display: flex; gap: 2cqmin; align-items: flex-end; justify-content: center; }
+.tpd-c1 .tpd-grupo { flex-wrap: wrap; max-width: 92cqmin; gap: 4cqmin; }
+.tpd-c2, .tpd-c8, .tpd-c10, .tpd-c11 { display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
+.tpd-c3, .tpd-c5 { display: flex; align-items: flex-end; justify-content: center; gap: 3cqmin; }
+
+/* desenho sem moldura; na frase segue o tamanho do texto */
+.tpd-ic { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
+.tpd-ic svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tpd-surge { animation: tpd-surge 0.45s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+/* perguntas: balões do jogo */
+.tpd-perg { font-size: var(--p, 24cqmin); }
+
+/* celular desenhado */
+.tpd-cel { flex: none; width: 56cqmin; height: 86cqmin; padding: 2cqmin 1.4cqmin; box-sizing: border-box; background: #22252e; border: 0.8cqmin solid #000; border-radius: 4cqmin; }
+.tpd-cel-ecra { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 2cqmin; background: #2b2660; }
+
+/* passo 3: pergunta + caixa branca que se enche (uma vez) */
+.tpd-escreve { display: flex; flex-direction: column; align-items: center; gap: 3cqmin; }
+.tpd-perg-p { font-size: 24cqmin; }
+.tpd-caixa { position: relative; display: flex; flex-direction: column; gap: 3cqmin; width: 44cqmin; height: 26cqmin; padding: 4cqmin 3cqmin; box-sizing: border-box; background: #fff; border: 0.6cqmin solid #000; border-radius: 2cqmin; }
+.tpd-rabisco { display: block; height: 2cqmin; border-radius: 1cqmin; background: #1b1747; transform-origin: left; animation: tpd-escreve 1.4s 0.6s ease-out both; }
+.tpd-rabisco.b { width: 60%; animation-delay: 2s; }
+@keyframes tpd-escreve { from { transform: scaleX(0); } }
+.tpd-lapis { position: absolute; right: -4cqmin; bottom: -5cqmin; font-size: 14cqmin; animation: tpd-pulsa 1s ease-in-out 3; }
+
+
+/* passos 4–5: grelha de votos do celular */
+.tpd-grelha { display: grid; grid-template-columns: repeat(2, auto); gap: 2cqmin; }
+.tpd-resp { position: relative; display: grid; place-items: center; width: 24cqmin; rotate: var(--rot, 0deg); animation: tpd-nuvem 0.5s calc(0.2s + var(--k, 0) * 0.25s) cubic-bezier(0.3, 1.6, 0.6, 1) both, tpd-boia 2.4s calc(var(--k, 0) * -0.6s) ease-in-out infinite; }
+@keyframes tpd-nuvem { from { scale: 0; } }
+@keyframes tpd-boia { 50% { translate: 0 -1.2cqmin; } }
+.tpd-resp > svg { display: block; width: 100%; height: auto; }
+.tpd-voto { position: absolute; font-size: 18cqmin; }
+.tpd-c5 .tpd-cel { width: 72cqmin; height: 86cqmin; }
+.tpd-c5 .tpd-resp { width: 31cqmin; }
+
+/* passo 8: autor escondido */
+.tpd-anon { display: flex; flex-direction: column; align-items: center; gap: 1cqmin; }
+.tpd-resp-m { width: 30cqmin; }
+.tpd-q { font-size: 18cqmin; font-weight: 900; line-height: 1; color: #ffe066; animation: tpd-abana 1.2s ease-in-out infinite; }
+
+/* passo 9: TV com a pergunta, as respostas, os votos e quem escreveu */
+.tpd-tv { padding: 1.4cqmin; background: #22252e; border: 0.8cqmin solid #000; border-radius: 2.4cqmin; }
+.tpd-tv-ecra { display: flex; flex-direction: column; align-items: center; gap: 2cqmin; padding: 2cqmin 5cqmin 3cqmin; border-radius: 1.2cqmin; background: #2b2660; }
+.tpd-tv-ecra .tpd-fila { gap: 6cqmin; align-items: flex-start; }
+.tpd-perg-tv { font-size: 18cqmin; }
+.tpd-res { display: flex; flex-direction: column; align-items: center; gap: 1.5cqmin; }
+.tpd-res.perdeu { opacity: 0.5; }
+.tpd-bolas { display: flex; gap: 1cqmin; min-height: 7cqmin; }
+.tpd-bola { width: 7cqmin; height: 7cqmin; border-radius: 50%; border: 0.5cqmin solid #000; box-sizing: border-box; }
+
+/* passo 10: barras de pontos a crescer (uma vez) */
+.tpd-linha-p { display: flex; align-items: center; gap: 2cqmin; }
+.tpd-barra { width: 40cqmin; height: 10cqmin; background: #fff; border: 0.6cqmin solid #000; border-radius: 2cqmin; overflow: hidden; }
+.tpd-barra span { display: block; height: 100%; transform-origin: left; animation: tpd-escreve 1.6s 0.5s ease-out both; }
+.tpd-extra { width: 24cqmin; }
+.tpd-bonus { display: inline-flex; align-items: center; gap: 0.1em; font-size: 8cqmin; font-weight: 900; color: #ffe066; animation-delay: 2.2s; }
+
+/* passo 11: ×2 + troféu e quem ganhou */
+.tpd-dobro { font-size: 40cqmin; }
+.tpd-ganha { display: flex; align-items: flex-end; gap: 3cqmin; }
+.tpd-trofeu svg { width: 36cqmin; height: 36cqmin; display: block; animation: tpd-surge 0.6s 0.6s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.4s 1.2s ease-in-out infinite; }
+
+/* mais vida: entram a saltar, perguntas caem, cara muda, votos voam, confetes (tudo uma vez) */
+.tpd-entra { animation: tpd-entra 0.6s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes tpd-entra { from { transform: translateY(40cqmin) scale(0.4); opacity: 0; } }
+.tpd-cai { animation: tpd-cai 0.7s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
+@keyframes tpd-cai { from { transform: translateY(-60cqmin) rotate(-20deg); } }
+.tpd-troca { display: grid; }
+.tpd-antes, .tpd-depois { grid-area: 1 / 1; }
+.tpd-antes { animation: tpd-sai 0.2s 3.3s both; }
+.tpd-depois { animation: tpd-aparece 0.5s 3.3s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes tpd-sai { to { opacity: 0; } }
+@keyframes tpd-aparece { from { opacity: 0; transform: scale(0.6); } }
+.tpd-voa { animation: tpd-voa 0.6s cubic-bezier(0.3, 1.3, 0.6, 1) both; }
+@keyframes tpd-voa { from { transform: translateY(-40cqmin) scale(0.3); opacity: 0; } }
+.tpd-ganha { position: relative; }
+.tpd-confetes { position: absolute; inset: -30cqmin -10cqmin 0; pointer-events: none; overflow: hidden; }
+.tpd-confetes i { position: absolute; top: 0; width: 3cqmin; height: 5cqmin; border: 0.4cqmin solid #000; border-radius: 0.6cqmin; opacity: 0; animation: tpd-confete 2.2s ease-in forwards; }
+@keyframes tpd-confete { 0% { opacity: 1; transform: translateY(-5cqmin) rotate(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(var(--y, 60cqmin)) rotate(var(--r)); } }
+.tpd-pula-feliz { animation: tut-salta 0.9s 1s ease-in-out infinite; }
+
+/* ecrã deitado (TV): lado a lado */
+@container (min-aspect-ratio: 4/3) {
+  .tpd-c1 .tpd-grupo { flex-wrap: nowrap; max-width: none; }
+  .tpd-c3, .tpd-c5 { gap: 10cqmin; }
+  .tpd-c11 { flex-direction: row; gap: 12cqmin; }
+  .tpd-c11 { align-items: flex-end; }
+  .tpd-c2, .tpd-c8 { gap: 4cqmin; }
+  .tpd-c2 { --p: 34cqmin; }
+  .tpd-c5 .tpd-cel { width: 90cqmin; height: 76cqmin; }
+  .tpd-c5 .tpd-resp { width: 36cqmin; }
+  .tpd-c8 .tpd-resp-m { width: 40cqmin; }
+  .tpd-c8 .tpd-fila { gap: 5cqmin; }
+  .tpd-tv-ecra .tpd-fila { gap: 14cqmin; }
+  .tpd-barra { width: 90cqmin; height: 16cqmin; }
+  .tpd-extra { width: 44cqmin; }
+  .tpd-bonus { font-size: 14cqmin; }
+  .tpd-tv-ecra { flex-direction: row; gap: 8cqmin; padding: 4cqmin 8cqmin; }
+  .tpd-perg-tv { font-size: 26cqmin; }
+  .tpd-tv .tpd-resp-m { width: 44cqmin; }
+  .tpd-bola { width: 9cqmin; height: 9cqmin; }
+  .tpd-bolas { min-height: 9cqmin; }
+  .tpd-dobro { font-size: 50cqmin; }
+  .tpd-trofeu svg { width: 50cqmin; height: 50cqmin; }
+}
+
+/* texto branco/amarelo com contorno preto */
+.tpd-q, .tpd-bonus { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tpd-rabisco, .tpd-barra span, .tpd-resp, .tpd-antes, .tpd-depois, .tpd-confetes i { animation: none; }
+  .tpd-antes { opacity: 0; }
+}

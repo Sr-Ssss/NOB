@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { T_PASSO, T_TUTORIAL, novaSala, reduzSala, vistaSala, type EstadoSala } from './sala';
+import { T_PASSO, duracaoTutorial, novaSala, reduzSala, vistaSala, type EstadoSala } from './sala';
 
 function com(n: number): EstadoSala {
   let s = novaSala('ABCD', 'pt-BR');
@@ -29,9 +29,9 @@ describe('sala com vários jogos', () => {
 
   it('tutorial: só se pedido, passa para todos e depois o jogo começa', () => {
     let s = reduzSala(com(4), { tipo: 'comecar', id: 'j1', jogo: 'pensa', tutorial: true }, 100);
-    expect(s.tutorial).toEqual({ jogo: 'pensa', ate: 100 + T_TUTORIAL });
+    expect(s.tutorial).toEqual({ jogo: 'pensa', ate: 100 + duracaoTutorial('pensa') });
     expect(s.pensa).toBeNull();
-    s = reduzSala(s, { tipo: 'tick' }, 100 + T_TUTORIAL);
+    s = reduzSala(s, { tipo: 'tick' }, 100 + duracaoTutorial('pensa'));
     expect(s.tutorial).toBeNull();
     expect(s.pensa).not.toBeNull();
     expect(reduzSala(com(4), { tipo: 'comecar', id: 'j1', jogo: 'pensa' }, 100).tutorial).toBeFalsy();
