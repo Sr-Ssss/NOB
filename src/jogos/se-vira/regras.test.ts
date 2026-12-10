@@ -145,7 +145,7 @@ describe('Se Vira! — slides', () => {
 
   it('todos os slides têm imagem: sem as do jogador, todos automáticos (termos diferentes no mesmo deck)', () => {
     const s = gerarSlides(8, [], C, new Set(), 3);
-    expect(s.every((x) => x.visual.tipo === 'auto' && x.visual.busca && x.visual.emoji)).toBe(true);
+    expect(s.every((x) => x.visual.tipo === 'auto' && x.visual.busca && x.visual.desenho)).toBe(true);
     const buscas = s.map((x) => (x.visual.tipo === 'auto' ? x.visual.busca : ''));
     expect(new Set(buscas).size).toBe(8);
   });
@@ -218,13 +218,13 @@ describe('Se Vira! — apresentar', () => {
     let e = tick(preparado(3));
     const a = apresentador(e)!;
     const [x, y] = e.participantes.filter((i) => i !== a);
-    e = ap(e, [{ tipo: 'sv_reagir', id: a, r: '😂' }, { tipo: 'sv_reagir', id: x, r: '💩' }, { tipo: 'sv_reagir', id: x, r: '😂' }, { tipo: 'sv_reagir', id: x, r: '👏' }]);
-    e = reduzSevira(e, { tipo: 'sv_reagir', id: y, r: '🤯' }, T + 1);
-    e = reduzSevira(e, { tipo: 'sv_reagir', id: x, r: '😴' }, T + T_ENTRE_REACOES);
+    e = ap(e, [{ tipo: 'sv_reagir', id: a, r: 'riso' }, { tipo: 'sv_reagir', id: x, r: 'coco' }, { tipo: 'sv_reagir', id: x, r: 'riso' }, { tipo: 'sv_reagir', id: x, r: 'palmas' }]);
+    e = reduzSevira(e, { tipo: 'sv_reagir', id: y, r: 'uau' }, T + 1);
+    e = reduzSevira(e, { tipo: 'sv_reagir', id: x, r: 'zzz' }, T + T_ENTRE_REACOES);
     // as 3 voam na TV, mas para os pontos cada pessoa só conta 1 a cada 5 s
-    expect(extraTv(e).reacoes.map((r) => r.r)).toEqual(['😂', '🤯', '😴']);
+    expect(extraTv(e).reacoes.map((r) => r.r)).toEqual(['riso', 'uau', 'zzz']);
     expect(e.contaReacoes[a]).toBe(2);
-    e = reduzSevira(e, { tipo: 'sv_reagir', id: x, r: '👏' }, T + T_CONTA_REACAO);
+    e = reduzSevira(e, { tipo: 'sv_reagir', id: x, r: 'palmas' }, T + T_CONTA_REACAO);
     expect(e.contaReacoes[a]).toBe(3);
     // as reações vão no canal (sem TV aparecem nos telemóveis, Fase 10), mas sem quem reagiu
     expect(vistaSevira(e, () => undefined).reacoes.every((r) => !('id' in r))).toBe(true);
@@ -359,7 +359,7 @@ describe('Se Vira! — sem TV (Fase 10)', () => {
     // a vista nunca leva a imagem da galeria
     expect(JSON.stringify(vistaSevira(e, () => undefined))).not.toContain('base64');
     const outro = e.participantes.find((x) => x !== a)!;
-    e = ap(e, [{ tipo: 'sv_reagir', id: outro, r: '😂' }]);
-    expect(vistaSevira(e, () => undefined).reacoes.map((r) => r.r)).toEqual(['😂']);
+    e = ap(e, [{ tipo: 'sv_reagir', id: outro, r: 'riso' }]);
+    expect(vistaSevira(e, () => undefined).reacoes.map((r) => r.r)).toEqual(['riso']);
   });
 });

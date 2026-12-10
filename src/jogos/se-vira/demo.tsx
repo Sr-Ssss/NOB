@@ -2,7 +2,7 @@ import { paramsHash } from '../../core/ids';
 import { usarIdioma } from '../../core/i18n';
 import type { VistaSala } from '../../core/sala';
 import { conteudoSevira } from './conteudo';
-import { DEF_PADRAO_SEVIRA, apresentador, extraTv, novoSevira, privadoSevira, reduzSevira, vistaSevira, type AcaoSevira, type EstadoSevira } from './regras';
+import { DEF_PADRAO_SEVIRA, REACOES, apresentador, extraTv, novoSevira, privadoSevira, reduzSevira, vistaSevira, type AcaoSevira, type EstadoSevira } from './regras';
 import { TelemovelSevira } from './telemovel';
 import { TvSevira } from './tv';
 
@@ -23,7 +23,7 @@ function estado(fase: string, slide: number): EstadoSevira {
   e = reduzSevira(e, { tipo: 'tick' }, e.terminaEm);
   const a = apresentador(e)!;
   for (let i = 0; i < slide; i++) ap([{ tipo: 'sv_slide', id: a, dir: 1 }]);
-  ids.filter((id) => id !== a).forEach((id, k) => (e = reduzSevira(e, { tipo: 'sv_reagir', id, r: ['😂', '👏', '🤯', '😴'][k % 4] }, T + k)));
+  ids.filter((id) => id !== a).forEach((id, k) => (e = reduzSevira(e, { tipo: 'sv_reagir', id, r: REACOES[k % 4] }, T + k)));
   if (fase === 'apresentar') return e;
   e = reduzSevira(e, { tipo: 'tick' }, e.terminaEm);
   if (fase === 'nota') return ap([{ tipo: 'sv_nota', id: ids.find((id) => id !== a)!, estrelas: 4 }]);

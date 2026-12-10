@@ -13,9 +13,10 @@ import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
 import { olhoFase } from '../../ui/olhoSegredo';
 import { BotaoMudar } from '../../ui/mudar';
+import { Icone, eIcone } from './icones';
 
 /** nome das reações para leitores de ecrã */
-const NOME_REACAO: Record<string, string> = { '😂': 'Hahaha', '👏': 'Palmas', '🤯': 'Uau', '😴': 'Zzz' };
+const NOME_REACAO: Record<string, string> = { riso: 'Hahaha', palmas: 'Palmas', uau: 'Uau', zzz: 'Zzz' };
 
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Extract<AcaoSala, { tipo: 'jogo' }>['acao']) => enviar({ tipo: 'jogo', acao });
@@ -34,19 +35,23 @@ function Escolher({ aoEscolher, fechar, links }: { aoEscolher: (img: Imagem) => 
         {modo === 'menu' && (
           <div class="sv-escolher-menu">
             <button class="botao" onClick={() => ficheiro.current?.click()}>
-              🖼️ {t('svGaleria')}
+              <Icone n="galeria" /> {t('svGaleria')}
             </button>
             {temGiphy() && (
               <button class="botao sec" onClick={() => setModo('giphy')}>
-                🎞️ {t('svGiphy')}
+                <Icone n="gif" /> {t('svGiphy')}
               </button>
             )}
             {links && (
               <button class="botao sec" onClick={() => setModo('link')}>
-                🔗 {t('svLink')}
+                <Icone n="link" /> {t('svLink')}
               </button>
             )}
-            {erro && <p class="mini">⚠ {t('svSemImagem')}</p>}
+            {erro && (
+              <p class="mini">
+                <Icone n="aviso" /> {t('svSemImagem')}
+              </p>
+            )}
             <input
               ref={ficheiro}
               type="file"
@@ -72,7 +77,9 @@ function Escolher({ aoEscolher, fechar, links }: { aoEscolher: (img: Imagem) => 
               }}
             >
               <input class="cresce" value={q} placeholder={t('svBuscarGif')} onInput={(e) => setQ(e.currentTarget.value)} />
-              <button class="botao">🔍</button>
+              <button class="botao" aria-label={t('svBuscarGif')}>
+                <Icone n="lupa" />
+              </button>
             </form>
             <div class="sv-gifs">
               {gifs.map((g) => (
@@ -95,7 +102,11 @@ function Escolher({ aoEscolher, fechar, links }: { aoEscolher: (img: Imagem) => 
             }}
           >
             <input type="url" value={link} placeholder="https://…" onInput={(e) => setLink(e.currentTarget.value)} />
-            {erro && <p class="mini">⚠ {t('svColarLink')}</p>}
+            {erro && (
+              <p class="mini">
+                <Icone n="aviso" /> {t('svColarLink')}
+              </p>
+            )}
             <button class="botao">{t('svColarLink')}</button>
           </form>
         )}
@@ -108,11 +119,13 @@ function Escolher({ aoEscolher, fechar, links }: { aoEscolher: (img: Imagem) => 
 }
 
 /** ecrã de espera: o projetor + uma frase em letra desenhada */
-function Espera({ texto }: { texto: string }) {
+function Espera({ texto, feito = false }: { texto: string; feito?: boolean }) {
   return (
     <div class="sv-espera">
       <Projetor />
-      <h2 class="sv-letra">{texto}</h2>
+      <h2 class="sv-letra">
+        {feito && <Icone n="feito" />} {texto}
+      </h2>
     </div>
   );
 }
@@ -133,7 +146,7 @@ function Preparar({ sala, v, agora, tag, eu, enviar }: Pick<PropsSevira, 'sala' 
   if (v.enviaram.includes(eu))
     return (
       <>
-        <Espera texto={`✅ ${t('svEnviado')}`} />
+        <Espera feito texto={t('svEnviado')} />
         <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'sv_desfazer', id: '' })} />
       </>
     );
@@ -174,7 +187,7 @@ function Preparar({ sala, v, agora, tag, eu, enviar }: Pick<PropsSevira, 'sala' 
       </p>
       </div>
       {/* com "8 sorteados", nem todos os decks chegam à TV (não se diz qual: quem apresenta o quê é segredo) */}
-      {v.apresentadores.length < v.participantes.length && <p class="aviso">⚠ {t('svTalvezNao', { n: v.apresentadores.length, t: v.participantes.length })}</p>}
+      {v.apresentadores.length < v.participantes.length && <p class="aviso"><Icone n="aviso" /> {t('svTalvezNao', { n: v.apresentadores.length, t: v.participantes.length })}</p>}
       <button class="botao grande" onClick={entregar}>
         {t('enviar')}
       </button>
@@ -192,7 +205,7 @@ function Preparar({ sala, v, agora, tag, eu, enviar }: Pick<PropsSevira, 'sala' 
   );
 }
 
-/** slider vertical de 1 a 5 ⭐: só para nas estrelas (largado entre duas, volta à de baixo) */
+/** slider vertical de 1 a 5 estrelas: só para nas estrelas (largado entre duas, volta à de baixo) */
 export function SliderNota({ valor, mudar }: { valor: number; mudar: (n: number) => void }) {
   const barra = useRef<HTMLDivElement>(null);
   const [arrasto, setArrasto] = useState<number | null>(null);
@@ -206,7 +219,7 @@ export function SliderNota({ valor, mudar }: { valor: number; mudar: (n: number)
     <div class="sv-nota">
       <div class="sv-estrelas">
         {[5, 4, 3, 2, 1].map((n) => (
-          <button key={n} class={'sv-estrela' + (n > Math.floor(pos) ? ' cinza' : '')} onClick={() => mudar(n)} aria-label={`${n} ⭐`}>
+          <button key={n} class={'sv-estrela' + (n > Math.floor(pos) ? ' cinza' : '')} onClick={() => mudar(n)} aria-label={`${n} / 5`}>
             ★<i />
           </button>
         ))}
@@ -243,7 +256,7 @@ function Nota({ v, agora, enviar }: Pick<PropsSevira, 'v' | 'agora'> & { enviar:
   if (foi)
     return (
       <>
-        <Espera texto={`✅ ${t('svNotaEnviada')}`} />
+        <Espera feito texto={t('svNotaEnviada')} />
         <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => setFoi(false)} />
       </>
     );
@@ -332,7 +345,7 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
               {v.slide >= v.nSlides - 1 ? (
                 // último slide: o ▶ passa a "Terminar apresentação" (vai logo à Nota)
                 <button class="botao sv-terminar" onClick={() => jogo(enviar, { tipo: 'sv_terminar', id: '' })}>
-                  🏁
+                  <Icone n="meta" />
                   <span>{t('svTerminar')}</span>
                 </button>
               ) : (
@@ -348,7 +361,7 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
             <div class={'sv-reagir' + (semTv ? ' sem-tv' : '')}>
               {REACOES.map((r) => (
                 <button key={r} class="sv-reacao" aria-label={NOME_REACAO[r] ?? r} onClick={() => jogo(enviar, { tipo: 'sv_reagir', id: '', r })}>
-                  {r}
+                  {eIcone(r) && <Icone n={r} />}
                 </button>
               ))}
             </div>

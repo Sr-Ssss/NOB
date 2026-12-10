@@ -62,3 +62,11 @@ Maquetes: `prints-montra/proposta-sevira-limpo.html` (D/E/F; **escolhida E**); r
 
 ## Conteúdo
 - 150 títulos família, 200 legendas, 150 tópicos, 80 citações, 120 rótulos de gráfico.
+
+## Sem emojis (10/12)
+- Ícones SVG em `src/jogos/se-vira/icones.tsx` (`<Icone n=… />`, 1em), no estilo do tutorial: traço #1b1747, amarelo #ffd23f, laranja #e8762b.
+- Reações: `REACOES = ['riso','palmas','uau','zzz']` (nomes dos ícones; o reducer continua a validar por string).
+- Imagem de reserva (pesquisa falhou): `Visual.desenho` = um de 10 desenhos (peixe, pato, gato, meia, batata, pizza, cato, foguete, balão, pinguim).
+- Botões: galeria, gif, link, lupa, aviso, feito (Enviado/Nota enviada), meta (Terminar). Ficam como texto: ★ ✓ ✕ ✎ ◀ ▶.
+- Prints: `node prints-montra/prints-sevira-icones.mjs <antes|depois>` → `prints-montra/todos/svi_*.png`.
+- **Por aprovar:** o utilizador achou os ícones "meio sem sal". Próximo passo: versão mais rica (sombreado, brilhos, mais expressão, mãos/lágrimas nas reações), mostrar 2–3 estilos em prints antes de aplicar.

@@ -5,6 +5,7 @@ import { Avatar, Temporizador } from '../../ui/comuns';
 import { PodioEscada } from '../../ui/podio';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { useFoto } from './imagens';
+import { Icone, eIcone } from './icones';
 import type { Slide, Txt, Visual, VistaSevira } from './regras';
 import './sevira.css';
 
@@ -25,16 +26,17 @@ function Foto({ url, giphy, aoFalhar }: { url: string; giphy: boolean; aoFalhar?
   );
 }
 
-function FotoGerada({ busca, emoji, chave }: { busca: string; emoji: string; chave: string }) {
+function FotoGerada({ busca, desenho, chave }: { busca: string; desenho: string; chave: string }) {
   const r = useFoto(busca, chave);
-  // a imagem que não carrega também cai no emoji
+  // a imagem que não carrega também cai no desenho
   const [falhou, setFalhou] = useState<string | null>(null);
-  return r && falhou !== r.url ? <Foto url={r.url} giphy={r.fonte === 'giphy'} aoFalhar={() => setFalhou(r.url)} /> : <div class="sv-foto sv-emoji">{emoji}</div>;
+  if (r && falhou !== r.url) return <Foto url={r.url} giphy={r.fonte === 'giphy'} aoFalhar={() => setFalhou(r.url)} />;
+  return <div class="sv-foto sv-emoji">{eIcone(desenho) && <Icone n={desenho} />}</div>;
 }
 
 /** a imagem do slide: a do jogador (galeria chega só à TV, em `imagem`) ou a automática */
 function ImagemSlide({ v, imagem, chave }: { v: Visual; imagem?: string | null; chave: string }) {
-  if (v.tipo === 'auto') return <FotoGerada key={chave} busca={v.busca} emoji={v.emoji} chave={chave} />;
+  if (v.tipo === 'auto') return <FotoGerada key={chave} busca={v.busca} desenho={v.desenho} chave={chave} />;
   return <Foto url={v.img.tipo === 'galeria' ? imagem ?? '' : v.img.url} giphy={v.img.tipo === 'giphy'} />;
 }
 

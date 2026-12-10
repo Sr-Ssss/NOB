@@ -3,6 +3,7 @@ import { t } from '../../core/i18n';
 import { nomeDe } from '../5050/tv';
 import { Circulo, PlacarSevira, Relogio, SlideBranco, fraseSevira } from './comuns';
 import type { Reacao, VistaSevira } from './regras';
+import { Icone, eIcone } from './icones';
 
 export interface PropsSevira {
   sala: VistaSala;
@@ -16,7 +17,7 @@ export function Reacoes({ lista, margens = false }: { lista: Pick<Reacao, 'n' | 
     <div class={'sv-reacoes' + (margens ? ' margens' : '')} aria-hidden="true">
       {lista.map((r) => (
         <span key={r.n} class="sv-voa" style={{ left: margens ? (r.n % 2 ? `${0.5 + ((r.n * 7) % 3)}%` : `${94.5 - ((r.n * 5) % 3)}%`) : `${5 + ((r.n * 37) % 90)}%` }}>
-          {r.r}
+          {eIcone(r.r) && <Icone n={r.r} />}
         </span>
       ))}
     </div>

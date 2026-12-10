@@ -210,6 +210,8 @@ input.sv-titulo-tel { background: #f0eefc; }
 .sv-nota { display: flex; justify-content: center; gap: 22px; height: 52cqh; max-height: 460px; padding: 14px 0; }
 .sv-estrelas { display: flex; flex-direction: column; justify-content: space-between; margin: -14px 0; }
 .sv-estrela { background: none; color: #ffc93c; font-size: 40px; line-height: 28px; height: 28px; display: flex; align-items: center; gap: 8px; padding: 0; }
+.sv-ic { vertical-align: -0.15em; flex: none; }
+.sv-reacao .sv-ic, .sv-voa .sv-ic { display: block; margin: auto; }
 .sv-estrela i { display: inline-block; width: 18px; height: 4px; background: var(--creme); border-radius: 2px; }
 .sv-estrela.cinza { color: #6f6a99; }
 .sv-barra-nota { position: relative; width: 44px; border-radius: 22px; background: #6f6a99; touch-action: none; cursor: pointer; }

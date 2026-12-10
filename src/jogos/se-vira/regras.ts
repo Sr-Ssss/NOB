@@ -25,7 +25,8 @@ export const MAX_IMAGENS = 3;
 export const MAX_LINK = 2000;
 /** WebP de 800 px ≤100 KB em base64 (com folga) */
 export const MAX_GALERIA = 140_000;
-export const REACOES = ['😂', '👏', '🤯', '😴'];
+/** reações da plateia: nomes dos ícones de icones.tsx (riso, palmas, uau, zzz) */
+export const REACOES = ['riso', 'palmas', 'uau', 'zzz'];
 /** entre duas reações do mesmo jogador (para não contar "spam") */
 export const T_ENTRE_REACOES = 400;
 /** para os pontos, cada pessoa conta no máximo 1 reação a cada 5 s (senão o teto de +200 chegava sempre) */
@@ -48,8 +49,8 @@ export interface Imagem {
   url: string;
 }
 
-/** a imagem de cada slide: a do jogador, ou uma gerada pelo jogo (GIPHY/Pexels; se a pesquisa falhar, o emoji) */
-export type Visual = { tipo: 'jogador'; img: Imagem } | { tipo: 'auto'; busca: string; emoji: string };
+/** a imagem de cada slide: a do jogador, ou uma gerada pelo jogo (GIPHY/Pexels; se a pesquisa falhar, um desenho de icones.tsx) */
+export type Visual = { tipo: 'jogador'; img: Imagem } | { tipo: 'auto'; busca: string; desenho: string };
 
 /** todos os slides têm imagem (`visual`) + um texto: legenda, gráfico, citação, tópico ou conclusão */
 export type Slide = { visual: Visual } & (
@@ -165,7 +166,8 @@ function tirar(lista: Txt[], k: number, usadas: Set<string>, seed: number): Txt[
   return r;
 }
 
-const EMOJIS = ['🐟', '🦆', '🐈', '🧦', '🥔', '🦖', '🍕', '🛋️', '🐌', '🎈', '🧀', '🐧', '🌵', '🚀', '🦒'];
+/** desenhos de reserva (icones.tsx) quando a imagem automática não chega */
+const RESERVAS = ['peixe', 'pato', 'gato', 'meia', 'batata', 'pizza', 'cato', 'foguete', 'balao', 'pinguim'];
 /** termos da imagem automática (inglês: a GIPHY e a Pexels dão mais resultados) */
 export const BUSCAS = [
   'cat', 'duck', 'office', 'dog', 'surprised', 'dance', 'penguin', 'potato', 'pizza', 'llama', 'robot', 'fail', 'celebrate', 'sloth', 'meeting',
@@ -192,13 +194,13 @@ export function gerarSlides(n: number, imagens: Imagem[], c: Conteudo, usadas: S
   const posicoes = baralhar(Array.from({ length: corpo }, (_, i) => i), seed).slice(0, imgs.length);
   const tipos: TipoSlide[] = [...sortearTipos(corpo, seed + 1), 'conclusao'];
   const buscas = baralhar(BUSCAS, seed + 2);
-  const emojis = baralhar(EMOJIS, seed + 3);
+  const reservas = baralhar(RESERVAS, seed + 3);
   const slides: Slide[] = [];
   let s = seed;
   for (let i = 0; i < n; i++) {
     s = prox(s);
     const k = posicoes.indexOf(i);
-    const visual: Visual = k >= 0 ? { tipo: 'jogador', img: imgs[k] } : { tipo: 'auto', busca: buscas[i % buscas.length], emoji: emojis[i % emojis.length] };
+    const visual: Visual = k >= 0 ? { tipo: 'jogador', img: imgs[k] } : { tipo: 'auto', busca: buscas[i % buscas.length], desenho: reservas[i % reservas.length] };
     const t = tipos[i];
     if (t === 'foto') slides.push({ visual, tipo: 'foto', legenda: tirar(c.legendas, 1, usadas, s)[0] });
     else if (t === 'grafico') {

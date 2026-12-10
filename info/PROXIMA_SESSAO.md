@@ -8,6 +8,16 @@
 - **Rei e o Dragão** (feito): Apostador/Arqueiro mudam a escolha enquanto o outro não escolheu (`rd_apostar`/`rd_apontar` só recusam a mesma escolha; `telemovel.tsx` mostra "Voltar e mudar" na espera). Testes 18/18; visto no browser: `#/demo-rei?fase=apostado&ecra=tel&eu=j7&arq=1` (`arq=1` põe um Arqueiro na demo).
 - Pausa do líder: no menu do ⏹ ("Pausar jogo"/"Continuar" + "Acabar partida"), `src/ui/acabarPartida.tsx`; véu `VeuPausa` no telemóvel (Jogar.tsx) e na TV (Tv.tsx). Sala: ação `pausar`, `pausaLider {em, meu}` (`src/core/sala.ts`, `pausarLider`); nada tira a pausa até "Continuar"; fases sem relógio continuam sem relógio; Ragerob para a física do combate. Testes: `src/core/sala-pausa.test.ts`. Demo: `#/demo-mona?fase=escolher&ecra=tel&eu=j1&pausa=1`.
 
+## 10/12/2026 — Emojis que ainda restam na app (PRÓXIMO PASSO)
+- Revisões de ecrãs dos jogos 1–10 acabadas, mas ainda há emojis (contagem por `\p{Extended_Pictographic}` em src, sem testes; parte são comentários ou setas ◀▶ de texto):
+  - **Se Vira!**: FEITO 10/12 (à espera de aprovação; sem commit) — ícones em `src/jogos/se-vira/icones.tsx` (estilo do tutorial), reações agora por nome (`riso/palmas/uau/zzz`), reservas por nome (`Visual.desenho`). Detalhe em `info/jogos/apresentacao-surpresa.md` → "Sem emojis (10/12)".
+  - **50/50**: ✅❌🎯🤝⏱⚖✏🔄🤞 (`regras.ts`, `telemovel.tsx`, `tv.tsx`).
+  - **Duelo de Rabiscos**: ✅🎲⚔🏆💥✨🐾🪄📜⏳🗑 (`comuns.tsx`, `batalhaTel.tsx`, `telemovel.tsx`, `duelo.css`).
+  - **Senha do Wi-Fi**: 🤖🎯❌🔄 (`regras.ts`, `telemovel.tsx`, `wifi.css`).
+  - Restos pequenos: Mona 🏛✅🎨, Ideias ✅, Pirata 🎣☀, Rei 🔵🔴🥔 (`regras.ts`), Máquinas 🔧💥📢🔍👀🚀 (`regras.ts`: textos da narração?), Sem Juízo 🖼🌐 (`regras.ts`) e ❓ (`conteudo.ts`, emoji de reserva das provas).
+  - **App comum** (menus, sala, TV): i18n (🔄🔒🔓🚫👑👥📺🎲🏆⭐), `jogar/Jogar.tsx`, `jogar/MenuJogos.tsx`, `ui/{modos,membros,comuns,abertura,acabarPartida,ecraunico}.tsx` (👥👑🔒🏆🥇🥈🥉⚠⏹⏸…), `main.tsx`/`tv/Tv.tsx` ⚙⏩. `src/ui/tela.*` não é para mexer.
+- Próxima sessão: um jogo de cada vez (ou a app comum), ícones SVG no estilo do jogo como no Sem Juízo (`src/jogos/semjuizo/icones.tsx`), prints antes/depois para aprovar.
+
 ## 10/12/2026 — Revisão dos ecrãs do Sem Juízo (FEITO, aprovado; commit + push)
 - Sem emojis (ícones SVG em `src/jogos/semjuizo/icones.tsx`), fim = folha "Sentença" com lacre (TV e telemóvel), desempate do juiz com bonecos + nomes + total por lado, roupa por papel (juiz peruca, acusador gravata, réu gorro às riscas). Detalhe em `info/jogos/sem-juizo.md` → "Revisão dos ecrãs (10/12)".
 - Ficheiros: `src/jogos/semjuizo/{comuns,telemovel,tv,desenhos,galeria,definicoes,icones}.tsx`, `semjuizo.css`; i18n só chaves sj* (sjSorte, sjPapel*, sjAprovar/Trocar/Escrever, + sjUmVoto/sjNVotos/sjSentenca); `prints-montra/prints-juizo.mjs`. Testes 24 verdes, eslint 0.
