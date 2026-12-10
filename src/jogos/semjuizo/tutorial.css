@@ -1,0 +1,134 @@
+/* tutorial do Sem Juízo: cenas grandes e simples, sobre o fundo da app; desenhos = os do jogo (ícones do popup, peças das provas, folha do caso, martelo) */
+@keyframes tsj-surge { from { transform: scale(0); } }
+@keyframes tsj-pulsa { 50% { scale: 1.15; } }
+
+.tsj-grupo { display: flex; gap: 1cqmin; align-items: flex-end; }
+.tsj-c2, .tsj-c3, .tsj-c5, .tsj-c12 { display: flex; flex-direction: column; align-items: center; gap: 4cqmin; }
+/* passos 1, 8 e 11: lado a lado também no celular */
+.tsj-c1, .tsj-c8, .tsj-c11 { display: flex; align-items: flex-end; justify-content: center; gap: 3cqmin; }
+.tsj-c1 .tsj-vs { align-self: center; font-size: 16cqmin; line-height: 1; color: #ffe066; font-style: italic; -webkit-text-stroke: 0.22em #000; paint-order: stroke fill; filter: drop-shadow(0 0.06em 0 #000); animation: tsj-surge 0.5s 0.3s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+/* juiz: peruca na cabeça (a marca do Jogador ocupa a caixa toda da pessoa, sem saltar) */
+.tsj-juiz .tut-marca { inset: 0 0 auto 0; width: 100%; aspect-ratio: 1; font-size: 0; animation: none; z-index: 2; }
+.tsj-juiz .tut-marca svg { display: block; width: 100%; height: 100%; }
+.tsj-vs { color: #fff; font-weight: 900; font-size: 7cqmin; }
+.tsj-linha { display: block; }
+
+/* nomes dos lados na frase: pintados na cor do lado */
+.tsj-ac, .tsj-re { color: #fff; padding: 0 0.25em; border-radius: 0.3em; white-space: nowrap; }
+.tsj-ac { background: #e0413f; }
+.tsj-re { background: #2f6fde; }
+
+/* desenho sem moldura; na frase segue o tamanho do texto */
+.tsj-ic { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
+.tsj-ic svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* papel por cima da cabeça */
+.tsj-papel { display: flex; flex-direction: column; align-items: center; }
+.tsj-papel-ic { font-size: 16cqmin; margin-bottom: -1cqmin; position: relative; z-index: 2; animation: tsj-surge 0.5s 0.2s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tsj-flecha { width: 13cqmin; height: 13cqmin; flex: none; align-self: center; animation: tsj-pulsa 1s ease-in-out infinite; }
+.tsj-vira { rotate: 90deg; }
+.tsj-surge { animation: tsj-surge 0.45s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+/* saco de prova: faixa da cor do lado em cima */
+.tsj-saco { position: relative; display: grid; place-items: center; width: 13cqmin; height: 15cqmin; padding: 3.4cqmin 1cqmin 1cqmin; box-sizing: border-box; background: #eef4f8; border: 0.6cqmin solid #000; border-radius: 1.4cqmin; box-shadow: 0 0.8cqmin 0 #000; }
+.tsj-saco::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 2.6cqmin; border-bottom: 0.5cqmin solid #000; border-radius: 0.8cqmin 0.8cqmin 0 0; }
+.tsj-saco.a::before { background: #e0413f; }
+.tsj-saco.r::before { background: #2f6fde; }
+.tsj-saco > svg { width: 100%; height: 100%; display: block; }
+.tsj-medio { width: 30cqmin; height: 34cqmin; padding-top: 5cqmin; }
+.tsj-c8 .tsj-medio { width: 26cqmin; height: 30cqmin; }
+.tsj-medio::before { height: 4cqmin; }
+
+/* celular desenhado */
+.tsj-cel { flex: none; width: 40cqmin; height: 62cqmin; padding: 2cqmin 1.4cqmin; box-sizing: border-box; background: #22252e; border: 0.8cqmin solid #000; border-radius: 4cqmin; }
+.tsj-cel-ecra { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 2cqmin; background: #f3ead6; }
+.tsj-cel.a .tsj-cel-ecra { background: #b8332f; }
+.tsj-cel.r .tsj-cel-ecra { background: #1f4ea6; }
+
+/* passo 3: a folha troca por outra (uma vez) */
+.tsj-folhas { display: grid; width: 82cqmin; }
+.tsj-folha { grid-area: 1 / 1; }
+.tsj-folha .sj-cena { display: block; width: 100%; height: auto; }
+.tsj-folha.sai { animation: tsj-sai 0.7s 2s ease-in both; }
+.tsj-folha.entra { animation: tsj-entra 0.6s 2.5s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
+@keyframes tsj-sai { to { transform: scale(0.3) rotate(20deg); opacity: 0; } }
+@keyframes tsj-entra { from { transform: translateX(-40cqmin) rotate(-20deg); opacity: 0; } }
+
+/* passo 4: dois celulares com 6 provas */
+.tsj-c4 { display: flex; gap: 6cqmin; align-items: center; }
+.tsj-mao { display: grid; grid-template-columns: repeat(2, auto); gap: 1.4cqmin; }
+.tsj-mao .tsj-saco { width: 14cqmin; height: 16cqmin; padding-top: 3.2cqmin; }
+.tsj-mao .tsj-saco::before { height: 2cqmin; }
+
+/* passo 5: TV com a prova grande e o tempo a acabar (uma vez) */
+.tsj-tv { padding: 1.4cqmin; background: #22252e; border: 0.8cqmin solid #000; border-radius: 2.4cqmin; }
+.tsj-tv-ecra { display: flex; flex-direction: column; align-items: center; gap: 2cqmin; padding: 3cqmin 6cqmin 2.4cqmin; border-radius: 1.2cqmin; background: linear-gradient(90deg, #9e2a2a 50%, #1f4ea6 50%); }
+.tsj-grande { width: 34cqmin; height: 40cqmin; padding-top: 6cqmin; }
+.tsj-grande::before { height: 4cqmin; }
+.tsj-tempo { width: 44cqmin; height: 2.4cqmin; border: 0.5cqmin solid #000; border-radius: 2cqmin; background: #fff; overflow: hidden; }
+.tsj-tempo span { display: block; height: 100%; background: #f2b632; transform-origin: left; animation: tsj-tempo 5.5s 0.6s linear both; }
+@keyframes tsj-tempo { from { transform: scaleX(1); } to { transform: scaleX(0.08); } }
+
+/* passo 6: rondas, acusador e depois réu */
+.tsj-c6 { display: flex; flex-direction: column; gap: 3cqmin; }
+.tsj-ronda { display: flex; align-items: center; gap: 3cqmin; }
+.tsj-ronda .tsj-saco { width: 22cqmin; height: 25cqmin; padding-top: 4cqmin; }
+.tsj-ronda .tsj-saco::before { height: 3.2cqmin; }
+.tsj-num { width: 8cqmin; color: #ffe066; font-weight: 900; font-size: 10cqmin; text-align: center; }
+
+/* passo 7: a linha desenha-se entre as duas provas (uma vez) */
+.tsj-c7 { display: flex; flex-direction: column; align-items: center; }
+.tsj-fio { width: 2.4cqmin; height: 14cqmin; background: #ffe066; border: 0.5cqmin solid #000; transform-origin: top; animation: tsj-fio-v 0.8s 0.9s ease-out both; }
+@keyframes tsj-fio-v { from { transform: scaleY(0); } }
+@keyframes tsj-fio-h { from { transform: scaleX(0); } }
+
+/* passo 8: objeção aceite = prova riscada */
+.tsj-risca { position: absolute; inset: 8% 6% 4%; display: grid; animation: tsj-surge 0.4s 1.6s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tsj-risca svg { width: 100%; height: 100%; }
+
+/* passo 10: voto tapado por baixo de cada jurado */
+.tsj-c10 { display: flex; gap: 3cqmin; align-items: flex-end; }
+.tsj-jurado { display: flex; flex-direction: column; align-items: center; gap: 2cqmin; }
+.tsj-voto { display: block; animation: tsj-surge 0.45s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tsj-voto svg { display: block; }
+
+/* passo 11: só o juiz vê os votos */
+.tsj-ve { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4cqmin; }
+.tsj-ve .tut-seta { position: static; font-size: 5.5cqmin; }
+.tsj-c11 .tsj-cel { width: 28cqmin; height: 52cqmin; }
+.tsj-votos { display: flex; flex-direction: column; align-items: center; gap: 1cqmin; }
+.tsj-votos svg { display: block; }
+
+/* passo 12: troféu + uma fila por lado */
+.tsj-trofeu svg { width: 30cqmin; height: 30cqmin; display: block; animation: tsj-surge 0.6s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.4s 0.6s ease-in-out infinite; }
+.tsj-filas { display: flex; flex-direction: column; gap: 3cqmin; align-items: center; }
+.tsj-fila { display: flex; gap: 3cqmin; align-items: center; }
+.tsj-ponto { font-size: 20cqmin; animation: tsj-surge 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+/* ecrã deitado (TV): lado a lado */
+@container (min-aspect-ratio: 4/3) {
+  .tsj-c1, .tsj-c3, .tsj-c5, .tsj-c8, .tsj-c11, .tsj-c12 { flex-direction: row; align-items: flex-end; gap: 8cqmin; }
+  .tsj-c1 .tsj-vs { font-size: 22cqmin; }
+  .tsj-c5, .tsj-c12 { align-items: center; }
+  .tsj-c2 { gap: 3cqmin; }
+  .tsj-c4 { gap: 14cqmin; }
+  .tsj-mao { grid-template-columns: repeat(3, auto); }
+  .tsj-c4 .tsj-cel { width: 58cqmin; height: 46cqmin; }
+  .tsj-c6 { flex-direction: row; gap: 6cqmin; }
+  .tsj-ronda { flex-direction: column; }
+  .tsj-c7 { flex-direction: row; }
+  .tsj-fio { width: 20cqmin; height: 2.4cqmin; transform-origin: left; animation-name: tsj-fio-h; }
+  .tsj-vira { rotate: 0deg; }
+  .tsj-folhas { width: 100cqmin; }
+  .tsj-ponto { font-size: 22cqmin; }
+  .tsj-trofeu svg { width: 46cqmin; height: 46cqmin; }
+}
+
+/* texto branco com contorno preto (lê-se sobre qualquer fundo) */
+.tsj-ac, .tsj-re, .tsj-vs, .tsj-num { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tsj-folha, .tsj-tempo span, .tsj-fio { animation: none; }
+  .tsj-folha.sai { opacity: 0; }
+}

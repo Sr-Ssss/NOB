@@ -68,7 +68,7 @@ export function IcoPausa() {
   );
 }
 
-export type Rosto = 'normal' | 'silencio' | 'preocupado' | 'espreita' | 'espiao' | 'contente' | 'pensa';
+export type Rosto = 'normal' | 'silencio' | 'preocupado' | 'espreita' | 'espiao' | 'contente' | 'pensa' | 'bravo';
 
 /** pessoa simples (tipo foto de perfil vazia) com a cor da equipa; o rosto mostra o que sente/faz */
 export function Pessoa({ cor, tam, rosto = 'normal' }: { cor: string; tam: number; rosto?: Rosto }) {
@@ -98,6 +98,14 @@ const ROSTOS: Record<Rosto, preact.JSX.Element> = {
     <>
       <path d="M38 31 q4 -5 8 0 M54 31 q4 -5 8 0" />
       <path d="M41 38 q9 10 18 0 Z" fill="#fff" />
+    </>
+  ),
+  /* sobrancelhas para baixo ao meio e boca em arco: bravo (acusador do Sem Juízo, pedido 10/12) */
+  bravo: (
+    <>
+      <path d="M36 21 L47 26 M64 21 L53 26" stroke-width="4.5" />
+      {OLHOS}
+      <path d="M42 44 q8 -7 16 0" />
     </>
   ),
   /* olhos para cima e boca de lado: a pensar */

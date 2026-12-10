@@ -144,6 +144,15 @@ const PECAS: Record<string, JSX.Element> = {
 
 export const PECAS_CENA = Object.keys(PECAS);
 
+/** uma peça sozinha (80×80), sem folha: serve de prova desenhada no tutorial */
+export function Peca({ nome }: { nome: string }) {
+  return (
+    <svg viewBox="0 0 80 80" aria-hidden="true">
+      {PECAS[nome]}
+    </svg>
+  );
+}
+
 /** o caso ou a sentença em desenho, numa folha do processo */
 export function Cena({ cena }: { cena: string[] }) {
   return (

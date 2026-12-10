@@ -10,21 +10,21 @@ const AM = '#e0a100';
 const CZ = '#5f5e5a';
 
 /** dedo a apontar (acusação) */
-const Dedo = () => (
+export const Dedo = () => (
   <svg {...P}>
     <path d="M10 44 H60 Q68 44 68 52 Q68 60 60 60 H52 V72 Q52 80 44 80 H26 Q14 80 14 66 V52 Z" fill="#f6c89f" />
     <path d="M60 44 H86 Q92 50 86 56 H66" fill="#f6c89f" />
   </svg>
 );
 /** escudo (defesa) */
-const Escudo = () => (
+export const Escudo = () => (
   <svg {...P}>
     <path d="M50 8 L86 20 V48 Q86 76 50 92 Q14 76 14 48 V20 Z" fill="#fff" />
     <path d="M50 22 V78 M28 44 H72" stroke={AZ} stroke-width="8" />
   </svg>
 );
 /** peruca branca de juiz */
-const Peruca = () => (
+export const Peruca = () => (
   <svg {...P}>
     <path d="M20 84 Q10 60 18 40 Q20 14 50 12 Q80 14 82 40 Q90 60 80 84 Z" fill="#fff" />
     <circle cx="50" cy="48" r="18" fill="#f6c89f" />
@@ -32,7 +32,7 @@ const Peruca = () => (
   </svg>
 );
 /** saco de prova com etiqueta */
-const Saco = () => (
+export const Saco = () => (
   <svg {...P}>
     <path d="M18 24 H82 V86 H18 Z" fill="#eef4f8" />
     <path d="M18 24 H82 V36 H18 Z" fill={VM} />
@@ -40,13 +40,13 @@ const Saco = () => (
   </svg>
 );
 /** mão aberta: objeção */
-const Mao = () => (
+export const Mao = () => (
   <svg {...P}>
     <path d="M30 90 Q20 70 22 50 V30 Q22 24 28 24 Q34 24 34 30 V46 V18 Q34 12 40 12 Q46 12 46 18 V44 V14 Q46 8 52 8 Q58 8 58 14 V44 V20 Q58 14 64 14 Q70 14 70 20 V56 L78 44 Q84 38 88 44 Q90 48 86 54 L70 82 Q66 90 58 90 Z" fill="#f6c89f" />
   </svg>
 );
 /** galinha: testemunha */
-const Galinha = () => (
+export const Galinha = () => (
   <svg {...P}>
     <path d="M30 40 Q30 18 48 18 Q62 18 62 34 Q86 30 88 54 Q86 82 54 84 Q24 84 22 62 Q20 50 30 40 Z" fill="#fff" />
     <path d="M44 18 Q46 6 54 10 Q56 4 62 10" fill={VM} stroke-width="4" />
