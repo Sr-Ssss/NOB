@@ -2,7 +2,9 @@ import { Capacitor } from '@capacitor/core';
 import { useState } from 'preact/hooks';
 import { t } from '../core/i18n';
 import type { Idioma } from '../core/sala';
+import type { JSX } from 'preact';
 import { mudarTextoGrande, mudarTocarParaMostrar, textoGrande, tocarParaMostrar } from './acessibilidade';
+import { SvgAntena, SvgCadeado, SvgGlobo, SvgLetra, SvgSegue, SvgSeta, SvgToque } from './iconesMenu';
 
 /** vem da `version` do package.json (vite.config.ts → define) */
 declare const __VERSAO__: string;
@@ -23,15 +25,16 @@ export function Definicoes({ idioma, mudar }: { idioma: Idioma; mudar: (i: Idiom
   const [toques, setToques] = useState(0);
   const [tocar, setTocar] = useState(tocarParaMostrar);
   const [grande, setGrande] = useState(textoGrande);
-  const simNao = (on: boolean, mudar: (x: boolean) => void) => (
-    <div class="opcoes">
-      <button class={'opcao' + (on ? ' on' : '')} aria-pressed={on} onClick={() => mudar(true)}>
-        {t('sim')}
-      </button>
-      <button class={'opcao' + (!on ? ' on' : '')} aria-pressed={!on} onClick={() => mudar(false)}>
-        {t('nao')}
-      </button>
-    </div>
+  /** linha com ícone, texto e interruptor */
+  const interruptor = (ico: JSX.Element, texto: string, on: boolean, mudar: (x: boolean) => void, dica?: string) => (
+    <button class="def-linha" role="switch" aria-checked={on} onClick={() => mudar(!on)}>
+      {ico}
+      <span class="def-txt">
+        {texto}
+        {dica && <small>{dica}</small>}
+      </span>
+      <span class={'def-int' + (on ? ' on' : '')} aria-hidden="true" />
+    </button>
   );
 
   const tocarVersao = () => {
@@ -44,39 +47,46 @@ export function Definicoes({ idioma, mudar }: { idioma: Idioma; mudar: (i: Idiom
   };
 
   return (
-    <div class="pag">
-      <div class="topo">
-        <a href="#/" class="chip">←</a>
-        <b>{t('definicoes')}</b>
-        <span />
+    <div class="pag definicoes-b">
+      {/* configurações (10/12): título ao meio, ← no canto; linhas com ícone e interruptor; versão em baixo */}
+      <div class="menu-tel-topo">
+        <a href="#/" class="chip so-icone voltar-canto" aria-label={t('voltar')} title={t('voltar')}>
+          <SvgSeta />
+        </a>
+        <h2>{t('definicoes')}</h2>
       </div>
-      <div class="cartao">
-        <label>{t('idioma')}</label>
-        <div class="opcoes">
-          {(['pt-BR', 'en'] as const).map((i) => (
-            <button key={i} class={'opcao' + (idioma === i ? ' on' : '')} onClick={() => mudar(i)}>
-              {i === 'pt-BR' ? 'Português' : 'English'}
-            </button>
-          ))}
+      <div class="def-grupo">
+        <div class="def-linha">
+          <SvgGlobo />
+          <span class="def-txt">{t('idioma')}</span>
+          <span class="def-idiomas" role="group" aria-label={t('idioma')}>
+            {(['pt-BR', 'en'] as const).map((i) => (
+              <button key={i} class={idioma === i ? 'on' : ''} aria-pressed={idioma === i} lang={i} title={i === 'pt-BR' ? 'Português' : 'English'} onClick={() => mudar(i)}>
+                {i === 'pt-BR' ? 'PT' : 'EN'}
+              </button>
+            ))}
+          </span>
         </div>
       </div>
-      <div class="cartao">
-        <h3 style={{ margin: '0 0 8px' }}>{t('a11yTitulo')}</h3>
-        <label>{t('a11yTocar')}</label>
-        <p class="mini" style={{ margin: '2px 0 6px' }}>{t('a11yTocarDica')}</p>
-        {simNao(tocar, (x) => (mudarTocarParaMostrar(x), setTocar(x)))}
-        <label style={{ marginTop: 12, display: 'block' }}>{t('a11yGrande')}</label>
-        {simNao(grande, (x) => (mudarTextoGrande(x), setGrande(x)))}
+      <div class="def-grupo" role="group" aria-label={t('a11yTitulo')}>
+        {interruptor(<SvgToque />, t('a11yTocar'), tocar, (x) => (mudarTocarParaMostrar(x), setTocar(x)), t('a11yTocarDica'))}
+        {interruptor(<SvgLetra />, t('a11yGrande'), grande, (x) => (mudarTextoGrande(x), setGrande(x)))}
       </div>
-      <a href="./privacidade.html" class="botao sec centro" style={{ textDecoration: 'none' }}>
-        🔒 {t('privacidade')}
-      </a>
-      {dev && Capacitor.getPlatform() === 'android' && (
-        <a href="#/npn" class="botao sec centro" style={{ textDecoration: 'none' }}>
-          📡 NPN (teste)
+      <div class="def-grupo">
+        <a href="./privacidade.html" class="def-linha">
+          <SvgCadeado />
+          <span class="def-txt">{t('privacidade')}</span>
+          <SvgSegue />
         </a>
-      )}
-      <p class="centro mini" onClick={tocarVersao} style={{ userSelect: 'none' }}>
+        {dev && Capacitor.getPlatform() === 'android' && (
+          <a href="#/npn" class="def-linha">
+            <SvgAntena />
+            <span class="def-txt">NPN (teste)</span>
+            <SvgSegue />
+          </a>
+        )}
+      </div>
+      <p class="def-versao" onClick={tocarVersao}>
         NOB {VERSAO}
         {dev ? ' · dev' : ''}
       </p>

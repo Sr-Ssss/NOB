@@ -22,7 +22,7 @@ async function entrar(browser: Browser, codigo: string, nome: string, ctx = TEL)
   await p.goto('/');
   await p.fill('#codigo', codigo);
   await p.press('#codigo', 'Enter');
-  await p.waitForSelector('text=Escolha seu boneco');
+  await p.waitForSelector('.boneco-b');
   await p.fill('input', nome);
   await p.click('text=Entrar');
   await expect(p.locator('text=Pronto')).toBeVisible({ timeout: 15_000 });

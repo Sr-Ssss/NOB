@@ -127,6 +127,48 @@ export const SvgHistorico = () => (
   </svg>
 );
 
+/* Configurações (10/12) */
+export const SvgGlobo = () => (
+  <svg {...svgP} class="ico">
+    <circle cx="12" cy="12" r="9" />
+    <path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18" />
+  </svg>
+);
+
+export const SvgToque = () => (
+  <svg {...svgP} class="ico">
+    <path d="M9 11V5.5a1.5 1.5 0 0 1 3 0V11l4 .8a2 2 0 0 1 1.6 2.2l-.6 4.5a2 2 0 0 1-2 1.7h-4.5a2 2 0 0 1-1.6-.8L5.5 15a1.4 1.4 0 0 1 2-2L9 14.5" />
+    <path d="M5.5 6.5a5 5 0 0 1 10 0" />
+  </svg>
+);
+
+export const SvgLetra = () => (
+  <svg {...svgP} class="ico">
+    <path d="M2.5 19L8 5l5.5 14M4.5 14h7" />
+    <path d="M15.5 12.5a3 3 0 0 1 5.5 1.5v5M21 16.5c-1.5-1-5.5-1-5.5 1a1.8 1.8 0 0 0 3.5.5" />
+  </svg>
+);
+
+export const SvgCadeado = () => (
+  <svg {...svgP} class="ico">
+    <rect x="4.5" y="10.5" width="15" height="11" rx="2.5" />
+    <path d="M8 10.5V7a4 4 0 0 1 8 0v3.5M12 15v2.5" />
+  </svg>
+);
+
+export const SvgAntena = () => (
+  <svg {...svgP} class="ico">
+    <path d="M12 12v9M8.5 8.5a5 5 0 0 1 7 0M5.5 5.5a9 9 0 0 1 13 0" />
+    <circle cx="12" cy="12" r="1.2" />
+  </svg>
+);
+
+export const SvgSegue = () => (
+  <svg {...svgP} class="ico">
+    <path d="M9 5l7 7-7 7" />
+  </svg>
+);
+
 export const SvgPlay = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="ico">
     <path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" />

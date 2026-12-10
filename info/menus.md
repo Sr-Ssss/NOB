@@ -12,6 +12,26 @@
 - Ecrã inicial (`main.tsx` → `Inicio`, CSS `.inicio-b`): caixinhas por letra (input invisível por cima), Criar party amarelo, barra de 3 ícones em baixo.
 - Teste no browser com 2 jogadores: 2.º separador com `&eu=2` no URL (`meuId` usa outra chave).
 
+Commits: `e457362` (menus jogos/TV), `17f9563` (lobby B, inicial, robô). Tudo publicado.
+
+## Pedido seguinte (10/12) — por fazer
+1. Separar o popup "Aleatório" do "Torneio" (hoje os 2 botões do menu abrem o mesmo `PopupModos` em `src/ui/modos.tsx`).
+2. Concluir o Torneio: o utilizador diz que não mostra ecrã final e não passa vários jogos. Lógica em `src/core/modos.ts` + `sala.ts` (`torneio`, `torneio_prox`, `outra_vez` → `fecharJogoTorneio`, roleta no tick ~l.585). Suspeitas por confirmar: depois do 1.º jogo o "Preparar" fica à espera de "Pronto" de todos; o `menu` de algum fim de jogo acaba o torneio. Reproduzir antes de mexer (e2e `e2e/modos.spec.ts` só cobre 1 jogo).
+3. Reorganizar o menu de configuração dos jogos (melhor dividido) — mostrar mockup antes.
+
+## Pedido (10/12) — feito
+- Escolher boneco: `form.pag.lobby-b.boneco-b` (← · código; boneco 140px + nome com lápis; grelha 6×3; Entrar). e2e espera `.boneco-b` (já não há o texto "Escolha seu boneco").
+- Configurações: `.definicoes-b` (grupos `.def-grupo` de `.def-linha`: idioma PT/EN, 2 interruptores `role=switch`, privacidade/NPN com seta). Ícones novos em `iconesMenu.tsx`: Globo, Toque, Letra, Cadeado, Antena, Segue.
+- Como jogar: `src/ui/ComoJogar.tsx`, rota `#/como-jogar`, reaproveita `.menu-tel` e `PopupInfo` (mapa id → info de cada jogo; jogo novo = acrescentar lá).
+- Por ver: o cadeado do lobby ainda é emoji (`CadeadoParty` em `ui/membros.tsx`).
+
+### Texto original do pedido
+Regras do utilizador: bonito, simples, **pouco texto**, centrado, sem emojis (SVG de `src/ui/iconesMenu.tsx`, cores do app: `--noite`, `--noite-2`, `--creme`, `--coral`, amarelo `#ffd25a`). Mostrar mockup antes se a mudança for grande; o utilizador escolhe.
+1. **Escolher boneco** (`EscolherBoneco` em `src/jogar/Jogar.tsx:94`, rota `#/criar` e entrar com código): hoje grelha 6×3 colada ao topo, "← Voltar" texto, "Escolha seu boneco", campo "Seu nome", Entrar. Centrar na vertical (como `.lobby-b`/`.inicio-b`), seta SVG em vez de "← Voltar", menos texto.
+2. **Configurações gerais da app** (`src/ui/Definicoes.tsx`, rota `#/definicoes`; não as dos jogos): redesenhar no mesmo estilo (centrado, linhas/interruptores limpos, ícones SVG, menos texto).
+3. **"Como jogar" novo**: ecrã com a info de **todos os jogos** (botão "Como jogar" do ecrã inicial, hoje `emBreve` em `Inicio`/`src/main.tsx`). Usar a info existente de cada jogo (`PopupInfo`/`InfoJogo` em `src/ui/infoJogo.tsx`, conteúdo em `src/jogos/*/info.tsx`) **sem alterar o conteúdo nem o componente da info**: só uma lista bonita dos jogos (ícone `IconeJogo` + nome) que abre a info de cada um. Rota nova p.ex. `#/como-jogar`.
+4. Verificar no browser (375×812 e 360×640), `npm test`, `npm run lint`. Commit+push só dos ficheiros desta tarefa (outras sessões mexem em `main.tsx`, i18n: separar hunks com `git apply --cached`).
+
 ## Pedido original (já feito, para referência)
 1. **Robô SVG** (substitui 🤖 em `Jogar.tsx:260,265`, `Tv.tsx` faixa-bonecos, `ui/membros.tsx:67`): olhos **verdes acesos** quando `j.ia` (joga sozinho), **pretos sem luz** quando não. Pôr em `iconesMenu.tsx` como `SvgRobo({ ligado })`. O "+ bot" = círculo tracejado com robô.
 2. **Lobby "Espera B"** (`Lobby` em `src/jogar/Jogar.tsx`, serve jogador e líder). Menos texto possível:

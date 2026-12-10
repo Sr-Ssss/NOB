@@ -43,6 +43,7 @@ import { Tutorial5050 } from './jogos/5050/tutorial';
 import { DemoRagerob } from './jogos/ragerob/demo';
 import { DemoDuelo } from './jogos/duelo-rabiscos/demo';
 import { Definicoes } from './ui/Definicoes';
+import { ComoJogar } from './ui/ComoJogar';
 import { Montra } from './montra/Montra';
 import { NpnTeste } from './npn/Npn';
 import { Avatar } from './ui/comuns';
@@ -138,10 +139,10 @@ function Inicio() {
           <SvgEngrenagem />
           <small>{t('definicoes')}</small>
         </a>
-        <button class="item-rodape" onClick={emBreve}>
+        <a class="item-rodape" href="#/como-jogar">
           <SvgLivro />
           <small>{t('comoJogar')}</small>
-        </button>
+        </a>
         <button class="item-rodape" onClick={emBreve}>
           <SvgHistorico />
           <small>{t('historico')}</small>
@@ -210,6 +211,7 @@ function ecraDaRota(r: string, idioma: Idioma, mudar: (i: Idioma) => void) {
     return paramsHash().get('ecra') === 'tel' ? <div class="tel-jogo"><Demo /></div> : <PalcoTv><Demo /></PalcoTv>;
   }
   if (r === '/definicoes') return <Definicoes idioma={idioma} mudar={mudar} />;
+  if (r === '/como-jogar') return <ComoJogar idioma={idioma} />;
   if (r === '/npn') return <NpnTeste />;
   return <Inicio />;
 }

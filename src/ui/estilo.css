@@ -297,6 +297,33 @@ details summary { cursor: pointer; min-height: 32px; }
 .boneco .marca svg.ico, .pag:not(.tv) .fila-bonecos .boneco .marca svg.ico { width: 1.3em; height: 1.3em; display: block; }
 .lobby-b .fila-bonecos .boneco .marca { font-size: 16px; top: -8px; right: -2px; }
 .robo.ligado { filter: drop-shadow(0 0 3px #3ee07a); }
+/* escolher boneco (10/12, EscolherBoneco em src/jogar/Jogar.tsx): herda .lobby-b; grelha por baixo do boneco grande */
+.boneco-b .lobby-centro { gap: 10px; }
+.boneco-b .lobby-centro > [role='group'] { width: 100%; max-width: 420px; }
+.boneco-b .nome-grande { text-align: center; }
+/* ← no canto esquerdo de um título centrado (Configurações, Como jogar) */
+.menu-tel-topo .chip.voltar-canto { right: auto; left: 0; width: 44px; }
+.voltar-canto { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: 22px; text-decoration: none; }
+/* configurações gerais (10/12, src/ui/Definicoes.tsx): grupos de linhas com ícone e interruptor, tudo ao meio */
+.definicoes-b { min-height: 100dvh; padding-bottom: 48px; gap: 12px; }
+.definicoes-b > :first-child { margin-top: auto; }
+.pag.definicoes-b > .def-versao { margin-bottom: auto; text-align: center; color: var(--cinza); font-size: 13px; user-select: none; }
+.def-grupo { background: var(--noite-2); border-radius: 18px; overflow: hidden; }
+.def-linha { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--creme); font: inherit; font-weight: 700; font-size: 17px; text-align: left; text-decoration: none; cursor: pointer; }
+.def-linha + .def-linha { border-top: 2px solid #ffffff14; }
+.def-linha:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.def-linha > .ico { width: 24px; height: 24px; color: #ffd25a; }
+.def-linha > .ico:last-child { width: 20px; height: 20px; color: var(--cinza); }
+.def-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.2; }
+.def-txt small { font-weight: 500; font-size: 13px; color: var(--cinza); margin-top: 2px; }
+.def-int { flex: none; position: relative; width: 50px; height: 30px; border-radius: 999px; background: #ffffff26; transition: background 0.2s; }
+.def-int::after { content: ''; position: absolute; top: 3px; left: 3px; width: 24px; height: 24px; border-radius: 50%; background: var(--creme); transition: transform 0.2s; }
+.def-int.on { background: #3a9e63; }
+.def-int.on::after { transform: translateX(20px); }
+.def-idiomas { display: flex; background: var(--noite); border-radius: 999px; padding: 3px; }
+.def-idiomas button { border: 0; background: none; box-shadow: none; color: var(--cinza); font: inherit; font-weight: 800; font-size: 15px; padding: 4px 14px; min-height: 36px; border-radius: 999px; cursor: pointer; }
+.def-idiomas button.on { background: var(--creme); color: var(--tinta); }
+@media (prefers-reduced-motion: reduce) { .def-int, .def-int::after { transition: none; } }
 /* menu da TV (10/12): trailer à esquerda, centrado; roda de jogos à direita */
 .tv-lobby .destaque { align-items: center; justify-content: center; text-align: center; }
 .tv-lobby .caixa-jogo { background: none; border: 0; padding: 0; align-items: center; }

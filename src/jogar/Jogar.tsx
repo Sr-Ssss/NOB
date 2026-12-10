@@ -77,6 +77,7 @@ function GrelhaBonecos({ escolhido, ocupados, aoEscolher }: { escolhido: number;
         return (
           <button
             key={i}
+            type="button"
             class={'escolha-boneco' + (escolhido === i ? ' on' : '')}
             disabled={ocupado}
             aria-pressed={escolhido === i}
@@ -91,7 +92,7 @@ function GrelhaBonecos({ escolhido, ocupados, aoEscolher }: { escolhido: number;
   );
 }
 
-/** Escolha do boneco (A, "grelha pronta") + nome + Entrar */
+/** Escolha do boneco (10/12, estilo do lobby "espera B"): boneco grande + nome, grelha, Entrar */
 export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: string; aoEntrar: (e: Entrada) => void }) {
   const g = guardado();
   const ocupados = vista.jogadores.filter((j) => j.id !== eu).map((j) => j.avatar);
@@ -99,31 +100,50 @@ export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: 
   const [avatar, setAvatar] = useState(livre(g.avatar));
   const [nome, setNome] = useState(g.nome ?? '');
   const ok = nome.trim().length > 0;
+  const entrar = () => ok && aoEntrar({ nome: nome.trim(), avatar, tag: idAleatorio() });
   return (
-    <div class="pag">
-      <div class="topo">
-        <a href="#/" class="chip">
-          ← {t('voltar')}
+    <form
+      class="pag lobby-b boneco-b"
+      onSubmit={(e) => {
+        e.preventDefault();
+        entrar();
+      }}
+    >
+      {/* "escolher boneco" (10/12): ← · código; eu em grande + nome com lápis ao meio; grelha; Entrar em baixo */}
+      <div class="topo lobby-topo">
+        <a href="#/" class="chip so-icone" aria-label={t('voltar')} title={t('voltar')}>
+          <SvgSeta />
         </a>
+        {vista.codigo ? (
+          <span class="codigo-chip">
+            <span class="codigo-btn">{vista.codigo}</span>
+          </span>
+        ) : (
+          <span />
+        )}
+        <span class="so-icone" />
       </div>
-      <h2 class="centro" style={{ margin: 0 }}>
-        {t('escolherBoneco')}
-      </h2>
-      {vista.fechada && (
-        <p class="aviso" role="status">
-          {t('mbFechadaAviso')}
-        </p>
-      )}
-      <GrelhaBonecos escolhido={avatar} ocupados={ocupados} aoEscolher={setAvatar} />
-      <div>
-        <label>{t('nome')}</label>
-        <input value={nome} maxLength={MAX_NOME} onInput={(e) => setNome(e.currentTarget.value)} />
+      <div class="lobby-centro">
+        <div class="meu-boneco">
+          <Avatar n={avatar} tam={140} />
+        </div>
+        <label class="nome-lapis">
+          <input class="nome-grande" value={nome} maxLength={MAX_NOME} placeholder={t('nome')} aria-label={t('nome')} onInput={(e) => setNome(e.currentTarget.value)} />
+          <SvgLapis />
+        </label>
+        {vista.fechada && (
+          <p class="aviso" role="status">
+            {t('mbFechadaAviso')}
+          </p>
+        )}
+        <div role="group" aria-label={t('escolherBoneco')}>
+          <GrelhaBonecos escolhido={avatar} ocupados={ocupados} aoEscolher={setAvatar} />
+        </div>
       </div>
-      <button class="botao grande" disabled={!ok} onClick={() => aoEntrar({ nome: nome.trim(), avatar, tag: idAleatorio() })}>
+      <button class="botao grande" type="submit" disabled={!ok}>
         {t('entrar')}
       </button>
-      <div class="rodape-codigo">{vista.codigo}</div>
-    </div>
+    </form>
   );
 }
 
