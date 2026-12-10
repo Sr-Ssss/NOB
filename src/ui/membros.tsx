@@ -4,6 +4,7 @@ import { useState } from 'preact/hooks';
 import { Boneco } from './comuns';
 import { Confirmar } from './confirmar';
 import { Qr } from './qr';
+import { SvgCoroa, SvgRobo } from './iconesMenu';
 
 /**
  * Quem pode estar na party (src/core/membros.ts, auditoria T8), no telemóvel:
@@ -64,7 +65,7 @@ export function PopupBot({ j, enviar, fechar }: { j: J; enviar: (a: AcaoSala) =>
     <div class="popup" onClick={fechar}>
       <div class="cartao centro" role="dialog" aria-modal="true" aria-label={j.nome} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'center' }}>
-          <Boneco j={j} tam={72} marca="🤖" />
+          <Boneco j={j} tam={72} marca={<SvgRobo ligado={ia} />} />
         </div>
         <button class={'interruptor-ia' + (ia ? ' on' : '')} role="switch" aria-checked={ia} onClick={() => enviar({ tipo: 'bot_ia', id: '', bot: j.id, ia: !ia })}>
           <span class="bolinha-ia" aria-hidden="true" />
@@ -105,7 +106,9 @@ export function EscolherLider({ vista, eu, enviar, fechar }: { vista: VistaSala;
   return (
     <div class="popup" onClick={fechar}>
       <div class="cartao centro" role="dialog" aria-modal="true" aria-label={t('lbEscolherLider')} onClick={(e) => e.stopPropagation()}>
-        <h3 style={{ marginTop: 0 }}>👑 {t('lbEscolherLider')}</h3>
+        <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
+          <SvgCoroa /> {t('lbEscolherLider')}
+        </h3>
         {outros.length ? (
           <div class="fila-bonecos">
             {outros.map((j) => (

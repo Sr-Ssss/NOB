@@ -6,7 +6,13 @@
 - Ícones partilhados sem emojis: `src/ui/iconesMenu.tsx` (relógio, pessoas, dado, taça, TV, play, alerta).
 - i18n: `mjAleatorio`/`mjTorneio` sem emoji; novos `mjCurtoMin/Max/Tv/EmBreve`.
 
-## Por fazer (aprovado pelo utilizador)
+## Feito depois (10/12, sem commit)
+- Robô (`SvgRobo`, `marcaJogador` em `iconesMenu.tsx`): olhos verdes com brilho = IA ligada; pretos = desligada. Na fila do lobby, faixa da TV e popup do bot. Coroa SVG no lugar de 👑.
+- Lobby "espera B" (`Jogar.tsx` → `Lobby`, CSS `.lobby-b`): como descrito abaixo. Jogador vê os outros + pílula "[líder] coroa escolhendo..."; líder vê todos + robô tracejado, Pronto discreto, Escolher jogo + comando (ícone). Cabe em 360×640.
+- Ecrã inicial (`main.tsx` → `Inicio`, CSS `.inicio-b`): caixinhas por letra (input invisível por cima), Criar party amarelo, barra de 3 ícones em baixo.
+- Teste no browser com 2 jogadores: 2.º separador com `&eu=2` no URL (`meuId` usa outra chave).
+
+## Pedido original (já feito, para referência)
 1. **Robô SVG** (substitui 🤖 em `Jogar.tsx:260,265`, `Tv.tsx` faixa-bonecos, `ui/membros.tsx:67`): olhos **verdes acesos** quando `j.ia` (joga sozinho), **pretos sem luz** quando não. Pôr em `iconesMenu.tsx` como `SvgRobo({ ligado })`. O "+ bot" = círculo tracejado com robô.
 2. **Lobby "Espera B"** (`Lobby` em `src/jogar/Jogar.tsx`, serve jogador e líder). Menos texto possível:
    - Topo: seta ← (sair) | código (+cadeado se líder, + ícone TV em vez do texto "TV ligada") | líder: botão coroa (passar liderança).

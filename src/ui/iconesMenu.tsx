@@ -48,6 +48,85 @@ export const SvgAlerta = () => (
   </svg>
 );
 
+/**
+ * robô dos bots: olhos verdes acesos quando a IA está ligada (joga sozinho, src/core/ia.ts),
+ * pretos sem luz quando está desligada
+ */
+export const SvgRobo = ({ ligado }: { ligado: boolean }) => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" class={'ico robo' + (ligado ? ' ligado' : '')}>
+    <path d="M12 2.5v3" stroke="#26215c" stroke-width="2" stroke-linecap="round" />
+    <circle cx="12" cy="2.6" r="1.6" fill={ligado ? '#3ee07a' : '#3a3550'} stroke="#26215c" stroke-width="1" />
+    <rect x="3.5" y="6" width="17" height="14" rx="4" fill="#c9c6dd" stroke="#26215c" stroke-width="2" />
+    <rect x="1.5" y="10.5" width="2.5" height="5" rx="1" fill="#26215c" />
+    <rect x="20" y="10.5" width="2.5" height="5" rx="1" fill="#26215c" />
+    {ligado && <circle cx="8.6" cy="12" r="3.4" fill="#3ee07a" opacity="0.35" />}
+    {ligado && <circle cx="15.4" cy="12" r="3.4" fill="#3ee07a" opacity="0.35" />}
+    <circle cx="8.6" cy="12" r="2.1" fill={ligado ? '#3ee07a' : '#111'} stroke="#26215c" stroke-width="0.8" />
+    <circle cx="15.4" cy="12" r="2.1" fill={ligado ? '#3ee07a' : '#111'} stroke="#26215c" stroke-width="0.8" />
+    {ligado && <circle cx="9.2" cy="11.4" r="0.6" fill="#eafff1" />}
+    {ligado && <circle cx="16" cy="11.4" r="0.6" fill="#eafff1" />}
+    <path d="M9 16.6h6" stroke="#26215c" stroke-width="1.8" stroke-linecap="round" />
+  </svg>
+);
+
+/** marca por cima de um boneco: coroa no líder, robô nos bots (olhos conforme a IA), ✓ em quem está pronto */
+export function marcaJogador(j: { id: string; bot?: boolean; ia?: boolean; pronto?: boolean }, vipId: string | null | undefined) {
+  if (j.id === vipId) return <SvgCoroa />;
+  if (j.bot) return <SvgRobo ligado={!!j.ia} />;
+  return j.pronto ? '✓' : undefined;
+}
+
+/** coroa do líder (no lugar do emoji) */
+export const SvgCoroa = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" class="ico">
+    <path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z" fill="#ffd25a" stroke="#26215c" stroke-width="1.8" stroke-linejoin="round" />
+    <circle cx="12" cy="14.5" r="1.5" fill="#f0997b" />
+  </svg>
+);
+
+export const SvgSeta = () => (
+  <svg {...svgP} class="ico">
+    <path d="M19 12H5M11 6l-6 6 6 6" />
+  </svg>
+);
+
+export const SvgLapis = () => (
+  <svg {...svgP} class="ico">
+    <path d="M4 20l1-5L16 4l4 4L9 19z" />
+    <path d="M14 6l4 4" />
+  </svg>
+);
+
+export const SvgComando = () => (
+  <svg {...svgP} class="ico">
+    <rect x="7" y="2.5" width="10" height="19" rx="3" />
+    <circle cx="12" cy="8" r="2" />
+    <path d="M10 13.5h.01M14 13.5h.01M10 17h.01M14 17h.01" />
+  </svg>
+);
+
+export const SvgEngrenagem = () => (
+  <svg {...svgP} class="ico">
+    <circle cx="12" cy="12" r="6" />
+    <circle cx="12" cy="12" r="8" stroke-width="4" stroke-linecap="butt" stroke-dasharray="3.14 3.14" />
+    <circle cx="12" cy="12" r="2.2" />
+  </svg>
+);
+
+export const SvgLivro = () => (
+  <svg {...svgP} class="ico">
+    <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z" />
+    <path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5" />
+  </svg>
+);
+
+export const SvgHistorico = () => (
+  <svg {...svgP} class="ico">
+    <path d="M3.5 12a8.5 8.5 0 1 0 2.5-6" />
+    <path d="M3 3.5V8h4.5M12 8v4l3 2" />
+  </svg>
+);
+
 export const SvgPlay = () => (
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="ico">
     <path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" />

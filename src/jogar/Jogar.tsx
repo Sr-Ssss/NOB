@@ -10,6 +10,7 @@ import { AvisosSaidas } from '../ui/saidas';
 import { VeuPausa } from '../ui/acabarPartida';
 import { CadeadoParty, EscolherLider, GerirJogadores, PopupBot, PopupCodigo, PopupJogador, avisoPorta } from '../ui/membros';
 import { linkJogar } from '../ui/qr';
+import { SvgComando, SvgCoroa, SvgLapis, SvgPlay, SvgRobo, SvgSeta, SvgTv, marcaJogador } from '../ui/iconesMenu';
 import { EcraAbertura } from '../ui/abertura';
 import { PlacarTorneio, Roleta, textosDoModo } from '../ui/modos';
 import { nomeBoneco } from '../ui/bonecos';
@@ -209,87 +210,111 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
   };
 
   return (
-    <div class="pag">
-      <div class="topo">
-        <a href="#/" class="chip">
-          ← {t('sair')}
+    <div class="pag lobby-b">
+      {/* "espera B" (10/12): pouco texto; topo = ← · código (+🔒, + TV ligada) · coroa (líder passa a liderança) */}
+      <div class="topo lobby-topo">
+        <a href="#/" class="chip so-icone" aria-label={t('sair')} title={t('sair')}>
+          <SvgSeta />
         </a>
-        {/* o código (tocar → QR) com o 🔒 dentro da mesma caixa branca */}
         <div class="codigo-chip">
           <button class="codigo-btn" onClick={() => setQr(true)} aria-label={t('lbMostrarCodigo')} title={t('lbMostrarCodigo')}>
             {vista.codigo}
+            {!vista.semTv && !vista.novaTv && (
+              <span class="tv-ok" title={t('lbTvLigada')} aria-label={t('lbTvLigada')}>
+                <SvgTv />
+              </span>
+            )}
           </button>
           <CadeadoParty vista={vista} lider={souLider} enviar={enviar} />
         </div>
         {souLider ? (
-          <button class="chip on" onClick={() => setLideres(true)} aria-label={t('lbEscolherLider')}>
-            👑 {t('vip')}
+          <button class="chip on so-icone" onClick={() => setLideres(true)} aria-label={t('lbEscolherLider')} title={t('lbEscolherLider')}>
+            <SvgCoroa />
           </button>
         ) : (
-          <span class="chip">👑 {lider?.nome ?? '…'}</span>
+          <span class="so-icone" aria-hidden="true" />
         )}
       </div>
       {vista.fechada && <p class="centro mini" style={{ margin: 0 }}>{t('mbFechadaDica')}</p>}
-      {vista.novaTv ? (
+      {vista.novaTv && (
         <p class="aviso" role="status">
           {t('lbTvALigar')}
         </p>
-      ) : (
-        !vista.semTv && <p class="centro mini" style={{ margin: 0 }}>{t('lbTvLigada')}</p>
       )}
 
-      <div class="centro">
+      {/* centro: eu em grande (coroa se for o líder), nome com lápis, a party, e (jogador) quem está a escolher */}
+      <div class="lobby-centro">
         <button class="meu-boneco" onClick={() => setPopup(true)} aria-label={t('escolherBoneco')}>
+          {souLider && (
+            <span class="coroa-eu">
+              <SvgCoroa />
+            </span>
+          )}
           <Avatar n={meu?.avatar ?? entrada.avatar} tam={150} />
-          <span class="lapis">✏️</span>
         </button>
-        <input
-          class="nome-grande"
-          value={nome}
-          maxLength={MAX_NOME}
-          onInput={(e) => setNome(e.currentTarget.value)}
-          onBlur={gravarNome}
-          onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
-        />
-      </div>
+        <label class="nome-lapis">
+          <input
+            class="nome-grande"
+            value={nome}
+            maxLength={MAX_NOME}
+            aria-label={t('nome')}
+            onInput={(e) => setNome(e.currentTarget.value)}
+            onBlur={gravarNome}
+            onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
+          />
+          <SvgLapis />
+        </label>
 
-      {/* a party toda (eu incluído, por ordem de entrada); o líder toca para Tornar TV / Expulsar; "+🤖" no fim */}
-      <div class="fila-bonecos">
-        {vista.jogadores.map((j) => (
-          <button key={j.id} class={'escolha-boneco' + (j.id === eu ? ' eu' : '')} disabled={!souLider} aria-label={j.id === eu ? `${j.nome} (${t('lbEu')})` : j.nome} onClick={() => setTocado(j.id)}>
-            <Boneco j={j} tam={52} marca={j.id === vista.vipId ? '👑' : j.bot ? '🤖' : j.pronto ? '✓' : undefined} />
-          </button>
-        ))}
-        {souLider && (
-          <button class="escolha-boneco mais-bot" onClick={() => novoBot(enviar)} aria-label={t('lbMaisBot')} title={t('lbMaisBot')}>
-            +🤖
-          </button>
+        {/* a party: o jogador vê os outros; o líder vê todos (ele incluído, para "Tornar TV") e toca para Tornar TV / Expulsar; robô tracejado no fim */}
+        <div class="fila-bonecos">
+          {(souLider ? vista.jogadores : outros).map((j) => (
+            <button key={j.id} class={'escolha-boneco' + (j.id === eu ? ' eu' : '')} disabled={!souLider} aria-label={j.id === eu ? `${j.nome} (${t('lbEu')})` : j.nome} onClick={() => setTocado(j.id)}>
+              <Boneco j={j} tam={52} marca={marcaJogador(j, vista.vipId)} />
+            </button>
+          ))}
+          {souLider && (
+            <button class="escolha-boneco mais-bot" onClick={() => novoBot(enviar)} aria-label={t('lbMaisBot')} title={t('lbMaisBot')}>
+              <SvgRobo ligado={false} />
+            </button>
+          )}
+        </div>
+
+        {!souLider && lider && (
+          <div class="espera-lider" role="status">
+            <Avatar n={lider.avatar} tam={28} />
+            <SvgCoroa />
+            <span>{t('lbAEscolher')}</span>
+            <span class="pontos" aria-hidden="true">
+              <i>.</i>
+              <i>.</i>
+              <i>.</i>
+            </span>
+          </div>
         )}
       </div>
-      {souLider && <p class="centro mini" style={{ margin: 0 }}>{t('mbTocarJogador')}</p>}
       {jTocado?.bot && <PopupBot j={jTocado} enviar={enviar} fechar={() => setTocado(null)} />}
       {jTocado && !jTocado.bot && <PopupJogador j={jTocado} eu={jTocado.id === eu} vista={vista} enviar={enviar} fechar={() => setTocado(null)} />}
       {lideres && <EscolherLider vista={vista} eu={eu} enviar={enviar} fechar={() => setLideres(false)} />}
       {qr && <PopupCodigo codigo={vista.codigo} link={linkJogar(vista.codigo, impressao?.() ?? '')} fechar={() => setQr(false)} />}
 
-      <button class={'botao grande' + (meu?.pronto ? ' sec' : '')} onClick={() => enviar({ tipo: 'pronto', id: '', pronto: !meu?.pronto })}>
-        {meu?.pronto ? t('prontoOk') : t('pronto')}
-      </button>
-
-      {souLider ? (
-        <>
-          <button class="botao escolher-jogo" onClick={() => setMenu(true)}>
-            🕹️ {t('escolherJogo')}
-          </button>
-          {!vista.semTv && (
-            <button class="botao sec" onClick={() => setComando(true)}>
-              🎮 {t('comandoTv')}
+      {/* em baixo, perto do polegar: Pronto; o líder tem ainda "Escolher jogo" (grande) e o comando da TV (só ícone) */}
+      <div class="lobby-base">
+        <button class={'botao' + (souLider ? ' sec pronto-lider' : ' grande') + (meu?.pronto && !souLider ? ' sec' : '')} onClick={() => enviar({ tipo: 'pronto', id: '', pronto: !meu?.pronto })}>
+          {meu?.pronto ? t('prontoOk') : t('pronto')}
+        </button>
+        {souLider && (
+          <div class="linha">
+            <button class="botao escolher-jogo cresce" onClick={() => setMenu(true)}>
+              <SvgPlay /> {t('escolherJogo')}
             </button>
-          )}
-        </>
-      ) : (
-        <p class="centro mini">{t('esperaVip', { nome: lider?.nome ?? '…' })}</p>
-      )}
+            {!vista.semTv && (
+              <button class="botao comando-tv" onClick={() => setComando(true)} aria-label={t('comandoTv')} title={t('comandoTv')}>
+                <SvgComando />
+              </button>
+            )}
+          </div>
+        )}
+      </div>
       <Preparar vista={vista} eu={eu} enviar={enviar} />
 
       {popup && (

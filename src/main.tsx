@@ -48,6 +48,7 @@ import { Avatar } from './ui/comuns';
 import { CHAVE_AVISO } from './core/ligacao';
 import { ligarCentralizar } from './ui/centralizar';
 
+import { SvgEngrenagem, SvgHistorico, SvgLivro } from './ui/iconesMenu';
 function rota(): string {
   return location.hash.replace(/^#/, '').split('?')[0] || '/';
 }
@@ -76,15 +77,8 @@ function Inicio() {
     setTimeout(() => setAviso(''), 1800);
   };
   return (
-    <div class="pag inicio">
-      <div class="topo">
-        <a class="botao-icone" href="#/definicoes" aria-label={t('definicoes')} title={t('definicoes')}>
-          ⚙️
-        </a>
-        <button class="botao-icone livro" onClick={emBreve} aria-label={t('comoJogar')} title={t('comoJogar')}>
-          📖<span aria-hidden="true">?</span>
-        </button>
-      </div>
+    <div class="pag inicio inicio-b">
+      {/* ecrã inicial (10/12): tudo ao meio; Configurações · Como jogar · Histórico numa barra de ícones em baixo */}
       <div class="logo-nob">
         <div class="bonecos-logo">
           <Avatar n={0} tam={54} />
@@ -103,17 +97,24 @@ function Inicio() {
         }}
       >
         <label for="codigo">{t('codigoParty')}</label>
-        <input
-          id="codigo"
-          class="codigo"
-          value={codigo}
-          maxLength={6}
-          autoCapitalize="characters"
-          autoComplete="off"
-          inputMode="text"
-          placeholder="ABCDE"
-          onInput={(e) => setCodigo(e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
-        />
+        {/* uma caixinha por letra; o input (invisível) está por cima e recebe o toque e o teclado */}
+        <div class="codigo-caixas">
+          <input
+            id="codigo"
+            class="codigo-oculto"
+            value={codigo}
+            maxLength={6}
+            autoCapitalize="characters"
+            autoComplete="off"
+            inputMode="text"
+            onInput={(e) => setCodigo(e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+          />
+          {Array.from({ length: Math.max(5, codigo.length) }, (_, i) => (
+            <span key={i} class={'caixa-letra' + (i === codigo.length ? ' atual' : '')} aria-hidden="true">
+              {codigo[i] ?? ''}
+            </span>
+          ))}
+        </div>
         <button class="botao grande" style={{ width: '100%', marginTop: 12 }} disabled={!ok} type="submit">
           {t('entrar')}
         </button>
@@ -121,7 +122,7 @@ function Inicio() {
 
       <div class="ou">{t('ou')}</div>
 
-      <a href="#/criar" class="botao sec centro" style={{ textDecoration: 'none' }}>
+      <a href="#/criar" class="botao criar-party centro" style={{ textDecoration: 'none' }}>
         {t('criarParty')}
       </a>
 
@@ -132,8 +133,17 @@ function Inicio() {
       )}
 
       <nav class="rodape-inicio">
-        <button class="link" onClick={emBreve}>
-          🕘 {t('historico')}
+        <a class="item-rodape" href="#/definicoes">
+          <SvgEngrenagem />
+          <small>{t('definicoes')}</small>
+        </a>
+        <button class="item-rodape" onClick={emBreve}>
+          <SvgLivro />
+          <small>{t('comoJogar')}</small>
+        </button>
+        <button class="item-rodape" onClick={emBreve}>
+          <SvgHistorico />
+          <small>{t('historico')}</small>
         </button>
       </nav>
     </div>

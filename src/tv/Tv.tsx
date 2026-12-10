@@ -5,7 +5,7 @@ import { CATALOGO, descricao, motivo, nome, ordenarMenu, type InfoJogo } from '.
 import { jogoAtivo, ligados, podeComecar, vistaSala, type Idioma, type Tecla } from '../core/sala';
 import { Boneco } from '../ui/comuns';
 import { IconeJogo } from '../ui/IconeJogo';
-import { SvgAlerta, SvgPessoas, SvgPlay, SvgRelogio, SvgTv } from '../ui/iconesMenu';
+import { SvgAlerta, SvgPessoas, SvgPlay, marcaJogador, SvgRelogio, SvgTv } from '../ui/iconesMenu';
 import { emCurso } from '../jogos/ecras';
 import { AvisoSaidasTv } from '../ui/saidas';
 import { VeuPausa } from '../ui/acabarPartida';
@@ -228,7 +228,7 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
         </div>
         <div class="faixa-bonecos">
           {s.jogadores.map((j) => (
-            <Boneco key={j.id} j={j} tam={72} marca={j.id === s.vipId ? '👑' : j.bot ? '🤖' : j.pronto ? '✓' : undefined} />
+            <Boneco key={j.id} j={j} tam={72} marca={marcaJogador(j, s.vipId)} />
           ))}
         </div>
         <div class="faixa-info">
