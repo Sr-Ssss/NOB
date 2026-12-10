@@ -9,6 +9,7 @@ import { COM_ECRAS, acaoDefinir, opcoesNaVista } from '../jogos/ecras';
 import { Boneco, Pensando } from '../ui/comuns';
 import { PopupModos } from '../ui/modos';
 import { IconeJogo } from '../ui/IconeJogo';
+import { SvgDado, SvgPessoas, SvgRelogio, SvgTaca } from '../ui/iconesMenu';
 
 /**
  * Menu de jogos do telemóvel do líder (com e sem TV; pedido de 20/11):
@@ -24,30 +25,37 @@ export function MenuJogos({ vista, enviar, fechar }: { vista: VistaSala; enviar:
 
   return (
     <div class="pag menu-tel">
-      <div class="topo">
-        <h2 style={{ margin: 0 }}>🕹️ {t('escolherJogo')}</h2>
+      {/* menu A (10/12): tudo centrado; título ao meio, ✕ no canto; 2 botões de modo; grelha de 2 colunas */}
+      <div class="menu-tel-topo">
+        <h2>{t('escolherJogo')}</h2>
         <button class="chip" onClick={fechar} aria-label={t('fecharMenu')}>
           ✕
         </button>
       </div>
-      {/* modos (Fase 5): Aleatório e Torneio, no mesmo popup (src/ui/modos.tsx) */}
-      <button class="botao sec" style={{ width: '100%', marginBottom: 10 }} onClick={() => setModos(true)}>
-        {t('mjAleatorio')} · {t('mjTorneio')}
-      </button>
+      {/* modos (Fase 5): Aleatório e Torneio abrem o mesmo popup (src/ui/modos.tsx) */}
+      <div class="menu-tel-modos">
+        <button class="botao modo-aleatorio" onClick={() => setModos(true)}>
+          <SvgDado /> {t('mjAleatorio')}
+        </button>
+        <button class="botao modo-torneio" onClick={() => setModos(true)}>
+          <SvgTaca /> {t('mjTorneio')}
+        </button>
+      </div>
       <ol class="lista-tel">
         {lista.map((j) => {
           const m = motivo(j, n, vista.semTv);
           return (
             <li key={j.id}>
-              <button class={'cartao item-tel' + (m ? ' esbatido' : '')} onClick={() => setAberto(j.id)}>
+              <button class={'cartao item-tel' + (m ? ' esbatido' : '')} onClick={() => setAberto(j.id)} title={m ? textoMotivo(j, n, vista.semTv) : undefined}>
                 <IconeJogo id={j.id} />
-                <span class="item-tel-cab">
-                  <b>{nome(j, vista.idioma)}</b>
-                  <small>
-                    ⏱ {j.minutos} min · 👥 {j.min}–{j.max}
+                <b>{nome(j, vista.idioma)}</b>
+                {m ? (
+                  <small class="meta">{curto(m)}</small>
+                ) : (
+                  <small class="meta">
+                    <SvgRelogio /> {j.minutos} <SvgPessoas /> {j.min}–{j.max}
                   </small>
-                </span>
-                {m && <small class="porque">⚠ {textoMotivo(j, n, vista.semTv)}</small>}
+                )}
               </button>
             </li>
           );
@@ -57,6 +65,14 @@ export function MenuJogos({ vista, enviar, fechar }: { vista: VistaSala; enviar:
       {jogo && <PopupJogo j={jogo} vista={vista} n={n} enviar={enviar} fechar={() => setAberto(null)} aoJogar={fechar} />}
     </div>
   );
+}
+
+/** porquê curto no cartão do menu (o longo fica no popup do jogo) */
+function curto(m: NonNullable<ReturnType<typeof motivo>>): string {
+  if (m.tipo === 'em_breve') return t('mjCurtoEmBreve');
+  if (m.tipo === 'tv') return t('mjCurtoTv');
+  if (m.tipo === 'poucos') return t('mjCurtoMin', { n: m.precisa });
+  return t('mjCurtoMax', { n: m.max });
 }
 
 /** popup de um jogo: vídeo do tutorial, ⚙️ (opções num 2.º popup por cima), "Mostrar tutorial a todos" e "Jogar" */

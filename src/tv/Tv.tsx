@@ -5,6 +5,7 @@ import { CATALOGO, descricao, motivo, nome, ordenarMenu, type InfoJogo } from '.
 import { jogoAtivo, ligados, podeComecar, vistaSala, type Idioma, type Tecla } from '../core/sala';
 import { Boneco } from '../ui/comuns';
 import { IconeJogo } from '../ui/IconeJogo';
+import { SvgAlerta, SvgPessoas, SvgPlay, SvgRelogio, SvgTv } from '../ui/iconesMenu';
 import { emCurso } from '../jogos/ecras';
 import { AvisoSaidasTv } from '../ui/saidas';
 import { VeuPausa } from '../ui/acabarPartida';
@@ -20,6 +21,13 @@ export function textoMotivo(j: InfoJogo, n: number, semTv = false): string {
   if (m.tipo === 'tv') return t('porqueTv');
   if (m.tipo === 'poucos') return t('porquePoucos', { n: m.precisa, t: m.tem });
   return t('porqueMuitos', { n: m.max, t: m.tem });
+}
+
+/** distância de i ao escolhido na roda (dá a volta): -n/2 … n/2 */
+export function distRoda(i: number, sel: number, n: number): number {
+  let d = (((i - sel) % n) + n) % n;
+  if (d > n / 2) d -= n;
+  return d;
 }
 
 /** a TV desenha num palco 1920×1080 escalado ao ecrã: tudo cabe sem scroll (fase 3) */
@@ -70,9 +78,9 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
       if (k === 'voltar' || k === 'menu') acao({ tipo: 'menu', id: '' });
       return;
     }
-    // lista em 2 colunas (fase 3): ↑↓ mudam de linha, ←→ de coluna
-    const passo = { baixo: 2, cima: -2, dir: 1, esq: -1 }[k as string];
-    if (passo) setSel((x) => (x + passo >= 0 && x + passo < lista.length ? x + passo : x));
+    // roda de jogos (10/12): ↑↓ rodam, dá a volta nas pontas
+    const passo = { baixo: 1, cima: -1 }[k as string];
+    if (passo) setSel((x) => (x + passo + lista.length) % lista.length);
     if (k === 'ok') lancar(atual);
     if (k === 'menu') setSel(0);
   };
@@ -151,46 +159,59 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
           </>
         ) : atual && (
           <>
-            {/* o vídeo de como se joga vai aparecer aqui */}
-            <div class="video">
-              <span>▶ {t('videoEmBreve')}</span>
-            </div>
-            {/* caixa do jogo: nome, resumo por baixo, e jogadores/tempo dentro dela */}
-            <div class="caixa-jogo">
-              <h1>{nome(atual, s.idioma)}</h1>
-              <p class="desc">{descricao(atual, s.idioma)}</p>
-              <div class="linha">
-                <span class="chip">👥 {t('jogadoresN', { a: atual.min, b: atual.max })}</span>
-                <span class="chip">⏱ {t('minutosN', { m: atual.minutos })}</span>
-                {atual.precisaTv && <span class="chip">📺 {t('fTv')}</span>}
-                {motivo(atual, n) && <span class="chip porque">⚠ {textoMotivo(atual, n)}</span>}
+            {/* esquerda (10/12): nome em cima, trailer em grande (jogadores/tempo por cima dele, em baixo), resumo por baixo, Jogar */}
+            <h1>{nome(atual, s.idioma)}</h1>
+            <div class="video trailer">
+              <span>
+                <SvgPlay /> {t('videoEmBreve')}
+              </span>
+              <div class="linha trailer-chips">
+                <span class="chip">
+                  <SvgPessoas /> {atual.min}–{atual.max}
+                </span>
+                <span class="chip trailer-tempo">
+                  <SvgRelogio /> {atual.minutos} min
+                </span>
+                {atual.precisaTv && (
+                  <span class="chip">
+                    <SvgTv /> {t('fTv')}
+                  </span>
+                )}
               </div>
+              {/* resumo por cima do trailer, em baixo (o trailer fica com mais ecrã) */}
+              <p class="desc trailer-desc">{descricao(atual, s.idioma)}</p>
             </div>
+            {motivo(atual, n) && (
+              <span class="placa-alerta" role="status">
+                <SvgAlerta /> {textoMotivo(atual, n)} <SvgAlerta />
+              </span>
+            )}
             {!motivo(atual, n) && (
               <button class="botao grande" onClick={() => lancar(atual)} disabled={!podeComecar(s)}>
-                ▶ {t('jogar')} · OK
+                <SvgPlay /> {t('jogar')} · OK
               </button>
             )}
           </>
         )}
       </section>
 
-      <section class="lista-jogos">
+      {/* direita (10/12): roda de jogos; o escolhido fica ao meio, os outros encolhem e somem para cima e para baixo */}
+      <section class="roda-jogos" onWheel={(e) => setSel((x) => (x + Math.sign(e.deltaY) + lista.length) % lista.length)}>
+        <div class="roda-marca" aria-hidden="true" />
         <ol>
           {lista.map((j, i) => {
+            const d = distRoda(i, sel, lista.length);
             const m = textoMotivo(j, n);
             return (
-              <li key={j.id}>
+              <li key={j.id} class={Math.abs(d) > 3 ? 'longe' : undefined} style={{ '--d': d, '--a': Math.abs(d) }}>
                 <button
-                  class={'item-jogo' + (i === sel ? ' foco' : '') + (m ? ' esbatido' : '')}
-                  ref={i === sel ? (el: HTMLButtonElement | null) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
-                  onClick={() => setSel(i)}
-                  onDblClick={() => lancar(j)}
+                  class={'item-jogo' + (d === 0 ? ' foco' : '') + (m ? ' esbatido' : '')}
+                  tabIndex={Math.abs(d) > 3 ? -1 : 0}
+                  aria-current={d === 0 ? 'true' : undefined}
+                  onClick={() => (d === 0 ? lancar(j) : setSel(i))}
                 >
                   <IconeJogo id={j.id} />
-                  <span class="item-jogo-txt">
-                    <b>{nome(j, s.idioma)}</b>
-                  </span>
+                  <b>{nome(j, s.idioma)}</b>
                 </button>
               </li>
             );
@@ -199,7 +220,7 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
       </section>
 
       <footer class="faixa">
-        <Qr texto={linkJogar(s.codigo, impressao)} tam={150} />
+        <Qr texto={linkJogar(s.codigo, impressao)} tam={128} />
         <div class="faixa-codigo">
           <small>{t('entraNoCelular')}</small>
           <span class="codigo-grande">{s.codigo}</span>

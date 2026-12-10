@@ -251,13 +251,41 @@ details summary { cursor: pointer; min-height: 32px; }
 .destaque .desc { margin: 0; font-size: 1.25em; }
 .video { aspect-ratio: 16 / 9; max-height: 32cqh; background: repeating-linear-gradient(45deg, #322b75, #322b75 14px, #2c2668 14px, #2c2668 28px); border-radius: 22px; border: 4px solid #ffffff22; display: flex; align-items: center; justify-content: center; color: #ffffffaa; font-weight: 700; }
 .porque { background: #ffffff14; border-radius: 14px; padding: 10px 14px; margin: 0; font-weight: 700; }
-.lista-jogos { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; }
-/* 1 coluna com scroll próprio (é um menu: pode rolar); o jogo em foco segue o scroll (TV longe = letra grande).
-   Cada jogo só com ícone + nome: o motivo (⚠) está no painel do jogo em foco */
-.lista-jogos ol { list-style: none; padding: 0 6px 0 0; margin: 0; display: flex; flex-direction: column; gap: 10px; overflow-y: auto; min-height: 0; flex: 1; scroll-padding: 12px; }
-.lista-jogos li { display: flex; }
-.lista-jogos .item-jogo { flex-direction: row; align-items: center; gap: 0.6em; }
-.item-jogo-txt { display: flex; flex-direction: column; min-width: 0; }
+/* menu da TV (10/12): trailer à esquerda, centrado; roda de jogos à direita */
+.tv-lobby .destaque { align-items: center; justify-content: center; text-align: center; }
+.tv-lobby .caixa-jogo { background: none; border: 0; padding: 0; align-items: center; }
+.tv-lobby .caixa-jogo .linha { justify-content: center; }
+.tv-lobby .chip, .tv-lobby .botao { display: inline-flex; align-items: center; gap: 0.35em; }
+.tv-lobby .ico { width: 1em; height: 1em; flex: none; }
+/* o trailer manda (pedido 10/12, estilo "frontend" de arcada): coluna larga, faixa de baixo mais fina */
+.tv-lobby { grid-template-columns: 1.75fr 1fr; gap: 18px 32px; }
+.tv-lobby .destaque { gap: 10px; }
+.tv-lobby .destaque .botao.grande { padding: 12px 40px; }
+.tv-lobby .faixa { padding: 8px 20px; }
+.tv-lobby .faixa .codigo-grande { font-size: clamp(36px, 4cqw, 72px); }
+.video.trailer { height: 56cqh; border-radius: 26px; box-shadow: 0 0 0 6px #ffffff14, 0 18px 40px #0008; max-height: none; max-width: 100%; flex: none; gap: 0.4em; }
+.video.trailer { position: relative; }
+.video.trailer > span { display: inline-flex; align-items: center; gap: 0.4em; }
+/* por cima do trailer: jogadores no canto de cima à esquerda, tempo à direita (só ícone + número; fundo escuro para se lerem sobre o vídeo) */
+.trailer-chips { position: absolute; left: 0.6em; right: 0.6em; top: 0.6em; justify-content: flex-start; }
+.trailer-chips .trailer-tempo { margin-left: auto; order: 9; }
+/* placa laranja de "não dá para jogar": sinais de alerta dos dois lados e borda às riscas, como uma placa de obras */
+.placa-alerta { display: inline-flex; align-items: center; gap: 0.5em; background: #ff9a3c; color: var(--tinta); font-weight: 800; padding: 0.3em 0.9em; border-radius: 14px; border: 5px solid transparent; background-image: linear-gradient(#ff9a3c, #ff9a3c), repeating-linear-gradient(-45deg, #26215c 0 10px, #ffd25a 10px 20px); background-origin: border-box; background-clip: padding-box, border-box; box-shadow: 0 5px 0 #0e0b2b; transform: rotate(-1.5deg); }
+.placa-alerta .ico { width: 1.3em; height: 1.3em; }
+.tv-lobby .trailer-desc { position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 1.2em 1em 0.6em; border-radius: 0 0 22px 22px; background: linear-gradient(#0e0b2b00, #0e0b2be6 45%); color: var(--creme); font-size: 1.1em; line-height: 1.2; }
+/* título com mais destaque: maior, com contorno escuro e sombra "de cartaz" */
+.tv-lobby .destaque h1 { font-size: clamp(44px, 5.4cqw, 96px); font-weight: 800; letter-spacing: 0.01em; text-shadow: 0 5px 0 #0e0b2b, 0 0 24px #f0997b55; -webkit-text-stroke: 2px #0e0b2b; paint-order: stroke fill; }
+.tv-lobby .trailer-chips .chip { background: #0e0b2bd9; color: var(--creme); }
+/* a roda: cada jogo está num cilindro deitado (rotateX à volta de um eixo atrás); ↑↓ rodam-no.
+   --d = distância ao escolhido (com volta), --a = |d|; a mais de 3 somem */
+.roda-jogos { --alt: 12cqh; --raio: calc(var(--alt) * 2.6); position: relative; min-width: 0; min-height: 0; overflow: hidden; perspective: 1400px; -webkit-mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); mask-image: linear-gradient(transparent, #000 22%, #000 78%, transparent); }
+.roda-jogos ol { list-style: none; margin: 0; padding: 0; position: absolute; inset: 0; transform-style: preserve-3d; }
+.roda-jogos li { position: absolute; left: 4%; right: 4%; top: 50%; height: var(--alt); margin-top: calc(var(--alt) / -2); transform-origin: 50% 50% calc(var(--raio) * -1); transform: rotateX(calc(var(--d) * -21deg)); opacity: calc(1 - var(--a) * 0.25); backface-visibility: hidden; transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.3, 1.15), opacity 0.35s; }
+.roda-jogos li.longe { opacity: 0; pointer-events: none; }
+.roda-jogos .item-jogo { height: 100%; flex-direction: row; align-items: center; gap: 0.6em; padding: 0 0.8em; font-size: 1.1em; }
+.roda-jogos .item-jogo b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.roda-jogos .item-jogo.foco { font-size: 1.25em; }
+.roda-marca { position: absolute; left: 0; right: 0; top: 50%; height: calc(var(--alt) + 20px); transform: translateY(-50%); border-radius: 22px; background: #ffffff10; }
 .icone-jogo { width: 2.2em; height: 2.2em; flex: none; }
 .item-tel:has(> .icone-jogo) { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 12px; align-items: center; }
 .item-tel > .icone-jogo { grid-row: 1 / span 9; width: 56px; height: 56px; }
@@ -482,15 +510,38 @@ html.texto-grande { zoom: 1.2; }
 .pag:not(.tv) .fila-bonecos .escolha-boneco svg { width: 40px; height: 40px; }
 .pag:not(.tv) .mais-bot { min-width: 52px; min-height: 52px; }
 .pag:not(.tv) .botao.escolher-jogo { font-size: 22px; padding: 10px; }
-/* menu de jogos no telemóvel: grelha de 3, sem scroll */
-.menu-tel .lista-tel { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+/* menu de jogos no telemóvel (menu A, 10/12): centrado na vertical, 2 botões de modo, grelha de 2 colunas.
+   margin auto no 1.º e no último filho centra sem cortar o topo quando a lista não cabe (aí rola). */
+.menu-tel { min-height: 100dvh; padding-bottom: 48px; gap: 10px; }
+.menu-tel > :first-child { margin-top: auto; }
+.menu-tel > .lista-tel { margin-bottom: auto; }
+.menu-tel-topo { position: relative; display: flex; justify-content: center; align-items: center; min-height: 40px; }
+.menu-tel-topo h2 { margin: 0; font-size: 24px; }
+.menu-tel-topo .chip { position: absolute; right: 0; top: 50%; transform: translateY(-50%); min-width: 40px; min-height: 40px; }
+.menu-tel .ico { width: 1em; height: 1em; flex: none; }
+.menu-tel-modos { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.menu-tel-modos .botao { min-height: 0; padding: 8px; font-size: 18px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.menu-tel-modos .botao .ico { width: 22px; height: 22px; }
+.menu-tel-modos .modo-aleatorio { background: #ffd25a; box-shadow: 0 4px 0 #b8902a; }
+.menu-tel .lista-tel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
 .menu-tel .lista-tel li { display: flex; }
-.menu-tel .item-tel { padding: 6px 4px; gap: 2px; }
-.menu-tel .item-tel:has(> .icone-jogo) { display: flex; flex-direction: column; align-items: center; text-align: center; }
-.menu-tel .item-tel > .icone-jogo { width: 40px; height: 40px; }
-.menu-tel .item-tel-cab { flex-direction: column; align-items: center; text-align: center; gap: 0; font-size: 13px; line-height: 1.15; }
-.menu-tel .item-tel-cab small { font-size: 11px; opacity: 0.8; }
-.menu-tel .item-tel .porque { display: none; }
+.menu-tel .item-tel, .menu-tel .item-tel:has(> .icone-jogo) { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1px; padding: 6px; background: var(--noite-2); color: var(--creme); border-radius: 18px; cursor: pointer; }
+/* o ícone encolhe com a altura do ecrã: as 6 filas cabem sem rolar */
+.menu-tel .item-tel > .icone-jogo { width: clamp(32px, 5.4dvh, 56px); height: clamp(32px, 5.4dvh, 56px); margin-bottom: 2px; }
+.menu-tel .item-tel b { font-size: 16px; line-height: 1.05; }
+.menu-tel .item-tel .meta { font-size: 13px; color: var(--cinza); display: inline-flex; align-items: center; gap: 4px; }
+.menu-tel .item-tel .meta .ico:last-of-type { margin-left: 6px; }
+.menu-tel .item-tel.esbatido { opacity: 0.45; }
+.menu-tel .item-tel:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
+/* telemóveis baixos (360×640): cartões mais curtos para caber sem rolar */
+@media (max-height: 700px) {
+  .menu-tel { gap: 6px; padding-bottom: 30px; }
+  .menu-tel-modos .botao { padding: 6px; }
+  .menu-tel .lista-tel { gap: 6px; }
+  .menu-tel .item-tel, .menu-tel .item-tel:has(> .icone-jogo) { padding: 4px; }
+  .menu-tel .item-tel b { font-size: 14px; }
+  .menu-tel .item-tel .meta { font-size: 12px; }
+}
 /* 50/50 */
 .tel-5050 .frase { font-size: 20px; margin-bottom: 6px; }
 .tel-5050 .respostas { gap: 8px; }
