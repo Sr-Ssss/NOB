@@ -133,19 +133,17 @@ function Cena3() {
   );
 }
 
-/* 4. Vigia: descobre se alguém é pirata (só ele vê) */
+/* 4. Vigia: olha para alguém e descobre se é pirata (só ele vê) */
 function Cena4() {
   const b = useLado(0.3);
   return (
     <div class="tp-c4">
-      <div class="tp-c3">
-        <ComPapel papel="luneta" rosto="espreita" f={0.3} />
-        <Selo nome="luneta" class="tp-grande" />
-      </div>
       <div class="tp-alvo">
+        <ComPapel papel="luneta" rosto="espreita" f={0.3} />
         <Seta dir="esq">Só ele vê!</Seta>
-        <Jogador cor={PI} rosto="preocupado" tam={b} />
       </div>
+      <Flecha />
+      <Jogador cor={PI} rosto="preocupado" tam={b} />
     </div>
   );
 }
@@ -285,13 +283,8 @@ const PASSOS: Passo[] = [
   },
   { frase: <>De dia, conversem: quem é o pirata?</>, voz: 'De dia, todos conversam: quem é o pirata?', cena: <Cena8 /> },
   {
-    frase: (
-      <>
-        <span class="tp-linha">O mais votado sai pela prancha!</span>
-        <span class="tp-linha">Empate: ninguém sai.</span>
-      </>
-    ),
-    voz: 'Todos votam. O mais votado sai pela prancha. Se houver empate, ninguém sai.',
+    frase: <>O mais votado sai pela prancha!</>,
+    voz: 'Todos votam. O mais votado sai pela prancha.',
     cena: <Cena9 />,
   },
   { frase: <>Quem cai no mar <Selo nome="onda" /> não fala mais!</>, voz: 'Quem cai no mar não fala mais.', cena: <Cena10 /> },

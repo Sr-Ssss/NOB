@@ -32,17 +32,6 @@
 .trd-flecha { width: 13cqmin; height: 13cqmin; flex: none; align-self: center; animation: trd-pulsa 1s ease-in-out infinite; }
 .trd-vira { rotate: 90deg; }
 
-/* passo 2: espelhado — afastam-se (Dourada) / juntam-se (Verde) */
-.trd-par { display: flex; align-items: flex-end; gap: 2cqmin; }
-/* uma vez só e fica: a Dourada afasta-os, a Verde junta-os */
-.trd-par.afasta > :first-child { animation: trd-esq 1.6s 0.8s ease-in-out both; }
-.trd-par.afasta > :last-child { animation: trd-dir 1.6s 0.8s ease-in-out both; }
-.trd-par.junta { gap: 30cqmin; }
-.trd-par.junta > :first-child { animation: trd-dir 1.6s 2.6s ease-in-out both; }
-.trd-par.junta > :last-child { animation: trd-esq 1.6s 2.6s ease-in-out both; }
-@keyframes trd-esq { to { translate: -12cqmin 0; } }
-@keyframes trd-dir { to { translate: 12cqmin 0; } }
-
 /* celular desenhado */
 .trd-cel { flex: none; width: 24cqmin; height: 40cqmin; padding: 2cqmin 1.4cqmin; box-sizing: border-box; background: #22252e; border: 0.8cqmin solid #000; border-radius: 4cqmin; animation: trd-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
 .trd-cel-ecra { position: relative; display: grid; place-items: center; width: 100%; height: 100%; border-radius: 2cqmin; background: #f3ead6; font-size: 15cqmin; }
@@ -67,10 +56,13 @@
 .trd-c4 .trd-cel { margin-left: -6cqmin; }
 
 /* passo 5: 3 missões */
-.trd-c5 { display: flex; align-items: flex-end; gap: 12cqmin; }
-.trd-c5 .trd-papel-ic { font-size: 17cqmin; margin-bottom: 1cqmin; }
+.trd-c5 { display: flex; align-items: flex-end; gap: 6cqmin; }
+.trd-c5 .trd-papel-ic { font-size: 15cqmin; margin-bottom: 1cqmin; }
 .trd-sai { animation: trd-sai 3s 0.3s ease-out infinite both; }
 .trd-sai.tarde { animation-delay: 0.9s; }
+.trd-sai.mais { animation-delay: 1.5s; }
+/* o neutro fica um pouco à parte */
+.trd-neutro { margin-left: 8cqmin; }
 @keyframes trd-sai {
   0% { transform: translateY(14cqmin) scale(0.1); opacity: 0; }
   35%, 100% { transform: none; opacity: 1; }
@@ -79,15 +71,15 @@
 /* passo 6: "?" a abanar */
 .trd-duvida { color: #ffe066; font-weight: 900; font-size: 14cqmin; line-height: 1; animation: trd-abana 1.4s ease-in-out infinite; }
 
-/* passo 7: mostra a cor, depois a carta; "Só ele vê!" */
-.trd-c7 { flex-direction: row; align-items: flex-end; gap: 6cqmin; }
-.trd-mostra { display: flex; align-items: flex-end; }
-.trd-mostra .trd-cel { margin-left: -4cqmin; width: 20cqmin; height: 33cqmin; }
-.trd-lado { position: absolute; inset: 0; display: grid; place-items: center; }
-.trd-lado.a { animation: trd-a 5s infinite; }
-.trd-lado.b { animation: trd-b 5s infinite; }
-@keyframes trd-a { 0%, 45% { opacity: 1; } 50%, 95% { opacity: 0; } 100% { opacity: 1; } }
-@keyframes trd-b { 0%, 45% { opacity: 0; } 50%, 95% { opacity: 1; } 100% { opacity: 0; } }
+/* passo 7: cor ou carta; em baixo, quem não mostra (cadeado) */
+.trd-c7 { gap: 6cqmin; }
+.trd-opcoes, .trd-nao { display: flex; align-items: center; gap: 4cqmin; }
+.trd-nao { align-items: flex-end; gap: 0; }
+.trd-nao .trd-cel { margin-left: -4cqmin; }
+.trd-op { width: 22cqmin; height: 36cqmin; }
+.trd-op.tarde { animation-delay: 0.5s; }
+.trd-op.mais { animation-delay: 1.2s; }
+.trd-cadeado svg { width: 13cqmin; height: 13cqmin; display: block; }
 
 /* passo 8: a coroa passa para outro */
 .trd-lideres { position: relative; display: flex; gap: 1cqmin; align-items: flex-end; padding-top: 9cqmin; }
@@ -134,7 +126,7 @@
 @container (min-aspect-ratio: 4/3) {
   .trd-c1, .trd-c3, .trd-c12 { flex-direction: row; gap: 8cqmin; }
   .trd-c6 { gap: 2cqmin; }
-  .trd-c7 { gap: 12cqmin; }
+  .trd-c7 { flex-direction: row; align-items: flex-end; gap: 14cqmin; }
   .trd-vira { rotate: 0deg; }
   .trd-grande { font-size: 26cqmin; }
   .trd-ponto { font-size: 18cqmin; }
@@ -146,5 +138,5 @@
 .trd-do, .trd-ve, .trd-vs, .trd-duvida { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
 
 @media (prefers-reduced-motion: reduce) {
-  .trd-entra, .trd-passa, .trd-coroa-anda, .trd-par > *, .trd-fogo, .trd-sai { animation: none; }
+  .trd-entra, .trd-passa, .trd-coroa-anda, .trd-fogo, .trd-sai { animation: none; }
 }

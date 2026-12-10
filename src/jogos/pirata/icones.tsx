@@ -16,13 +16,19 @@ const D: Record<NomeP, JSX.Element> = {
       <path d="M14 23v-2.5M18 23v-2.5" stroke-width="1.6" />
     </>
   ),
-  // vigia: luneta de latão na diagonal
+  // vigia: monóculo com aro de latão e corrente (o id continua 'luneta'; trocado 10/12, a luneta confundia)
   luneta: (
     <>
-      <path d="M4 22 18 9l5 5-13 14Z" fill="#e0a83a" />
-      <path d="M18 9l3-3 7 7-3 3Z" fill="#b97f1f" />
-      <path d="M8 18l5 5M13 13.5l5 5" stroke-width="1.8" />
-      <path d="M11 26l-3 4M15 23l3 6" stroke-width="2" />
+      <g fill="#e0a83a" stroke-width="0.9">
+        <circle cx="21.6" cy="22.6" r="1.3" />
+        <circle cx="21.4" cy="25.8" r="1.3" />
+        <circle cx="23.2" cy="28.4" r="1.3" />
+        <circle cx="26" cy="29.8" r="1.3" />
+      </g>
+      <circle cx="13" cy="13" r="9.5" fill="#bfe3ff" stroke-width="5.6" />
+      <circle cx="13" cy="13" r="3" fill="#fff" stroke="none" opacity=".35" />
+      <circle cx="13" cy="13" r="9.5" stroke="#e0a83a" stroke-width="2.8" />
+      <path d="M8.2 11.4a5 5 0 0 1 3.6-3.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round" />
     </>
   ),
   // salva-vidas: boia branca e vermelha

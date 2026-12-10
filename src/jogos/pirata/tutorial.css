@@ -57,9 +57,10 @@
 
 /* passo 4: "Só ele vê!" */
 .tp-alvo { position: relative; display: flex; flex-direction: column; align-items: center; }
-.tp-alvo .tut-seta { left: 100%; top: 25%; margin-left: 4cqmin; font-size: 5.5cqmin; }
-.tp-c4 { display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
-.tp-c4 > .tp-alvo { translate: -16cqmin 0; }
+.tp-alvo .tut-seta { left: 100%; top: 45%; margin-left: 2cqmin; font-size: 5.5cqmin; }
+.tp-c4 { display: flex; flex-direction: column; align-items: center; gap: 3cqmin; }
+.tp-c4 > .tp-alvo { translate: -12cqmin 0; }
+.tp-c4 > .tp-flecha { rotate: 90deg; }
 
 /* passo 9: o mais votado anda na prancha e cai */
 .tp-prancha { display: flex; flex-direction: column; align-items: flex-start; width: 48cqmin; }
@@ -83,8 +84,9 @@
   .tp-c1, .tp-c6, .tp-c9, .tp-c11 { flex-direction: row; gap: 8cqmin; }
   .tp-c2 { gap: 8cqmin; }
   .tp-c3 { gap: 8cqmin; }
-  .tp-c4 { flex-direction: row; align-items: flex-end; gap: 3cqmin; }
-  .tp-c4 > .tp-alvo { translate: none; }
+  .tp-c4 { flex-direction: row; align-items: flex-end; gap: 6cqmin; }
+  .tp-c4 > .tp-alvo { translate: none; margin-right: 18cqmin; }
+  .tp-c4 > .tp-flecha { rotate: 0deg; align-self: center; }
   .tp-flecha { rotate: 0deg; }
   .tp-grande { font-size: 24cqmin; }
   .tp-ponto { font-size: 20cqmin; }

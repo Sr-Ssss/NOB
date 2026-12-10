@@ -1,7 +1,7 @@
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { Jogador, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
-import { IcoTrofeu, type Rosto } from '../../tutorial/icones';
+import { IcoCadeado, IcoTrofeu, type Rosto } from '../../tutorial/icones';
 import { Coroa, PregoSala } from './comuns';
 import type { PapelR } from './regras';
 import { Selo } from './selo';
@@ -12,6 +12,8 @@ import './tutorial.css';
 const DO = '#e0a92a';
 const VE = '#2f9a4a';
 const CINZA = '#9aa3b5';
+/** papéis neutros (sem equipa): branco, como no jogo */
+const BRANCO = '#e8e4da';
 
 /** tamanho de um boneco em fração do lado menor do palco */
 function useLado(f: number) {
@@ -131,22 +133,6 @@ function Cena1() {
   );
 }
 
-/* 2. Dourada afasta o Rei do Dragão; Verde junta os dois (espelhado) */
-function Cena2() {
-  return (
-    <div class="trd-c2">
-      <div class="trd-par afasta">
-        <ComPapel papel="rei" cor={DO} rosto="contente" f={0.24} />
-        <ComPapel papel="dragao" cor={VE} rosto="preocupado" f={0.24} />
-      </div>
-      <div class="trd-par junta">
-        <ComPapel papel="rei" cor={DO} rosto="preocupado" f={0.24} />
-        <ComPapel papel="dragao" cor={VE} rosto="contente" f={0.24} />
-      </div>
-    </div>
-  );
-}
-
 /* 3. o celular diz a sala: vá para lá */
 function Cena3() {
   const b = useLado(0.3);
@@ -182,8 +168,11 @@ function Cena4() {
 function Cena5() {
   return (
     <div class="trd-c5">
-      <ComPapel papel="curioso" cor={DO} corSimb="#fff" rosto="contente" f={0.32} class="trd-sai" />
-      <ComPapel papel="duque" cor={VE} corSimb="#fff" rosto="espreita" f={0.32} class="trd-sai tarde" />
+      <ComPapel papel="curioso" cor={DO} corSimb="#fff" rosto="contente" f={0.24} class="trd-sai" />
+      <ComPapel papel="duque" cor={VE} corSimb="#fff" rosto="espreita" f={0.24} class="trd-sai tarde" />
+      <div class="trd-neutro">
+        <ComPapel papel="apostador" cor={BRANCO} corSimb="#fff" rosto="pensa" f={0.24} class="trd-sai mais" />
+      </div>
     </div>
   );
 }
@@ -200,23 +189,28 @@ function Cena6() {
   );
 }
 
-/* 7. mostrar a cor ou a carta a alguém */
+/* 7. mostrar a cor OU a carta; ou não mostrar nada (cadeado) */
 function Cena7() {
-  const b = useLado(0.28);
+  const b = useLado(0.26);
   return (
     <div class="trd-c7">
-      <div class="trd-mostra">
-        <Jogador cor={DO} rosto="contente" tam={b} />
-        <Cel class="trd-troca">
-          <span class="trd-lado a">
-            <Selo cor="azul" />
-          </span>
-          <span class="trd-lado b">
-            <Selo cor="azul" papel="rei" />
+      <div class="trd-opcoes">
+        <Cel class="trd-op">
+          <Selo cor="azul" />
+        </Cel>
+        <span class="trd-vs">ou</span>
+        <Cel class="trd-op tarde">
+          <Selo cor="azul" papel="corte" />
+        </Cel>
+      </div>
+      <div class="trd-nao">
+        <Jogador cor={CINZA} rosto="silencio" tam={b} />
+        <Cel class="trd-op mais">
+          <span class="trd-cadeado">
+            <IcoCadeado />
           </span>
         </Cel>
       </div>
-      <Jogador cor={CINZA} rosto="espreita" tam={b} />
     </div>
   );
 }
@@ -325,16 +319,6 @@ const Ve = ({ children }: { children: ComponentChildren }) => <span class="trd-v
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.rei (src/core/sala.ts) */
 const PASSOS: Passo[] = [
   { frase: <>Equipe <Do>Dourada</Do> contra equipe <Ve>Verde</Ve>!</>, voz: 'Equipe Dourada contra equipe Verde!', cena: <Cena1 /> },
-  {
-    frase: (
-      <>
-        <span class="trd-linha"><Do>Dourada</Do>: afaste o <Simb papel="rei" cor={DO} /> Rei do <Simb papel="dragao" cor={VE} /> Dragão!</span>
-        <span class="trd-linha"><Ve>Verde</Ve>: junte os dois!</span>
-      </>
-    ),
-    voz: 'A equipe Dourada quer o Rei longe do Dragão. A equipe Verde quer juntar os dois.',
-    cena: <Cena2 />,
-  },
   { frase: <>Seu celular diz sua sala. Vá para lá!</>, voz: 'Seu celular diz qual é a sua sala. Vá para lá!', cena: <Cena3 /> },
   { frase: <>Veja sua carta escondido! Ela diz sua equipe.</>, voz: 'Veja sua carta escondido. Ela diz a sua equipe.', cena: <Cena4 /> },
   { frase: <>Alguns têm uma missão extra. Está na carta!</>, voz: 'Alguns jogadores têm uma missão extra. Ela está na carta.', cena: <Cena5 /> },
