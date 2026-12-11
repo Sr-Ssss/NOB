@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useCliente, type Entrada } from '../core/ligacao';
 import { CODIGO_VALIDO, idAleatorio, meuId, paramsHash } from '../core/ids';
 import { t, usarIdioma } from '../core/i18n';
+import { Icone } from '../ui/icones';
 import { MAX_NOME, N_AVATARES, PREFIXO_BOT, minhaMarca, type AcaoSala, type Tecla, type VistaSala } from '../core/sala';
 import { Avatar, Boneco } from '../ui/comuns';
 import { emCurso } from '../jogos/ecras';
@@ -134,7 +135,7 @@ export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: 
         </label>
         {vista.fechada && (
           <p class="aviso" role="status">
-            {t('mbFechadaAviso')}
+            <Icone n="cadeado" /> {t('mbFechadaAviso')}
           </p>
         )}
         <div role="group" aria-label={t('escolherBoneco')}>
@@ -259,7 +260,7 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
       {vista.fechada && <p class="centro mini" style={{ margin: 0 }}>{t('mbFechadaDica')}</p>}
       {vista.novaTv && (
         <p class="aviso" role="status">
-          {t('lbTvALigar')}
+          <Icone n="tv" /> {t('lbTvALigar')}
         </p>
       )}
 

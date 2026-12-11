@@ -4,6 +4,7 @@ import { t } from '../core/i18n';
 import { infinito } from '../core/jogo';
 import type { Jogador } from '../core/sala';
 import { Boneco18 } from './bonecos';
+import { Icone } from './icones';
 
 export const CORAL = '#F0997B';
 /** cores do 50/50: SIM vermelho, NÃO azul */
@@ -26,9 +27,9 @@ export function Pensando() {
   );
 }
 
-/** ✅ se já está feito, senão o balão de pensamento */
+/** visto verde (autocolante) se já está feito, senão o balão de pensamento */
 export function Feito({ ok }: { ok: boolean }) {
-  return ok ? <>✅</> : <Pensando />;
+  return ok ? <Icone n="feito" /> : <Pensando />;
 }
 
 export function Boneco({ j, marca, tam }: { j: Pick<Jogador, 'nome' | 'avatar' | 'ligado'>; marca?: ComponentChildren; tam?: number }) {
@@ -57,5 +58,5 @@ export function Temporizador({ terminaEm, restante, agora }: { terminaEm: number
   const s = Math.ceil(ms / 1000);
   // tempo infinito (src/core/jogo.ts)
   if (infinito(ms)) return <span class="tempo infinito">∞</span>;
-  return <span class={'tempo' + (s <= 5 ? ' pouco' : '')}>{restante !== null ? '⏸' : s}</span>;
+  return <span class={'tempo' + (s <= 5 ? ' pouco' : '')}>{restante !== null ? <Icone n="pausa" tam="1em" /> : s}</span>;
 }

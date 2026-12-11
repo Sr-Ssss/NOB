@@ -1,5 +1,8 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t, trocarTextos } from '../core/i18n';
+import { Icone } from './icones';
+
+const MEDALHAS = ['ouro', 'prata', 'bronze'] as const;
 import { CATALOGO, motivo, nome } from '../core/jogos';
 import { N_TORNEIO, podioTorneio } from '../core/modos';
 import type { AcaoSala, VistaSala } from '../core/sala';
@@ -43,7 +46,11 @@ export function PopupModos({ vista, n, enviar, fechar, aoJogar }: { vista: Vista
             </label>
           ))}
         </div>
-        {!ids.length && <p class="porque">⚠ {t('mjNenhum')}</p>}
+        {!ids.length && (
+          <p class="porque">
+            <Icone n="aviso" /> {t('mjNenhum')}
+          </p>
+        )}
         <button
           class="botao grande"
           style={{ width: '100%', marginTop: 10 }}
@@ -53,7 +60,7 @@ export function PopupModos({ vista, n, enviar, fechar, aoJogar }: { vista: Vista
             aoJogar();
           }}
         >
-          {t('mjSortear')}
+          <Icone n="dado" /> {t('mjSortear')}
         </button>
         <div class="linha" style={{ marginTop: 10 }} role="radiogroup" aria-label={t('mjTorneio')}>
           {N_TORNEIO.map((x) => (
@@ -71,7 +78,7 @@ export function PopupModos({ vista, n, enviar, fechar, aoJogar }: { vista: Vista
             aoJogar();
           }}
         >
-          {t('tnComecar')}
+          <Icone n="taca" /> {t('tnComecar')}
         </button>
       </div>
     </div>
@@ -95,7 +102,9 @@ export function Roleta({ vista, agora, tv }: { vista: VistaSala; agora: () => nu
     <div class={'popup roleta' + (tv ? ' tv' : '')} role="dialog" aria-modal="true" aria-label={t('roletaGira')}>
       <div class="cartao centro">
         <p class="mini">{vista.torneio ? `${t('tnTitulo')} · ${t('tnJogoN', { a: vista.torneio.feitos.length + 1, b: vista.torneio.total })}` : t('mjAleatorio')}</p>
-        <h2 aria-live="polite">{parado ? '🎯 ' : '🎲 '}{nomeDe(r.opcoes[i] ?? r.jogo, vista)}</h2>
+        <h2 aria-live="polite">
+          <Icone n={parado ? 'alvo' : 'dado'} /> {nomeDe(r.opcoes[i] ?? r.jogo, vista)}
+        </h2>
         {!parado && <p class="mini">{t('roletaGira')}</p>}
       </div>
     </div>
@@ -111,14 +120,15 @@ export function PlacarTorneio({ vista, lider, enviar, tv }: { vista: VistaSala; 
   const ultimo = tn.feitos[tn.feitos.length - 1];
   return (
     <div class={'pag placar-torneio' + (tv ? ' tv' : '')}>
-      <h1 class="centro">🏆 {fim ? t('tnCampeao') : t('tnJogoN', { a: tn.feitos.length, b: tn.total })}</h1>
+      <h1 class="centro">
+        <Icone n="taca" /> {fim ? t('tnCampeao') : t('tnJogoN', { a: tn.feitos.length, b: tn.total })}</h1>
       {ultimo && !fim && <p class="centro mini">{nomeDe(ultimo, vista)}</p>}
       <ol class="cartao lista-placar">
         {podioTorneio(tn, ids).map((p) => {
           const j = vista.jogadores.find((x) => x.id === p.id)!;
           return (
             <li key={p.id} class="linha">
-              <b>{fim && p.lugar <= 3 ? ['🥇', '🥈', '🥉'][p.lugar - 1] : `${p.lugar}.º`}</b>
+              <b>{fim && p.lugar <= 3 ? <Icone n={MEDALHAS[p.lugar - 1]} tam="1.6em" /> : `${p.lugar}.º`}</b>
               <Boneco j={j} tam={tv ? 64 : 36} />
               <span class="cresce">{j.nome}</span>
               {!fim && !!tn.ultimo[p.id] && <small>+{tn.ultimo[p.id]}</small>}

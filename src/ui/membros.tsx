@@ -1,11 +1,12 @@
 import { t } from '../core/i18n';
 import type { AcaoSala, VistaSala } from '../core/sala';
-import { createContext } from 'preact';
+import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useState } from 'preact/hooks';
 import { Boneco } from './comuns';
 import { Confirmar } from './confirmar';
 import { Qr } from './qr';
 import { SvgCoroa, SvgRobo } from './iconesMenu';
+import { Icone } from './icones';
 
 /**
  * Quem pode estar na party (src/core/membros.ts, auditoria T8), no telemóvel:
@@ -38,12 +39,12 @@ export function PopupJogador({ j, eu, vista, enviar, fechar }: { j: J; eu: boole
         </div>
         {j.ligado && outros && !vista.novaTv && (
           <button class="botao" style={{ width: '100%', marginTop: 12 }} onClick={() => setConfirmar('tv')}>
-            {t('lbTornarTv')}
+            <Icone n="tv" /> {t('lbTornarTv')}
           </button>
         )}
         {!eu && (
           <button class="botao sec" style={{ width: '100%', marginTop: 8 }} onClick={() => setConfirmar('expulsar')}>
-            {t('mbExpulsar')}
+            <Icone n="expulsar" /> {t('mbExpulsar')}
           </button>
         )}
         <button class="botao sec" style={{ width: '100%', marginTop: 8 }} onClick={fechar}>
@@ -75,7 +76,7 @@ export function PopupBot({ j, enviar, fechar }: { j: J; enviar: (a: AcaoSala) =>
         </button>
         <p class="mini" style={{ margin: '4px 0 0' }}>{ia ? t('botIaDicaOn') : t('botIaDicaOff')}</p>
         <button class="botao sec" style={{ width: '100%', marginTop: 12 }} onClick={() => setRemover(true)}>
-          {t('mbExpulsar')}
+          <Icone n="expulsar" /> {t('mbExpulsar')}
         </button>
         <button class="botao sec" style={{ width: '100%', marginTop: 8 }} onClick={fechar}>
           {t('fechar')}
@@ -85,18 +86,18 @@ export function PopupBot({ j, enviar, fechar }: { j: J; enviar: (a: AcaoSala) =>
   );
 }
 
-/** 🔒 ao lado do código: o líder fecha / abre a party; os outros só veem o cadeado quando está fechada */
+/** cadeado ao lado do código: o líder fecha / abre a party; os outros só veem o cadeado quando está fechada */
 export function CadeadoParty({ vista, lider, enviar }: { vista: VistaSala; lider: boolean; enviar: (a: AcaoSala) => void }) {
   const rotulo = vista.fechada ? t('mbAbrir') : t('mbFechar');
   if (!lider)
     return vista.fechada ? (
-      <span class="chip on" role="img" aria-label={t('mbFechadaTv')} title={t('mbFechadaDica')}>
-        🔒
+      <span class="chip on cadeado" role="img" aria-label={t('mbFechadaTv')} title={t('mbFechadaDica')}>
+        <Icone n="cadeado" />
       </span>
     ) : null;
   return (
     <button class={'chip cadeado' + (vista.fechada ? ' on' : '')} onClick={() => enviar({ tipo: 'fechar', id: '', fechada: !vista.fechada })} aria-pressed={!!vista.fechada} aria-label={rotulo} title={rotulo}>
-      {vista.fechada ? '🔒' : '🔓'}
+      <Icone n={vista.fechada ? 'cadeado' : 'aberto'} />
     </button>
   );
 }
@@ -187,7 +188,7 @@ export function PainelJogadores(p: Gerir) {
         <div key={j.id} class="linha-jogador">
           <span>{j.nome}</span>
           <button class="chip" onClick={() => setAlvo(j)}>
-            {t('mbExpulsar')}
+            <Icone n="expulsar" /> {t('mbExpulsar')}
           </button>
         </div>
       ))}
@@ -201,7 +202,7 @@ export function PainelJogadores(p: Gerir) {
             setTimeout(() => setRecarregou(false), 1500);
           }}
         >
-          {recarregou ? t('botsRecarregados') : t('botsRecarregar')}
+          <Icone n={recarregou ? 'feito' : 'recarregar'} /> {recarregou ? t('botsRecarregados') : t('botsRecarregar')}
         </button>
       )}
       {alvo && (
@@ -220,11 +221,20 @@ export function avisoPorta(vista: VistaSala, aparelho: string, eu: string) {
   const expulsos = vista.expulsos ?? [];
   if (expulsos.includes(aparelho) || expulsos.includes(eu)) return <Aviso texto={t('mbExpulso')} />;
   const dentro = vista.jogadores.some((j) => j.id === eu);
-  if (!dentro && vista.fechada && (vista.barrados ?? []).includes(aparelho)) return <Aviso texto={t('mbBarrado')} />;
+  if (!dentro && vista.fechada && (vista.barrados ?? []).includes(aparelho))
+    return (
+      <Aviso
+        texto={
+          <>
+            <Icone n="cadeado" /> {t('mbBarrado')}
+          </>
+        }
+      />
+    );
   return null;
 }
 
-function Aviso({ texto }: { texto: string }) {
+function Aviso({ texto }: { texto: ComponentChildren }) {
   return (
     <div class="pag centro">
       <p class="aviso" role="alert" style={{ marginTop: 80, fontSize: 22 }}>

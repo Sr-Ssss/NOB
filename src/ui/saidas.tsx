@@ -1,5 +1,6 @@
 import { useState } from 'preact/hooks';
 import { t } from '../core/i18n';
+import { Icone } from './icones';
 import { Confirmar } from './confirmar';
 import type { AcaoSala, EstadoSala, VistaSala } from '../core/sala';
 
@@ -24,10 +25,14 @@ export function AvisosSaidas({ vista, eu, enviar }: { vista: VistaSala; eu: stri
       <>
         {importantes.length > 0 && (
           <div class="aviso" role="status">
-            {t('saEsperaLider', { nome: importantes.map((a) => nomeDe(vista, a.id)).join(', ') })}
+            <Icone n="pausa" /> {t('saEsperaLider', { nome: importantes.map((a) => nomeDe(vista, a.id)).join(', ') })}
           </div>
         )}
-        {souEspectador && <p class="centro mini">{t('saEspectador')}</p>}
+        {souEspectador && (
+          <p class="centro mini">
+            <Icone n="olhos" /> {t('saEspectador')}
+          </p>
+        )}
       </>
     );
   }
@@ -38,7 +43,7 @@ export function AvisosSaidas({ vista, eu, enviar }: { vista: VistaSala; eu: stri
         const nome = nomeDe(vista, a.id);
         return (
           <div key={a.id} class="saida">
-            <b>{a.importante ? t('saEspera', { nome }) : t('saSaiu', { nome })}</b>
+            <b>{a.importante ? <><Icone n="pausa" /> {t('saEspera', { nome })}</> : t('saSaiu', { nome })}</b>
             {espectadores.length > 0 ? (
               <>
                 <p class="mini">{t('saTrocarPor', { nome })}</p>
@@ -89,7 +94,7 @@ export function AvisoSaidasTv({ s }: { s: Pick<EstadoSala, 'pausaSaida' | 'ausen
   if (!s.pausaSaida || !importantes.length) return null;
   return (
     <div class="aviso-tv-saida" role="status">
-      {t('saEsperaLider', { nome: importantes.map((a) => nomeDe(s, a.id)).join(', ') })}
+      <Icone n="pausa" /> {t('saEsperaLider', { nome: importantes.map((a) => nomeDe(s, a.id)).join(', ') })}
     </div>
   );
 }

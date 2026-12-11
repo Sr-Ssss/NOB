@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import type { AcaoSala, VistaSala } from '../core/sala';
 import { t } from '../core/i18n';
 import { Confirmar } from './confirmar';
+import { Icone } from './icones';
 import { IcoPausa } from './infoJogo';
 import { PainelJogadores, useGerir } from './membros';
 
@@ -22,7 +23,7 @@ function MenuJogadores({ voltar }: { voltar: () => void }) {
 }
 
 /**
- * Fase 9 do feedback (20/11): menu do líder, junto do ⓘ de cada jogo no telemóvel (um só botão ⏹).
+ * Fase 9 do feedback (20/11): menu do líder, junto do ⓘ de cada jogo no telemóvel (um só botão "parar").
  * Abre: "Pausar jogo" / "Continuar" (sala.pausaLider, src/core/sala.ts) e "Acabar partida" (pede Sim / Não
  * e manda `acabar` → a sala volta ao lobby).
  */
@@ -50,11 +51,11 @@ export function AcabarPartida({ sala, eu, enviar }: { sala: Pick<VistaSala, 'vip
             </button>
             {gerir && (
               <button class="botao sec" onClick={() => setMenu('jogadores')}>
-                {t('mbJogadores')}
+                <Icone n="pessoas" /> {t('mbJogadores')}
               </button>
             )}
             <button class="botao sec" onClick={() => setMenu('acabar')}>
-              ⏹ {t('acabarPartida')}
+              <Icone n="parar" /> {t('acabarPartida')}
             </button>
             <button class="botao sec" onClick={fechar} autoFocus>
               {t('cancelar')}
@@ -92,11 +93,11 @@ export function VeuPausa({ sala, eu, enviar, tv }: { sala: Pick<VistaSala, 'vipI
             </button>
             {gerir && (
               <button class="botao sec" onClick={() => setJogadores(true)}>
-                {t('mbJogadores')}
+                <Icone n="pessoas" /> {t('mbJogadores')}
               </button>
             )}
             <button class="botao sec" onClick={() => setAcabar(true)}>
-              ⏹ {t('acabarPartida')}
+              <Icone n="parar" /> {t('acabarPartida')}
             </button>
           </>
         ) : (

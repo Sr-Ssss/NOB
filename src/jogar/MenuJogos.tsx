@@ -2,6 +2,7 @@ import { useState } from 'preact/hooks';
 import { Miniatura } from '../tutorial/Tutorial';
 import { TUTORIAIS } from '../tutorial/registo';
 import { t } from '../core/i18n';
+import { Icone } from '../ui/icones';
 import { CATALOGO, descricao, motivo, nome, ordenarMenu, type InfoJogo } from '../core/jogos';
 import type { AcaoSala, VistaSala } from '../core/sala';
 import { textoMotivo } from '../tv/Tv';
@@ -14,7 +15,7 @@ import { SvgDado, SvgPessoas, SvgRelogio, SvgTaca } from '../ui/iconesMenu';
 /**
  * Menu de jogos do telemóvel do líder (com e sem TV; pedido de 20/11):
  * sem pesquisa nem filtros; os que dão para jogar em cima, por duração; os que não dão no fim, esbatidos com o porquê.
- * Tocar num jogo abre o popup dele (vídeo, ⚙️ opções, "Mostrar tutorial a todos", "Jogar").
+ * Tocar num jogo abre o popup dele (vídeo, opções (engrenagem), "Mostrar tutorial a todos", "Jogar").
  */
 export function MenuJogos({ vista, enviar, fechar }: { vista: VistaSala; enviar: (a: AcaoSala) => void; fechar: () => void }) {
   const [aberto, setAberto] = useState<string | null>(null);
@@ -75,7 +76,7 @@ function curto(m: NonNullable<ReturnType<typeof motivo>>): string {
   return t('mjCurtoMax', { n: m.max });
 }
 
-/** popup de um jogo: vídeo do tutorial, ⚙️ (opções num 2.º popup por cima), "Mostrar tutorial a todos" e "Jogar" */
+/** popup de um jogo: vídeo do tutorial, engrenagem (opções num 2.º popup por cima), "Mostrar tutorial a todos" e "Jogar" */
 function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vista: VistaSala; n: number; enviar: (a: AcaoSala) => void; fechar: () => void; aoJogar: () => void }) {
   const [opcoes, setOpcoes] = useState(false);
   const [tutorial, setTutorial] = useState(false);
@@ -99,7 +100,7 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vist
           <div class="topo">
             {reg ? (
               <button class="botao-icone" onClick={() => setOpcoes(true)} aria-label={t('mjOpcoes')} title={t('mjOpcoes')}>
-                ⚙️
+                <Icone n="engrenagem" tam="1.6em" />
               </button>
             ) : (
               <span />
@@ -121,10 +122,12 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vist
           <h2 style={{ margin: '10px 0 0' }}>{nome(j, vista.idioma)}</h2>
           <p class="desc">{descricao(j, vista.idioma)}</p>
           <p class="mini">
-            ⏱ {t('minutosN', { m: j.minutos })} · 👥 {t('jogadoresN', { a: j.min, b: j.max })}
+            <Icone n="relogio" /> {t('minutosN', { m: j.minutos })} · <Icone n="pessoas" /> {t('jogadoresN', { a: j.min, b: j.max })}
           </p>
           {m ? (
-            <p class="porque">⚠ {textoMotivo(j, n, vista.semTv)}</p>
+            <p class="porque">
+              <Icone n="aviso" /> {textoMotivo(j, n, vista.semTv)}
+            </p>
           ) : (
             <>
               <label class="linha">
@@ -148,7 +151,9 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vist
         <div class="popup por-cima" onClick={() => setOpcoes(false)}>
           <div class="cartao" role="dialog" aria-modal="true" aria-label={t('mjOpcoes')} onClick={(e) => e.stopPropagation()}>
             <div class="topo">
-              <h3 style={{ margin: 0 }}>⚙️ {nome(j, vista.idioma)}</h3>
+              <h3 style={{ margin: 0 }}>
+                <Icone n="engrenagem" /> {nome(j, vista.idioma)}
+              </h3>
               <button class="botao-icone" onClick={() => setOpcoes(false)} aria-label={t('fechar')}>
                 ✕
               </button>
@@ -197,7 +202,7 @@ export function Preparar({ vista, eu, enviar }: { vista: VistaSala; eu: string; 
               {t('cancelar')}
             </button>
             <button class="botao sec cresce" onClick={() => enviar({ tipo: 'forcar', id: '' })}>
-              ⏩ {t('mjForcar')}
+              <Icone n="avancar" /> {t('mjForcar')}
             </button>
           </div>
         )}

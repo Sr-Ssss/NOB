@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useHost } from '../core/ligacao';
 import { t, usarIdioma } from '../core/i18n';
+import { Icone } from '../ui/icones';
 import { CATALOGO, descricao, motivo, nome, ordenarMenu, type InfoJogo } from '../core/jogos';
 import { jogoAtivo, ligados, podeComecar, vistaSala, type Idioma, type Tecla } from '../core/sala';
 import { Boneco } from '../ui/comuns';
@@ -154,7 +155,7 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
             <p class="desc">{t('mjPreparando', { jogo: nome(aPreparar, s.idioma) })}</p>
             <p class="tempo">{t('prontos', { n: prontos, t: s.jogadores.filter((j) => j.ligado && !j.bot).length })}</p>
             <button class="botao sec" onClick={() => acao({ tipo: 'forcar', id: '' })}>
-              ⏩ {t('mjForcar')} · OK
+              <Icone n="avancar" /> {t('mjForcar')} · OK
             </button>
           </>
         ) : atual && (
@@ -224,7 +225,11 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
         <div class="faixa-codigo">
           <small>{t('entraNoCelular')}</small>
           <span class="codigo-grande">{s.codigo}</span>
-          {s.fechada && <small>{t('mbFechadaTv')}</small>}
+          {s.fechada && (
+            <small>
+              <Icone n="cadeado" /> {t('mbFechadaTv')}
+            </small>
+          )}
         </div>
         <div class="faixa-bonecos">
           {s.jogadores.map((j) => (

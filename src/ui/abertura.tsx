@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../core/i18n';
+import { Icone } from './icones';
 import { CATALOGO, nome } from '../core/jogos';
 import { PASSOS_TUTORIAL, T_CARREGAR, T_PASSO, T_TUTORIAL, type Abertura, type Idioma } from '../core/sala';
 import { NavTutorial } from '../tutorial/Tutorial';
@@ -110,7 +111,9 @@ export function EcraAbertura({ ab, idioma, agora, saltar, soNaTv, tv, controlar 
     <div class={'pag centro abertura' + (tv ? ' tv' : '')}>
       {titulo}
       {soNaTv ? (
-        <p class="olhar-tv">📺 {t('abOlhemTv')}</p>
+        <p class="olhar-tv">
+          <Icone n="tv" /> {t('abOlhemTv')}
+        </p>
       ) : (
         <div class="video">
           <span>▶ {t('tutorialEmBreve')}</span>

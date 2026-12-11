@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { Icone } from './icones';
 
 /**
  * Modo sem TV: um só ecrã (sem separadores "Eu / Painel").
@@ -18,13 +19,13 @@ export function Espera({ semTv, texto, palco }: { semTv: boolean; texto: Compone
   );
 }
 
-/** "✅ 3/5": quem já fez a sua parte (o que a TV mostra nas caixinhas), em pequeno */
+/** "(visto) 3/5": quem já fez a sua parte (o que a TV mostra nas caixinhas), em pequeno */
 export function Progresso({ semTv, feitos, ids }: { semTv: boolean; feitos: string[]; ids: string[] }) {
   if (!semTv || !ids.length) return null;
   const n = ids.filter((id) => feitos.includes(id)).length;
   return (
     <p class="progresso-tel" role="status">
-      ✅ {n}/{ids.length}
+      <Icone n="feito" /> {n}/{ids.length}
     </p>
   );
 }
