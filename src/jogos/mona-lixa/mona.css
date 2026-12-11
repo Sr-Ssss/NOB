@@ -72,7 +72,7 @@
 .placa.verdadeira .ml-medalha { border-color: var(--certa-o); }
 .ml-medalha.ok { border-color: #3aa35a; }
 .ml-ok { position: absolute; right: -6px; top: -6px; width: 1.3em; height: 1.3em; border-radius: 50%; background: #3aa35a; color: #fff; border: 2px solid #000; font-style: normal; font-size: 0.7em; line-height: 1.2; display: grid; place-items: center; }
-.ml-casa { font-size: 1.6em; line-height: 1; }
+.ml-ico { flex: none; }
 .placa-pontos { position: absolute; right: 8px; top: 8px; background: #3aa35a; color: #fff; border: 2px solid #000; border-radius: 999px; padding: 0 0.5em; font-size: 0.75em; }
 .placa.verdadeira .placa-pontos { background: var(--ouro-c); color: #4a1b0c; }
 .placa-bonecos { align-self: stretch; display: flex; flex-wrap: wrap; justify-content: flex-start; align-items: center; gap: 4px; border-top: 3px solid rgba(0, 0, 0, 0.18); padding-top: 6px; min-height: 52px; }

@@ -4,10 +4,10 @@ import { irPara as irParaComum, pausaPorFalta, podio, quantosLigados } from '../
 /**
  * O Rei e o Dragão: regras em info/jogos/dois-lados.md.
  * Cartas, pedidos de troca, a batata e votos de aposta/arqueiro só vão pelo canal privado (`privadoRei`).
- * Decisões do utilizador: Rei e Dragão sempre; o resto é 🔵 Corte ou 🔴 Rebeldes (membros simples), com ajuste nas opções;
- * extras ligam/desligam um a um; Escudeiro/Domador só têm objetivo próprio; não há troca mútua: quem tem a 🥔
+ * Decisões do utilizador: Rei e Dragão sempre; o resto é Corte (azul) ou Rebeldes (vermelho) (membros simples), com ajuste nas opções;
+ * extras ligam/desligam um a um; Escudeiro/Domador só têm objetivo próprio; não há troca mútua: quem tem a batata
  * mostra a carta (segurar 2 s), escolhe a quem mostrou e, se essa pessoa aceitar, fica com a batata; o líder nunca é refém e fica líder;
- * Traidor: carta com uma cor, joga pela outra; Gémeos e Rivais: um 🔵 e um 🔴.
+ * Traidor: carta com uma cor, joga pela outra; Gémeos e Rivais: um da Corte e um Rebelde.
  */
 
 export type Cor = 'azul' | 'vermelho' | 'cinza';
@@ -29,7 +29,7 @@ export interface DefRei {
   salas: [string, string];
   tempo: number;
   extras: Record<Extra, boolean>;
-  /** 🔴 simples a mais (+) ou a menos (−) em relação ao equilíbrio */
+  /** Rebeldes simples a mais (+) ou a menos (−) em relação ao equilíbrio */
   ajuste: number;
 }
 export const DEF_PADRAO_REI: DefRei = { salas: ['', ''], tempo: 180, extras: Object.fromEntries(EXTRAS.map((x) => [x, true])) as Record<Extra, boolean>, ajuste: 0 };
@@ -53,7 +53,7 @@ export const SO_LIDER_REI: string[] = ['rd_avancar'];
 export type AcaoRei =
   | { tipo: 'rd_pronto'; id: string }
   | { tipo: 'rd_ok'; id: string }
-  /** quem tem a 🥔 pede troca de carta */
+  /** quem tem a batata pede troca de carta */
   | { tipo: 'rd_pedir'; id: string; alvo: string }
   | { tipo: 'rd_responder'; id: string; aceita: boolean }
   | { tipo: 'rd_fechar'; id: string }
@@ -296,7 +296,7 @@ export function acabar(e: EstadoRei, agora: number): EstadoRei {
       g = ganhaEquipa;
       if (ganhaEquipa) p += PONTOS_EQUIPA;
       if (ganhaEquipa && (c.papel === 'rei' || c.papel === 'dragao')) p += PONTOS_CHEFE;
-      // 🔵🔴: o objetivo do papel conta se a equipa também ganhou; Escudeiro/Domador só o objetivo próprio
+      // Corte e Rebeldes: o objetivo do papel conta se a equipa também ganhou; Escudeiro/Domador só o objetivo próprio
       const precisaEquipa = c.papel !== 'escudeiro' && c.papel !== 'domador';
       if (obj && (!precisaEquipa || ganhaEquipa)) p += PONTOS_EXTRA;
     }
@@ -372,7 +372,7 @@ export function reduzRei(e: EstadoRei, a: AcaoRei, agora: number): EstadoRei {
       if (e.fase !== 'ronda' || e.batata !== a.id || a.alvo === a.id || !mesmaSala(a.alvo) || trocaDe(e, a.id) || trocaDe(e, a.alvo)) return e;
       return { ...s0, trocas: [...e.trocas, { de: a.id, para: a.alvo }] };
     case 'rd_responder': {
-      // quem tem a 🥔 mostrou a carta e pede para passar: aceitar = fica com a batata
+      // quem tem a batata mostrou a carta e pede para passar: aceitar = fica com a batata
       const t = e.trocas.find((x) => x.para === a.id);
       if (e.fase !== 'ronda' || !t) return e;
       return { ...s0, batata: a.aceita && e.batata === t.de ? t.para : e.batata, trocas: semTroca(e, a.id) };

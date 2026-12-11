@@ -53,3 +53,6 @@ Maquetes: `prints-montra/proposta-mona-galeria.html` (**escolhida**), recusadas 
 
 ## Pausa
 - Pausa abaixo de 3 participantes ligados; a audiência não conta (18/11). O mesmo nas Ideias Mirabolantes.
+
+## Sem emojis (11/12)
+- `icones.tsx` com `Icone({n, tam, cls})` (1.4em, `verticalAlign: -0.4em`): `museu` (placa da casa sem dono, antes 🏛), `feito` (visto verde com aro dourado, "Enviado!", antes ✅), `paleta` ("é o teu desenho", antes 🎨). Estilo galeria: tinta `#2c2117`, ouro/latão. `espero()` no telemóvel aceita JSX.

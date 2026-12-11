@@ -7,6 +7,7 @@ import { Quadro } from '../../ui/tela';
 import { PodioEscada } from '../../ui/podio';
 import { avatarDe, nomeDe, Estado } from '../5050/tv';
 import { T_REVELAR, type OpcaoRevelada, type VistaMona } from './regras';
+import { Icone } from './icones';
 import './mona.css';
 
 /** visual "Autêntico ou Falso?" (galeria de museu): info/jogos/rabiscos.md → Design novo */
@@ -123,7 +124,7 @@ function PlacaRevelada({ sala, o }: { sala: VistaSala; o: OpcaoRevelada }) {
     <Placa
       texto={o.texto}
       class={'revelada ' + (o.verdadeiro ? 'verdadeira' : 'falsa')}
-      lado={dono ? <Medalha n={avatarDe(sala, dono)} tam={44} /> : <span class="ml-casa">🏛</span>}
+      lado={dono ? <Medalha n={avatarDe(sala, dono)} tam={44} /> : <Icone n="museu" tam={44} />}
     >
       {o.pontos > 0 && <b class="placa-pontos">+{o.pontos}</b>}
       <Votos sala={sala} ids={o.escolheram} />

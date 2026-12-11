@@ -1,4 +1,6 @@
 import { useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { Icone } from './icones';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Temporizador } from '../../ui/comuns';
@@ -95,7 +97,7 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: 
   const meu = escolha?.chave === chave ? escolha.i : null;
   const fim: FimTempo = { terminaEm: v.terminaEm, restante: v.restante, agora };
   // sem TV, à espera vê-se o que a TV mostraria (um só ecrã)
-  const espero = (txt: string) => (
+  const espero = (txt: ComponentChildren) => (
     <Espera
       semTv={sala.semTv}
       texto={sala.semTv ? txt : <div class="ml-espera"><MolduraMini tapada /><p>{txt}</p><small>{t('mlOlheTv')}</small></div>}
@@ -105,7 +107,11 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: 
   // já enviei, mas ainda falta alguém: posso voltar e mudar (src/ui/mudar.tsx)
   const enviado = () => (
     <>
-      {espero('✅ ' + t('mlEnviado'))}
+      {espero(
+        <>
+          <Icone n="feito" /> {t('mlEnviado')}
+        </>,
+      )}
       <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'ml_desfazer' })} />
     </>
   );
@@ -117,7 +123,12 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: 
   }
   if (v.fase === 'inventar' || v.fase === 'escolher') {
     const obra = sala.semTv && <Moldura v={v} animar={false} />;
-    if (souAutor) return espero('🎨 ' + t('mlTeuDesenho'));
+    if (souAutor)
+      return espero(
+        <>
+          <Icone n="paleta" /> {t('mlTeuDesenho')}
+        </>,
+      );
     if (v.fase === 'inventar') {
       if (!participa) return espero(t('mlPlateia'));
       if (v.enviaram.includes(eu)) return enviado();

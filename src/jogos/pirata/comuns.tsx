@@ -158,7 +158,7 @@ export function Fita({ papel }: { papel: Papel }) {
   );
 }
 
-/** cartaz (papel pregado, sem título: só há um tipo de pirata): boneco + nome; `marca` = lacre (✓, nº de votos, 🎣); `fora` = carimbo "AO MAR" */
+/** cartaz (papel pregado, sem título: só há um tipo de pirata): boneco + nome; `marca` = lacre (✓, nº de votos, anzol); `fora` = carimbo "AO MAR" */
 export function Cartaz({ sala, id, k = 0, marca, fora = false, papel }: { sala: VistaSala; id: string; k?: number; marca?: ComponentChildren; fora?: boolean; papel?: Papel | null }) {
   return (
     <div class={'pr-cartaz' + (fora ? ' fora' : '')} style={{ '--rot': [-3, 2, -1.5, 3, 2.5, -2, 3, -2.5][k % 8] + 'deg' }}>
