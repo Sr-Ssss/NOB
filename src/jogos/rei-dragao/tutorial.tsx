@@ -127,7 +127,7 @@ function Cena1() {
   return (
     <div class="trd-c1">
       <Grupo cor={DO} rostos={['contente', 'normal']} f={0.28} />
-      <span class="trd-vs">contra</span>
+      <span class="trd-vs">VS</span>
       <Grupo cor={VE} rostos={['espiao', 'espreita']} f={0.28} />
     </div>
   );

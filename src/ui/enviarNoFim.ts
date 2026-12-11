@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'preact/hooks';
+import { infinito } from '../core/jogo';
 
 /** margem antes do fim do tempo para a ação chegar ao anfitrião antes de ele avançar a fase */
 export const MARGEM_FIM = 2000;
@@ -11,7 +12,8 @@ export function useEnviarNoFim(terminaEm: number, restante: number | null, agora
   const ref = useRef(enviar);
   ref.current = enviar;
   useEffect(() => {
-    if (restante !== null || !terminaEm) return;
+    // tempo infinito: nunca chega ao fim (e um setTimeout tão longo dispararia logo)
+    if (restante !== null || !terminaEm || infinito(terminaEm - agora())) return;
     const id = setTimeout(() => ref.current(), Math.max(0, terminaEm - agora() - MARGEM_FIM));
     return () => clearTimeout(id);
   }, [terminaEm, restante, agora]);

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { AcaoSala } from '../../core/sala';
+import { infinito } from '../../core/jogo';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
 import { infoDuelo } from './info';
 import { Boneco18 } from '../../ui/bonecos';
@@ -90,6 +91,7 @@ function EscolherExercito({ v, sala, agora, enviar }: Props) {
   // o tempo acabou sem confirmar: vale o que estiver escolhido
   useEffect(() => {
     if (v.pausaRestante !== null) return;
+    if (infinito(v.terminaEm - agora())) return;
     const i = setTimeout(() => validarExercito(ultimo.current, tinta) && jogo(enviar, { tipo: 'dr_exercito', exercito: ultimo.current }), Math.max(0, v.terminaEm - agora() - ANTES_DO_FIM));
     return () => clearTimeout(i);
   }, [v.terminaEm, v.pausaRestante]);

@@ -21,6 +21,17 @@ export function irPara<E extends { fase: string; terminaEm: number }>(e: E, fase
   return { ...e, fase, terminaEm: fase === 'fim' ? 0 : agora + segundos * 1000 };
 }
 
+/**
+ * Tempo infinito: a opção "∞" nas listas de tempo das definições (só nas fases que fecham quando todos acabam).
+ * Vale SEM_FIM_S segundos: o relógio vai para tão longe que nunca acaba, sem mudar nada nas regras dos jogos.
+ */
+export const SEM_FIM_S = 1e12;
+export const SEM_LIMITE = SEM_FIM_S * 1000;
+/** rótulo de uma opção de tempo: ∞ ou `n` + sufixo */
+export const rotuloTempo = (n: number, suf = ''): string => (n === SEM_FIM_S ? '∞' : `${n}${suf}`);
+/** ms que faltam: tempo infinito? (os relógios mostram ∞) */
+export const infinito = (ms: number | null | undefined): boolean => (ms ?? 0) > 1e14;
+
 interface ComPausa {
   terminaEm: number;
   pausaRestante: number | null;

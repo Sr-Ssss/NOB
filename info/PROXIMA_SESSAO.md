@@ -1,5 +1,12 @@
 ﻿# Próxima sessão
 
+## 11/12/2026 — VS nos tutoriais, menos texto, "Jogadores" na pausa, tempo infinito (FEITO; sem commit)
+- Tutoriais: "X contra X" → "X vs X" nas frases; a cena 1 de Pirata, Rei, Revolução e Wi-Fi usa o VS grande amarelo do Sem Juízo (`.<prefixo>-c1 .<prefixo>-vs` + keyframe `<prefixo>-vs-surge`). A `voz` continua a dizer "contra".
+- Menos texto (frases; a voz manteve o detalhe): Senha do Wi-Fi, Revolução das Máquinas, Sem Juízo.
+- "👥 Jogadores" do líder saiu do topo: agora é um botão no menu de pausa (`AcabarPartida`) e no véu de pausa (`VeuPausa`), em `src/ui/acabarPartida.tsx` → `MenuJogadores`. Dados via `CtxGerir` (`src/ui/membros.tsx`, posto em `EcraJogador` de `src/jogar/Jogar.tsx`); `PainelJogadores` = expulsar + recarregar bots.
+- Tempo infinito: opção "∞" nas listas de tempo das definições (valor `SEM_FIM_S` = 1e12 s, `src/core/jogo.ts`; rótulo `rotuloTempo`), sem mexer nas regras: o relógio fica tão longe que nunca acaba e a fase fecha quando todos acabam. Tem ∞: 50/50 escrever/votar, Pensa-Dores escrever/votar, Mona desenhar/inventar, Ideias inventar, Wi-Fi pistas/responder, discussão do Pirata e da Revolução. Sem ∞ (tempo de falar/apresentar): Ideias pitch, Se Vira tempo, Rei tempo; Duelo, Sem Juízo e Ragerob não têm opção de tempo. Relógios mostram ∞ (`Temporizador`, balança do 50/50); `useEnviarNoFim` e o envio automático do exército do Duelo não correm. Teste: `src/core/sala-semtempo.test.ts`.
+- e2e: botão de bot agora `role=button[name="Adicionar um bot"]`. Ainda falham (texto antigo, não destas mudanças): `lobby.spec.ts` "criar party…" (popup) e `modos.spec.ts` ("🎲 Aleatório · 🏆 Torneio").
+
 ## 09/12/2026 — "Voltar e mudar" em todos os jogos + pausa do líder (FEITO; sem commit)
 - Regra (pedido das crianças): enquanto falta alguém e há tempo, quem já enviou pode mudar; tempo a acabar (ou todos enviaram) = passa de vez. Botão comum `src/ui/mudar.tsx` (`BotaoMudar`, some em pausa e nos últimos 3,5 s por causa do envio automático do fim). O rascunho fica guardado depois de enviar (`useSoRascunho` já não depende de "enviado").
 - Envios (tirar e voltar ao ecrã de edição; a fase espera): Mona `ml_desfazer` (desenho/falso), 50/50 `desfazer`, Ideias `im_desfazer` (problema/invenção/confirmação das notas, notas em rascunho), Se Vira `sv_desfazer`, Wi-Fi `voltar` (Pronto e pistas do Criptógrafo), Duelo `dr_voltar` (exército, desenhos, "Fico assim" dos dados).

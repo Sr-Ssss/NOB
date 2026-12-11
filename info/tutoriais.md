@@ -207,3 +207,5 @@ A história segue **uma pessoa vermelha** (cor do jogo, `#c0392b`); os outros = 
 6. Mais [moeda], mais pontos! — pilhas de moedas a crescer por cima de 3 fichas; voz: "Cada moeda recebida vale 100 pontos."
 7. Ganha quem tiver mais pontos! — planta da vermelha com o carimbo PATENTEADO a cair + troféu + vermelha `contente` + confetes (11/12: o antigo passo 7 "+1000" saiu; o bónus +1000 foi tirado do jogo). Sem bónus (11/12): só +100 por moeda recebida (voz do passo 6).
 - Fica de fora (pormenores): tempos (problema 45 s, inventar 90/120/180 s, pitch 30/45/60 s, investir 30 s); "Faltam 15 s!"; mais de 8 jogadores = 8 sorteados apresentam; audiência investe sem pontos; empate na mais financiada = todas levam o bónus.
+
+- Regra (11/12): equipas/lados frente a frente escrevem-se "X vs X" (nunca "contra") na frase; na cena, o VS grande amarelo e itálico do Sem Juízo (`.tsj-c1 .tsj-vs`). A `voz` pode dizer "contra". Frases curtas: o detalhe vai na `voz`.

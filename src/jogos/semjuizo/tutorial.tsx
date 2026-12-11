@@ -310,39 +310,37 @@ const Re = ({ children }: { children: ComponentChildren }) => <span class="tsj-r
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.semjuizo (src/core/sala.ts) */
 const PASSOS: Passo[] = [
-  { frase: <><Ac>Acusador</Ac> contra <Re>Réu</Re>!</>, voz: 'O Acusador contra o Réu!', cena: <Cena1 /> },
-  { frase: <>Um é o <Ic><Peruca /></Ic> Juiz. Os outros são o júri.</>, voz: 'Um é o Juiz. Os outros são o júri.', cena: <Cena2 /> },
-  { frase: <>O juiz escolhe o crime: aprova, troca ou escreve outro.</>, voz: 'O juiz escolhe o crime: aprova, troca por outro ou escreve o seu.', cena: <Cena3 /> },
-  { frase: <>Cada lado recebe 6 <Ic><IcoSaco /></Ic> provas no celular.</>, voz: 'Cada lado recebe 6 provas no celular. Antes, pode juntar até 3 fotos suas.', cena: <Cena4 /> },
+  { frase: <><Ac>Acusador</Ac> vs <Re>Réu</Re>!</>, voz: 'O Acusador contra o Réu!', cena: <Cena1 /> },
+  { frase: <>Um é o <Ic><Peruca /></Ic> Juiz. O resto é júri.</>, voz: 'Um é o Juiz. Os outros são o júri.', cena: <Cena2 /> },
+  { frase: <>O juiz escolhe o crime.</>, voz: 'O juiz escolhe o crime: aprova, troca por outro ou escreve o seu.', cena: <Cena3 /> },
+  { frase: <>Cada lado: 6 <Ic><IcoSaco /></Ic> provas.</>, voz: 'Cada lado recebe 6 provas no celular. Antes, pode juntar até 3 fotos suas.', cena: <Cena4 /> },
   {
     frase: (
       <>
-        <span class="tsj-linha">Na sua vez, mostre 1 prova na TV.</span>
-        <span class="tsj-linha">Explique em voz alta!</span>
+        <span class="tsj-linha">Mostre 1 prova e explique!</span>
       </>
     ),
     voz: 'Na sua vez, mostre 1 prova na TV e explique em voz alta. Você tem 25 segundos.',
     cena: <Cena5 />,
   },
-  { frase: <>3 rodadas: primeiro o <Ac>acusador</Ac>, depois o <Re>réu</Re>.</>, voz: 'São 3 rodadas: primeiro o acusador, depois o réu.', cena: <Cena6 /> },
-  { frase: <>Ligue cada prova nova a uma que já está na mesa.</>, voz: 'Ligue cada prova nova a uma que já está na mesa.', cena: <Cena7 /> },
+  { frase: <>3 rodadas: <Ac>acusador</Ac>, depois <Re>réu</Re>.</>, voz: 'São 3 rodadas: primeiro o acusador, depois o réu.', cena: <Cena6 /> },
+  { frase: <>Ligue a prova nova a uma da mesa.</>, voz: 'Ligue cada prova nova a uma que já está na mesa.', cena: <Cena7 /> },
   {
     frase: (
       <>
         <span class="tsj-linha"><Ic><Mao /></Ic> Objeção! O juiz decide.</span>
-        <span class="tsj-linha">Aceita: a prova não conta. Recusa: +10 s.</span>
       </>
     ),
     voz: 'Cada lado tem 2 objeções contra as provas do outro. O juiz decide: se aceitar, a prova não conta; se recusar, o outro ganha mais 10 segundos.',
     cena: <Cena8 />,
   },
-  { frase: <><Ic><Galinha /></Ic> Testemunha: alguém do júri fala 15 s por você!</>, voz: 'Cada lado tem 1 testemunha: alguém do júri, à sorte, fala 15 segundos a seu favor.', cena: <Cena9 /> },
-  { frase: <>O júri reage e vota em segredo: culpado ou inocente.</>, voz: 'O júri reage às provas e vota em segredo: culpado ou inocente.', cena: <Cena10 /> },
-  { frase: <>O <Ic><Peruca /></Ic> juiz vê os votos e vota por último.</>, voz: 'O juiz vê os votos do júri e vota por último.', cena: <Cena11 /> },
+  { frase: <><Ic><Galinha /></Ic> Testemunha: um jurado fala por você!</>, voz: 'Cada lado tem 1 testemunha: alguém do júri, à sorte, fala 15 segundos a seu favor.', cena: <Cena9 /> },
+  { frase: <>O júri vota em segredo.</>, voz: 'O júri reage às provas e vota em segredo: culpado ou inocente.', cena: <Cena10 /> },
+  { frase: <>O <Ic><Peruca /></Ic> juiz vota por último.</>, voz: 'O juiz vê os votos do júri e vota por último.', cena: <Cena11 /> },
   {
     frase: (
       <>
-        <span class="tsj-linha">Mais votos culpado: ganha o <Ac>Acusador</Ac>!</span>
+        <span class="tsj-linha">Mais culpado: ganha o <Ac>Acusador</Ac>!</span>
         <span class="tsj-linha">Mais inocente: ganha o <Re>Réu</Re>!</span>
       </>
     ),

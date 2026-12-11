@@ -1,3 +1,4 @@
+import { rotuloTempo } from '../../core/jogo';
 import { t } from '../../core/i18n';
 import { OPCOES_IDEIAS, sorteiaApresentadores, type DefIdeias } from './regras';
 
@@ -10,7 +11,7 @@ export function DefinicoesIdeias({ def, n, mudar }: { def: DefIdeias; n: number;
       <div class="opcoes">
         {OPCOES_IDEIAS[chave].map((x) => (
           <button key={x} class={'opcao' + (atual === x ? ' on' : '')} onClick={() => mudar({ [chave]: x })}>
-            {x} s
+            {rotuloTempo(x, ' s')}
           </button>
         ))}
       </div>

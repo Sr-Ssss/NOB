@@ -1,5 +1,5 @@
 import { baralhar } from '../../core/ids';
-import { normalizar, pausaPorFalta, podio, type Podio } from '../../core/jogo';
+import { normalizar, pausaPorFalta, podio, type Podio, SEM_FIM_S } from '../../core/jogo';
 
 /** Senha do Wi-Fi: regras em info/jogos/encriptado.md */
 
@@ -15,7 +15,7 @@ export interface DefWifi {
 }
 
 export const DEF_PADRAO_WIFI: DefWifi = { pistas: 90, responder: 60, equipas: 'sorteio', temas: [] };
-export const OPCOES_WIFI = { pistas: [60, 90, 120], responder: [45, 60, 90] };
+export const OPCOES_WIFI = { pistas: [60, 90, 120, SEM_FIM_S], responder: [45, 60, 90, SEM_FIM_S] };
 export const MIN_JOGADORES = 4;
 export const MAX_JOGADORES = 16;
 export const MIN_EQUIPA = 2; // abaixo disto (ligados) o jogo pausa

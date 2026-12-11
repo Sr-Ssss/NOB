@@ -35,7 +35,7 @@ test('criar party, 2.º jogador, prontos e abertura em todos', async ({ browser 
   const [a, codigo] = await criar(browser, 'Ana');
   const b = await entrar(browser, codigo, 'Beto');
   await expect(a.locator('text=Beto')).toBeVisible();
-  await a.click('text=+🤖'); // 3.º jogador para o 50/50
+  await a.click('role=button[name="Adicionar um bot"]'); // 3.º jogador para o 50/50
   await a.click('text=Pronto');
   await b.click('text=Pronto');
   await a.click('text=Escolher jogo');
@@ -63,8 +63,8 @@ test('criar party, 2.º jogador, prontos e abertura em todos', async ({ browser 
 
 test('bot: "IA jogável" ligada por defeito; desligada, o líder joga por ele (sem a aba "Jogando como")', async ({ browser }) => {
   const [a] = await criar(browser, 'Ana');
-  await a.click('text=+🤖');
-  await a.click('text=+🤖');
+  await a.click('role=button[name="Adicionar um bot"]');
+  await a.click('role=button[name="Adicionar um bot"]');
   await a.click('button[aria-label="Bot 1"]');
   const ia = a.locator('.popup [role=switch]');
   await expect(ia).toHaveAttribute('aria-checked', 'true');
@@ -80,8 +80,9 @@ test('bot: "IA jogável" ligada por defeito; desligada, o líder joga por ele (s
   // só o Bot 1 (IA desligada) aparece na troca; o Bot 2 joga sozinho
   await expect(a.locator('.troca-j > span')).toHaveText(['Eu', 'Bot 1']);
   await expect(a.locator('text=Jogando como')).toHaveCount(0);
-  // bots parados: o líder recarrega-os
-  await a.click('.gerir-jogadores summary');
+  // bots parados: o líder recarrega-os (menu de pausa → Jogadores)
+  await a.click('.acabar-partida');
+  await a.click('.menu-partida >> text=Jogadores');
   await a.click('.recarregar-bots');
   await expect(a.locator('.recarregar-bots')).toContainText('Bots recarregados');
 });
@@ -105,8 +106,8 @@ test('"Tornar TV": o 2.º aparelho passa a TV e o ecrã cabe sem scroll', async 
   expect(await transbordos(tv)).toEqual([]);
 
   // com TV: abertura na TV também cabe
-  await a.click('text=+🤖');
-  await a.click('text=+🤖');
+  await a.click('role=button[name="Adicionar um bot"]');
+  await a.click('role=button[name="Adicionar um bot"]');
   await a.click('text=Pronto');
   await a.click('text=Escolher jogo');
   await a.click('.item-tel >> text=50/50');

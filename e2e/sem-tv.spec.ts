@@ -43,8 +43,8 @@ test('menu sem TV: Se Vira! e Ragerob não estão esbatidos e o Ragerob começa'
   await page.fill('input', 'Ana');
   await page.click('text=Entrar');
   await expect(page.locator('.codigo-btn')).toBeVisible({ timeout: 15_000 });
-  await page.click('text=+🤖');
-  await page.click('text=+🤖');
+  await page.click('role=button[name="Adicionar um bot"]');
+  await page.click('role=button[name="Adicionar um bot"]');
   await page.click('text=Pronto');
   await page.click('text=Escolher jogo');
   for (const nome of ['Se Vira!', 'Ragerob']) await expect(page.locator('.item-tel', { hasText: nome })).not.toHaveClass(/esbatido/);

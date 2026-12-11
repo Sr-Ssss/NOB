@@ -103,7 +103,7 @@ function Cena1() {
   return (
     <div class="tm-c1">
       <Grupo cor={AZ} rostos={['contente', 'normal', 'contente']} f={0.28} />
-      <span class="tm-vs">contra</span>
+      <span class="tm-vs">VS</span>
       <Grupo cor={VE} rostos={['espreita', 'espiao']} f={0.28} />
     </div>
   );
@@ -314,28 +314,28 @@ function Cena13() {
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.maquinas (src/core/sala.ts) */
 const PASSOS: Passo[] = [
   {
-    frase: <>Duas equipes secretas: <span class="tm-az">Tripulação</span> contra <span class="tm-ve">Hackers</span>!</>,
+    frase: <><span class="tm-az">Tripulação</span> vs <span class="tm-ve">Hackers</span>!</>,
     voz: 'Duas equipes secretas: Tripulação contra Hackers!',
     cena: <Cena1 />,
   },
-  { frase: <>Um Hacker é a <span class="tm-ia-nome">IA Rebelde</span>. Ninguém sabe quem é!</>, voz: 'Um Hacker é a IA Rebelde. Ninguém sabe quem é!', cena: <Cena2 /> },
+  { frase: <><span class="tm-ia-nome">IA Rebelde</span>: um Hacker secreto!</>, voz: 'Um Hacker é a IA Rebelde. Ninguém sabe quem é!', cena: <Cena2 /> },
   {
-    frase: <>O Comandante <Chip nome="estrela" cor={COMANDANTE} /> escolhe o Piloto <Chip nome="volante" cor={PILOTO} /></>,
+    frase: <>Comandante <Chip nome="estrela" cor={COMANDANTE} /> escolhe Piloto <Chip nome="volante" cor={PILOTO} /></>,
     voz: 'O Comandante escolhe o Piloto.',
     cena: <Cena3 />,
   },
   {
-    frase: <><span class="tm-linha">Todos votam:</span><span class="tm-linha">aceitam estes dois?</span></>,
+    frase: <>Todos votam: Sim ou Não?</>,
     voz: 'Todos votam: aceitam este Comandante e este Piloto? Sim ou Não. Se ganhar o Sim, eles mandam.',
     cena: <Cena4 />,
   },
   {
-    frase: <>O Comandante <Chip nome="estrela" cor={COMANDANTE} /> queima 1 carta na firewall</>,
+    frase: <>Comandante <Chip nome="estrela" cor={COMANDANTE} /> queima 1 carta</>,
     voz: 'O Comandante recebe 3 cartas em segredo e queima 1 na firewall.',
     cena: <Cena5 />,
   },
   {
-    frase: <>O Piloto <Chip nome="volante" cor={PILOTO} /> queima 1. A outra entra no jogo!</>,
+    frase: <>Piloto <Chip nome="volante" cor={PILOTO} /> queima 1. A outra entra!</>,
     voz: 'O Piloto recebe as 2 que sobram, queima 1, e a outra entra no jogo.',
     cena: <Cena6 />,
   },
@@ -350,18 +350,18 @@ const PASSOS: Passo[] = [
     cena: <Cena7 />,
   },
   {
-    frase: <>Cada <Chip nome="virus" cor={VE} /> dá um poder. Só o Comandante <Chip nome="estrela" cor={COMANDANTE} /> usa!</>,
+    frase: <>Cada <Chip nome="virus" cor={VE} /> = 1 poder do <Chip nome="estrela" cor={COMANDANTE} /></>,
     voz: 'Cada Vírus que entra dá um poder. Só o Comandante usa.',
     cena: <Cena8 />,
   },
-  { frase: <><Chip nome="lupa" cor={PODER} /> Investigar: vê a equipe de alguém</>, voz: 'Investigar: o Comandante vê a equipe de alguém. Só ele vê.', cena: <Cena9 /> },
-  { frase: <><Chip nome="olho" cor={PODER} /> Espiar: vê as 3 próximas cartas</>, voz: 'Espiar: o Comandante vê as 3 próximas cartas.', cena: <Cena10 /> },
+  { frase: <><Chip nome="lupa" cor={PODER} /> Vê a equipe de alguém</>, voz: 'Investigar: o Comandante vê a equipe de alguém. Só ele vê.', cena: <Cena9 /> },
+  { frase: <><Chip nome="olho" cor={PODER} /> Vê as 3 próximas cartas</>, voz: 'Espiar: o Comandante vê as 3 próximas cartas.', cena: <Cena10 /> },
   { frase: <><Chip nome="megafone" cor={PODER} /> Escolhe o próximo Comandante</>, voz: 'O Comandante escolhe o próximo Comandante.', cena: <Cena11 /> },
   {
     frase: (
       <>
-        <span class="tm-linha"><Chip nome="foguete" cor={PODER} /> Ejetar: alguém sai do jogo.</span>
-        <span class="tm-linha">Era a <span class="tm-ia-nome">IA</span>? Ganha a <span class="tm-az">Tripulação</span>!</span>
+        <span class="tm-linha"><Chip nome="foguete" cor={PODER} /> Ejeta alguém.</span>
+        <span class="tm-linha">Era a <span class="tm-ia-nome">IA</span>? <span class="tm-az">Tripulação</span> ganha!</span>
       </>
     ),
     voz: 'Ejetar: alguém sai do jogo. Se for a IA, a Tripulação ganha!',

@@ -1,5 +1,5 @@
 import { baralhar } from '../../core/ids';
-import { irPara, pausaPorFalta, podio, quantosLigados } from '../../core/jogo';
+import { irPara, pausaPorFalta, podio, quantosLigados, SEM_FIM_S } from '../../core/jogo';
 
 /**
  * Revolução das Máquinas: regras em info/jogos/motim-em-orbita.md.
@@ -18,7 +18,7 @@ export interface DefMaquinas {
   discussao: number;
 }
 export const DEF_PADRAO_MAQUINAS: DefMaquinas = { discussao: 60 };
-export const OPCOES_MAQUINAS = { discussao: [30, 60, 120, 180] };
+export const OPCOES_MAQUINAS = { discussao: [30, 60, 120, 180, SEM_FIM_S] };
 export const MIN_JOGADORES = 5;
 export const MAX_JOGADORES = 10;
 export const MIN_LIGADOS = 3;

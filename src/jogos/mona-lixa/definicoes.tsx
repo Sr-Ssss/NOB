@@ -1,3 +1,4 @@
+import { rotuloTempo } from '../../core/jogo';
 import { t } from '../../core/i18n';
 import { OPCOES_MONA, rondasPadrao, type DefMona } from './regras';
 
@@ -10,8 +11,7 @@ export function DefinicoesMona({ def, n, mudar }: { def: DefMona; n: number; mud
       <div class="opcoes">
         {OPCOES_MONA[chave].map((x) => (
           <button key={x} class={'opcao' + (atual === x ? ' on' : '')} onClick={() => mudar({ [chave]: x })}>
-            {x}
-            {suf}
+            {rotuloTempo(x, suf)}
           </button>
         ))}
       </div>

@@ -7,7 +7,8 @@
 .tm-c1, .tm-c3, .tm-c4, .tm-c5, .tm-c8, .tm-c12, .tm-c13 { display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
 .tm-c1 { gap: 7cqmin; }
 .tm-c3 { flex-direction: row; gap: 3cqmin; }
-.tm-vs { color: #fff; font-weight: 900; font-size: 7cqmin; }
+.tm-c1 .tm-vs { font-size: 16cqmin; font-weight: 900; line-height: 1; color: #ffe066; font-style: italic; -webkit-text-stroke: 0.22em #000; paint-order: stroke fill; filter: drop-shadow(0 0.06em 0 #000); animation: tm-vs-surge 0.5s 0.3s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes tm-vs-surge { from { transform: scale(0); } }
 .tm-linha { display: block; }
 
 /* nomes na frase: pintados na cor da equipa */
@@ -108,7 +109,7 @@
 }
 
 /* texto branco com contorno preto (lê-se sobre qualquer fundo) */
-.tm-az, .tm-ve, .tm-ia-nome, .tm-vs, .tm-duvida, .tm-voto { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+.tm-az, .tm-ve, .tm-ia-nome, .tm-duvida, .tm-voto { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
 
 @media (prefers-reduced-motion: reduce) {
   .tm-carta.queima, .tm-carta.entra, .tm-ejetado { animation: none; }

@@ -1,3 +1,4 @@
+import { rotuloTempo } from '../../core/jogo';
 import { TEMAS, nomeJogo, t } from '../../core/i18n';
 import { OPCOES, type Def5050 } from './regras';
 
@@ -9,8 +10,7 @@ export function Definicoes5050({ def, mudar }: { def: Def5050; mudar: (d: Partia
       <div class="opcoes">
         {OPCOES[chave].map((n) => (
           <button key={n} class={'opcao' + (def[chave] === n ? ' on' : '')} onClick={() => mudar(chave === 'rondas' ? { rondas: n, rondasAuto: false } : { [chave]: n })}>
-            {n}
-            {suf}
+            {rotuloTempo(n, suf)}
           </button>
         ))}
       </div>

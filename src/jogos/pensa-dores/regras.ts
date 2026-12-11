@@ -1,5 +1,5 @@
 import { baralhar } from '../../core/ids';
-import { irPara, pausaPorFalta, podio, quantosLigados, type Podio } from '../../core/jogo';
+import { irPara, pausaPorFalta, podio, quantosLigados, type Podio, SEM_FIM_S } from '../../core/jogo';
 
 /** Pensa-Dores: regras em info/jogos/respostas-rapidas.md (todos contra todos, 3 perguntas por ronda) */
 
@@ -15,8 +15,8 @@ export interface DefPensa {
 export const DEF_PADRAO_PENSA: DefPensa = { rondas: 2, escrever: 90, votar: 45, mostrarVotos: true };
 export const OPCOES_PENSA = {
   rondas: [1, 2, 3],
-  escrever: [60, 90, 120],
-  votar: [30, 45, 60],
+  escrever: [60, 90, 120, SEM_FIM_S],
+  votar: [30, 45, 60, SEM_FIM_S],
 };
 export const MIN_JOGADORES = 4;
 export const MAX_JOGADORES = 16;

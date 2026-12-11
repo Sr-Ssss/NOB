@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
+import { infinito } from '../../core/jogo';
 import { Avatar, Boneco, COR_NAO, COR_SIM, CORAL, Feito, Temporizador } from '../../ui/comuns';
 import { PodioEscada } from '../../ui/podio';
 import { T_REVELAR, type Resultado, type Vista5050 } from './regras';
@@ -26,7 +27,8 @@ function useSegundos(terminaEm: number, restante: number | null, agora: () => nu
     const i = setInterval(() => setT((x) => x + 1), 250);
     return () => clearInterval(i);
   }, []);
-  return Math.ceil((restante ?? Math.max(0, terminaEm - agora())) / 1000);
+  const ms = restante ?? Math.max(0, terminaEm - agora());
+  return infinito(ms) ? Infinity : Math.ceil(ms / 1000);
 }
 
 export function Cabecalho({ v, agora, comTempo = true }: Omit<PropsJogo, 'sala'> & { comTempo?: boolean }) {
@@ -230,7 +232,7 @@ export function Balanca({
       <path d={`M${PIVO_X} ${PIVO_Y - 64} v10 M${PIVO_X} ${PIVO_Y + 54} v10 M${PIVO_X - 64} ${PIVO_Y} h10 M${PIVO_X + 54} ${PIVO_Y} h10`} stroke="#1d1b26" stroke-width="4" stroke-linecap="round" />
       <circle cx={PIVO_X} cy={PIVO_Y} r="52" fill={segundos !== null && segundos <= 5 ? CORAL : 'url(#b5-mostr)'} stroke="#1d1b26" stroke-width="5" />
       <text x={PIVO_X} y={PIVO_Y + 22} text-anchor="middle" class="relogio">
-        {segundos === null ? '⚖' : segundos}
+        {segundos === null ? '⚖' : segundos === Infinity ? '∞' : segundos}
       </text>
     </svg>
   );

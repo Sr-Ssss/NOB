@@ -8,7 +8,8 @@
 .tp-c1, .tp-c3, .tp-c6, .tp-c8, .tp-c9, .tp-c11 { display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
 .tp-c1 { gap: 7cqmin; }
 .tp-c3 { flex-direction: row; gap: 3cqmin; align-items: flex-end; }
-.tp-vs { color: #fff; font-weight: 900; font-size: 7cqmin; }
+.tp-c1 .tp-vs { font-size: 16cqmin; font-weight: 900; line-height: 1; color: #ffe066; font-style: italic; -webkit-text-stroke: 0.22em #000; paint-order: stroke fill; filter: drop-shadow(0 0.06em 0 #000); animation: tp-vs-surge 0.5s 0.3s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes tp-vs-surge { from { transform: scale(0); } }
 .tp-linha { display: block; }
 
 /* nomes na frase: pintados na cor da equipa */
@@ -94,7 +95,7 @@
 }
 
 /* texto branco com contorno preto (lê-se sobre qualquer fundo) */
-.tp-pi, .tp-az, .tp-vs, .tp-duvida { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+.tp-pi, .tp-az, .tp-duvida { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
 
 @media (prefers-reduced-motion: reduce) {
   .tp-cai, .tp-anda, .tp-boia { animation: none; }

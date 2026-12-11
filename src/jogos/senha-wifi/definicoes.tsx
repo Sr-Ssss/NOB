@@ -1,3 +1,4 @@
+import { rotuloTempo } from '../../core/jogo';
 import { t, TEMAS } from '../../core/i18n';
 import { temasWifi } from './conteudo';
 import { OPCOES_WIFI, type DefWifi } from './regras';
@@ -21,7 +22,7 @@ export function DefinicoesWifi({ def, mudar, idioma }: { def: DefWifi; mudar: (d
       <div class="opcoes">
         {OPCOES_WIFI[chave].map((n) => (
           <button key={n} class={'opcao' + (def[chave] === n ? ' on' : '')} onClick={() => mudar({ [chave]: n })}>
-            {n} s
+            {rotuloTempo(n, ' s')}
           </button>
         ))}
       </div>

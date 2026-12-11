@@ -51,7 +51,7 @@ function Cena1() {
   return (
     <div class="tw-c1">
       <Equipa cor={AZ} rostos={['contente', 'normal']} f={0.26} />
-      <span class="tw-vs">contra</span>
+      <span class="tw-vs">VS</span>
       <Equipa cor={LA} rostos={['normal', 'contente']} f={0.26} />
     </div>
   );
@@ -201,15 +201,15 @@ function Cena8() {
 }
 
 const PASSOS: Passo[] = [
-  { frase: <>Duas equipes: <span class="tw-az">Azuis</span> contra <span class="tw-la">Laranjas</span>!</>, voz: 'Duas equipes: Azuis contra Laranjas!', cena: <Cena1 /> },
-  { frase: 'Cada equipe tem 4 palavras secretas', cena: <Cena2 /> },
-  { frase: 'Só o Criptógrafo vê o código secreto!', cena: <Cena3 /> },
-  { frase: 'Ele dá uma pista para cada número', cena: <Cena4 /> },
-  { frase: 'A equipe dele tenta acertar o código', cena: <Cena5 /> },
-  { frase: 'E cada equipe tenta descobrir o código da outra!', cena: <Cena6 /> },
-  { frase: <><span class="tw-linha">Errou o seu? <Ficha erro /></span><span class="tw-linha">Descobriu o dos outros? <Ficha /></span></>, voz: 'Errou o seu código? Ganha um X. Descobriu o dos outros? Ganha um alvo.', cena: <Cena7 /> },
+  { frase: <><span class="tw-az">Azuis</span> vs <span class="tw-la">Laranjas</span>!</>, voz: 'Duas equipes: Azuis contra Laranjas!', cena: <Cena1 /> },
+  { frase: '4 palavras secretas', voz: 'Cada equipe tem 4 palavras secretas.', cena: <Cena2 /> },
+  { frase: 'Só o Criptógrafo vê o código!', voz: 'Só o Criptógrafo vê o código secreto!', cena: <Cena3 /> },
+  { frase: 'Uma pista por número', voz: 'Ele dá uma pista para cada número.', cena: <Cena4 /> },
+  { frase: 'A equipe tenta acertar', voz: 'A equipe dele tenta acertar o código.', cena: <Cena5 /> },
+  { frase: 'E descobrir o dos outros!', voz: 'E cada equipe tenta descobrir o código da outra!', cena: <Cena6 /> },
+  { frase: <><span class="tw-linha">Errou? <Ficha erro /></span><span class="tw-linha">Descobriu? <Ficha /></span></>, voz: 'Errou o seu código? Ganha um X. Descobriu o dos outros? Ganha um alvo.', cena: <Cena7 /> },
   { frase: <><span class="tw-linha">2 <Ficha /> ganha.</span> <span class="tw-linha">2 <Ficha erro /> perde.</span></>, voz: 'Dois alvos ganha. Dois X perde.', cena: <Cena8 /> },
-].map((p) => ({ voz: typeof p.frase === 'string' ? p.frase : undefined, ...p }));
+];
 
 export function TutorialWifi(p: PropsTutorial) {
   return <Tutorial cenario="tw" passos={PASSOS} {...p} />;

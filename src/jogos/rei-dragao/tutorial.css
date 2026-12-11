@@ -7,7 +7,8 @@
 .trd-c1, .trd-c2, .trd-c4, .trd-c6, .trd-c7, .trd-c8, .trd-c11, .trd-c12 { display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
 .trd-c1 { gap: 7cqmin; }
 .trd-c3 { display: flex; flex-direction: column; align-items: center; gap: 3cqmin; }
-.trd-vs { color: #fff; font-weight: 900; font-size: 7cqmin; }
+.trd-c1 .trd-vs { font-size: 16cqmin; font-weight: 900; line-height: 1; color: #ffe066; font-style: italic; -webkit-text-stroke: 0.22em #000; paint-order: stroke fill; filter: drop-shadow(0 0.06em 0 #000); animation: trd-vs-surge 0.5s 0.3s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes trd-vs-surge { from { transform: scale(0); } }
 .trd-linha { display: block; }
 
 /* nomes das equipas na frase: pintados na cor da equipa */
@@ -128,7 +129,7 @@
 }
 
 /* texto branco com contorno preto (lê-se sobre qualquer fundo) */
-.trd-do, .trd-ve, .trd-vs, .trd-duvida { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+.trd-do, .trd-ve, .trd-duvida { -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
 
 @media (prefers-reduced-motion: reduce) {
   .trd-entra, .trd-passa, .trd-coroa-anda, .trd-fogo, .trd-sai { animation: none; }

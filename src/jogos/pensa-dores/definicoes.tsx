@@ -1,3 +1,4 @@
+import { rotuloTempo } from '../../core/jogo';
 import { t } from '../../core/i18n';
 import { OPCOES_PENSA, type DefPensa } from './regras';
 
@@ -9,8 +10,7 @@ export function DefinicoesPensa({ def, mudar }: { def: DefPensa; mudar: (d: Part
       <div class="opcoes">
         {OPCOES_PENSA[chave].map((n) => (
           <button key={n} class={'opcao' + (def[chave] === n ? ' on' : '')} onClick={() => mudar({ [chave]: n })}>
-            {n}
-            {suf}
+            {rotuloTempo(n, suf)}
           </button>
         ))}
       </div>

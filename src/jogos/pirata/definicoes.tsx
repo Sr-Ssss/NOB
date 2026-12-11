@@ -1,3 +1,4 @@
+import { SEM_FIM_S } from '../../core/jogo';
 import { t } from '../../core/i18n';
 import { OPCOES_PIRATA, limiarVigia, DEF_PADRAO_PIRATA, type DefPirata } from './regras';
 
@@ -22,7 +23,7 @@ export function DefinicoesPirata({ def, n, mudar }: { def: DefPirata; n: number;
         <div class="opcoes">
           {OPCOES_PIRATA.discussao.map((x) => (
             <button key={x} class={'opcao' + (def.discussao === x ? ' on' : '')} onClick={() => mudar({ discussao: x })}>
-              {x / 60} min
+              {x === SEM_FIM_S ? '∞' : `${x / 60} min`}
             </button>
           ))}
         </div>

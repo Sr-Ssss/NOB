@@ -8,7 +8,7 @@ test('torneio sem TV: roleta → jogo → acabar → menu; aleatório só com os
   await page.fill('input', 'Ana');
   await page.click('text=Entrar');
   await expect(page.locator('.codigo-btn')).toBeVisible({ timeout: 15_000 });
-  for (let i = 0; i < 3; i++) await page.click('text=+🤖');
+  for (let i = 0; i < 3; i++) await page.click('role=button[name="Adicionar um bot"]');
   await page.click('text=Pronto');
   await page.click('text=Escolher jogo');
   await page.click('text=🎲 Aleatório · 🏆 Torneio');

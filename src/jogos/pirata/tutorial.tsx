@@ -92,7 +92,7 @@ function Cena1() {
   return (
     <div class="tp-c1">
       <Grupo cor={PI} rostos={['espreita', 'espiao']} f={0.28} />
-      <span class="tp-vs">contra</span>
+      <span class="tp-vs">VS</span>
       <Grupo cor={AZ} rostos={['contente', 'normal', 'contente']} f={0.28} />
     </div>
   );
@@ -266,7 +266,7 @@ function Cena11() {
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.pirata (src/core/sala.ts) */
 const PASSOS: Passo[] = [
-  { frase: <><span class="tp-pi">Piratas</span> contra <span class="tp-az">Tripulação</span>!</>, voz: 'Piratas contra Tripulação!', cena: <Cena1 /> },
+  { frase: <><span class="tp-pi">Piratas</span> vs <span class="tp-az">Tripulação</span>!</>, voz: 'Piratas contra Tripulação!', cena: <Cena1 /> },
   {
     frase: <>Quem é pirata? É segredo!</>,
     voz: 'Quem é pirata? É segredo! Segure o botão 3 segundos para ver quem você é.',

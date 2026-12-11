@@ -1,6 +1,7 @@
 import { t } from '../core/i18n';
 import type { AcaoSala, VistaSala } from '../core/sala';
-import { useState } from 'preact/hooks';
+import { createContext } from 'preact';
+import { useContext, useState } from 'preact/hooks';
 import { Boneco } from './comuns';
 import { Confirmar } from './confirmar';
 import { Qr } from './qr';
@@ -156,16 +157,32 @@ export function PopupCodigo({ codigo, link, fechar }: { codigo: string; link: st
 }
 
 /** em jogo, só o líder: expulsar alguém a meio (o jogo segue sem ele, como numa saída) */
-export function GerirJogadores({ vista, eu, enviar }: { vista: VistaSala; eu: string; enviar: (a: AcaoSala) => void }) {
+type Gerir = { vista: VistaSala; eu: string; enviar: (a: AcaoSala) => void };
+
+/** a sala do líder em jogo (posto em src/jogar/Jogar.tsx → EcraJogador), para o menu de pausa mostrar "Jogadores" */
+export const CtxGerir = createContext<Gerir | null>(null);
+
+function quemGerir({ vista, eu }: Gerir) {
   const expulsos = vista.expulsos ?? [];
   const outros = vista.jogadores.filter((j) => j.id !== eu && !j.bot && !expulsos.includes(j.id));
+  const temIa = vista.jogadores.some((j) => j.bot && j.ia);
+  return { outros, temIa, pode: vista.vipId === eu && (outros.length > 0 || temIa) };
+}
+
+/** o menu de pausa (src/ui/acabarPartida.tsx) mostra "Jogadores" só se houver quem gerir */
+export function useGerir(): Gerir | null {
+  const c = useContext(CtxGerir);
+  return c && quemGerir(c).pode ? c : null;
+}
+
+/** "Jogadores" do líder (dentro do menu de pausa): expulsar a meio e recarregar os bots com IA */
+export function PainelJogadores(p: Gerir) {
+  const { enviar } = p;
+  const { outros, temIa } = quemGerir(p);
   const [alvo, setAlvo] = useState<J | null>(null);
   const [recarregou, setRecarregou] = useState(false);
-  const temIa = vista.jogadores.some((j) => j.bot && j.ia);
-  if (vista.vipId !== eu || !(outros.length || temIa)) return null;
   return (
-    <details class="cartao gerir-jogadores">
-      <summary style={{ fontWeight: 700 }}>{t('mbJogadores')}</summary>
+    <div class="gerir-jogadores">
       {outros.map((j) => (
         <div key={j.id} class="linha-jogador">
           <span>{j.nome}</span>
@@ -190,7 +207,7 @@ export function GerirJogadores({ vista, eu, enviar }: { vista: VistaSala; eu: st
       {alvo && (
         <Confirmar texto={t('mbExpulsarConfirma', { nome: alvo.nome })} sim={t('mbExpulsar')} aoSim={() => enviar({ tipo: 'expulsar', id: '', alvo: alvo.id })} fechar={() => setAlvo(null)} />
       )}
-    </details>
+    </div>
   );
 }
 

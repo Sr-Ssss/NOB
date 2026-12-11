@@ -3,6 +3,23 @@ import type { AcaoSala, VistaSala } from '../core/sala';
 import { t } from '../core/i18n';
 import { Confirmar } from './confirmar';
 import { IcoPausa } from './infoJogo';
+import { PainelJogadores, useGerir } from './membros';
+
+/** "Jogadores" do líder dentro do menu de pausa: expulsar e recarregar bots (src/ui/membros.tsx) */
+function MenuJogadores({ voltar }: { voltar: () => void }) {
+  const g = useGerir();
+  return (
+    <div class="popup" onClick={voltar}>
+      <div class="cartao menu-partida" role="dialog" aria-modal="true" aria-label={t('mbJogadores')} onClick={(e) => e.stopPropagation()}>
+        <h2 style={{ margin: 0, textAlign: 'center' }}>{t('mbJogadores')}</h2>
+        {g && <PainelJogadores {...g} />}
+        <button class="botao sec" onClick={voltar} autoFocus>
+          ← {t('voltar')}
+        </button>
+      </div>
+    </div>
+  );
+}
 
 /**
  * Fase 9 do feedback (20/11): menu do líder, junto do ⓘ de cada jogo no telemóvel (um só botão ⏹).
@@ -10,7 +27,8 @@ import { IcoPausa } from './infoJogo';
  * e manda `acabar` → a sala volta ao lobby).
  */
 export function AcabarPartida({ sala, eu, enviar }: { sala: Pick<VistaSala, 'vipId' | 'pausaLider'>; eu: string; enviar: (a: AcaoSala) => void }) {
-  const [menu, setMenu] = useState<'menu' | 'acabar' | null>(null);
+  const [menu, setMenu] = useState<'menu' | 'acabar' | 'jogadores' | null>(null);
+  const gerir = useGerir();
   if (sala.vipId !== eu) return null;
   const fechar = () => setMenu(null);
   return (
@@ -30,6 +48,11 @@ export function AcabarPartida({ sala, eu, enviar }: { sala: Pick<VistaSala, 'vip
             >
               {sala.pausaLider ? '▶ ' + t('continuarJogo') : '❚❚ ' + t('pausarJogo')}
             </button>
+            {gerir && (
+              <button class="botao sec" onClick={() => setMenu('jogadores')}>
+                {t('mbJogadores')}
+              </button>
+            )}
             <button class="botao sec" onClick={() => setMenu('acabar')}>
               ⏹ {t('acabarPartida')}
             </button>
@@ -40,6 +63,7 @@ export function AcabarPartida({ sala, eu, enviar }: { sala: Pick<VistaSala, 'vip
         </div>
       )}
       {menu === 'acabar' && <Confirmar texto={t('acabarPartidaConfirma')} sim={t('sim')} nao={t('nao')} aoSim={() => enviar({ tipo: 'acabar', id: '' })} fechar={fechar} />}
+      {menu === 'jogadores' && <MenuJogadores voltar={() => setMenu('menu')} />}
     </>
   );
 }
@@ -50,6 +74,8 @@ export function AcabarPartida({ sala, eu, enviar }: { sala: Pick<VistaSala, 'vip
  */
 export function VeuPausa({ sala, eu, enviar, tv }: { sala: Pick<VistaSala, 'vipId' | 'pausaLider'>; eu?: string; enviar?: (a: AcaoSala) => void; tv?: boolean }) {
   const [acabar, setAcabar] = useState(false);
+  const [jogadores, setJogadores] = useState(false);
+  const gerir = useGerir();
   if (!sala.pausaLider) return null;
   const lider = !!eu && sala.vipId === eu && !!enviar;
   return (
@@ -64,6 +90,11 @@ export function VeuPausa({ sala, eu, enviar, tv }: { sala: Pick<VistaSala, 'vipI
             <button class="botao grande" onClick={() => enviar!({ tipo: 'pausar', id: '', pausa: false })}>
               ▶ {t('continuarJogo')}
             </button>
+            {gerir && (
+              <button class="botao sec" onClick={() => setJogadores(true)}>
+                {t('mbJogadores')}
+              </button>
+            )}
             <button class="botao sec" onClick={() => setAcabar(true)}>
               ⏹ {t('acabarPartida')}
             </button>
@@ -73,6 +104,7 @@ export function VeuPausa({ sala, eu, enviar, tv }: { sala: Pick<VistaSala, 'vipI
         )}
       </div>
       {acabar && <Confirmar texto={t('acabarPartidaConfirma')} sim={t('sim')} nao={t('nao')} aoSim={() => enviar!({ tipo: 'acabar', id: '' })} fechar={() => setAcabar(false)} />}
+      {jogadores && <MenuJogadores voltar={() => setJogadores(false)} />}
     </div>
   );
 }

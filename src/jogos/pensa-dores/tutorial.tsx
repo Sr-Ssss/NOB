@@ -273,7 +273,7 @@ function Cena9() {
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.pensa (src/core/sala.ts) */
 const PASSOS: Passo[] = [
-  { frase: <>Todos contra todos!</>, voz: 'Todos contra todos! Cada um por si.', cena: <Cena1 /> },
+  { frase: <>Todos vs todos!</>, voz: 'Todos contra todos! Cada um por si.', cena: <Cena1 /> },
   { frase: <>3 <Ic><Balao /></Ic> perguntas, iguais para todos!</>, voz: 'Cada rodada tem 3 perguntas, iguais para todos!', cena: <Cena2 /> },
   { frase: <>Escreva a resposta mais engraçada!</>, voz: 'Escreva no celular a resposta mais engraçada! Responda no seu ritmo: há um tempo só para as 3.', cena: <Cena3 /> },
   { frase: <>Vote na mais engraçada! <Ic><Voto /></Ic></>, voz: 'Vote na resposta mais engraçada! 1 voto por pergunta, e na sua não dá.', cena: <Cena4 /> },

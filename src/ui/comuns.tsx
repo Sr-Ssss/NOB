@@ -1,6 +1,7 @@
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../core/i18n';
+import { infinito } from '../core/jogo';
 import type { Jogador } from '../core/sala';
 import { Boneco18 } from './bonecos';
 
@@ -54,5 +55,7 @@ export function Temporizador({ terminaEm, restante, agora }: { terminaEm: number
   }, []);
   const ms = restante ?? Math.max(0, terminaEm - agora());
   const s = Math.ceil(ms / 1000);
+  // tempo infinito (src/core/jogo.ts)
+  if (infinito(ms)) return <span class="tempo infinito">∞</span>;
   return <span class={'tempo' + (s <= 5 ? ' pouco' : '')}>{restante !== null ? '⏸' : s}</span>;
 }

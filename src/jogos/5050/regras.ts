@@ -1,5 +1,5 @@
 import { baralhar } from '../../core/ids';
-import { irPara, pausaPorFalta, podio as podioComum, quantosLigados, type Podio } from '../../core/jogo';
+import { irPara, pausaPorFalta, podio as podioComum, quantosLigados, type Podio, SEM_FIM_S } from '../../core/jogo';
 
 export type Lado = 'a' | 'b';
 
@@ -16,8 +16,8 @@ export interface Def5050 {
 export const DEF_PADRAO: Def5050 = { rondas: 3, rondasAuto: true, escrever: 60, votar: 15, mostrarVotos: true, temas: [] };
 export const OPCOES = {
   rondas: [2, 3, 5],
-  escrever: [30, 60, 90, 120],
-  votar: [10, 15, 30],
+  escrever: [30, 60, 90, 120, SEM_FIM_S],
+  votar: [10, 15, 30, SEM_FIM_S],
 };
 export const T_MOSTRAR = 6;
 export const T_REVELAR = 6;

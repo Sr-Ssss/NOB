@@ -1,5 +1,5 @@
 import { baralhar } from '../../core/ids';
-import { irPara, normalizar, pausaPorFalta, podio, quantosLigados, type Podio } from '../../core/jogo';
+import { irPara, normalizar, pausaPorFalta, podio, quantosLigados, type Podio, SEM_FIM_S } from '../../core/jogo';
 import type { Idioma } from '../../core/sala';
 import { limparTracos, type Traco } from '../../ui/tracos';
 
@@ -15,8 +15,8 @@ export interface DefMona {
 export const DEF_PADRAO_MONA: DefMona = { rondas: null, desenhar: 75, inventar: 40 };
 export const OPCOES_MONA = {
   rondas: [1, 2, 3],
-  desenhar: [45, 75, 120],
-  inventar: [30, 40, 60],
+  desenhar: [45, 75, 120, SEM_FIM_S],
+  inventar: [30, 40, 60, SEM_FIM_S],
 };
 export const MIN_JOGADORES = 3;
 export const MAX_JOGADORES = 16;

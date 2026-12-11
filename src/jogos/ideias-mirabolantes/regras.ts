@@ -1,5 +1,5 @@
 import { baralhar } from '../../core/ids';
-import { irPara, pausaPorFalta, podio, quantosLigados, type Podio } from '../../core/jogo';
+import { irPara, pausaPorFalta, podio, quantosLigados, type Podio, SEM_FIM_S } from '../../core/jogo';
 import type { Idioma } from '../../core/sala';
 import { limparTracos, type Traco } from '../../ui/tracos';
 
@@ -13,7 +13,7 @@ export interface DefIdeias {
 }
 
 export const DEF_PADRAO_IDEIAS: DefIdeias = { inventar: 120, pitch: 45, quem: null };
-export const OPCOES_IDEIAS = { inventar: [90, 120, 180], pitch: [30, 45, 60] };
+export const OPCOES_IDEIAS = { inventar: [90, 120, 180, SEM_FIM_S], pitch: [30, 45, 60] };
 export const MIN_JOGADORES = 3;
 export const MAX_JOGADORES = 16;
 export const MIN_LIGADOS = 3; // abaixo disto o jogo pausa

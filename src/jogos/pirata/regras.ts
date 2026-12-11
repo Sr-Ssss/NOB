@@ -1,5 +1,5 @@
 import { baralhar } from '../../core/ids';
-import { irPara, pausaPorFalta, podio, quantosLigados, type Podio } from '../../core/jogo';
+import { irPara, pausaPorFalta, podio, quantosLigados, type Podio, SEM_FIM_S } from '../../core/jogo';
 
 /**
  * Pirata: regras em info/jogos/pirata-a-bordo.md.
@@ -17,7 +17,7 @@ export interface DefPirata {
 }
 
 export const DEF_PADRAO_PIRATA: DefPirata = { discussao: 180, vigiar: null, artilheiro: true, revelar: false };
-export const OPCOES_PIRATA = { discussao: [60, 120, 180, 300], vigiar: [2, 3, 4, 5] };
+export const OPCOES_PIRATA = { discussao: [60, 120, 180, 300, SEM_FIM_S], vigiar: [2, 3, 4, 5] };
 export const MIN_JOGADORES = 5;
 export const MAX_JOGADORES = 16;
 export const MIN_LIGADOS = 3; // abaixo disto o jogo pausa
