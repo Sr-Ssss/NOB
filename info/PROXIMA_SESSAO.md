@@ -1,6 +1,6 @@
 ﻿# Próxima sessão
 
-## 11/12/2026 — VS nos tutoriais, menos texto, "Jogadores" na pausa, tempo infinito (FEITO; sem commit)
+## 11/12/2026 — VS nos tutoriais, menos texto, "Jogadores" na pausa, tempo infinito (FEITO; commit 71bd42d + push)
 - Tutoriais: "X contra X" → "X vs X" nas frases; a cena 1 de Pirata, Rei, Revolução e Wi-Fi usa o VS grande amarelo do Sem Juízo (`.<prefixo>-c1 .<prefixo>-vs` + keyframe `<prefixo>-vs-surge`). A `voz` continua a dizer "contra".
 - Menos texto (frases; a voz manteve o detalhe): Senha do Wi-Fi, Revolução das Máquinas, Sem Juízo.
 - "👥 Jogadores" do líder saiu do topo: agora é um botão no menu de pausa (`AcabarPartida`) e no véu de pausa (`VeuPausa`), em `src/ui/acabarPartida.tsx` → `MenuJogadores`. Dados via `CtxGerir` (`src/ui/membros.tsx`, posto em `EcraJogador` de `src/jogar/Jogar.tsx`); `PainelJogadores` = expulsar + recarregar bots.
