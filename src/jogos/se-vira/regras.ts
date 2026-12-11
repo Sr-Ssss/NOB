@@ -285,7 +285,7 @@ function montarDecks(e: EstadoSevira): EstadoSevira {
   return { ...e, decks, usadas: [...usadas] };
 }
 
-/** média das ⭐ × 200 + 5 por reação (até +200) */
+/** média das estrelas × 200 + 5 por reação (até +200) */
 export function pontosDe(notas: Record<string, number>, reacoes: number): number {
   const v = Object.values(notas);
   const media = v.length ? v.reduce((a, b) => a + b, 0) / v.length : 0;

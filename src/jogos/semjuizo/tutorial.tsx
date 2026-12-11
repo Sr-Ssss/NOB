@@ -1,6 +1,6 @@
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { Jogador, Seta, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
+import { Jogador, Seta, Tam, Tutorial, tx, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoErro, IcoTrofeu, type Rosto } from '../../tutorial/icones';
 import { Cena as Folha, Martelo, Peca } from './desenhos';
 import { Dedo, Escudo, Galinha, Mao, Peruca, Saco as IcoSaco } from './info';
@@ -266,7 +266,7 @@ function Cena11() {
   return (
     <div class="tsj-c11">
       <div class="tsj-ve">
-        <Seta dir="baixo">Só ele vê!</Seta>
+        <Seta dir="baixo">{tx('Só ele vê!', 'Only they see it!')}</Seta>
         <Cel>
           <div class="tsj-votos">
             <Martelo tam={m} cor={VM} />

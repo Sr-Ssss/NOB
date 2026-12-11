@@ -1,6 +1,6 @@
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { Jogador, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
+import { Jogador, Tam, Tutorial, tx, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoTrofeu, Pessoa, type Rosto } from '../../tutorial/icones';
 import { Megafone, Moeda } from './info';
 import './tutorial.css';
@@ -96,13 +96,13 @@ function Cena1() {
       <Jogador cor={VM} rosto="pensa" tam={useLado(useDeitado() ? 0.42 : 0.3)} />
       <Cel>
         <Ficha class="tim-patente">
-          <small class="tim-num">Pedido de patente</small>
-          <label>O seu problema (pode mudar):</label>
+          <small class="tim-num">{tx('Pedido de patente', 'Patent application')}</small>
+          <label>{tx('O seu problema (pode mudar):', 'Your problem (you can change it):')}</label>
           <div class="tim-input">
-            <span class="tim-escreve">As meias somem!</span>
+            <span class="tim-escreve">{tx('As meias somem!', 'Socks go missing!')}</span>
           </div>
         </Ficha>
-        <span class="tim-botao">Enviar</span>
+        <span class="tim-botao">{tx('Enviar', 'Send')}</span>
       </Cel>
     </div>
   );
@@ -155,19 +155,19 @@ function Cena3() {
       <Troca cor={VM} antes="pensa" depois="contente" tam={useLado(useDeitado() ? 0.42 : 0.28)} t={4.2} />
       <Cel>
         <Ficha class="tim-tira">
-          <small>Problema para resolver:</small>
-          <div>As meias somem!</div>
+          <small>{tx('Problema para resolver:', 'Problem to solve:')}</small>
+          <div>{tx('As meias somem!', 'Socks go missing!')}</div>
         </Ficha>
         <Planta desenha />
         <Ficha class="tim-campos">
           <div class="tim-input tim-depois-de" style={{ animationDelay: '3.8s' }}>
-            Meia-Ímã
+            {tx('Meia-Ímã', 'Sock Magnet')}
           </div>
           <div class="tim-input tim-depois-de" style={{ animationDelay: '4.3s' }}>
-            Nunca mais sozinha!
+            {tx('Nunca mais sozinha!', 'Never alone again!')}
           </div>
         </Ficha>
-        <span class="tim-botao">Entregar pedido</span>
+        <span class="tim-botao">{tx('Entregar pedido', 'Submit application')}</span>
       </Cel>
     </div>
   );
@@ -189,11 +189,11 @@ function Cena4() {
       <Mesa>
         <Planta presa />
         <Ficha class="tim-patente tim-pitch">
-          <label>Problema</label>
-          <div class="tim-campo">As meias somem!</div>
-          <label>Invenção</label>
-          <div class="tim-campo tim-nome">Meia-Ímã</div>
-          <div class="tim-campo tim-slogan">“Nunca mais sozinha!”</div>
+          <label>{tx('Problema', 'Problem')}</label>
+          <div class="tim-campo">{tx('As meias somem!', 'Socks go missing!')}</div>
+          <label>{tx('Invenção', 'Invention')}</label>
+          <div class="tim-campo tim-nome">{tx('Meia-Ímã', 'Sock Magnet')}</div>
+          <div class="tim-campo tim-slogan">“{tx('Nunca mais sozinha!', 'Never alone again!')}”</div>
         </Ficha>
       </Mesa>
       <div class="tim-pula">
@@ -204,10 +204,10 @@ function Cena4() {
 }
 
 /* 5. como no jogo: 3 moedas em cima; cada uma vai para uma invenção dos outros; a sua não dá */
-const INVESTE: { nome: string; n: number; minha?: boolean }[] = [
-  { nome: 'Chapéu-Chuva', n: 2 },
-  { nome: 'Meia-Ímã', n: 0, minha: true },
-  { nome: 'Garfo-Leque', n: 1 },
+const INVESTE: { nome: string; en: string; n: number; minha?: boolean }[] = [
+  { nome: 'Chapéu-Chuva', en: 'Rain Hat', n: 2 },
+  { nome: 'Meia-Ímã', en: 'Sock Magnet', n: 0, minha: true },
+  { nome: 'Garfo-Leque', en: 'Fan Fork', n: 1 },
 ];
 function Cena5() {
   /* a k-ésima moeda sai de cima aos 1 + k × 0,8 s e cai numa ficha */
@@ -217,7 +217,7 @@ function Cena5() {
     <div class="tim-lado">
       <Troca cor={VM} antes="pensa" depois="contente" tam={useLado(useDeitado() ? 0.42 : 0.28)} t={3.2} />
       <Cel>
-        <b class="tim-h2">Invista as suas 3 moedas</b>
+        <b class="tim-h2">{tx('Invista as suas 3 moedas', 'Invest your 3 coins')}</b>
         <div class="tim-notas">
           {quando.map((t) => (
             <Nota key={t} usa={t} />
@@ -226,7 +226,7 @@ function Cena5() {
         {INVESTE.map((c) => (
           <div key={c.nome} class={'tim-ficha tim-investe' + (c.minha ? ' minha' : '')}>
             <b class="tim-inv-nome">
-              {c.nome}
+              {tx(c.nome, c.en)}
               {c.minha && <small> (sua)</small>}
             </b>
             {!c.minha && (
@@ -252,10 +252,10 @@ function Cena5() {
 }
 
 /* 6. revelar: uma ficha por invenção com a pilha de moedas por cima; a da vermelha é a mais alta */
-const RANKING: { nome: string; cor: string; n: number }[] = [
-  { nome: 'Garfo-Leque', cor: AZ, n: 2 },
-  { nome: 'Meia-Ímã', cor: VM, n: 6 },
-  { nome: 'Chapéu-Chuva', cor: VD, n: 3 },
+const RANKING: { nome: string; en: string; cor: string; n: number }[] = [
+  { nome: 'Garfo-Leque', en: 'Fan Fork', cor: AZ, n: 2 },
+  { nome: 'Meia-Ímã', en: 'Sock Magnet', cor: VM, n: 6 },
+  { nome: 'Chapéu-Chuva', en: 'Rain Hat', cor: VD, n: 3 },
 ];
 function Cena6() {
   return (
@@ -268,7 +268,7 @@ function Cena6() {
             ))}
           </div>
           <Ficha class={'tim-mini r' + i}>
-            <b class="tim-inv-nome">{l.nome}</b>
+            <b class="tim-inv-nome">{tx(l.nome, l.en)}</b>
             <span class="tim-dono">
               <Pessoa cor={l.cor} rosto={l.cor === VM ? 'contente' : 'normal'} tam={100} />
             </span>

@@ -11,7 +11,7 @@ import { Icone } from './icones';
 /**
  * Quem pode estar na party (src/core/membros.ts, auditoria T8), no telemóvel:
  * - o líder fecha/abre a party no lobby, e toca num jogador para passar a liderança ou expulsar;
- * - em jogo, o líder tem "👥 Jogadores" para expulsar (conta como uma saída: src/core/saidas.ts);
+ * - em jogo, o líder tem "Jogadores" para expulsar (conta como uma saída: src/core/saidas.ts);
  * - quem foi expulso, ou ficou à porta de uma party fechada, vê um aviso claro.
  */
 
@@ -19,7 +19,7 @@ type J = VistaSala['jogadores'][number];
 
 /**
  * O líder tocou num jogador (humano) no lobby, ou em si próprio: "Tornar TV" (com popup a explicar) e expulsar.
- * `eu`: é o próprio líder (não se expulsa). A liderança passa-se no "👑 Líder" do topo (`EscolherLider`).
+ * `eu`: é o próprio líder (não se expulsa). A liderança passa-se no "Líder" (coroa) do topo (`EscolherLider`).
  */
 export function PopupJogador({ j, eu, vista, enviar, fechar }: { j: J; eu: boolean; vista: VistaSala; enviar: (a: AcaoSala) => void; fechar: () => void }) {
   const [confirmar, setConfirmar] = useState<'tv' | 'expulsar' | null>(null);
@@ -102,7 +102,7 @@ export function CadeadoParty({ vista, lider, enviar }: { vista: VistaSala; lider
   );
 }
 
-/** "👑 Líder" no topo: a lista da sala, e o escolhido passa a ser o líder (o atual deixa de ser) */
+/** "Líder" (coroa) no topo: a lista da sala, e o escolhido passa a ser o líder (o atual deixa de ser) */
 export function EscolherLider({ vista, eu, enviar, fechar }: { vista: VistaSala; eu: string; enviar: (a: AcaoSala) => void; fechar: () => void }) {
   const outros = vista.jogadores.filter((j) => j.id !== eu && j.ligado && !j.bot && !(vista.expulsos ?? []).includes(j.id));
   return (

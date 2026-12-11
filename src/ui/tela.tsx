@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../core/i18n';
+import { Icone } from './icones';
 import './tela.css';
 import { ALTURA, CORES, GROSSURAS, LARGURA, MAX_BYTES, bytesTracos, encher, rgb, simplificar, totalPontos, type Traco } from './tracos';
 
@@ -296,7 +297,7 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
             ↶
           </button>
           <button class="ferr" aria-label={t('telaLimpar')} disabled={!tracos.length} onClick={() => mudar([])}>
-            🗑
+            <Icone n="lixo" tam="1em" />
           </button>
           <button class={'ferr ed-btn-lupa' + (lupa ? ' on' : '')} aria-label={textoLupa()} aria-pressed={lupa} onClick={trocarLupa}>
             <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">

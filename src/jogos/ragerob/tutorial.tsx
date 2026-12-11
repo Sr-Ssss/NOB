@@ -1,6 +1,6 @@
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { Jogador, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
+import { Jogador, Tam, Tutorial, tx, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoTrofeu, Pessoa, type Rosto } from '../../tutorial/icones';
 import { ModuloMini, RoboSvg } from './desenho';
 import { nomeRobo } from './comuns';
@@ -162,7 +162,7 @@ function Cena2() {
     <div class="trr-lado">
       <Troca cor={LJ} antes="pensa" depois="contente" tam={useLado(useDeitado() ? 0.36 : 0.26)} t={T_LANCE} />
       <Cel>
-        <b class="trr-h2">Hora do leilão!</b>
+        <b class="trr-h2">{tx('Hora do leilão!', 'Auction time!')}</b>
         <p class="trr-livre">
           Livre para lances: <Muda t={T_LANCE} class="trr-inline" antes={<Din n={500} />} depois={<Din n={250} />} />
         </p>
@@ -222,7 +222,7 @@ function Cena3() {
     <div class="trr-lado">
       <Troca cor={LJ} antes="pensa" depois="contente" tam={useLado(useDeitado() ? 0.36 : 0.24)} t={T_APOSTA} />
       <Cel>
-        <b class="trr-h2">Façam suas apostas!</b>
+        <b class="trr-h2">{tx('Façam suas apostas!', 'Place your bets!')}</b>
         <div class="trr-robos">
           {APOSTA.map(({ robo, cara }) => {
             const minha = robo === RINO;
@@ -309,7 +309,7 @@ function Cena5() {
           <span class="trr-vida">
             <i />
           </span>
-          <Muda t={T_PAGA} class="trr-inline" antes={<span>72 s</span>} depois={<span>Você conduz · 15 s</span>} />
+          <Muda t={T_PAGA} class="trr-inline" antes={<span>72 s</span>} depois={<span>{tx('Você conduz · 15 s', 'You drive · 15 s')}</span>} />
         </div>
         <Ringue class="trr-mini">
           <NoChao robo={GALO} x={300} y={80} rot={-120} esc={1} />

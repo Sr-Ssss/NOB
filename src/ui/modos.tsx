@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t, trocarTextos } from '../core/i18n';
 import { Icone } from './icones';
+import { SvgPlay } from './iconesMenu';
 import { PodioEscada } from './podio';
 import { CATALOGO, motivo, nome } from '../core/jogos';
 import { N_TORNEIO, podioTorneio } from '../core/modos';
@@ -144,7 +145,7 @@ export function PlacarTorneio({ vista, lider, enviar, tv }: { vista: VistaSala; 
         <div class="linha">
           {!fim && (
             <button class="botao cresce" onClick={() => enviar({ tipo: 'torneio_prox', id: '' })}>
-              {t('tnProximo')}
+              <SvgPlay /> {t('tnProximo')}
             </button>
           )}
           <button class={'botao' + (fim ? ' cresce' : ' sec')} onClick={() => enviar({ tipo: 'menu', id: '' })}>

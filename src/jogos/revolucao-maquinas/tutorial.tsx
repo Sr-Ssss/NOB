@@ -1,5 +1,5 @@
 import { useContext } from 'preact/hooks';
-import { Jogador, Seta, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
+import { Jogador, Seta, Tam, Tutorial, tx, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoTrofeu, type Rosto } from '../../tutorial/icones';
 import { Icone, type IconeNome } from './icones';
 import './tutorial.css';
@@ -243,7 +243,7 @@ function Cena9() {
       <ComCargo cargo="estrela" rosto="espreita" f={0.3} />
       <Chip nome="lupa" cor={PODER} class="tm-poder grande" />
       <div class="tm-alvo">
-        <Seta dir="esq">Só ele vê!</Seta>
+        <Seta dir="esq">{tx('Só ele vê!', 'Only they see it!')}</Seta>
         <Jogador cor={VE} rosto="preocupado" tam={b} />
       </div>
     </div>

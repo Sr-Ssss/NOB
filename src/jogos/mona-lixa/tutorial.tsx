@@ -1,6 +1,6 @@
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { Jogador, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
+import { Jogador, Tam, Tutorial, tx, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoTrofeu, Pessoa, type Rosto } from '../../tutorial/icones';
 import { Pincel } from './info';
 import './tutorial.css';
@@ -153,14 +153,14 @@ function Cena1() {
       <Jogador cor={LJ} rosto="silencio" tam={useLado(useDeitado() ? 0.42 : 0.3)} />
       <Cel>
         <div class="tml-placa tml-tit">
-          <span>Desenhe:</span>
-          <b class="tml-letra">Gato de chapéu</b>
+          <span>{tx('Desenhe:', 'Draw:')}</span>
+          <b class="tml-letra">{tx('Gato de chapéu', 'Cat in a hat')}</b>
           <span class="tml-chip">
             <Lapis />
           </span>
         </div>
         <Tela desenha />
-        <span class="tml-botao">Enviar</span>
+        <span class="tml-botao">{tx('Enviar', 'Send')}</span>
       </Cel>
     </div>
   );
@@ -195,12 +195,12 @@ function Cena2() {
 
 /* 3. como no jogo: "Qual é o título verdadeiro?" + placas em 2 colunas; a sua em cinza; o visto vai para uma */
 function Cena3() {
-  const placas = ['Rei gato', 'Gato de chapéu', 'Gato pirata', 'Bigode chique'];
+  const placas = [tx('Rei gato', 'King cat'), tx('Gato de chapéu', 'Cat in a hat'), tx('Gato pirata', 'Pirate cat'), tx('Bigode chique', 'Fancy whiskers')];
   return (
     <div class="tml-lado">
       <Troca cor={AM} antes="pensa" depois="contente" tam={useLado(useDeitado() ? 0.4 : 0.28)} t={2} />
       <Cel>
-        <b class="tml-pergunta">Qual é o título verdadeiro?</b>
+        <b class="tml-pergunta">{tx('Qual é o título verdadeiro?', 'Which is the real title?')}</b>
         <div class="tml-placas">
           {placas.map((x, k) => (
             <Placa key={x} texto={x} class={k === 2 ? 'minha' : k === 1 ? 'tml-escolhe' : ''}>
@@ -223,7 +223,7 @@ function Cena4() {
   const tam = useLado(useDeitado() ? 0.32 : 0.26);
   return (
     <div class="tml-col">
-      <Revelada texto="Gato de chapéu" dono={LJ} certa votos={[{ cor: AM, rosto: 'contente' }, { cor: VD, rosto: 'contente' }]} />
+      <Revelada texto={tx('Gato de chapéu', 'Cat in a hat')} dono={LJ} certa votos={[{ cor: AM, rosto: 'contente' }, { cor: VD, rosto: 'contente' }]} />
       <div class="tml-grupo">
         {[AM, VD].map((c, k) => (
           <div key={c} class="tml-ganho">
@@ -242,7 +242,7 @@ function Cena4() {
 function Cena5() {
   return (
     <div class="tml-lado">
-      <Revelada texto="Gato pirata" dono={RX} votos={[{ cor: AZ, rosto: 'preocupado' }, { cor: AM, rosto: 'preocupado' }]} />
+      <Revelada texto={tx('Gato pirata', 'Pirate cat')} dono={RX} votos={[{ cor: AZ, rosto: 'preocupado' }, { cor: AM, rosto: 'preocupado' }]} />
       <div class="tml-ganho">
         <div class="tml-mais">
           <b class="tml-pontos tml-surge" style={{ animationDelay: '0.8s' }}>
@@ -273,7 +273,7 @@ function Cena6() {
         </div>
         <Jogador cor={LJ} rosto="contente" tam={useLado(useDeitado() ? 0.36 : 0.28)} />
       </div>
-      <Revelada texto="Gato de chapéu" dono={LJ} certa votos={[{ cor: AM, rosto: 'contente' }, { cor: VD, rosto: 'contente' }]} />
+      <Revelada texto={tx('Gato de chapéu', 'Cat in a hat')} dono={LJ} certa votos={[{ cor: AM, rosto: 'contente' }, { cor: VD, rosto: 'contente' }]} />
     </div>
   );
 }

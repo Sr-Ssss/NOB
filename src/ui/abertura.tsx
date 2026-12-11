@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../core/i18n';
 import { Icone } from './icones';
+import { SvgPlay } from './iconesMenu';
 import { CATALOGO, nome } from '../core/jogos';
 import { PASSOS_TUTORIAL, T_CARREGAR, T_PASSO, T_TUTORIAL, type Abertura, type Idioma } from '../core/sala';
 import { NavTutorial } from '../tutorial/Tutorial';
@@ -124,7 +125,9 @@ export function EcraAbertura({ ab, idioma, agora, saltar, soNaTv, tv, controlar 
         </p>
       ) : (
         <div class="video">
-          <span>▶ {t('tutorialEmBreve')}</span>
+          <span>
+            <SvgPlay /> {t('tutorialEmBreve')}
+          </span>
         </div>
       )}
       <p class="tempo">{Math.min(seg, Math.ceil(T_TUTORIAL / 1000))}</p>

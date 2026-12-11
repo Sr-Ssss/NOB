@@ -27,7 +27,7 @@ export const Imagem = () => (
     <path d="M10 76 L38 44 L58 66 L68 56 L90 76" fill="#7fb069" />
   </svg>
 );
-/** setas ◀ ▶ do apresentador */
+/** setas recuar/avançar do apresentador */
 export const Setas = () => (
   <svg {...P}>
     <rect x="6" y="26" width="40" height="48" rx="10" fill={RX} />
@@ -69,7 +69,7 @@ export const infoSevira: InfoJogo = {
   },
   passos: [
     { ico: <Imagem />, cor: VD, titulo: { pt: 'Preparar', en: 'Prepare' }, texto: { pt: 'Escolha o título e as imagens do deck e envie.', en: 'Pick the title and pictures for the deck and send.' } },
-    { ico: <Setas />, cor: RX, titulo: { pt: 'Apresentar', en: 'Present' }, texto: { pt: 'Na sua vez, passe os slides com ◀ ▶ e invente a apresentação. No último pode terminar antes.', en: 'On your turn, flip slides with ◀ ▶ and make it up. On the last one you can finish early.' } },
+    { ico: <Setas />, cor: RX, titulo: { pt: 'Apresentar', en: 'Present' }, texto: { pt: 'Na sua vez, passe os slides com as setas e invente a apresentação. No último pode terminar antes.', en: 'On your turn, flip slides with the arrows and make it up. On the last one you can finish early.' } },
     { ico: <Riso />, cor: LJ, titulo: { pt: 'Reagir', en: 'React' }, texto: { pt: 'Quem assiste manda reações que voam na tela.', en: 'The audience sends reactions that fly across the screen.' } },
     { ico: <Estrela />, cor: AM, titulo: { pt: 'Nota', en: 'Score' }, texto: { pt: 'Todos dão de 1 a 5 estrelas (ninguém avalia a si mesmo).', en: 'Everyone gives 1 to 5 stars (nobody rates themselves).' } },
   ],

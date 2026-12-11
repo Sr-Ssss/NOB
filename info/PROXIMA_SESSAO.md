@@ -1,5 +1,8 @@
 ﻿# Próxima sessão
 
+## 11/12/2026 — Símbolos de texto (◀ ▶ ↩ ❚❚ 🗑) trocados por SVG (FEITO, prints aprovados; sem commit)
+- `iconesMenu.tsx`: `SvgTri`, `SvgPausa`, `SvgVoltar`; `icones.tsx`: `lixo`; Se Vira! `icones.tsx`: `recuar`/`avancar`. i18n: `anterior`/`seguinte` novos; `tnProximo`/`imAnterior`/`imSeguinte` sem símbolo. Comentários limpos. Prints: `prints-montra/prints-simbolos.mjs` → `todos/simb_comparar.png`. Textos das cenas dos tutoriais também em EN (`tx`, ver `info/tutoriais.md`).
+
 ## 11/12/2026 — VS nos tutoriais, menos texto, "Jogadores" na pausa, tempo infinito (FEITO; commit 71bd42d + push)
 - Tutoriais: "X contra X" → "X vs X" nas frases; a cena 1 de Pirata, Rei, Revolução e Wi-Fi usa o VS grande amarelo do Sem Juízo (`.<prefixo>-c1 .<prefixo>-vs` + keyframe `<prefixo>-vs-surge`). A `voz` continua a dizer "contra".
 - Menos texto (frases; a voz manteve o detalhe): Senha do Wi-Fi, Revolução das Máquinas, Sem Juízo.

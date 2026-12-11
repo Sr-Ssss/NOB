@@ -110,8 +110,8 @@ export function Montra() {
         </svg>{' '}
         <input type="range" min={0.25} max={1} step={0.05} value={k} onInput={(e) => setK(Number(e.currentTarget.value))} />
       </label>
-      <button onClick={() => setI(Math.max(0, i - 1))}>◀</button>
-      <button onClick={() => setI(Math.min(fotos.length - 1, i + 1))}>▶</button>
+      <button onClick={() => setI(Math.max(0, i - 1))}>&lt;</button>
+      <button onClick={() => setI(Math.min(fotos.length - 1, i + 1))}>&gt;</button>
       <span>
         {fotos.length ? i + 1 : 0}/{fotos.length}
       </span>

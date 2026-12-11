@@ -1,6 +1,6 @@
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { Jogador, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
+import { Jogador, Tam, Tutorial, tx, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoTrofeu, Pessoa, type Rosto } from '../../tutorial/icones';
 import { COR_NAO, COR_SIM } from '../../ui/comuns';
 import { Dobro, Estrela, Lapis } from './info';
@@ -64,8 +64,8 @@ function Pergunta({ lacuna }: { lacuna?: boolean }) {
         {lacuna ? <span class="t50-lacuna"><span /></span> : <span class="t50-risco b" />}
       </div>
       <div class="t50-botoes">
-        <span style={{ background: AZ }}>Sim</span>
-        <span style={{ background: VM }}>Não</span>
+        <span style={{ background: AZ }}>{tx('Sim', 'Yes')}</span>
+        <span style={{ background: VM }}>{tx('Não', 'No')}</span>
       </div>
     </div>
   );
@@ -92,8 +92,8 @@ function Cena2() {
     <div class="t50-c1">
       <Cel>
         <div class="t50-modo">
-          <span class="on">Completar</span>
-          <span>Escrever</span>
+          <span class="on">{tx('Completar', 'Complete')}</span>
+          <span>{tx('Escrever', 'Write')}</span>
         </div>
         <Pergunta lacuna />
       </Cel>

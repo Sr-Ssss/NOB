@@ -13,6 +13,7 @@ import { avatarDe, nomeDe } from '../5050/tv';
 import { CartaMago, ICONES_STATUS } from './artes/carta';
 import { CartaJogo } from './artes/cartaJogo';
 import { IconeClasse } from './artes/icones';
+import { SvgTri } from '../../ui/iconesMenu';
 import { Arte } from './artes/lapis';
 import { ENCAIXE, Mago } from './artes/magos';
 import { Molde } from './artes/moldes';
@@ -234,7 +235,7 @@ function Desenhar({ v, sala, eu, agora, enviar }: Props) {
             setCheio(false);
           }}
         >
-          {TXT.proxima} ▶
+          {TXT.proxima} <SvgTri />
         </button>
       ) : (
         <button

@@ -137,6 +137,19 @@ const ICONES = {
       <path d="M22 12h16v11H22zM54 12h15v11H54zM38 23h16v11H38zM69 23h15v11H69zM22 34h16v11H22zM54 34h15v11H54zM38 45h16v11H38zM69 45h15v11H69z" fill={AZ} stroke="none" />
     </g>
   ),
+  // setas do comando do apresentador (triângulo gordo amarelo)
+  recuar: (
+    <g {...T}>
+      <path d="M80 12L16 50l64 38z" fill={AM} />
+      <path d="M66 34v14" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="6" />
+    </g>
+  ),
+  avancar: (
+    <g {...T}>
+      <path d="M20 12l64 38-64 38z" fill={AM} />
+      <path d="M34 34v14" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="6" />
+    </g>
+  ),
   // imagens de reserva dos slides (quando a pesquisa falha)
   peixe: (
     <g {...T}>

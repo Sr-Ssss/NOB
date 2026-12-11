@@ -1,6 +1,6 @@
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { Jogador, Seta, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
+import { Jogador, Seta, Tam, Tutorial, tx, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoTrofeu, type Rosto } from '../../tutorial/icones';
 import { IcoP, type NomeP } from './icones';
 import './tutorial.css';
@@ -140,7 +140,7 @@ function Cena4() {
     <div class="tp-c4">
       <div class="tp-alvo">
         <ComPapel papel="luneta" rosto="espreita" f={0.3} />
-        <Seta dir="esq">Só ele vê!</Seta>
+        <Seta dir="esq">{tx('Só ele vê!', 'Only they see it!')}</Seta>
       </div>
       <Flecha />
       <Jogador cor={PI} rosto="preocupado" tam={b} />

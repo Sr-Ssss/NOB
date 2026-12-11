@@ -11,7 +11,7 @@ import { AvisosSaidas } from '../ui/saidas';
 import { VeuPausa } from '../ui/acabarPartida';
 import { CadeadoParty, CtxGerir, EscolherLider, PopupBot, PopupCodigo, PopupJogador, avisoPorta } from '../ui/membros';
 import { linkJogar } from '../ui/qr';
-import { SvgComando, SvgCoroa, SvgLapis, SvgPlay, SvgRobo, SvgSeta, SvgTv, marcaJogador } from '../ui/iconesMenu';
+import { SvgComando, SvgCoroa, SvgLapis, SvgPlay, SvgRobo, SvgSeta, SvgTri, SvgTv, SvgVoltar, marcaJogador } from '../ui/iconesMenu';
 import { EcraAbertura } from '../ui/abertura';
 import { PlacarTorneio, Roleta, textosDoModo } from '../ui/modos';
 import { nomeBoneco } from '../ui/bonecos';
@@ -149,12 +149,13 @@ export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: 
   );
 }
 
-const TECLAS: { tecla: Tecla; rotulo: string; area: string }[] = [
-  { tecla: 'cima', rotulo: '▲', area: 'c' },
-  { tecla: 'esq', rotulo: '◀', area: 'e' },
-  { tecla: 'ok', rotulo: 'OK', area: 'o' },
-  { tecla: 'dir', rotulo: '▶', area: 'd' },
-  { tecla: 'baixo', rotulo: '▼', area: 'b' },
+/** `rot`: rotação do triângulo (graus); sem ela é o OK */
+const TECLAS: { tecla: Tecla; rot?: number; area: string }[] = [
+  { tecla: 'cima', rot: -90, area: 'c' },
+  { tecla: 'esq', rot: 180, area: 'e' },
+  { tecla: 'ok', area: 'o' },
+  { tecla: 'dir', rot: 0, area: 'd' },
+  { tecla: 'baixo', rot: 90, area: 'b' },
 ];
 
 /** nome das setas para leitores de ecrã */
@@ -184,13 +185,13 @@ function Comando({ enviar, fechar, codigo }: { enviar: (a: AcaoSala) => void; fe
         <div class="dpad">
           {TECLAS.map((k) => (
             <button key={k.tecla} class={'tecla' + (k.tecla === 'ok' ? ' ok' : '')} style={{ gridArea: k.area }} aria-label={NOME_TECLA[k.tecla]} onClick={() => tecla(k.tecla)}>
-              {k.rotulo}
+              {k.rot === undefined ? 'OK' : <SvgTri rot={k.rot} />}
             </button>
           ))}
         </div>
         <div class="linha" style={{ justifyContent: 'center' }}>
           <button class="tecla larga" onClick={() => tecla('voltar')}>
-            ↩ {t('voltar')}
+            <SvgVoltar /> {t('voltar')}
           </button>
           <button class="tecla larga" onClick={() => tecla('menu')}>
             ☰ {t('menu')}
@@ -203,8 +204,8 @@ function Comando({ enviar, fechar, codigo }: { enviar: (a: AcaoSala) => void; fe
 }
 
 /**
- * Lobby do telemóvel (20/11): em cima Sair · código (tocar → QR) + 🔒 · 👑 Líder (tocar → escolher outro);
- * o meu boneco com lápis e o nome; a party (o líder toca num jogador → Tornar TV / Expulsar) com "+🤖" no fim;
+ * Lobby do telemóvel (20/11): em cima Sair · código (tocar → QR) + cadeado · coroa Líder (tocar → escolher outro);
+ * o meu boneco com lápis e o nome; a party (o líder toca num jogador → Tornar TV / Expulsar) com "+robô" no fim;
  * Pronto; e, para o líder, "Escolher jogo" (e o comando, se há TV).
  */
 function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaSala; eu: string; entrada: Entrada; mudar: (e: Entrada) => void; enviar: (a: AcaoSala) => void; impressao?: () => string }) {
@@ -233,7 +234,7 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
 
   return (
     <div class="pag lobby-b">
-      {/* "espera B" (10/12): pouco texto; topo = ← · código (+🔒, + TV ligada) · coroa (líder passa a liderança) */}
+      {/* "espera B" (10/12): pouco texto; topo = ← · código (+cadeado, + TV ligada) · coroa (líder passa a liderança) */}
       <div class="topo lobby-topo">
         <a href="#/" class="chip so-icone" aria-label={t('sair')} title={t('sair')}>
           <SvgSeta />
@@ -482,7 +483,7 @@ export function EcraJogador(p: PropsEcra) {
   // só os bots com a IA desligada: com ela ligada, jogam sozinhos
   const temBots = vista.vipId === eu && vista.jogadores.some((j) => j.bot && !j.ia);
   // quem saiu a meio (o líder decide) e "és espectador": sempre com o eu verdadeiro, mesmo a agir como bot
-  // "👥 Jogadores" do líder (expulsar, recarregar bots) está no menu de pausa: CtxGerir (src/ui/membros.tsx)
+  // "Jogadores" do líder (expulsar, recarregar bots) está no menu de pausa: CtxGerir (src/ui/membros.tsx)
   const avisos =
     emJogo && !vista.tutorial ? (
       <>

@@ -1,4 +1,5 @@
 import { t } from '../core/i18n';
+import { SvgVoltar } from './iconesMenu';
 import { MARGEM_FIM } from './enviarNoFim';
 
 /**
@@ -19,7 +20,7 @@ export function BotaoMudar({ terminaEm, restante, agora, aoMudar }: { terminaEm:
   return (
     <div class="botao-mudar">
       <button class="botao sec" onClick={aoMudar}>
-        ↩ {t('voltarMudar')}
+        <SvgVoltar /> {t('voltarMudar')}
       </button>
       <small>{t('podeMudar')}</small>
     </div>

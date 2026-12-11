@@ -16,7 +16,7 @@ export function Avatar({ n, tam = 64 }: { n: number; tam?: number }) {
   return <Boneco18 n={n} tam={tam} />;
 }
 
-/** à espera que alguém responda: balão de pensamento com 3 pontinhos (estilo WhatsApp; em vez de ✗/❌, que parecia um "não") */
+/** à espera que alguém responda: balão de pensamento com 3 pontinhos (estilo WhatsApp; em vez de uma cruz, que parecia um "não") */
 export function Pensando() {
   return (
     <span class="pensando" role="img" aria-label={t('aPensar')}>

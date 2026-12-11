@@ -3,6 +3,7 @@ import type { AcaoSala, VistaSala } from '../core/sala';
 import { t } from '../core/i18n';
 import { Confirmar } from './confirmar';
 import { Icone } from './icones';
+import { SvgPausa, SvgPlay } from './iconesMenu';
 import { IcoPausa } from './infoJogo';
 import { PainelJogadores, useGerir } from './membros';
 
@@ -47,7 +48,7 @@ export function AcabarPartida({ sala, eu, enviar }: { sala: Pick<VistaSala, 'vip
                 fechar();
               }}
             >
-              {sala.pausaLider ? '▶ ' + t('continuarJogo') : '❚❚ ' + t('pausarJogo')}
+              {sala.pausaLider ? <SvgPlay /> : <SvgPausa />} {sala.pausaLider ? t('continuarJogo') : t('pausarJogo')}
             </button>
             {gerir && (
               <button class="botao sec" onClick={() => setMenu('jogadores')}>
@@ -83,13 +84,13 @@ export function VeuPausa({ sala, eu, enviar, tv }: { sala: Pick<VistaSala, 'vipI
     <div class={'popup veu-pausa' + (tv ? ' tv' : '')} role="status">
       <div class="cartao centro">
         <div class="veu-pausa-icone" aria-hidden="true">
-          ❚❚
+          <Icone n="pausa" />
         </div>
         <h2>{t('jogoPausado')}</h2>
         {lider ? (
           <>
             <button class="botao grande" onClick={() => enviar!({ tipo: 'pausar', id: '', pausa: false })}>
-              ▶ {t('continuarJogo')}
+              <SvgPlay /> {t('continuarJogo')}
             </button>
             {gerir && (
               <button class="botao sec" onClick={() => setJogadores(true)}>

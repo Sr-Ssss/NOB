@@ -42,7 +42,7 @@
 .sj-saco:nth-child(odd) { transform: rotate(-2deg); }
 .sj-saco:nth-child(even) { transform: rotate(2deg); }
 
-/* fichas ✋ ✋ 🐔 */
+/* fichas: mão, mão, galinha */
 .sj-poderes { display: inline-flex; gap: 0.25em; }
 .sj-poderes i { font-style: normal; width: 1.5em; height: 1.5em; display: grid; place-items: center; background: #fff; border: 2px solid #000; border-radius: 50%; line-height: 1; }
 .sj-poderes .gasto { opacity: 0.3; filter: grayscale(1); }

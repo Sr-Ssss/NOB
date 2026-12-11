@@ -339,18 +339,18 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
               <span class="sv-pilula">{t('svSlideDe', { n: v.slide + 1, t: v.nSlides })}</span>
             </p>
             <div class="sv-setas">
-              <button class="botao sec" disabled={v.slide === 0} onClick={() => jogo(enviar, { tipo: 'sv_slide', id: '', dir: -1 })} aria-label="◀">
-                ◀
+              <button class="botao sec" disabled={v.slide === 0} onClick={() => jogo(enviar, { tipo: 'sv_slide', id: '', dir: -1 })} aria-label={t('anterior')}>
+                <Icone n="recuar" />
               </button>
               {v.slide >= v.nSlides - 1 ? (
-                // último slide: o ▶ passa a "Terminar apresentação" (vai logo à Nota)
+                // último slide: o avançar passa a "Terminar apresentação" (vai logo à Nota)
                 <button class="botao sv-terminar" onClick={() => jogo(enviar, { tipo: 'sv_terminar', id: '' })}>
                   <Icone n="meta" />
                   <span>{t('svTerminar')}</span>
                 </button>
               ) : (
-                <button class="botao" onClick={() => jogo(enviar, { tipo: 'sv_slide', id: '', dir: 1 })} aria-label="▶">
-                  ▶
+                <button class="botao" onClick={() => jogo(enviar, { tipo: 'sv_slide', id: '', dir: 1 })} aria-label={t('seguinte')}>
+                  <Icone n="avancar" />
                 </button>
               )}
             </div>

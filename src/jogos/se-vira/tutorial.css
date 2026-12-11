@@ -59,7 +59,7 @@
 .tsv-voa { animation: tsv-voa 1.3s 1s cubic-bezier(0.5, 0, 0.3, 1) both; }
 @keyframes tsv-voa { 50% { scale: 1.25; } to { translate: var(--dx) var(--dy); } }
 
-/* passo 4: os 3 slides empilhados; o seguinte entra por cima (uma vez); ◀ ▶ pulsam a cada troca */
+/* passo 4: os 3 slides empilhados; o seguinte entra por cima (uma vez); as setas pulsam a cada troca */
 .tsv-pilha { display: grid; }
 .tsv-pilha > * { grid-area: 1 / 1; }
 .tsv-passa { animation: tsv-passa 0.45s ease-out both; }
@@ -68,7 +68,7 @@
 .tsv-projeta { position: relative; }
 .tsv-orador { position: absolute; right: -0.8em; bottom: -0.8em; display: grid; place-items: end center; width: 3.6em; height: 3.6em; overflow: hidden; background: #fff; border: 0.18em solid #000; border-radius: 50%; }
 .tsv-orador svg { width: 80%; height: 80%; }
-/* comando do apresentador, como no jogo: pílula + ◀ (creme) ▶ (coral) gigantes */
+/* comando do apresentador, como no jogo: pílula + seta esq. (creme) e dir. (coral) gigantes */
 .tsv-cel.peq { width: 58cqmin; height: 78cqmin; }
 .tsv-cel.peq .tsv-cel-ecra { gap: 3cqmin; padding: 3cqmin; box-sizing: border-box; }
 .tsv-pilula { display: inline-block; padding: 0.3em 0.9em; font-size: 4.2cqmin; font-weight: 800; color: #26215c; background: #fff; border: 0.6cqmin solid #000; border-radius: 99px; white-space: nowrap; }

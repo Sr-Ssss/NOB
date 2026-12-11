@@ -71,7 +71,7 @@ function tirarAviso(): string {
   }
 }
 
-/** Ecrã inicial do telemóvel (B, "código em destaque"); 20/11: ⚙️ no canto, "Criar party" cria logo (a TV escolhe-se no lobby) */
+/** Ecrã inicial do telemóvel (B, "código em destaque"); 20/11: engrenagem no canto, "Criar party" cria logo (a TV escolhe-se no lobby) */
 function Inicio() {
   const [codigo, setCodigo] = useState('');
   const [aviso, setAviso] = useState(() => (tirarAviso() === 'avisoOutraTv' ? t('avisoOutraTv') : ''));

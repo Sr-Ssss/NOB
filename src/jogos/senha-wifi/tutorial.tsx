@@ -1,5 +1,5 @@
 import { useContext } from 'preact/hooks';
-import { Jogador, Seta, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
+import { Jogador, Seta, Tam, Tutorial, tx, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoAlvo, IcoCadeado, IcoErro, IcoTrofeu, type Rosto } from '../../tutorial/icones';
 import './tutorial.css';
 
@@ -80,7 +80,7 @@ function Cena3() {
   return (
     <div class="tw-c3">
       <div class="tw-tel">
-        <Seta>Só ele vê!</Seta>
+        <Seta>{tx('Só ele vê!', 'Only they see it!')}</Seta>
         <span class="tw-tel-cad">
           <IcoCadeado />
         </span>
@@ -120,7 +120,7 @@ function Cena4() {
     <div class="tw-c4">
       <Jogador cor={AZ} rosto="contente" tam={b} />
       <div class="tw-c4-dir">
-        <span class="tw-dica">Lua → noite</span>
+        <span class="tw-dica">{tx('Lua → noite', 'Moon → night')}</span>
         <Pistas />
       </div>
     </div>

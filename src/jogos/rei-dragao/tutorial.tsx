@@ -1,6 +1,6 @@
 import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { Jogador, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
+import { Jogador, Tam, Tutorial, tx, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoTrofeu, type Rosto } from '../../tutorial/icones';
 import { Coroa, PregoSala } from './comuns';
 import type { PapelR } from './regras';
@@ -197,7 +197,7 @@ function Cena7() {
         <Cel class="trd-op">
           <Selo cor="azul" />
         </Cel>
-        <span class="trd-vs">ou</span>
+        <span class="trd-vs">{tx('ou', 'or')}</span>
         <Cel class="trd-op tarde">
           <Selo cor="azul" papel="corte" />
         </Cel>

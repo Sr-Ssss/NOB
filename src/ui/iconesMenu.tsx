@@ -195,3 +195,25 @@ export const SvgPlay = () => (
     <path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" />
   </svg>
 );
+
+/** triângulo cheio (setas do comando, "seguinte"): `rot` em graus, 0 = direita */
+export const SvgTri = ({ rot = 0 }: { rot?: number }) => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="ico" style={{ transform: `rotate(${rot}deg)` }}>
+    <path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z" />
+  </svg>
+);
+
+export const SvgPausa = () => (
+  <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" class="ico">
+    <rect x="5.5" y="4.5" width="4.5" height="15" rx="1.2" />
+    <rect x="14" y="4.5" width="4.5" height="15" rx="1.2" />
+  </svg>
+);
+
+/** seta em U para trás (voltar) */
+export const SvgVoltar = () => (
+  <svg {...svgP} class="ico">
+    <path d="M9 14L4 9l5-5" />
+    <path d="M4 9h11a5 5 0 0 1 0 10h-3" />
+  </svg>
+);

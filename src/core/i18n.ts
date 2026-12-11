@@ -13,6 +13,8 @@ export function idiomaDispositivo(): Idioma {
 
 let atual: Idioma = 'pt-BR';
 
+export const idiomaAtual = (): Idioma => atual;
+
 export function usarIdioma(i: Idioma): void {
   atual = i;
   document.documentElement.lang = i;

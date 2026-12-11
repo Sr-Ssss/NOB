@@ -123,7 +123,16 @@ const ICONES = {
       <rect x="56" y="28" width="12" height="44" rx="4" fill="#fff" />
     </>
   ),
-  // placa de STOP com o quadrado do ⏹
+  // caixote do lixo
+  lixo: (
+    <>
+      <path d="M40 16V8h20v8" fill="none" stroke-width="5" />
+      <path d="M20 28h60l-6 62H26z" fill={CINZA} />
+      <rect x="10" y="16" width="80" height="14" rx="6" fill={VM} />
+      <path d="M38 42v36M50 42v36M62 42v36" fill="none" stroke-width="5" />
+    </>
+  ),
+  // placa de STOP com o quadrado de parar
   parar: (
     <>
       <path d="M34 8h32l26 26v32L66 92H34L8 66V34z" fill={VM} />

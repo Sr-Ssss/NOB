@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
+import { SvgTri } from '../../ui/iconesMenu';
 import { Icone } from './icones';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
@@ -110,7 +111,7 @@ function Comando({ etapa, enviar, semTv }: { etapa: number; enviar: Enviar; semT
       </Ficha>
       <div class="linha">
         <button class="botao sec" disabled={etapa === 0} onClick={() => jogo(enviar, { tipo: 'im_etapa', etapa: etapa - 1 })}>
-          {t('imAnterior')}
+          <SvgTri rot={180} /> {t('imAnterior')}
         </button>
         {ultima ? (
           <button class="botao cresce" onClick={() => jogo(enviar, { tipo: 'im_acabei' })}>
@@ -118,7 +119,7 @@ function Comando({ etapa, enviar, semTv }: { etapa: number; enviar: Enviar; semT
           </button>
         ) : (
           <button class="botao cresce" onClick={() => jogo(enviar, { tipo: 'im_etapa', etapa: etapa + 1 })}>
-            {t('imSeguinte')}
+            {t('imSeguinte')} <SvgTri />
           </button>
         )}
       </div>

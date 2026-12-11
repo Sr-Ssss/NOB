@@ -1,5 +1,6 @@
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useEffect, useRef, useState } from 'preact/hooks';
+import { idiomaAtual } from '../core/i18n';
 import './tutorial.css';
 import { IcoPausa, IcoSeta, Pessoa, type Rosto } from './icones';
 
@@ -8,12 +9,14 @@ export const Tam = createContext({ w: 375, h: 812 });
 
 /** um passo do tutorial: frase grande + cena desenhada; `voz` fica para mais tarde (texto lido ou áudio) */
 export type Passo = { frase: ComponentChildren; voz?: string; cena: ComponentChildren };
+/** texto escrito dentro das cenas: PT ou EN pelo idioma da app */
+export const tx = (pt: string, en: string): string => (idiomaAtual() === 'en' ? en : pt);
 
 /** controlo de fora (tutorial antes do jogo, sincronizado pela sala): passo atual, pausa, ms já passados do passo; `ir`/`pausar` só no líder */
 export type Controlo = { i: number; pausa: boolean; passou: number; ir?: (k: number) => void; pausar?: (p: boolean) => void };
 export type PropsTutorial = { aoAcabar?: () => void; ctl?: Controlo };
 
-/** leitor padrão de tutoriais (todos os jogos): passa sozinho a cada `dur` ms, ◀ ❚❚ ▶; com `ctl` quem manda é a sala */
+/** leitor padrão de tutoriais (todos os jogos): passa sozinho a cada `dur` ms, recuar/pausa/avançar; com `ctl` quem manda é a sala */
 export function Tutorial({ passos, cenario, dur = 7000, aoAcabar, ctl }: { passos: Passo[]; cenario: string; dur?: number } & PropsTutorial) {
   const [iLocal, setI] = useState(0);
   const [pausaLocal, setPausa] = useState(false);
@@ -107,7 +110,7 @@ export function Miniatura({ Tut }: { Tut: (p: PropsTutorial) => preact.JSX.Eleme
   );
 }
 
-/** botões ◀ ❚❚ ▶ (também usados sozinhos no telemóvel do líder quando o tutorial passa na TV) */
+/** botões recuar/pausa/avançar (também usados sozinhos no telemóvel do líder quando o tutorial passa na TV) */
 export function NavTutorial({ pausa, primeiro, ant, pausar, prox }: { pausa: boolean; primeiro?: boolean; ant: () => void; pausar: () => void; prox: () => void }) {
   return (
     <nav class="tut-nav">

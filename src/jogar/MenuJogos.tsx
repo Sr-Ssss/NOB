@@ -10,7 +10,7 @@ import { COM_ECRAS, acaoDefinir, opcoesNaVista } from '../jogos/ecras';
 import { Boneco, Pensando } from '../ui/comuns';
 import { PopupModos } from '../ui/modos';
 import { IconeJogo } from '../ui/IconeJogo';
-import { SvgDado, SvgPessoas, SvgRelogio, SvgTaca } from '../ui/iconesMenu';
+import { SvgDado, SvgPessoas, SvgPlay, SvgRelogio, SvgTaca } from '../ui/iconesMenu';
 
 /**
  * Menu de jogos do telemóvel do líder (com e sem TV; pedido de 20/11):
@@ -116,7 +116,9 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vist
             </button>
           ) : (
             <div class="video">
-              <span>▶ {t('videoEmBreve')}</span>
+              <span>
+                <SvgPlay /> {t('videoEmBreve')}
+              </span>
             </div>
           )}
           <h2 style={{ margin: '10px 0 0' }}>{nome(j, vista.idioma)}</h2>
@@ -141,7 +143,7 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vist
                   aoJogar();
                 }}
               >
-                ▶ {t('jogar')}
+                <SvgPlay /> {t('jogar')}
               </button>
             </>
           )}

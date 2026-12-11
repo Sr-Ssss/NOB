@@ -151,7 +151,7 @@ export function Coluna({ sala, v, lado, fotos, fala }: { sala: VistaSala; v: Vis
   );
 }
 
-/** a prova em jogo, grande: orla da cor do lado, etiqueta "Nº n", 🔗 a que liga */
+/** a prova em jogo, grande: orla da cor do lado, etiqueta "Nº n", elo a que liga */
 export function ProvaGrande({ v, i, fotos, children }: { v: VistaSemJuizo; i: number; fotos: Record<string, string>; children?: ComponentChildren }) {
   const m = v.mesa[i];
   if (!m) return null;

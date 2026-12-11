@@ -13,7 +13,7 @@ export function IcoCadeado() {
   );
 }
 
-/** ficha de erro do jogo: ✖ vermelho (vai dentro do círculo branco da ficha) */
+/** ficha de erro do jogo: X vermelho (vai dentro do círculo branco da ficha) */
 export function IcoErro() {
   return (
     <svg {...P} stroke-width="22">

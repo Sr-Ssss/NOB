@@ -207,7 +207,7 @@ const Tri = ({ dir }: { dir: 'esq' | 'dir' }) => (
   </svg>
 );
 
-/* 4. como no jogo: o celular da roxa é o comando ("Slide N de 6" + ◀ ▶ gigantes); na TV o slide passa 1 → 2 → 3 (uma vez), com a roxa no círculo do canto */
+/* 4. como no jogo: o celular da roxa é o comando ("Slide N de 6" + setas gigantes); na TV o slide passa 1 → 2 → 3 (uma vez), com a roxa no círculo do canto */
 function Cena4() {
   const tipos = ['foto', 'barras', 'conclusao'] as const;
   return (

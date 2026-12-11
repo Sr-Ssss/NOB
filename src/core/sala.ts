@@ -76,7 +76,7 @@ export interface EstadoSala extends EstadosJogos, DefsJogos {
   /** o jogo está em pausa porque saiu alguém que faz falta */
   pausaSaida?: boolean;
   /**
-   * o líder pausou o jogo (menu do ⏹): `em` = quando; `meu` = foi esta pausa que parou o relógio do jogo
+   * o líder pausou o jogo (menu do botão parar): `em` = quando; `meu` = foi esta pausa que parou o relógio do jogo
    * (se o jogo já estava parado por conta própria, ao continuar fica como estava)
    */
   pausaLider?: { em: number; meu: boolean } | null;
@@ -212,7 +212,7 @@ function passarAoJogo(s: EstadoSala, acao: AcaoJogo | { tipo: 'ligados'; ids: st
 }
 
 /**
- * Pausa do líder (menu do ⏹ no telemóvel): para o relógio do jogo em curso; "Continuar" retoma-o com o tempo
+ * Pausa do líder (menu do botão parar no telemóvel): para o relógio do jogo em curso; "Continuar" retoma-o com o tempo
  * que faltava. Fases sem relógio continuam sem relógio. Com uma pausa por saída ativa, essa decide o resto.
  */
 function pausarLider(s: EstadoSala, pausa: boolean, agora: number): EstadoSala {
@@ -331,7 +331,7 @@ function fecharJogoTorneio(s: EstadoSala, contar = true): EstadoSala {
   if (!ativo || !s.torneio) return s;
   const { j, g } = ativo;
   const pontos = (j.resultado as ((x: JogoComum) => Record<string, number>) | undefined)?.(g) ?? (g as JogoComum & { pontos?: Record<string, number> }).pontos ?? {};
-  // jogo acabado a meio (⏹): conta como jogado, sem pontos para ninguém
+  // jogo acabado a meio (botão parar): conta como jogado, sem pontos para ninguém
   const torneio = registarJogo(s.torneio, j.id, contar ? pontosPorLugar(g.participantes, pontos) : {});
   return limparSaidas({ ...s, [j.chave]: null, torneio });
 }
@@ -502,7 +502,7 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       // "menu" só no fim; "acabar" é a saída do líder a qualquer momento (ex.: saiu alguém de quem o jogo depende)
       if (!manda(s, a.id) || (a.tipo === 'menu' && j && j.fase !== 'fim')) return s;
       const semJogo = Object.fromEntries(LISTA.map((x) => [x.chave, null]));
-      // torneio a meio: ⏹ fecha só o jogo em curso (segue o placar); "Sair do torneio" mostra o pódio final
+      // torneio a meio: parar fecha só o jogo em curso (segue o placar); "Sair do torneio" mostra o pódio final
       if (s.torneio && s.torneio.fase !== 'fim') {
         const r = j ? fecharJogoTorneio(s, j.fase === 'fim') : s;
         const tn = r.torneio!;
