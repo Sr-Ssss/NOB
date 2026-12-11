@@ -43,7 +43,7 @@ Lobisomem clássico com tema de navio mercante. Os piratas atiram marinheiros ao
   3. **Amanhecer**: resultado privado só para quem tem (Vigia: "A Ana é/não é pirata"; marinheiros que chegaram a N: "A Ana saiu/não saiu da cabine"); os outros veem "Nada a reportar". Depois do amanhecer, o resultado fica guardado no ecrã da Identidade ("Noite 1: Ana é pirata!"), só para o próprio;
   4. **Discussão**: "Conversem, olhem para a TV" + timer + botão 👁 "O meu papel";
   5. **Votação**: lista + "Ninguém" + Confirmar; o voto pode mudar (escolher outro e confirmar de novo) enquanto falta alguém votar (09/12, antes era fixo);
-  6. **Fora do jogo**: "Foste atirado ao mar. Agora és espectador, não fales." (Pescador: primeiro escolhe quem pesca, 20 s);
+  6. **Fora do jogo**: ecrã do Fantasma (ver "Fantasmas") (Pescador: primeiro escolhe quem pesca, 20 s);
   7. **Fim**: "Ganhaste/Perdeste" + pontos; sem TV, o Painel mostra o convés.
 
 ## Fim
@@ -89,4 +89,21 @@ Maquetes: `prints-montra/proposta-pirata-cartazes.html` (TV no jogo) e `proposta
 - **No mar** (`NoMar`): ecrã todo debaixo de água; quem já caiu flutua com plaquinha (🏴‍☠️ noite · 🗳️ votado · 🎣 pescado · 🚪 saiu + nome); `useFlutuar` = física em JS (ressalta nas bordas, choques entre si, só `transform`, 60 fps); textos em placas de madeira.
 - **09/12 — TV sem moldura**: a parede de madeira (`.pr-cabine`) cobre o ecrã todo em todas as fases (antes ficava a margem da `.pag.tv` + borda preta arredondada, com `var(--fundo)` à volta). `pirata.css`: `.pag.tv.jogo-pirata` sem padding; `.topo` e `.aviso` por cima (absolutos); cabine sem borda nem raio. Verificado 1280×720, 1920×1080, 1024×768.
 - **09/12 — Identidade explica o papel**: a caixa da identidade (telemóvel) abre sempre com o que o papel faz (`prFaz_<papel>`, pt-BR + en), em qualquer fase. A linha "Esta noite: …" só fica para Marinheiro e Pescador (explica a vigia dos marinheiros); nos outros era repetida.
-- Prints: `node prints-montra/prints-pirata.mjs` (fases) · `papeis-pirata.mjs` (identidades + Pescador).
+- Prints: `node prints-montra/prints-pirata.mjs` (fases)
+
+## Fantasmas — quem caiu ao mar (aprovado 11/12, aplicado 12/12)
+Objetivo: quem sai tem o que fazer no telemóvel e **nenhum motivo para falar/influenciar** os vivos. Nada passa informação (papéis, palpites) aos vivos.
+1. **Assombração noturna**: 1× por noite (todos estão no telemóvel) o fantasma escolhe 1 vivo e **escreve o que diz** (texto livre, até 60 letras; decisão do utilizador 12/12, antes eram 6 frases prontas). O telemóvel do alvo vibra e aparece o fantasminha de quem assombra com o texto. Os palavrões passam pelo filtro geral da sala (`core/filtro.ts`).
+2. **Vingança**: bónus por cada **pirata** eliminado depois da morte do fantasma (alinhado com a tripulação; sem alvo aleatório, que punha fantasmas contra colegas).
+3. **Voto fantasma (secreto)**: na votação do dia vota no telemóvel; vale **0** na contagem. Se votar num pirata ganha pontos **uma única vez** na partida; o jogo nunca diz se acertou. Fantasmas que eram **piratas** não ganham pontos de investigação.
+- Visual: fantasmas a flutuar na TV e nos telemóveis **sem ligação a ninguém**; na revelação final mostra quem cada fantasma assombrou/votou e os acertos. Ecrã "No mar" passa a ser o ecrã do Fantasma.
+- Pontos: entram em `acabar()`, com limite (não valer mais que sobreviver). Valores a afinar (ex.: investigação +150, vingança +100 por pirata).
+- Reaproveitar: padrão de apostas (RageRob `rr_apostar`, Rei-Dragão apostador), canal privado, `NoMar`/`useFlutuar`. · `papeis-pirata.mjs` (identidades + Pescador).
+- **Como ficou no código**:
+  - `regras.ts`: ações `pr_assombrar {alvo, texto}` (só fantasmas, só de noite, 1× por noite, alvo vivo, texto limpo por `textoAssombra`: espaços juntos, sem pontas, máx. `MAX_TEXTO_ASSOMBRA` = 60, vazio recusado) e `pr_voto_fantasma {alvo}` (só na votação, alvo vivo, pode mudar, não entra em `votos` nem fecha a votação). Estado `assombracoes` e `votosFantasma`. Fantasma = `eFantasma` (caiu ao mar a jogar; quem saiu da party não conta).
+  - Pontos (`pontosFantasma`, somados em `acabar()`): investigação **+150** uma vez se algum voto fantasma caiu num pirata; vingança **+100** por pirata eliminado depois da sua queda (quem sai da party não conta); limite **250** (< +300 de sobreviver). Ex-piratas: 0 pontos de fantasma.
+  - Sigilo: a vista pública só leva `fantasmas` no fim (quem assombrou/votou, acertos, vingança, pontos). Privado: `assombrado` (`{de, frase}` desta noite: **o alvo vê quem o assombra**, decisão do utilizador 11/12) e `fantasma` (o que o próprio já fez).
+  - **Fantasminha** (escolhido 12/12 entre 4 propostas): o próprio boneco do jogador (desenho e cor), desbotado e translúcido, com brilho pálido e a base a desfazer-se em ondas a desvanecer (máscara CSS `ONDAS` em `fantasma.tsx`). Recusados: lençol branco com a cara esbatida; boneco com saia ondulada na cor dele; lençol por cima do boneco; rasto de fumo; olhos ocos + boca em O.
+  - Telemóvel: `NoMar` = ecrã do Fantasma (fantasminhas a flutuar); noite = `Assombrar` (mini-cartazes + caixa de texto 0/60 + Confirmar); votação = "Voto fantasma · Secreto: não conta"; resto = "Você é um fantasma / Não fale com os vivos…". Vivo assombrado (`Assombrado`, pedido 11/12): **não tapa o ecrã**; o fantasminha de quem assombra aparece pequeno em baixo (por cima do botão Identidade), a flutuar por cima de tudo, sem apanhar toques, com o texto numa caixinha ao lado, letra 19 px (some em 8 s; o fantasminha fica até ao fim da noite); vibra.
+  - TV: `FantasmasNoAr` (fantasminhas a flutuar por cima da cabine, sem plaquinha nem ligação a ninguém); fim: papel "Fantasmas" ao lado do diário (`FantasmasFim`; também no popup sem TV).
+  - Ficheiros: `fantasma.tsx` (novo: `Fantasma`, `useFlutuar` mudado para cá, `FantasmasNoAr`, `FantasmasFim`), `telemovel.tsx`, `comuns.tsx`, `tv.tsx`, `pirata.css`, i18n (`prAssombr*` incl. `prAssombrarDica`, `prVotoFantasma*`, `prFant*`; `prMar`/`prMarTxt` com o texto do fantasma). Demo: `fase=votofantasma|assombrar|assombrado` (+ `fim` com fantasmas). Testes em `regras.test.ts` → "Fantasmas".

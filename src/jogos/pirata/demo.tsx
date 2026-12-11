@@ -5,7 +5,7 @@ import { novoPirata, privadoPirata, reduzPirata, vistaPirata, type AcaoPirata, t
 import { TelemovelPirata } from './telemovel';
 import { TvPirata } from './tv';
 
-/** só em dev: `#/demo-pirata?fase=carta|noite|amanhecer|artilheiro|disparo|discussao|votar|resultado|fim&ecra=tv|tel[&eu=j1][&id=1][&semtv=1][&zoom=…]` (capturas) */
+/** só em dev: `#/demo-pirata?fase=carta|noite|amanhecer|artilheiro|disparo|discussao|votar|votofantasma|resultado|assombrar|assombrado|fim&ecra=tv|tel[&eu=j1][&id=1][&semtv=1][&zoom=…]` (capturas) */
 const NOMES = ['Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê', 'Gabi', 'Hugo'];
 const PAPEIS: Papel[] = ['pirata', 'vigia', 'medico', 'artilheiro', 'marinheiro', 'pirata', 'marinheiro', 'marinheiro'];
 
@@ -43,8 +43,15 @@ function estado(fase: string): EstadoPirata {
   if (fase === 'discussao') return e;
   fim();
   if (fase === 'votar') return ap([{ tipo: 'pr_votar', id: 'j2', alvo: 'j1' }, { tipo: 'pr_votar', id: 'j5', alvo: 'j1' }, { tipo: 'pr_votar', id: 'j8', alvo: null }]);
+  // o fantasma (j3, atirado ao mar na noite 1) vota em segredo
+  ap([{ tipo: 'pr_voto_fantasma', id: 'j3', alvo: 'j1' }]);
+  if (fase === 'votofantasma') return e;
   ap(e.vivos.map((id, k) => ({ tipo: 'pr_votar' as const, id, alvo: id === 'j1' ? 'j6' : k % 4 === 3 ? null : 'j1' })));
   if (fase === 'resultado') return e;
+  fim(); // noite 2: j1 (pirata) já é fantasma
+  if (fase === 'assombrar') return e;
+  ap([{ tipo: 'pr_assombrar', id: 'j3', alvo: 'j2', texto: 'Estou de olho em você, Beto!' }, { tipo: 'pr_assombrar', id: 'j1', alvo: 'j5', texto: 'Uuuuh' }]);
+  if (fase === 'assombrado') return e;
   // fim: a tripulação apanha os dois piratas
   e = { ...e, vivos: e.vivos.filter((id) => id !== 'j6') };
   while (e.fase !== 'fim') fim();
@@ -74,6 +81,6 @@ export function DemoPirata() {
   const nada = () => {};
   const zoom = Number(p.get('zoom') ?? 1);
   if (zoom !== 1) (document.documentElement.style as unknown as { zoom: string }).zoom = String(zoom);
-  const eu = p.get('eu') ?? (fase === 'artilheiro' ? 'j4' : 'j1');
+  const eu = p.get('eu') ?? (fase === 'artilheiro' ? 'j4' : fase === 'assombrar' || fase === 'votofantasma' ? 'j3' : fase === 'assombrado' ? 'j2' : 'j1');
   return p.get('ecra') === 'tel' ? <TelemovelPirata sala={sala} v={v} agora={Date.now} eu={eu} privado={privadoPirata(e, eu)} enviar={nada} idAberta={p.get('id') === '1'} /> : <TvPirata sala={sala} v={v} agora={Date.now} onOutraVez={nada} onMenu={nada} />;
 }

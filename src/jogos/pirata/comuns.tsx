@@ -5,6 +5,7 @@ import { Avatar, Temporizador } from '../../ui/comuns';
 import { avatarDe, nomeDe } from '../5050/tv';
 import type { Papel, VistaPirata } from './regras';
 import { DESENHO, IcoP } from './icones';
+import { FantasmasFim, FantasmasNoAr } from './fantasma';
 import './pirata.css';
 
 export interface PropsPirata {
@@ -224,6 +225,7 @@ export function Revelacao({ sala, v, compacto = false }: { sala: VistaSala; v: V
         ))}
       </Cartazes>
       {compacto && <Historico sala={sala} v={v} />}
+      {compacto && <FantasmasFim sala={sala} v={v} />}
     </div>
   );
 }
@@ -288,6 +290,7 @@ export function Palco({ sala, v, agora, compacto = false }: { sala: VistaSala; v
           <Diario sala={sala} titulo={t('prDiario', { n: v.noite })} texto={txt} id={idDiario} papel={v.fora.find((x) => x.id === idDiario)?.papel} />
         </div>
       )}
+      {!compacto && <FantasmasNoAr sala={sala} v={v} />}
       {v.fase === 'resultado' && v.contagem[''] ? (
         <p class="pr-ninguem">
           {t('prNinguem')}: {v.contagem['']}

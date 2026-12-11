@@ -2,6 +2,7 @@ import { useEffect } from 'preact/hooks';
 import { t } from '../../core/i18n';
 import { PodioEscada } from '../../ui/podio';
 import { Historico, Palco, Revelacao, TABUAS, Tabuleta, Vigia, narracao, type PropsPirata } from './comuns';
+import { FantasmasFim } from './fantasma';
 
 /** voz (speechSynthesis) pt-BR/en, se existir; só textos neutros (nunca papéis secretos) */
 function falar(texto: string, idioma: string) {
@@ -42,6 +43,7 @@ export function TvPirata({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: Pro
           </div>
           <div class="pr-fim-baixo">
             <Historico sala={sala} v={v} />
+            <FantasmasFim sala={sala} v={v} />
             <div class="pr-botoes">
               <button class={'botao' + (selFim === 0 ? ' foco' : '')} onClick={onOutraVez}>
                 {t('jogarOutraVez')}

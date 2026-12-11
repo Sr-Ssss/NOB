@@ -4,7 +4,9 @@ import type { AcaoSala, VistaSala } from '../../core/sala';
 import { t, type Chave } from '../../core/i18n';
 import { Avatar, BarraSegurar, Temporizador } from '../../ui/comuns';
 import { avatarDe, nomeDe } from '../5050/tv';
-import { limiarVigia, type Privado, type PrivadoPirata, type VistaPirata } from './regras';
+import { limiarVigia, MAX_TEXTO_ASSOMBRA, textoAssombra, type Privado, type PrivadoPirata, type VistaPirata } from './regras';
+import { Fantasma, idsFantasmas, useFlutuar } from './fantasma';
+import { vibrar } from '../../ui/acessibilidade';
 import { Cartaz, Lanterna, Palco, Revelacao, TABUAS, Vigia, type PropsPirata } from './comuns';
 import { IcoP, type NomeP } from './icones';
 import { PodioEscada } from '../../ui/podio';
@@ -142,88 +144,12 @@ function Fechado() {
 /** como saiu do jogo (na plaquinha de quem flutua) */
 const COMO: Record<VistaPirata['fora'][number]['quando'], NomeP> = { noite: 'caveira', dia: 'urna', canhao: 'cana', saiu: 'porta' };
 
-/** física de quem flutua: cada um vai em linha reta, ressalta nas bordas (tipo DVD) e choca com os outros
- *  (círculos de massa igual). Escreve só `transform` direto no DOM em cada frame: sem re-render, não trava. */
-type Corpo = { x: number; y: number; vx: number; vy: number; w: number };
-const LARG = 120;
-const RAIO = 52;
-function useFlutuar(caixa: { current: HTMLDivElement | null }, ids: string[]) {
-  const corpos = useRef(new Map<string, Corpo>());
-  const chave = ids.join(',');
-  useEffect(() => {
-    const el = caixa.current;
-    if (!el) return;
-    const nos = [...el.querySelectorAll<HTMLElement>('.pr-flutua')];
-    const { width: W, height: H } = el.getBoundingClientRect();
-    const xMax = Math.max(1, W - LARG);
-    const [yMin, yMax] = [40, Math.max(41, H - 150)];
-    // quem chega agora entra espalhado numa grelha; velocidades lentas e diferentes
-    ids.forEach((id, k) => {
-      if (corpos.current.has(id)) return;
-      const ang = k * 2.39 + 0.6;
-      const vel = 16 + ((k * 7) % 5) * 4;
-      corpos.current.set(id, { x: ((k % 3) + 0.2) * (xMax / 3), y: yMin + (Math.floor(k / 3) % 5) * ((yMax - yMin) / 5), vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, w: 0.6 + (k % 4) * 0.15 });
-    });
-    const lista = ids.map((id) => corpos.current.get(id)!);
-    const pinta = (t: number) =>
-      lista.forEach((c, k) => {
-        if (nos[k]) nos[k].style.transform = `translate(${c.x}px, ${c.y}px) rotate(${8 * Math.sin((t / 1000) * c.w + k)}deg)`;
-      });
-    const parado = document.documentElement.classList.contains('sem-anim') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-    pinta(0);
-    if (parado) return;
-    let antes = performance.now();
-    let pedido = requestAnimationFrame(function passo(agora) {
-      const dt = Math.min(0.05, (agora - antes) / 1000);
-      antes = agora;
-      for (const c of lista) {
-        c.x += c.vx * dt;
-        c.y += c.vy * dt;
-        if (c.x < 0 || c.x > xMax) {
-          c.vx = -c.vx;
-          c.x = Math.min(xMax, Math.max(0, c.x));
-        }
-        if (c.y < yMin || c.y > yMax) {
-          c.vy = -c.vy;
-          c.y = Math.min(yMax, Math.max(yMin, c.y));
-        }
-      }
-      for (let i = 0; i < lista.length; i++)
-        for (let j = i + 1; j < lista.length; j++) {
-          const a = lista[i];
-          const b = lista[j];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const d = Math.hypot(dx, dy) || 1;
-          if (d >= 2 * RAIO) continue;
-          const nx = dx / d;
-          const ny = dy / d;
-          const sobra = (2 * RAIO - d) / 2;
-          a.x -= nx * sobra;
-          a.y -= ny * sobra;
-          b.x += nx * sobra;
-          b.y += ny * sobra;
-          // choque elástico: trocam a velocidade na direção do choque (só se se aproximam)
-          const vr = (a.vx - b.vx) * nx + (a.vy - b.vy) * ny;
-          if (vr > 0) {
-            a.vx -= vr * nx;
-            a.vy -= vr * ny;
-            b.vx += vr * nx;
-            b.vy += vr * ny;
-          }
-        }
-      pinta(agora);
-      pedido = requestAnimationFrame(passo);
-    });
-    return () => cancelAnimationFrame(pedido);
-  }, [chave]); // só muda quando alguém novo cai ao mar
-}
-
-/** fora do jogo: o ecrã todo debaixo de água (fundo fixo por trás do conteúdo) com todos os que já foram ao mar
- *  a flutuar (useFlutuar: ressaltam nas bordas e chocam entre si). */
+/** ecrã do Fantasma: o ecrã todo debaixo de água (fundo fixo por trás do conteúdo) com os fantasmas de quem
+ *  já caiu ao mar a flutuar (useFlutuar: ressaltam nas bordas e chocam entre si). */
 function NoMar({ sala, v }: { sala: VistaSala; v: VistaPirata }) {
   const caixa = useRef<HTMLDivElement>(null);
-  useFlutuar(caixa, v.fora.map((f) => f.id));
+  const fora = v.fora.filter((f) => f.quando !== 'saiu');
+  useFlutuar(caixa, idsFantasmas(v));
   return (
     <div class="pr-nomar" aria-hidden="true" ref={caixa}>
       <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
@@ -266,9 +192,9 @@ function NoMar({ sala, v }: { sala: VistaSala; v: VistaPirata }) {
           <circle cx="98" cy="490" r="3.5" />
         </g>
       </svg>
-      {v.fora.map((f) => (
+      {fora.map((f) => (
         <div key={f.id} class="pr-flutua">
-          <Avatar n={avatarDe(sala, f.id)} tam={64} />
+          <Fantasma sala={sala} id={f.id} tam={62} />
           <span class="pr-placa">
             <IcoP nome={COMO[f.quando]} /> {nomeDe(sala, f.id)}
           </span>
@@ -299,7 +225,7 @@ function Espera({ texto, semTv = false, children }: { texto: string; semTv?: boo
   );
 }
 
-function Escolher({ sala, v, enviada, tipo, ninguem = false, enviar }: { sala: VistaSala; v: VistaPirata; enviada: string | null | undefined; tipo: 'pr_noite' | 'pr_votar' | 'pr_levar'; ninguem?: boolean; enviar: Enviar }) {
+function Escolher({ sala, v, enviada, tipo, ninguem = false, enviar }: { sala: VistaSala; v: VistaPirata; enviada: string | null | undefined; tipo: 'pr_noite' | 'pr_votar' | 'pr_levar' | 'pr_voto_fantasma'; ninguem?: boolean; enviar: Enviar }) {
   const [sel, setSel] = useState<string | null | undefined>(undefined);
   // depois de confirmar não fica nada destacado: quem espreita o ecrã não vê a escolha (sigilo)
   const atual = sel;
@@ -327,6 +253,71 @@ function Escolher({ sala, v, enviada, tipo, ninguem = false, enviar }: { sala: V
   );
 }
 
+/** Fantasma, à noite: escolhe 1 vivo e escreve o que o fantasma diz (texto curto); 1× por noite */
+function Assombrar({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: string; p: PrivadoPirata | null; enviar: Enviar }) {
+  const [alvo, setAlvo] = useState<string | null>(null);
+  const [txt, setTxt] = useState('');
+  const feito = p?.fantasma?.assombrei;
+  if (feito)
+    return (
+      <div class="pr-espera">
+        <Frase texto={t('prAssombrou')} />
+        <div class="pr-balao">
+          <Fantasma sala={sala} id={eu} tam={56} />
+          <span>{feito.texto}</span>
+        </div>
+      </div>
+    );
+  const pronto = alvo !== null && !!textoAssombra(txt);
+  return (
+    <>
+      <Frase texto={t('prAssombrar')} />
+      <Pergaminho sala={sala} v={v} sel={alvo} escolher={(id) => setAlvo(id)} alt={260} />
+      <label class="pr-escreve">
+        <span class="pr-legenda">{t('prAssombrarFrase')}</span>
+        <input type="text" maxLength={MAX_TEXTO_ASSOMBRA} value={txt} placeholder={t('prAssombrarDica')} onInput={(e) => setTxt((e.target as HTMLInputElement).value)} />
+        <small>
+          {txt.length}/{MAX_TEXTO_ASSOMBRA}
+        </small>
+      </label>
+      <button class="botao grande" disabled={!pronto} onClick={() => jogo(enviar, { tipo: 'pr_assombrar', alvo, texto: textoAssombra(txt) })}>
+        {t('prConfirmar')}
+      </button>
+    </>
+  );
+}
+
+/** vivo assombrado: o telemóvel vibra e o fantasminha de quem assombra aparece pequeno em baixo, a flutuar
+ *  por cima de tudo, com a frase numa caixinha (some ao fim de 8 s; o fantasminha fica até ao fim da noite).
+ *  Não tapa nada: não apanha toques. */
+function Assombrado({ sala, lista }: { sala: VistaSala; lista: { de: string; texto: string }[] }) {
+  const [msg, setMsg] = useState(false);
+  const vistas = useRef(0);
+  useEffect(() => {
+    if (lista.length > vistas.current) {
+      setMsg(true);
+      vibrar([90, 60, 90, 60, 260]);
+    }
+    vistas.current = lista.length;
+  }, [lista.length]);
+  useEffect(() => {
+    if (!msg) return;
+    const fecha = window.setTimeout(() => setMsg(false), 8000);
+    return () => clearTimeout(fecha);
+  }, [msg, lista.length]);
+  if (!lista.length) return null;
+  return (
+    <div class="pr-assombrado" aria-live="polite">
+      {lista.map((a, k) => (
+        <div key={a.de} class="pr-assombra" style={{ '--k': k }}>
+          <Fantasma sala={sala} id={a.de} tam={50} />
+          {msg && <span class="pr-balao">{a.texto}</span>}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Frase({ texto }: { texto: string }) {
   return <h2 class="pr-frase">{texto}</h2>;
 }
@@ -350,10 +341,20 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: s
         <Escolher key="levar" sala={sala} v={v} enviada={undefined} tipo="pr_levar" enviar={enviar} />
       </>
     );
+  // Fantasma: à noite assombra, de dia vota em segredo (vale 0); no resto espera calado
+  if (!vivo && p?.fantasma && v.fase === 'noite') return <Assombrar key={'a' + v.noite} sala={sala} v={v} eu={eu} p={p} enviar={enviar} />;
+  if (!vivo && p?.fantasma && v.fase === 'votar')
+    return (
+      <>
+        <Frase texto={t('prVotoFantasma')} />
+        <p class="centro mini pr-legenda">{t('prVotoFantasmaTxt')}</p>
+        <Escolher key={'f' + v.noite} sala={sala} v={v} enviada={p.fantasma.voto ?? undefined} tipo="pr_voto_fantasma" enviar={enviar} />
+      </>
+    );
   if (!vivo)
     return (
       <div class="pr-espera">
-        <h2 class="pr-frase"><IcoP nome="onda" /> {t('prMar')}</h2>
+        <h2 class="pr-frase">{t('prMar')}</h2>
         <p class="pr-mar-txt">{t('prMarTxt')}</p>
       </div>
     );
@@ -409,7 +410,9 @@ export function TelemovelPirata({ sala, v, agora, eu, privado, enviar, idAberta 
   const fim = v.fase === 'fim';
   // sem TV, um só ecrã: por baixo da minha parte, o que a TV mostraria (igual para todos os papéis)
   // o Artilheiro, enquanto escolhe, não precisa do palco (é ele que a TV mostraria)
-  const comPalco = sala.semTv && !(v.fase === 'artilheiro' && v.artilheiro?.id === eu) && (!v.participantes.includes(eu) || !v.vivos.includes(eu) || !['carta', 'noite', 'votar'].includes(v.fase));
+  // o Fantasma, enquanto assombra (noite) ou vota (dia), também não
+  const fantasmaAge = !!privado?.fantasma && (v.fase === 'noite' || v.fase === 'votar');
+  const comPalco = sala.semTv && !fantasmaAge && !(v.fase === 'artilheiro' && v.artilheiro?.id === eu) && (!v.participantes.includes(eu) || !v.vivos.includes(eu) || !['carta', 'noite', 'votar'].includes(v.fase));
   const pirata = v.papeis[eu] === 'pirata';
   const ganhei = fim && (v.vencedor === 'piratas') === pirata;
   // atirado ao mar (e não é o Pescador a escolher): o ecrã todo fica debaixo de água
@@ -464,6 +467,7 @@ export function TelemovelPirata({ sala, v, agora, eu, privado, enviar, idAberta 
         </>
       )}
       {!fim && v.participantes.includes(eu) && <Identidade sala={sala} v={v} eu={eu} p={privado} aberta={idAberta} />}
+      {!fim && <Assombrado sala={sala} lista={privado?.assombrado ?? []} />}
     </div>
   );
 }

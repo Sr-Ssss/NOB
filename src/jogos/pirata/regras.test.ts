@@ -11,6 +11,12 @@ import {
   reduzPirata,
   vistaPirata,
   DEF_PADRAO_PIRATA,
+  LIMITE_FANTASMA,
+  MAX_TEXTO_ASSOMBRA,
+  PONTOS_INVESTIGACAO,
+  PONTOS_VINGANCA,
+  eFantasma,
+  pontosFantasma,
   type AcaoPirata,
   type EstadoPirata,
   type Papel,
@@ -274,5 +280,94 @@ describe('Pirata', () => {
     expect(e.terminaEm).toBe(5000 + falta);
     // o papel continua o mesmo depois de voltar
     expect(privadoPirata(e, 'j3')!.papel).toBe(e.papeis.j3);
+  });
+
+  describe('Fantasmas', () => {
+    const TXT = ('Estou de olho ' + 'x'.repeat(80)).slice(0, MAX_TEXTO_ASSOMBRA);
+    const PAPEIS: Papel[] = ['pirata', 'pirata', 'vigia', 'medico', 'marinheiro', 'marinheiro', 'marinheiro', 'marinheiro'];
+    /** noite 1: os piratas atiram o j5 ao mar → votação do dia 1 */
+    function dia1(): EstadoPirata {
+      let e = com(PAPEIS, { artilheiro: false });
+      e = r(e, { tipo: 'pr_noite', id: 'j1', alvo: 'j5' });
+      e = r(e, { tipo: 'pr_noite', id: 'j2', alvo: 'j5' });
+      return fimFase(fimFase(fimFase(e))); // amanhecer, discussão → votar
+    }
+
+    it('só quem caiu ao mar assombra: 1× por noite, num vivo, texto livre curto; só o alvo vê quem e o texto', () => {
+      let e = com(PAPEIS, { artilheiro: false });
+      expect(r(e, { tipo: 'pr_assombrar', id: 'j5', alvo: 'j3', texto: 'Uuuh' })).toBe(e); // vivo não assombra
+      e = dia1();
+      expect(eFantasma(e, 'j5')).toBe(true);
+      expect(r(e, { tipo: 'pr_assombrar', id: 'j5', alvo: 'j3', texto: 'Uuuh' })).toBe(e); // de dia não
+      for (const id of ['j1', 'j3', 'j4', 'j6', 'j7', 'j8']) e = r(e, { tipo: 'pr_votar', id, alvo: 'j2' });
+      e = r(e, { tipo: 'pr_votar', id: 'j2', alvo: 'j3' });
+      e = fimFase(e); // resultado → noite 2
+      expect(e.fase).toBe('noite');
+      expect(r(e, { tipo: 'pr_assombrar', id: 'j5', alvo: 'j2', texto: 'Uuuh' })).toBe(e); // só vivos
+      expect(r(e, { tipo: 'pr_assombrar', id: 'j5', alvo: 'j3', texto: '   ' })).toBe(e); // texto vazio não
+      e = r(e, { tipo: 'pr_assombrar', id: 'j5', alvo: 'j3', texto: '  Estou   de olho ' + 'x'.repeat(80) });
+      expect(r(e, { tipo: 'pr_assombrar', id: 'j5', alvo: 'j4', texto: 'Uuuh' })).toBe(e); // 1× por noite
+      e = r(e, { tipo: 'pr_assombrar', id: 'j2', alvo: 'j3', texto: 'Brrr' }); // ex-pirata também assombra
+      expect(privadoPirata(e, 'j3')!.assombrado).toEqual([{ de: 'j5', texto: TXT }, { de: 'j2', texto: 'Brrr' }]);
+      expect(TXT.length).toBe(MAX_TEXTO_ASSOMBRA);
+      expect(privadoPirata(e, 'j4')!.assombrado).toEqual([]);
+      expect(JSON.stringify(privadoPirata(e, 'j4'))).not.toContain('j5');
+      expect(privadoPirata(e, 'j5')!.fantasma).toEqual({ assombrei: { alvo: 'j3', texto: TXT }, voto: null });
+      expect(privadoPirata(e, 'j3')!.fantasma).toBeNull();
+      // nada na vista pública (TV / vivos) antes do fim
+      expect(vistaPirata(e).fantasmas).toEqual([]);
+      expect(JSON.stringify(vistaPirata(e))).not.toContain('assombr');
+      // de manhã a assombração já não aparece
+      expect(privadoPirata(fimFase(e), 'j3')!.assombrado).toEqual([]);    });
+
+    it('voto fantasma: vale 0, não fecha a votação, pode mudar e fica secreto', () => {
+      let e = dia1();
+      expect(r(e, { tipo: 'pr_voto_fantasma', id: 'j6', alvo: 'j1' })).toBe(e); // vivo não
+      e = r(e, { tipo: 'pr_voto_fantasma', id: 'j5', alvo: 'j3' });
+      e = r(e, { tipo: 'pr_voto_fantasma', id: 'j5', alvo: 'j1' });
+      expect(e.votosFantasma).toEqual([{ n: 1, de: 'j5', alvo: 'j1' }]);
+      expect(privadoPirata(e, 'j5')!.fantasma!.voto).toBe('j1');
+      expect(r(e, { tipo: 'pr_votar', id: 'j5', alvo: 'j1' })).toBe(e); // o voto normal continua fechado
+      const v = vistaPirata(e);
+      expect(v.votaram).toEqual([]);
+      expect(JSON.stringify(v)).not.toContain('votosFantasma');
+      for (const id of ['j1', 'j3', 'j4', 'j6', 'j7', 'j8']) e = r(e, { tipo: 'pr_votar', id, alvo: 'j2' });
+      expect(e.fase).toBe('votar');
+      e = r(e, { tipo: 'pr_votar', id: 'j2', alvo: 'j3' });
+      expect(e.fase).toBe('resultado');
+      expect(vistaPirata(e).contagem).toEqual({ j2: 6, j3: 1 });
+    });
+
+    it('pontos no fim: investigação 1× (ex-piratas não), vingança por pirata eliminado depois, com limite; revelação no fim', () => {
+      let e = dia1();
+      e = r(e, { tipo: 'pr_voto_fantasma', id: 'j5', alvo: 'j1' }); // acerta num pirata
+      for (const id of ['j1', 'j3', 'j4', 'j6', 'j7', 'j8']) e = r(e, { tipo: 'pr_votar', id, alvo: 'j2' });
+      e = fimFase(r(e, { tipo: 'pr_votar', id: 'j2', alvo: 'j3' })); // j2 (pirata) ao mar → noite 2
+      e = r(e, { tipo: 'pr_assombrar', id: 'j5', alvo: 'j1', texto: 'Uuuh' });
+      e = fimFase(fimFase(fimFase(e))); // ninguém atirado; amanhecer, discussão → votar
+      e = r(e, { tipo: 'pr_voto_fantasma', id: 'j5', alvo: 'j1' }); // outra vez no mesmo: conta 1×
+      e = r(e, { tipo: 'pr_voto_fantasma', id: 'j2', alvo: 'j1' }); // ex-pirata: sem pontos de investigação
+      for (const id of ['j3', 'j4', 'j6', 'j7', 'j8']) e = r(e, { tipo: 'pr_votar', id, alvo: 'j1' });
+      e = fimFase(r(e, { tipo: 'pr_votar', id: 'j1', alvo: 'j3' }));
+      expect(e.fase).toBe('fim');
+      expect(e.vencedor).toBe('tripulacao');
+      // j5: 150 + 2 × 100 = 350 → limite 250 (abaixo de sobreviver)
+      expect(pontosFantasma(e, 'j5')).toEqual({ acertou: true, vinganca: 2, pontos: LIMITE_FANTASMA });
+      expect(e.pontos.j5).toBe(1000 + LIMITE_FANTASMA);
+      expect(e.pontos.j6).toBe(1000 + 300);
+      expect(pontosFantasma(e, 'j2')).toEqual({ acertou: false, vinganca: 0, pontos: 0 });
+      expect(e.pontos.j2).toBe(0);
+      const f = vistaPirata(e).fantasmas;
+      expect(f.map((x) => x.id)).toEqual(['j1', 'j2', 'j5']);
+      expect(f.find((x) => x.id === 'j5')).toEqual({ id: 'j5', assombrou: [{ n: 2, alvo: 'j1', texto: 'Uuuh' }], votou: [{ n: 1, alvo: 'j1' }, { n: 2, alvo: 'j1' }], acertou: true, vinganca: 2, pontos: 250 });
+    });
+
+    it('vingança sem acerto; quem saiu da party não é fantasma', () => {
+      const e = { ...com(PAPEIS), vivos: ['j1', 'j3', 'j4', 'j7', 'j8'], fora: [{ id: 'j5', quando: 'noite' as const, n: 1 }, { id: 'j6', quando: 'saiu' as const, n: 1 }, { id: 'j2', quando: 'dia' as const, n: 1 }] };
+      expect(pontosFantasma(e, 'j5')).toEqual({ acertou: false, vinganca: 1, pontos: PONTOS_VINGANCA });
+      expect(eFantasma(e, 'j6')).toBe(false);
+      expect(pontosFantasma(e, 'j6').pontos).toBe(0);
+      expect(PONTOS_INVESTIGACAO + PONTOS_VINGANCA).toBeLessThanOrEqual(300);
+    });
   });
 });

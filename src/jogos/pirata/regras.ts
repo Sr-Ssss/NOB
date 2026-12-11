@@ -30,7 +30,12 @@ export const T_ARTILHEIRO = 20;
 export const T_DISPARO = 8;
 export const PONTOS_EQUIPA = 1000;
 export const PONTOS_VIVO = 300;
-export const TIPOS_PIRATA = ['pr_noite', 'pr_votar', 'pr_levar', 'pr_votar_ja'];
+export const TIPOS_PIRATA = ['pr_noite', 'pr_votar', 'pr_levar', 'pr_votar_ja', 'pr_assombrar', 'pr_voto_fantasma'];
+/** Fantasmas (quem caiu ao mar): tamanho máximo do texto da assombração, pontos e limite (abaixo de sobreviver) */
+export const MAX_TEXTO_ASSOMBRA = 60;
+export const PONTOS_INVESTIGACAO = 150;
+export const PONTOS_VINGANCA = 100;
+export const LIMITE_FANTASMA = 250;
 /** só o líder */
 export const SO_LIDER_PIRATA = ['pr_votar_ja'];
 /** quem "sai da cabine" à noite (o que a vigia dos marinheiros descobre) */
@@ -46,6 +51,21 @@ export interface Noite {
   vitima: string | null;
   vigia: string | null;
   medico: string | null;
+}
+
+/** assombração noturna: o fantasma `de` assustou `alvo` com o texto `texto` (escrito por ele) na noite `n` */
+export interface Assombracao {
+  n: number;
+  de: string;
+  alvo: string;
+  texto: string;
+}
+
+/** voto fantasma (secreto, vale 0) no dia `n` */
+export interface VotoFantasma {
+  n: number;
+  de: string;
+  alvo: string;
 }
 
 export type Privado =
@@ -83,6 +103,9 @@ export interface EstadoPirata {
   vencedor: 'piratas' | 'tripulacao' | null;
   pontos: Record<string, number>;
   usadas: string[];
+  /** Fantasmas: nunca vão na vista pública antes do fim */
+  assombracoes: Assombracao[];
+  votosFantasma: VotoFantasma[];
 }
 
 export type AcaoPirata =
@@ -90,6 +113,8 @@ export type AcaoPirata =
   | { tipo: 'pr_votar'; id: string; alvo: string | null }
   | { tipo: 'pr_levar'; id: string; alvo: string }
   | { tipo: 'pr_votar_ja'; id: string }
+  | { tipo: 'pr_assombrar'; id: string; alvo: string; texto: string }
+  | { tipo: 'pr_voto_fantasma'; id: string; alvo: string }
   | { tipo: 'ligados'; ids: string[] }
   | { tipo: 'tick' };
 
@@ -138,6 +163,8 @@ export function novoPirata(ids: string[], def: Partial<DefPirata>, agora: number
       vencedor: null,
       pontos: Object.fromEntries(participantes.map((id) => [id, 0])),
       usadas,
+      assombracoes: [],
+      votosFantasma: [],
     },
     'carta',
     T_CARTA,
@@ -176,12 +203,36 @@ export function vencedorPirata(e: Pick<EstadoPirata, 'vivos' | 'papeis'>): 'pira
   return null;
 }
 
+/** texto da assombração: espaços juntos, sem pontas, no máximo MAX_TEXTO_ASSOMBRA; vazio = "" */
+export function textoAssombra(x: unknown): string {
+  return typeof x === 'string' ? x.replace(/\s+/g, ' ').trim().slice(0, MAX_TEXTO_ASSOMBRA) : '';
+}
+
+/** fantasma = caiu ao mar a jogar (quem saiu da party não conta) */
+export function eFantasma(e: Pick<EstadoPirata, 'participantes' | 'vivos' | 'fora'>, id: string): boolean {
+  return e.participantes.includes(id) && !e.vivos.includes(id) && e.fora.some((f) => f.id === id && f.quando !== 'saiu');
+}
+
+/** contas de um fantasma no fim: investigação (uma vez, se algum voto fantasma caiu num pirata; ex-piratas não)
+ *  + vingança (por cada pirata eliminado depois de ele cair; ex-piratas não), tudo com limite abaixo de sobreviver */
+export function pontosFantasma(
+  e: Pick<EstadoPirata, 'participantes' | 'vivos' | 'fora' | 'papeis' | 'votosFantasma'>,
+  id: string,
+): { acertou: boolean; vinganca: number; pontos: number } {
+  if (!eFantasma(e, id) || e.papeis[id] === 'pirata') return { acertou: false, vinganca: 0, pontos: 0 };
+  const acertou = e.votosFantasma.some((v) => v.de === id && e.papeis[v.alvo] === 'pirata');
+  const k = e.fora.findIndex((f) => f.id === id);
+  const vinganca = e.fora.slice(k + 1).filter((f) => f.quando !== 'saiu' && e.papeis[f.id] === 'pirata').length;
+  return { acertou, vinganca, pontos: Math.min(LIMITE_FANTASMA, (acertou ? PONTOS_INVESTIGACAO : 0) + vinganca * PONTOS_VINGANCA) };
+}
+
 function acabar(e: EstadoPirata, vencedor: 'piratas' | 'tripulacao', agora: number): EstadoPirata {
   const pontos = { ...e.pontos };
   e.participantes.forEach((id) => {
     const pirata = e.papeis[id] === 'pirata';
     if ((vencedor === 'piratas') === pirata) pontos[id] += PONTOS_EQUIPA;
     if (e.vivos.includes(id)) pontos[id] += PONTOS_VIVO;
+    pontos[id] += pontosFantasma(e, id).pontos;
   });
   return irPara({ ...e, vencedor, pontos }, 'fim', 0, agora);
 }
@@ -307,6 +358,19 @@ export function reduzPirata(e: EstadoPirata, acao: AcaoPirata, agora: number): E
     case 'pr_votar_ja':
       if (e.fase !== 'discussao' || pausadoPirata(e)) return e;
       return avancar(e, agora);
+    case 'pr_assombrar': {
+      // 1× por noite, num vivo, com texto livre (curto; os palavrões já vêm filtrados pela sala: core/filtro.ts)
+      const texto = textoAssombra(acao.texto);
+      const ok = e.fase === 'noite' && !pausadoPirata(e) && eFantasma(e, acao.id) && e.vivos.includes(acao.alvo) && !!texto;
+      if (!ok || e.assombracoes.some((a) => a.n === e.noite && a.de === acao.id)) return e;
+      return { ...e, assombracoes: [...e.assombracoes, { n: e.noite, de: acao.id, alvo: acao.alvo, texto }] };
+    }
+    case 'pr_voto_fantasma': {
+      // vale 0 na contagem e não fecha a votação; pode mudar enquanto ela dura
+      if (e.fase !== 'votar' || pausadoPirata(e) || !eFantasma(e, acao.id) || !e.vivos.includes(acao.alvo)) return e;
+      const outros = e.votosFantasma.filter((v) => !(v.n === e.noite && v.de === acao.id));
+      return { ...e, votosFantasma: [...outros, { n: e.noite, de: acao.id, alvo: acao.alvo }] };
+    }
     case 'tick':
       if (pausadoPirata(e) || agora < e.terminaEm) return e;
       return avancar(e, agora);
@@ -348,6 +412,28 @@ export interface VistaPirata {
   pontos: Record<string, number>;
   podio: PodioPirata[];
   usadas: string[];
+  /** só no fim: o que cada fantasma fez (antes do fim vai vazio: nada passa aos vivos) */
+  fantasmas: FantasmaFim[];
+}
+
+export interface FantasmaFim {
+  id: string;
+  assombrou: { n: number; alvo: string; texto: string }[];
+  votou: { n: number; alvo: string }[];
+  acertou: boolean;
+  vinganca: number;
+  pontos: number;
+}
+
+function fantasmasFim(e: EstadoPirata): FantasmaFim[] {
+  return e.participantes
+    .filter((id) => eFantasma(e, id))
+    .map((id) => ({
+      id,
+      assombrou: e.assombracoes.filter((a) => a.de === id).map(({ n, alvo, texto }) => ({ n, alvo, texto })),
+      votou: e.votosFantasma.filter((v) => v.de === id).map(({ n, alvo }) => ({ n, alvo })),
+      ...pontosFantasma(e, id),
+    }));
 }
 
 export function vistaPirata(e: EstadoPirata): VistaPirata {
@@ -373,6 +459,7 @@ export function vistaPirata(e: EstadoPirata): VistaPirata {
     pontos: e.pontos,
     podio: podioPirata(e),
     usadas: e.usadas,
+    fantasmas: fim ? fantasmasFim(e) : [],
   };
 }
 
@@ -394,6 +481,10 @@ export interface PrivadoPirata {
   diario: (Privado & { n: number })[];
   /** o meu voto do dia (undefined = ainda não) */
   voto?: string | null;
+  /** vivo assombrado esta noite: quem assombra (aparece o boneco dele) e o texto */
+  assombrado: { de: string; texto: string }[];
+  /** fantasma: o que já fiz nesta noite / neste dia (null = ainda não); só para o próprio */
+  fantasma: { assombrei: { alvo: string; texto: string } | null; voto: string | null } | null;
 }
 
 export function privadoPirata(e: EstadoPirata, id: string): PrivadoPirata | null {
@@ -410,7 +501,14 @@ export function privadoPirata(e: EstadoPirata, id: string): PrivadoPirata | null
     resultado: e.fase === 'amanhecer' ? (e.privados[id] ?? null) : null,
     diario: e.diario?.[id] ?? [],
     ...(id in e.votos && e.fase === 'votar' ? { voto: e.votos[id] } : {}),
+    assombrado: e.fase === 'noite' && e.vivos.includes(id) ? e.assombracoes.filter((a) => a.n === e.noite && a.alvo === id).map((a) => ({ de: a.de, texto: a.texto })) : [],
+    fantasma: eFantasma(e, id) ? { assombrei: assombrei(e, id), voto: e.fase === 'votar' ? (e.votosFantasma.find((v) => v.n === e.noite && v.de === id)?.alvo ?? null) : null } : null,
   };
+}
+
+function assombrei(e: EstadoPirata, id: string): { alvo: string; texto: string } | null {
+  const a = e.fase === 'noite' ? e.assombracoes.find((x) => x.n === e.noite && x.de === id) : undefined;
+  return a ? { alvo: a.alvo, texto: a.texto } : null;
 }
 
 /* ---------- saídas a meio (src/core/saidas.ts) ---------- */
