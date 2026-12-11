@@ -22,10 +22,18 @@ function useRelogio(ms: number) {
   }, [ms]);
 }
 
-/** fontes e o que o jogo declarar (`precarregar` em src/jogos/ecras.tsx); falhas não param a abertura */
+/**
+ * O que o jogo usa e ainda não está carregado (medido em 11/12): o código, o conteúdo, os ícones e os slides já vêm
+ * no arranque (SVG no próprio código); faltavam as fontes de cada jogo (Luckiest Guy no Pensa-Dores, Uncial Antiqua
+ * no Rei Dragão, Gochi Hand…), que o browser só pede quando o texto aparece. Carrega todas as que faltam + o `precarregar` do jogo
+ * (src/jogos/ecras.tsx). As imagens da net (Se Vira!, Sem Juízo) dependem das jogadas: não dá para as adiantar.
+ * Falhas não param a abertura.
+ */
 function precarregar(jogo: string) {
   try {
-    void document.fonts?.ready;
+    document.fonts?.forEach((f) => {
+      if (f.status === 'unloaded') f.load().catch(() => {});
+    });
     void Promise.resolve(COM_ECRAS.find((x) => x.id === jogo)?.e.precarregar?.()).catch(() => {});
   } catch {
     /* sem fontes / falhou: o jogo carrega quando precisar */
