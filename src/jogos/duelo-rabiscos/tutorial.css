@@ -1,0 +1,173 @@
+/* tutorial do Duelo de Rabiscos: cenas grandes e simples, sobre o fundo da app; desenhos = os do jogo (chapéus dos magos, cartas, dados, colmeia de cartão, placa de madeira da batalha) */
+@keyframes tdr-surge { from { transform: scale(0); } }
+@keyframes tdr-aparece { from { opacity: 0; transform: scale(0.6); } }
+@keyframes tdr-sai { to { opacity: 0; visibility: hidden; } }
+
+.tdr-lado { display: flex; flex-direction: column; align-items: center; gap: 3cqmin; }
+.tdr-pula { animation: tut-salta 0.9s 1s ease-in-out infinite; }
+.tdr-mago { display: block; overflow: visible; }
+
+/* desenho sem moldura; na frase segue o tamanho do texto */
+.tdr-nw { white-space: nowrap; }
+.tdr-ic { display: inline-grid; place-items: center; width: 1.2em; height: 1.2em; vertical-align: -0.22em; }
+.tdr-ic svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+/* algo muda a meio (uma vez) */
+.tdr-muda { display: grid; place-items: center; }
+.tdr-antes, .tdr-depois { grid-area: 1 / 1; }
+.tdr-antes { animation: tdr-sai 0.15s var(--t, 3s) both; }
+.tdr-depois { animation: tdr-aparece 0.45s var(--t, 3s) cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tdr-troca { place-items: end center; }
+.tdr-muda.tdr-estica { justify-items: stretch; }
+.tdr-seq { display: inline-grid; place-items: center; }
+.tdr-seq > span { grid-area: 1 / 1; }
+
+/* celular desenhado: o ecrã tem o fundo da app, como o jogo */
+.tdr-cel { flex: none; width: 92cqmin; padding: 2cqmin 1.4cqmin; box-sizing: border-box; background: #22252e; border: 0.8cqmin solid #000; border-radius: 4cqmin; }
+.tdr-cel-ecra { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 2.4cqmin; padding: 3cqmin 2.4cqmin; box-sizing: border-box; border-radius: 2cqmin; background: var(--fundo, #26215c); color: #f1efe8; }
+.tdr-carta { flex: none; position: relative; }
+.tdr-carta .cj { box-shadow: none; }
+
+/* passo 1: mago vs mago (VS grande amarelo, como no Sem Juízo) */
+.tdr-c1 { display: flex; align-items: flex-end; justify-content: center; gap: 4cqmin; }
+.tdr-entra { display: block; animation: tdr-surge 0.5s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.2s 1.4s ease-in-out infinite; }
+.tdr-vs { align-self: center; font-size: 16cqmin; line-height: 1; color: #ffe066; font-style: italic; -webkit-text-stroke: 0.22em #000; paint-order: stroke fill; filter: drop-shadow(0 0.06em 0 #000); animation: tdr-surge 0.5s 0.3s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+/* passo 2: barra de tinta do jogo (creme, gota, barra que esvazia, 3 vagas e o visto) e as cartas a entrar */
+.tdr-barra { display: flex; align-items: center; gap: 1.4cqmin; padding: 1.6cqmin 2cqmin; border-radius: 2.4cqmin; background: var(--creme, #f1efe8); color: var(--tinta, #26215c); font-weight: 800; font-size: 5cqmin; }
+.tdr-gota svg { display: block; width: 6cqmin; height: 6cqmin; }
+.tdr-fundo { flex: 1; height: 2.4cqmin; border-radius: 1.2cqmin; background: rgba(38, 33, 92, 0.15); overflow: hidden; }
+.tdr-fundo i { display: block; height: 100%; width: var(--fim); background: #b9c4f5; animation: tdr-esvazia 3.6s 0.8s steps(3, jump-start) both; }
+@keyframes tdr-esvazia { from { width: 100%; } }
+.tdr-num { min-width: 1.4em; }
+.tdr-vagas { display: flex; gap: 0.8cqmin; }
+.tdr-vaga { display: grid; place-items: center; width: 7cqmin; height: 7cqmin; border-radius: 50%; border: 0.4cqmin solid rgba(38, 33, 92, 0.3); box-sizing: border-box; }
+.tdr-vaga svg { display: block; width: 5.6cqmin; height: 5.6cqmin; }
+.tdr-surge { display: block; animation: tdr-surge 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tdr-ok { display: grid; place-items: center; width: 11cqmin; height: 9cqmin; border-radius: 2cqmin; background: #f3c9b7; color: #fff; }
+.tdr-ok.on { background: var(--coral, #f0997b); }
+.tdr-ok svg { width: 7cqmin; height: 7cqmin; }
+.tdr-cartas { display: flex; justify-content: center; gap: 1.6cqmin; }
+.tdr-poe { position: relative; display: block; animation: tdr-poe 0.5s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
+@keyframes tdr-poe { from { opacity: 0; transform: translateY(12cqmin) scale(0.7); } }
+.tdr-copias { position: absolute; top: -1.6cqmin; right: -1.4cqmin; padding: 0.4cqmin 1.4cqmin; border-radius: 2cqmin; background: #ffe066; color: #1a1a1a; border: 0.4cqmin solid #000; font-size: 4.4cqmin; }
+
+/* passo 3: separadores, tela branca com o molde tracejado e a paleta; o desenho faz-se por cima */
+.tdr-abas { display: flex; gap: 1.4cqmin; }
+.tdr-aba { padding: 1.2cqmin 2.4cqmin; border-radius: 2cqmin; background: #e4dfd2; color: var(--tinta, #26215c); font-weight: 800; font-size: 4.4cqmin; }
+.tdr-aba.on { background: var(--coral, #f0997b); }
+.tdr-tela-linha { display: flex; gap: 1.6cqmin; align-items: flex-start; }
+.tdr-tela { position: relative; flex: 1; aspect-ratio: 4 / 3; background: #fff; border-radius: 1cqmin; }
+.tdr-tela svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.tdr-risca path { fill: none; stroke: #2b2a33; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 1 1; stroke-dashoffset: 1; animation: tdr-risca 3s 0.8s ease-in-out forwards; }
+@keyframes tdr-risca { to { stroke-dashoffset: 0; } }
+.tdr-paleta { display: grid; grid-template-columns: 1fr 1fr; gap: 1cqmin; }
+.tdr-paleta i { width: 5cqmin; height: 5cqmin; border-radius: 50%; border: 0.3cqmin solid rgba(0, 0, 0, 0.3); }
+.tdr-paleta i.on { box-shadow: 0 0 0 0.6cqmin #f0997b; }
+.tdr-btn { display: flex; align-items: center; justify-content: center; gap: 1.4cqmin; padding: 2.4cqmin; border-radius: 2.4cqmin; background: var(--coral, #f0997b); color: var(--tinta, #26215c); font-weight: 900; font-size: 6cqmin; box-shadow: 0 0.8cqmin 0 rgba(0, 0, 0, 0.25); }
+.tdr-btn svg { width: 5cqmin; height: 5cqmin; }
+.tdr-carrega { animation: tdr-carrega 0.25s both; }
+@keyframes tdr-carrega { to { transform: translateY(0.6cqmin); filter: brightness(0.85); box-shadow: 0 0.2cqmin 0 rgba(0, 0, 0, 0.25); } }
+
+/* passo 4: a colmeia do jogo a toda a largura */
+.tdr-c4 { width: 100cqmin; }
+.tdr-c4 .dr-colmeia { display: block; width: 100%; height: auto; max-height: 100cqh; }
+
+/* passo 5: os 4 dados rolam; o escolhido brilha e vai para a ranhura Andar */
+.tdr-dados { display: flex; justify-content: center; gap: 2.4cqmin; }
+.tdr-dados svg { display: block; }
+.tdr-escolhido { display: block; border-radius: 1.6cqmin; animation: tdr-brilha 0.4s 1.2s steps(1) 3 both; }
+@keyframes tdr-brilha { 0% { box-shadow: 0 0 0 1cqmin #ffe066; } 50% { box-shadow: none; } 100% { box-shadow: 0 0 0 1cqmin #ffe066; } }
+.tdr-vazio { display: block; border-radius: 1.6cqmin; border: 0.5cqmin dashed rgba(255, 255, 255, 0.35); box-sizing: border-box; }
+.tdr-centro { display: flex; justify-content: center; }
+
+/* cenas seguidas no mesmo slide (a nova entra por cima, a antiga sai) */
+.tdr-fases { display: grid; place-items: center; }
+.tdr-fase { grid-area: 1 / 1; opacity: 0; }
+@keyframes tdr-fase-entra { from { opacity: 0; transform: translateY(8cqmin) scale(0.8); } to { opacity: 1; transform: none; } }
+@keyframes tdr-fase-sai { to { opacity: 0; transform: translateY(-8cqmin) scale(0.8); visibility: hidden; } }
+
+/* passo 6: o que cada dado de ação faz, numa fila de casas da colmeia */
+.tdr-acao { display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
+.tdr-dado-vez { display: block; animation: tdr-brilha 0.3s calc(var(--t0, 0s) + 0.2s) steps(1) 2; border-radius: 2cqmin; }
+.tdr-dado-vez svg { display: block; }
+.tdr-fila { position: relative; height: calc(var(--casa) * 1.5); }
+.tdr-chao { position: absolute; left: -2cqmin; right: -2cqmin; bottom: 0; display: flex; padding: 1.4cqmin 2cqmin; border-radius: 2cqmin; background: #b6d093; box-shadow: 0 1.2cqmin 0 #8aa86a, 0 1.6cqmin 0 #2b2a33; }
+.tdr-chao i { flex: none; width: var(--casa); height: calc(var(--casa) * 0.62); background: #e7f1d6; clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%); transform: scale(0.94); }
+.tdr-bicho { position: absolute; bottom: calc(var(--casa) * 0.26); display: flex; justify-content: center; z-index: 1; }
+.tdr-anda { animation: tdr-anda 0.9s ease-in-out both; }
+@keyframes tdr-anda { from { transform: none; } to { transform: translateX(var(--dx)); } }
+.tdr-caminho { position: absolute; bottom: calc(var(--casa) * 0.18); height: calc(var(--casa) * 0.22); overflow: visible; animation: tdr-aparece 0.3s calc(var(--t0, 0s) + 0.2s) both; }
+.tdr-caminho path { fill: none; stroke: #2b2a33; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.tdr-caminho path:first-child { stroke-dasharray: 10 9; }
+.tdr-flecha { position: absolute; bottom: calc(var(--casa) * 0.75); z-index: 2; overflow: visible; opacity: 0; animation: tdr-flecha 0.5s calc(var(--t0, 0s) + 0.5s) ease-in both; }
+.tdr-flecha path { fill: none; stroke: #2b2a33; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.tdr-flecha path:nth-child(2) { fill: #c9ccd2; }
+@keyframes tdr-flecha { 0% { opacity: 1; transform: none; } 95% { opacity: 1; transform: translateX(var(--dx)); } 100% { opacity: 0; transform: translateX(var(--dx)); } }
+.tdr-fogo { position: absolute; bottom: calc(var(--casa) * 0.55); z-index: 2; transform-origin: left center; animation: tdr-fogo 1.2s calc(var(--t0, 0s) + 0.4s) both; }
+.tdr-fogo path:first-child { stroke: #2b2a33; stroke-width: 4; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+@keyframes tdr-fogo { 0% { opacity: 0; transform: scaleX(0); } 30% { opacity: 1; transform: scaleX(1); } 75% { opacity: 1; } 100% { opacity: 0; } }
+.tdr-ferida { position: absolute; top: -2cqmin; right: -2cqmin; display: grid; place-items: center; width: 7cqmin; height: 7cqmin; border-radius: 50%; background: #c22f3c; border: 0.6cqmin solid #fff; color: #fff; font-size: 4.4cqmin; animation: tdr-surge 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tdr-estrela { display: block; animation: tut-salta 1.2s ease-in-out infinite; }
+.tdr-estrela svg, .tdr-ou svg { display: block; }
+.tdr-igual { font-size: 16cqmin; line-height: 1; color: #ffe066; -webkit-text-stroke: 0.14em #000; paint-order: stroke fill; }
+.tdr-ou { display: flex; gap: 4cqmin; }
+
+/* passo 10: 3 placas de madeira da batalha (como na TV), uma por resultado */
+.tdr-lado-l { display: flex; flex-direction: column; align-items: center; gap: 1.4cqmin; }
+.tdr-madeira { display: flex; align-items: center; justify-content: space-around; gap: 2cqmin; padding: 1.6cqmin 3cqmin; box-sizing: border-box; width: 80cqmin; border-radius: 2cqmin;
+  background: repeating-linear-gradient(0deg, transparent 0 6cqmin, #5e3a22 6cqmin 6.4cqmin), repeating-linear-gradient(0deg, transparent 0 2cqmin, rgba(90, 52, 28, 0.35) 2cqmin 2.3cqmin, transparent 2.3cqmin 4cqmin), #9a6a40;
+  border: 0.8cqmin solid #4a2c18; box-shadow: 0 0 0 0.5cqmin #2b2a33, 0 1.2cqmin 0 #0008; animation: tdr-aparece 0.4s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
+.tdr-retrato { position: relative; display: block; padding: 0.6cqmin 1cqmin; border: 0.5cqmin solid var(--cor, #2b2a33); border-radius: 1.6cqmin; background: #fbf3dc; box-shadow: 0 0.6cqmin 0 #0006; transition: transform 0.4s; }
+.tdr-retrato > svg, .tdr-retrato > :first-child { display: block; }
+.tdr-retrato.caiu { transform: scale(0.72) rotate(-8deg); }
+.tdr-retrato.caiu > :first-child { filter: grayscale(1); opacity: 0.55; }
+.tdr-salta { display: block; animation: tdr-salta 0.5s ease-out both; }
+@keyframes tdr-salta { 40% { transform: translateY(-3cqmin); } }
+.tdr-dados-luta { display: flex; gap: 0.8cqmin; }
+.tdr-dados-luta svg { display: block; }
+.tdr-sinal { font-size: 14cqmin; line-height: 1; color: #ffe066; -webkit-text-stroke: 0.14em #000; paint-order: stroke fill; }
+
+/* passo 7: carta do mago (creme, como na TV): gemas e os 2 poderes; o especial acende */
+.tdr-carta-mago { display: flex; flex-direction: column; gap: 1.6cqmin; width: 80cqmin; padding: 3cqmin; box-sizing: border-box; border-radius: 3cqmin; background: #e9e4d6; border: 1cqmin solid #2f6fd0; color: #2b2a33; font-weight: 800; font-size: 6cqmin; }
+.tdr-cm-topo { display: flex; align-items: flex-end; justify-content: space-between; gap: 2cqmin; }
+.tdr-cm-gemas { display: flex; flex-direction: column; align-items: center; gap: 1cqmin; }
+.tdr-gemas, .tdr-custo, .tdr-mais-gema { display: inline-flex; align-items: center; gap: 0.6cqmin; }
+.tdr-gemas { font-size: 10cqmin; }
+.tdr-gemas svg { width: 10cqmin; height: 10cqmin; }
+.tdr-custo svg, .tdr-mais-gema svg { width: 1.1em; height: 1.1em; }
+.tdr-mais-gema { color: #2c8a4b; font-size: 7cqmin; opacity: 0; animation: tdr-mais 1.2s 0.6s both; }
+@keyframes tdr-mais { 0% { opacity: 0; transform: translateY(4cqmin); } 25%, 70% { opacity: 1; transform: none; } 100% { opacity: 0; transform: translateY(8cqmin) scale(0.6); } }
+.tdr-poder { display: flex; align-items: center; justify-content: space-between; padding: 1.6cqmin 2.4cqmin; border-radius: 1.6cqmin; background: #d8d1bd; }
+.tdr-poder.off { opacity: 0.45; }
+.tdr-acende { display: block; border-radius: 1.6cqmin; animation: tdr-brilha 0.4s 0.4s steps(1) 4 both; }
+
+/* passo 8: troféu, o mago azul e confetes */
+.tdr-vitoria { position: relative; display: flex; align-items: flex-end; justify-content: center; gap: 4cqmin; }
+.tdr-trofeu svg { width: 34cqmin; height: 34cqmin; display: block; animation: tdr-surge 0.6s 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.4s 1s ease-in-out infinite; }
+.tdr-confetes { position: absolute; inset: -30cqmin -10cqmin 0; pointer-events: none; overflow: hidden; }
+.tdr-confetes i { position: absolute; top: 0; width: 3cqmin; height: 5cqmin; border: 0.4cqmin solid #000; border-radius: 0.6cqmin; opacity: 0; animation: tdr-confete 2.2s ease-in forwards; }
+@keyframes tdr-confete { 0% { opacity: 1; transform: translateY(-5cqmin) rotate(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(60cqmin) rotate(var(--r)); } }
+
+/* ecrã deitado (TV): lado a lado e o celular mais baixo */
+@container (min-aspect-ratio: 4/3) {
+  .tdr-lado { flex-direction: row; align-items: flex-end; gap: 7cqmin; }
+  .tdr-cel { width: 96cqmin; padding: 1.4cqmin 1.2cqmin; }
+  .tdr-cel-ecra { gap: 1.6cqmin; padding: 2cqmin 2.4cqmin; }
+  .tdr-c4 { width: 150cqmin; }
+  .tdr-madeira { width: auto; padding: 2cqmin 3cqmin; gap: 3cqmin; }
+  .tdr-coringa { flex-direction: row; gap: 6cqmin; }
+  .tdr-sinal { font-size: 12cqmin; }
+  .tdr-tela-linha { width: 80cqmin; align-self: center; }
+  .tdr-carta-mago { width: 92cqmin; font-size: 7cqmin; }
+  .tdr-vitoria { gap: 6cqmin; }
+  .tdr-trofeu svg { width: 40cqmin; height: 40cqmin; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tdr-fase { animation: none !important; visibility: hidden; }
+  .tdr-fase:last-child { opacity: 1; visibility: visible; }
+  .tdr-antes, .tdr-depois, .tdr-seq > span, .tdr-entra, .tdr-vs, .tdr-fundo i, .tdr-surge, .tdr-poe, .tdr-risca path, .tdr-carrega, .tdr-escolhido, .tdr-madeira, .tdr-salta, .tdr-dado-vez, .tdr-anda, .tdr-caminho, .tdr-flecha, .tdr-fogo, .tdr-ferida, .tdr-estrela, .tdr-mais-gema, .tdr-acende, .tdr-trofeu svg, .tdr-confetes i { animation: none !important; }
+  .tdr-antes, .tdr-seq > span:not(:last-child) { opacity: 0; }
+  .tdr-risca path { stroke-dashoffset: 0; }
+}

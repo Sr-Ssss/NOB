@@ -10,7 +10,8 @@ import { TutorialSeVira } from '../jogos/se-vira/tutorial';
 import { TutorialMona } from '../jogos/mona-lixa/tutorial';
 import { TutorialIdeias } from '../jogos/ideias-mirabolantes/tutorial';
 import { TutorialRagerob } from '../jogos/ragerob/tutorial';
+import { TutorialDuelo } from '../jogos/duelo-rabiscos/tutorial';
 import type { PropsTutorial } from './Tutorial';
 
 /** jogos com tutorial desenhado (o nº de passos de cada um está em PASSOS_TUTORIAL, src/core/sala.ts) */
-export const TUTORIAIS: Partial<Record<string, (p: PropsTutorial) => JSX.Element>> = { wifi: TutorialWifi, maquinas: TutorialMaquinas, pirata: TutorialPirata, rei: TutorialRei, semjuizo: TutorialSemJuizo, pensa: TutorialPensaDores, '5050': Tutorial5050, sevira: TutorialSeVira, mona: TutorialMona, ideias: TutorialIdeias, ragerob: TutorialRagerob };
+export const TUTORIAIS: Partial<Record<string, (p: PropsTutorial) => JSX.Element>> = { wifi: TutorialWifi, maquinas: TutorialMaquinas, pirata: TutorialPirata, rei: TutorialRei, semjuizo: TutorialSemJuizo, pensa: TutorialPensaDores, '5050': Tutorial5050, sevira: TutorialSeVira, mona: TutorialMona, ideias: TutorialIdeias, ragerob: TutorialRagerob, duelo: TutorialDuelo };
