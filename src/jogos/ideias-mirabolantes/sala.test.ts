@@ -54,7 +54,7 @@ describe('Ideias Mirabolantes na sala', () => {
     como('bot-1', { tipo: 'im_investir', notas: { 'bot-2': 3 }, confirmar: true });
     agora = s.ideias!.terminaEm;
     while (s.ideias!.fase !== 'fim') s =reduzSala(s, { tipo: 'tick' }, (agora = s.ideias!.terminaEm));
-    expect(s.ideias!.pontos['bot-2']).toBe(3000 + 1000);
+    expect(s.ideias!.pontos['bot-2']).toBe(300);
     expect(reduzSala(s, { tipo: 'outra_vez', id: 'j1' }, agora).ideias?.fase).toBe('problema');
     expect(reduzSala(s, { tipo: 'menu', id: 'j1' }, agora).ideias).toBeNull();
   });

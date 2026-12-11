@@ -1,5 +1,4 @@
 import type { InfoJogo } from '../../ui/infoJogo';
-import { BONUS_PROBLEMA, BONUS_VENCEDORA } from './regras';
 
 /** conteúdo do popup de informação comum (src/ui/infoJogo.tsx); regras em info/jogos/invencoes-inuteis.md. Ícones: pedido de patente (planta azul, moedas, carimbo) */
 const P = { width: '1em', height: '1em', viewBox: '0 0 100 100', 'aria-hidden': true, stroke: '#1b2a3a', 'stroke-width': 6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', fill: 'none' } as const;
@@ -26,7 +25,7 @@ const Planta = () => (
   </svg>
 );
 /** megafone do pitch */
-const Megafone = () => (
+export const Megafone = () => (
   <svg {...P}>
     <path d="M14 40 H30 L74 18 V82 L30 60 H14 Z" fill="#ffd23f" />
     <path d="M30 60 L36 84 H48 L44 64" fill="#fff" />
@@ -34,7 +33,7 @@ const Megafone = () => (
   </svg>
 );
 /** moeda com € gravado */
-const Moeda = () => (
+export const Moeda = () => (
   <svg {...P}>
     <circle cx="50" cy="50" r="40" fill="#f2c94c" />
     <circle cx="50" cy="50" r="30" stroke="#b8860b" stroke-width="4" />
@@ -42,7 +41,7 @@ const Moeda = () => (
   </svg>
 );
 /** carimbo PATENTEADO */
-const Carimbo = () => (
+export const Carimbo = () => (
   <svg {...P}>
     <rect x="10" y="26" width="80" height="48" rx="6" stroke={VM} stroke-width="7" transform="rotate(-10 50 50)" />
     <path d="M24 52 H76" stroke={VM} stroke-width="9" transform="rotate(-10 50 50)" />
@@ -72,8 +71,8 @@ export const infoIdeias: InfoJogo = {
     { ico: <Moeda />, cor: AM, titulo: { pt: 'Investir', en: 'Invest' }, texto: { pt: 'Ponha as 3 moedas onde quiser (pode ser tudo na mesma), nunca na sua.', en: 'Put your 3 coins anywhere (even all on one), never on your own.' } },
   ],
   fim: [
-    { ico: <Moeda />, cor: AM, titulo: { pt: 'Inventor', en: 'Inventor' }, texto: { pt: '€ recebidos × 10 em pontos.', en: '€ raised × 10 in points.' } },
-    { ico: <Carimbo />, cor: VM, titulo: { pt: 'Mais financiada', en: 'Top funded' }, texto: { pt: `+${BONUS_VENCEDORA}, e +${BONUS_PROBLEMA} para quem escreveu o problema dela.`, en: `+${BONUS_VENCEDORA}, and +${BONUS_PROBLEMA} to whoever wrote its problem.` } },
+    { ico: <Moeda />, cor: AM, titulo: { pt: 'Inventor', en: 'Inventor' }, texto: { pt: '+100 pontos por moeda recebida.', en: '+100 points per coin received.' } },
+    { ico: <Carimbo />, cor: VM, titulo: { pt: 'Mais financiada', en: 'Top funded' }, texto: { pt: 'Leva o carimbo de patenteada (sem pontos extra).', en: 'Gets the patent stamp (no extra points).' } },
     { ico: <Ficha />, cor: VD, titulo: { pt: 'Quem ganha', en: 'Who wins' }, texto: { pt: 'Quem tiver mais pontos no fim.', en: 'Most points at the end.' } },
   ],
 };

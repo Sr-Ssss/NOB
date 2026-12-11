@@ -26,9 +26,7 @@ export const T_INVESTIR = 30;
 export const T_REVELAR = 12;
 export const NOTAS = 3;
 export const VALOR_NOTA = 100; // €
-export const PONTOS_POR_EURO = 10;
-export const BONUS_VENCEDORA = 1000;
-export const BONUS_PROBLEMA = 500;
+export const PONTOS_POR_EURO = 1; // 1 moeda de 100 € = +100; sem bónus extra (11/12)
 export const ETAPAS = 3; // problema → desenho → nome + slogan
 export const TIPOS_IDEIAS = ['im_problema', 'im_invencao', 'im_etapa', 'im_acabei', 'im_investir', 'im_desfazer'];
 
@@ -191,11 +189,6 @@ export function pontuar(e: EstadoIdeias): Record<string, number> {
   };
   const d = dinheiro(e);
   for (const [id, eur] of Object.entries(d)) somar(id, eur * PONTOS_POR_EURO);
-  for (const v of vencedoras(e)) {
-    somar(v, BONUS_VENCEDORA);
-    const autor = e.recebeu[v];
-    if (autor) somar(autor, BONUS_PROBLEMA);
-  }
   return g;
 }
 

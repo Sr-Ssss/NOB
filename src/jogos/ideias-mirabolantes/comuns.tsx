@@ -208,7 +208,7 @@ export function Palco({ sala, v, compacto = false }: Omit<PropsIdeias, 'agora'> 
   return null;
 }
 
-/** fim: vencedora carimbada, problema (autor +500) e a ficha do investimento */
+/** fim: vencedora carimbada, problema e a ficha do investimento */
 export function Vencedora({ sala, v }: { sala: VistaSala; v: VistaIdeias }) {
   const l = v.ranking.find((x) => x.vencedora);
   if (!l) return null;
@@ -219,7 +219,7 @@ export function Vencedora({ sala, v }: { sala: VistaSala; v: VistaIdeias }) {
         <Carimbo txt={t('imPatenteado')} cor="verm" />
       </div>
       <Ficha class="im-venc-prob">
-        <label>{t('imAutorProblema', { nome: nomeDe(sala, l.autor) })} · +500</label>
+        <label>{t('imAutorProblema', { nome: nomeDe(sala, l.autor) })}</label>
         <div>{l.problema}</div>
       </Ficha>
     </div>

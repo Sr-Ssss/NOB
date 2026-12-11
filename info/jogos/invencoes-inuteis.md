@@ -19,8 +19,7 @@ Problemas parvos → invenções desenhadas → pitch → a sala investe.
 5. **Revelar**: ranking com barras de dinheiro.
 
 ## Pontos
-- Inventor: € × 10. A mais financiada: +1000.
-- Autor do problema da vencedora: **+500** (decisão do utilizador, 18/11; antes +300).
+- Inventor: +100 por moeda recebida (€ × 1). A mais financiada leva o carimbo PATENTEADO. **Sem bónus** (11/12, pedido do utilizador: saíram o +1000 da vencedora e o +500 do autor do problema).
 - Investidores: 0.
 
 ## Visual — "planta de inventor"
@@ -39,7 +38,7 @@ Maquetes: `prints-montra/proposta-ideias-patente.html` (TV pitch + revelar, **es
 - **Revelar**: uma ficha pequena por invenção (planta + nome + boneco + €) com **pilha de moedas** por cima (1 moeda = 100 €); a vencedora leva o carimbo vermelho **PATENTEADO**.
 - **Problema/Inventar**: ficha-título ("Pedido de patente · passo N") + uma ficha por jogador (boneco + nome) com lápis = a escrever, carimbo verde **ENTREGUE** = enviou.
 - **Investir**: fichas pequenas das invenções (planta, nome, slogan, boneco) + bonecos com ✓ de quem confirmou. Notas passam a **moedas de 100 €**.
-- **Fim**: ficha "PATENTE CONCEDIDA · X venceu! · invenção arrecadou N €"; planta vencedora com PATENTEADO + ficha do problema (autor +500); `PodioEscada` ao meio; ficha "Investimento" com as outras; botões Outra vez / Menu.
+- **Fim**: ficha "PATENTE CONCEDIDA · X venceu! · invenção arrecadou N €"; planta vencedora com PATENTEADO + ficha do problema; `PodioEscada` ao meio; ficha "Investimento" com as outras; botões Outra vez / Menu.
 - **Telemóvel** (`var(--fundo)`): problema = ficha de patente com o campo; inventar = problema numa tira + planta (canvas) + cores/ferramentas + ficha com nome/slogan + "Entregar pedido"; o meu pitch = ficha com 3 caixas (atual com orla coral) + Voltar/Seguinte; investir = 3 moedas em cima + fichas com miniatura, − / € / +; espera = planta enrolada + lápis + carimbo ENTREGUE + "Olhem para a TV".
 - **Aprovado pelo utilizador (27/11) e aplicado em parte — commit c8203b3 (push para main)**: `comuns.tsx` (`Ficha`, `Carimbo`, `Titulo` com relógio, `Planta` presa, `PlantaEnrolada`, `Moedas`, `Fichas`, `FichaPatente`, `Vencedora`, `Investimento`; saíram `Topo`, `Barras`, `PlacarIdeias`), `tv.tsx` (mesa + fim com `PodioEscada`), `telemovel.tsx` (fichas, planta enrolada nos ecrãs vazios, `PodioEscada`), `ideias.css` (`var(--fundo)`), i18n (`imPatente*`, `imPasso`, `imCampo*`, `imEntregue`, `imPatenteado`, `imConcedida`, `imVenceu`, `imArrecadou`, `imInvestimento`, `imOlheTv`, `imEntregar`, `imAlguem`; notas → moedas). `regras.ts` intacto.
 - **Acertos (02/12)**: letra maior nas fichas da TV; no revelar só a vencedora mostra a planta (as regras só enviam o desenho dela); no telemóvel sem TV o pitch mostra só o passo atual (o palco já tem as caixas). Investir fica sem miniatura (precisaria de `regras.ts`). Lint 0; e2e tel/tv-scroll ideias 25/25. `npm test`: 1 falha em `mona-lixa/regras.test.ts` (traços > 30 KB) vinda da sessão do balde (`src/ui/tela.tsx`/`tracos.ts`), não deste jogo.

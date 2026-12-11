@@ -1,0 +1,150 @@
+/* tutorial das Ideias Mirabolantes: cenas grandes e simples, sobre o fundo da app; desenhos = os do jogo (fichas de patente, planta azul, moedas, carimbo, mesa verde) */
+@keyframes tim-surge { from { transform: scale(0); } }
+@keyframes tim-aparece { from { opacity: 0; transform: scale(0.6); } }
+
+.tim-lado { display: flex; flex-direction: column; align-items: center; gap: 3cqmin; }
+
+/* desenho sem moldura; na frase segue o tamanho do texto */
+.tim-ic { display: inline-grid; place-items: center; width: 1.3em; height: 1.3em; vertical-align: -0.28em; }
+.tim-ic svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.tim-surge { animation: tim-surge 0.45s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tim-depois-de { animation: tim-aparece 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tim-pula { animation: tut-salta 0.9s 1s ease-in-out infinite; }
+
+/* celular desenhado (fundo da app, como no jogo) */
+.tim-cel { flex: none; width: 78cqmin; padding: 2cqmin 1.4cqmin; box-sizing: border-box; background: #22252e; border: 0.8cqmin solid #000; border-radius: 4cqmin; }
+.tim-cel-ecra { display: flex; flex-direction: column; align-items: stretch; justify-content: center; gap: 2cqmin; padding: 2.6cqmin 2.4cqmin; box-sizing: border-box; border-radius: 2cqmin; background: #2b2660; }
+
+/* troca de cara (uma vez) */
+.tim-troca { display: grid; place-items: end center; }
+.tim-antes, .tim-depois { grid-area: 1 / 1; }
+.tim-antes { animation: tim-sai 0.2s var(--t, 3s) both; }
+.tim-depois { animation: tim-aparece 0.5s var(--t, 3s) cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes tim-sai { to { opacity: 0; visibility: hidden; } }
+
+/* ficha de patente (como .im-ficha do jogo) */
+.tim-ficha { position: relative; background: #fbf7ea; color: #2a1608; border: 0.5cqmin solid #000; box-shadow: 0.9cqmin 1.2cqmin 0 rgba(0, 0, 0, 0.3); padding: 1.6cqmin 2.2cqmin; box-sizing: border-box; font-weight: 700; font-size: 5.6cqmin; line-height: 1.15; }
+.tim-ficha label, .tim-ficha small { display: block; font-size: 0.62em; letter-spacing: 0.05em; text-transform: uppercase; color: #7a7a7a; font-weight: 700; }
+.tim-num { color: #1f4e8c !important; border-bottom: 0.4cqmin solid #1f4e8c; padding-bottom: 0.6cqmin; margin-bottom: 1cqmin; }
+.tim-patente { transform: rotate(-1deg); }
+.tim-input { margin-top: 0.8cqmin; padding: 1cqmin 1.4cqmin; background: #fff; border: 0.4cqmin solid #8a8577; border-radius: 1cqmin; color: #26215c; font-size: 5.6cqmin; min-height: 1.15em; }
+.tim-escreve { display: inline-block; white-space: nowrap; animation: tim-escreve 1.8s 0.8s steps(15) both; }
+@keyframes tim-escreve { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+
+/* botão coral do jogo */
+.tim-botao { align-self: stretch; padding: 1.6cqmin; border-radius: 2.4cqmin; background: #f0795a; color: #26215c; border: 0.5cqmin solid #000; box-shadow: 0 1cqmin 0 #b9644a; font-weight: 900; font-size: 6.4cqmin; text-align: center; }
+
+/* passo 2: roda; cada ficha voa para outra pessoa (uma vez) */
+.tim-roda { position: relative; flex: none; }
+.tim-sitio { position: absolute; width: 0; height: 0; display: grid; place-items: center; }
+.tim-sitio > * { flex: none; }
+.tim-voa { animation: tim-voa 1.3s 1s cubic-bezier(0.5, 0, 0.3, 1) both; }
+@keyframes tim-voa { 50% { scale: 1.25; } to { translate: var(--dx) var(--dy); } }
+.tim-folha { display: flex; flex-direction: column; gap: 1.2cqmin; aspect-ratio: 3 / 4; padding: 0 1.6cqmin 1.6cqmin; transform: rotate(-4deg); }
+.tim-folha i { display: block; height: 3cqmin; margin: 0 -1.6cqmin 0.6cqmin; border-bottom: 0.5cqmin solid #000; }
+.tim-folha b { display: block; height: 0.9cqmin; border-radius: 1cqmin; background: #7a7a7a; }
+.tim-folha b:last-child { width: 60%; }
+
+/* planta azul quadriculada (como .planta do jogo) */
+.tim-planta { position: relative; aspect-ratio: 4 / 3; display: grid; place-items: center; background-color: #1f4e8c; background-image: linear-gradient(rgba(255, 255, 255, 0.18) 0.25cqmin, transparent 0.25cqmin), linear-gradient(90deg, rgba(255, 255, 255, 0.18) 0.25cqmin, transparent 0.25cqmin); background-size: 10% 13.33%; border: 0.8cqmin solid #e8eef7; box-shadow: 0 1.4cqmin 3cqmin rgba(0, 0, 0, 0.35); }
+.tim-planta.presa::before, .tim-planta.presa::after { content: ''; position: absolute; top: -2cqmin; width: 11cqmin; height: 4cqmin; background: rgba(246, 239, 201, 0.85); border: 0.2cqmin solid #b7ab7a; }
+.tim-planta.presa::before { left: -3cqmin; transform: rotate(-30deg); }
+.tim-planta.presa::after { right: -3cqmin; transform: rotate(25deg); }
+.tim-eng { width: 80%; height: 80%; }
+.tim-traco { stroke-dasharray: 1; animation: tim-traco 0.6s ease-out both; }
+@keyframes tim-traco { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+/* passo 3: tira do problema, planta, nome + slogan */
+.tim-tira { padding: 1.2cqmin 2cqmin; font-size: 5.4cqmin; }
+.tim-cel .tim-planta { width: 76%; align-self: center; }
+.tim-campos { display: flex; flex-direction: column; gap: 1cqmin; padding: 1.2cqmin 1.6cqmin; }
+.tim-campos .tim-input { margin: 0; font-size: 5.2cqmin; }
+
+/* passo 4: TV = mesa verde de desenho com moldura de madeira e régua amarela */
+.tim-c4 { display: flex; flex-direction: column; align-items: center; gap: 3cqmin; }
+.tim-tv { flex: none; width: 92cqmin; padding: 1.4cqmin; background: #111; border: 0.8cqmin solid #000; border-radius: 2cqmin; }
+.tim-mesa { position: relative; aspect-ratio: 16 / 9; box-sizing: border-box; display: grid; grid-template-columns: 1.3fr 1fr; gap: 4cqmin; align-items: center; padding: 4cqmin 4cqmin 8cqmin; border: 1.6cqmin solid #5a3818; border-radius: 1.4cqmin;
+  background-color: #2f6b5a; background-image: linear-gradient(rgba(255, 255, 255, 0.05) 0.3cqmin, transparent 0.3cqmin), linear-gradient(90deg, rgba(255, 255, 255, 0.05) 0.3cqmin, transparent 0.3cqmin); background-size: 6cqmin 6cqmin; }
+.tim-mesa::after { content: ''; position: absolute; left: 0; right: 0; bottom: 1cqmin; height: 4cqmin; border-block: 0.4cqmin solid #000; background: repeating-linear-gradient(90deg, transparent 0 2.4cqmin, #000 2.4cqmin 2.7cqmin) top / 100% 40% no-repeat, #f2d35b; }
+.tim-mesa .tim-planta { transform: rotate(-1deg); }
+.tim-pitch { display: flex; flex-direction: column; font-size: 4.6cqmin; transform: rotate(1.2deg); padding: 1.6cqmin 2.2cqmin; }
+.tim-campo { border-bottom: 0.3cqmin solid #c9c3b0; padding-bottom: 0.6cqmin; margin-bottom: 0.8cqmin; }
+.tim-campo.tim-nome { color: #1f4e8c; font-size: 1.45em; line-height: 1.05; }
+.tim-campo.tim-slogan { font-style: italic; border: 0; margin: 0; }
+
+/* passo 5: investir como no jogo (moedas douradas com € gravado) */
+.tim-h2 { color: #f1efe8; font-size: 6.4cqmin; text-align: center; line-height: 1.15; }
+.tim-notas { display: flex; gap: 2cqmin; justify-content: center; }
+.tim-nota { flex: none; display: grid; place-items: center; width: 8cqmin; height: 8cqmin; box-sizing: border-box; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff6c4 0 8%, transparent 30%), linear-gradient(135deg, #ffe27a, #e9b739 50%, #b9861d);
+  border: 0.4cqmin solid #6b4a0c; box-shadow: inset 0 0 0 0.6cqmin #d9a52e, inset 0 0 0 0.8cqmin #8a6114, 0.2cqmin 0.4cqmin 0 rgba(0, 0, 0, 0.35); }
+.tim-nota::after { content: '€'; font: 900 4.2cqmin/1 sans-serif; color: #9a6c10; text-shadow: 0.2cqmin 0.2cqmin 0 #ffe9a0, -0.2cqmin -0.2cqmin 0 #7a540c; }
+.tim-usa { animation: tim-usa 0.3s both; }
+@keyframes tim-usa { to { filter: grayscale(1); opacity: 0.45; } }
+.tim-investe { display: flex; align-items: center; justify-content: space-between; gap: 1.4cqmin; padding: 1cqmin 1.6cqmin; font-size: 5.4cqmin; min-height: 13cqmin; }
+.tim-investe.minha { opacity: 0.55; }
+.tim-inv-nome { color: #1f4e8c; }
+.tim-inv-nome small { display: inline; text-transform: none; letter-spacing: 0; font-size: 0.85em; }
+.tim-inv-linha { display: flex; align-items: center; gap: 1cqmin; }
+.tim-mini-bot { display: grid; place-items: center; width: 7cqmin; height: 7cqmin; border-radius: 1.6cqmin; background: #f1efe8; border: 0.3cqmin solid #000; box-shadow: 0 0.6cqmin 0 #bdb8a8; color: #26215c; font-weight: 900; font-size: 5cqmin; }
+.tim-inv-moedas { display: flex; align-items: center; justify-content: center; min-width: 11cqmin; }
+.tim-inv-moedas .tim-nota { width: 6cqmin; height: 6cqmin; }
+.tim-inv-moedas .tim-nota::after { font-size: 3.2cqmin; }
+.tim-inv-moedas > * + * { margin-left: -2.4cqmin; }
+.tim-cai { animation: tim-cai 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes tim-cai { from { transform: translateY(-8cqmin); opacity: 0; } }
+
+/* passo 6: revelar = fichas com pilhas de moedas por cima */
+.tim-fichas { display: flex; gap: 2.4cqmin; align-items: flex-end; justify-content: center; }
+.tim-col { display: flex; flex-direction: column; align-items: center; width: 31cqmin; }
+.tim-pilha { display: flex; flex-direction: column-reverse; align-items: center; margin-bottom: 1cqmin; }
+.tim-moeda { width: 16cqmin; height: 4.4cqmin; margin-top: -0.8cqmin; border-radius: 50%; background: radial-gradient(ellipse at 50% 35%, #f6d46a 55%, #c9962a 56%); border: 0.5cqmin solid #000; animation: tim-cai 0.4s ease-out both; }
+.tim-mini { display: flex; flex-direction: column; align-items: center; gap: 0.6cqmin; width: 100%; text-align: center; padding: 1.4cqmin 1cqmin; font-size: 5cqmin; }
+.tim-mini.r0 { transform: rotate(-2deg); }
+.tim-mini.r1 { transform: rotate(1.5deg); }
+.tim-mini.r2 { transform: rotate(-1deg); }
+.tim-dono svg { display: block; width: 16cqmin; height: 16cqmin; }
+.tim-euros { color: #2c5a12; font-size: 6.4cqmin; }
+
+/* passo 7: a planta carimbada, troféu e quem ganhou */
+.tim-vitoria { position: relative; display: flex; flex-direction: column; align-items: center; gap: 5cqmin; }
+.tim-venc { position: relative; width: 80cqmin; }
+.tim-carimbo { display: inline-block; border: 0.8cqmin solid currentColor; border-radius: 1cqmin; padding: 0 1.6cqmin; font-weight: 900; text-transform: uppercase; letter-spacing: 0.04em; }
+.tim-carimbo.verm { color: #c62a3a; }
+.tim-carimbo.verde { color: #2c7a3a; }
+.tim-bate { position: absolute; left: 50%; top: 50%; font-size: 9cqmin; background: rgba(251, 247, 234, 0.85); translate: -50% -50%; rotate: -12deg; animation: tim-bate 0.45s 0.8s cubic-bezier(0.5, 0, 0.7, 1.4) both; }
+@keyframes tim-bate { from { opacity: 0; scale: 3; } }
+
+.tim-ganha { position: relative; display: flex; align-items: flex-end; gap: 3cqmin; }
+.tim-trofeu svg { width: 38cqmin; height: 38cqmin; display: block; animation: tim-surge 0.6s 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-salta 1.4s 1s ease-in-out infinite; }
+.tim-confetes { position: absolute; inset: -30cqmin -10cqmin 0; pointer-events: none; overflow: hidden; }
+.tim-confetes i { position: absolute; top: 0; width: 3cqmin; height: 5cqmin; border: 0.4cqmin solid #000; border-radius: 0.6cqmin; opacity: 0; animation: tim-confete 2.2s ease-in forwards; }
+@keyframes tim-confete { 0% { opacity: 1; transform: translateY(-5cqmin) rotate(0); } 80% { opacity: 1; } 100% { opacity: 0; transform: translateY(60cqmin) rotate(var(--r)); } }
+
+/* ecrã deitado (TV): lado a lado */
+@container (min-aspect-ratio: 4/3) {
+  .tim-lado { flex-direction: row; align-items: flex-end; gap: 8cqmin; }
+  .tim-cel { width: 82cqmin; }
+  .tim-ficha, .tim-input { font-size: 4.8cqmin; }
+  .tim-tira, .tim-campos .tim-input, .tim-investe { font-size: 4.6cqmin; }
+  .tim-botao, .tim-h2 { font-size: 5.4cqmin; }
+  .tim-mini { font-size: 5.4cqmin; }
+  .tim-dono svg { width: 16cqmin; height: 16cqmin; }
+  .tim-euros { font-size: 6.4cqmin; }
+  .tim-cel-ecra { gap: 1.6cqmin; padding: 2cqmin 2.4cqmin; }
+  .tim-cel .tim-planta { width: 62%; }
+  .tim-c4 { flex-direction: row; align-items: flex-end; gap: 5cqmin; }
+  .tim-tv { width: 128cqmin; }
+  .tim-fichas { gap: 5cqmin; }
+  .tim-col { width: 44cqmin; }
+  .tim-moeda { width: 22cqmin; height: 6cqmin; }
+  .tim-vitoria { flex-direction: row; align-items: flex-end; gap: 6cqmin; }
+  .tim-venc { width: 76cqmin; align-self: center; }
+  .tim-trofeu svg { width: 40cqmin; height: 40cqmin; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tim-traco, .tim-antes, .tim-depois, .tim-escreve, .tim-voa, .tim-usa, .tim-cai, .tim-moeda, .tim-bate, .tim-depois-de, .tim-confetes i { animation: none; }
+  .tim-antes { opacity: 0; }
+  .tim-voa { translate: var(--dx) var(--dy); }
+}
