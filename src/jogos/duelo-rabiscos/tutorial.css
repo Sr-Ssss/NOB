@@ -121,7 +121,8 @@
 .tdr-retrato { position: relative; display: block; padding: 0.6cqmin 1cqmin; border: 0.5cqmin solid var(--cor, #2b2a33); border-radius: 1.6cqmin; background: #fbf3dc; box-shadow: 0 0.6cqmin 0 #0006; transition: transform 0.4s; }
 .tdr-retrato > svg, .tdr-retrato > :first-child { display: block; }
 .tdr-retrato.caiu { transform: scale(0.72) rotate(-8deg); }
-.tdr-retrato.caiu > :first-child { filter: grayscale(1); opacity: 0.55; }
+.tdr-retrato.caiu > :first-child { filter: grayscale(1); opacity: 0.7; }
+.tdr-x { position: absolute; inset: -6%; width: 112%; height: 112%; overflow: visible; animation: tdr-surge 0.35s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
 .tdr-salta { display: block; animation: tdr-salta 0.5s ease-out both; }
 @keyframes tdr-salta { 40% { transform: translateY(-3cqmin); } }
 .tdr-dados-luta { display: flex; gap: 0.8cqmin; }
@@ -167,7 +168,7 @@
 @media (prefers-reduced-motion: reduce) {
   .tdr-fase { animation: none !important; visibility: hidden; }
   .tdr-fase:last-child { opacity: 1; visibility: visible; }
-  .tdr-antes, .tdr-depois, .tdr-seq > span, .tdr-entra, .tdr-vs, .tdr-fundo i, .tdr-surge, .tdr-poe, .tdr-risca path, .tdr-carrega, .tdr-escolhido, .tdr-madeira, .tdr-salta, .tdr-dado-vez, .tdr-anda, .tdr-caminho, .tdr-flecha, .tdr-fogo, .tdr-ferida, .tdr-estrela, .tdr-mais-gema, .tdr-acende, .tdr-trofeu svg, .tdr-confetes i { animation: none !important; }
+  .tdr-antes, .tdr-depois, .tdr-seq > span, .tdr-entra, .tdr-vs, .tdr-fundo i, .tdr-surge, .tdr-poe, .tdr-risca path, .tdr-carrega, .tdr-escolhido, .tdr-madeira, .tdr-salta, .tdr-dado-vez, .tdr-anda, .tdr-caminho, .tdr-flecha, .tdr-fogo, .tdr-ferida, .tdr-estrela, .tdr-x, .tdr-mais-gema, .tdr-acende, .tdr-trofeu svg, .tdr-confetes i { animation: none !important; }
   .tdr-antes, .tdr-seq > span:not(:last-child) { opacity: 0; }
   .tdr-risca path { stroke-dashoffset: 0; }
 }

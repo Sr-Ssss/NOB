@@ -283,6 +283,14 @@ const N_CASAS = 3;
 function useCasa() {
   return useLado(useDeitado() ? 0.3 : 0.3);
 }
+/** X vermelho por cima de quem caiu */
+const XVermelho = () => (
+  <svg class="tdr-x" viewBox="0 0 100 100" aria-hidden="true">
+    <path d="M18 18L82 82M82 18L18 82" stroke="#000" stroke-width="26" stroke-linecap="round" />
+    <path d="M18 18L82 82M82 18L18 82" stroke="#e0413f" stroke-width="14" stroke-linecap="round" />
+  </svg>
+);
+
 /** criatura numa casa; `anda` = casas que anda (uma vez, aos `t` s); `cai` = cai aos `t` s; `feridas` = ferimento aparece aos `t` s */
 function NaCasa({ c, cor, k, anda, cai, ferida, t = 1.6 }: { c: Criatura; cor: string; k: number; anda?: number; cai?: boolean; ferida?: boolean; t?: number }) {
   const casa = useCasa();
@@ -290,6 +298,7 @@ function NaCasa({ c, cor, k, anda, cai, ferida, t = 1.6 }: { c: Criatura; cor: s
   const retrato = (morto: boolean) => (
     <span class={'tdr-retrato' + (morto ? ' caiu' : '')} style={{ '--cor': cor }}>
       <Retrato criatura={c} tam={r} />
+      {morto && <XVermelho />}
       {ferida && (
         <b class="tdr-ferida" style={{ animationDelay: t + 's' }}>
           1
@@ -445,6 +454,7 @@ function Bicho({ c, cor, cai, t, r }: { c: Criatura; cor: string; cai: boolean; 
   const retrato = (morto: boolean) => (
     <span class={'tdr-retrato' + (morto ? ' caiu' : '')} style={{ '--cor': cor }}>
       <Retrato criatura={c} tam={r} />
+      {morto && <XVermelho />}
     </span>
   );
   return cai ? <Muda t={t} antes={retrato(false)} depois={retrato(true)} /> : <span class="tdr-salta" style={{ animationDelay: t + 's' }}>{retrato(false)}</span>;
@@ -554,15 +564,15 @@ const GEMA = (
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.duelo (src/core/sala.ts): 9 */
 const PASSOS: Passo[] = [
-  { frase: <>Mago vs mago!</>, voz: 'Mago contra mago! Cada um escolhe um mago. Dá para jogar de 2 a 4.', cena: <Cena1 /> },
-  { frase: <>Monte seu exército com {TINTA}!</>, voz: 'Monte seu exército com a tinta! Até 3 tipos de criatura. A tinta que sobra vira gemas.', cena: <Cena2 /> },
-  { frase: <>Desenhe suas criaturas!</>, voz: 'Desenhe suas criaturas! Use o molde ou desenhe livre. Sem tempo, vale o que tiver.', cena: <Cena3 /> },
-  { frase: <>Elas lutam na colmeia!</>, voz: 'Elas ganham vida e lutam na colmeia!', cena: <Cena4 /> },
-  { frase: <>Role 4 {DADO}. <span class="tdr-nw">Use 1 por vez!</span></>, voz: 'Role 4 dados e use 1 por vez, com uma das suas criaturas. Pode rolar 1 de novo de graça.', cena: <Cena5 /> },
-  { frase: <>O que cada {DADO} faz?</>, voz: 'Pegadas: a criatura anda até as casas da carta. Raio: atira de longe. Redemoinho: usa a habilidade da carta; o Dragãozinho sopra fogo em 2 casas. Estrela: vale qualquer um. Raio ou redemoinho que sobrar vira 1 gema.', cena: <CenaAcoes /> },
-  { frase: <>Colou? Batalha!</>, voz: 'Colou num inimigo? Batalha, sem gastar dado! Cada um rola os dados de ataque ou de defesa da carta. Com gemas compra mais dados. Mais espadas que escudos: quem defende cai. Empate: caem os dois. Mais escudos que espadas: quem atacou cai. De longe, só quem é atacado arrisca.', cena: <CenaLuta /> },
-  { frase: <>{GEMA} Gemas = <span class="tdr-nw">poderes do mago!</span></>, voz: 'As gemas pagam os poderes do mago. Ganha 1 gema por rodada e quando perde uma criatura. 1 poder por vez, antes do dado.', cena: <Cena9 /> },
-  { frase: <>Último mago com criaturas ganha!</>, voz: 'Ganha o último mago que ainda tiver criaturas!', cena: <Cena10 /> },
+  { frase: <>Mago vs mago!</>, voz: 'Mago contra mago! Cada um escolhe um mago. Dá para jogar de 2 a 4.', en: { frase: <>Wizard vs wizard!</>, voz: 'Wizard against wizard! Each player picks a wizard. 2 to 4 can play.' }, cena: <Cena1 /> },
+  { frase: <>Monte seu exército com {TINTA}!</>, voz: 'Monte seu exército com a tinta! Até 3 tipos de criatura. A tinta que sobra vira gemas.', en: { frase: <>Build your army with {TINTA}!</>, voz: 'Build your army with ink! Up to 3 kinds of creature. Leftover ink turns into gems.' }, cena: <Cena2 /> },
+  { frase: <>Desenhe suas criaturas!</>, voz: 'Desenhe suas criaturas! Use o molde ou desenhe livre. Sem tempo, vale o que tiver.', en: { frase: <>Draw your creatures!</>, voz: 'Draw your creatures! Use the template or draw freely. When time runs out, what you have counts.' }, cena: <Cena3 /> },
+  { frase: <>Elas lutam na colmeia!</>, voz: 'Elas ganham vida e lutam na colmeia!', en: { frase: <>They fight in the hive!</>, voz: 'They come to life and fight in the hive!' }, cena: <Cena4 /> },
+  { frase: <>Role 4 {DADO}. <span class="tdr-nw">Use 1 por vez!</span></>, voz: 'Role 4 dados e use 1 por vez, com uma das suas criaturas. Pode rolar 1 de novo de graça.', en: { frase: <>Roll 4 {DADO}. <span class="tdr-nw">Use 1 at a time!</span></>, voz: 'Roll 4 dice and use 1 at a time, with one of your creatures. You can reroll 1 for free.' }, cena: <Cena5 /> },
+  { frase: <>O que cada {DADO} faz?</>, voz: 'Pegadas: a criatura anda até as casas da carta. Raio: atira de longe. Redemoinho: usa a habilidade da carta; o Dragãozinho sopra fogo em 2 casas. Estrela: vale qualquer um. Raio ou redemoinho que sobrar vira 1 gema.', en: { frase: <>What does each {DADO} do?</>, voz: 'Footprints: the creature moves up to the spaces on its card. Lightning: it shoots from afar. Whirlwind: it uses the card\'s ability; the Little Dragon breathes fire on 2 spaces. Star: counts as any of them. A leftover lightning or whirlwind turns into 1 gem.' }, cena: <CenaAcoes /> },
+  { frase: <>Colou? Batalha!</>, voz: 'Colou num inimigo? Batalha, sem gastar dado! Cada um rola os dados de ataque ou de defesa da carta. Com gemas compra mais dados. Mais espadas que escudos: quem defende cai. Empate: caem os dois. Mais escudos que espadas: quem atacou cai. De longe, só quem é atacado arrisca.', en: { frase: <>Next to an enemy? Battle!</>, voz: 'Next to an enemy? Battle, without spending a die! Each side rolls the attack or defense dice on its card. Gems buy more dice. More swords than shields: the defender falls. A tie: both fall. More shields than swords: the attacker falls. From afar, only the one attacked takes the risk.' }, cena: <CenaLuta /> },
+  { frase: <>{GEMA} Gemas = <span class="tdr-nw">poderes do mago!</span></>, voz: 'As gemas pagam os poderes do mago. Ganha 1 gema por rodada e quando perde uma criatura. 1 poder por vez, antes do dado.', en: { frase: <>{GEMA} Gems = <span class="tdr-nw">wizard powers!</span></>, voz: 'Gems pay for the wizard\'s powers. You get 1 gem each round and when you lose a creature. 1 power at a time, before the die.' }, cena: <Cena9 /> },
+  { frase: <>Último mago com criaturas ganha!</>, voz: 'Ganha o último mago que ainda tiver criaturas!', en: { frase: <>Last wizard with creatures wins!</>, voz: 'The last wizard who still has creatures wins!' }, cena: <Cena10 /> },
 ];
 
 export function TutorialDuelo(p: PropsTutorial) {
