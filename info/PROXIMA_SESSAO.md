@@ -18,7 +18,7 @@
 ## 10/12/2026 — Emojis que ainda restam na app (PRÓXIMO PASSO)
 - Revisões de ecrãs dos jogos 1–10 acabadas, mas ainda há emojis (contagem por `\p{Extended_Pictographic}` em src, sem testes; parte são comentários ou setas ◀▶ de texto):
   - **Se Vira!**: FEITO e aprovado 11/12 (commit + push) — ícones autocolante em `src/jogos/se-vira/icones.tsx` (traço/cores do tutorial + borda branca e sombra), reações agora por nome (`riso/palmas/uau/zzz`), reservas por nome (`Visual.desenho`). Detalhe em `info/jogos/apresentacao-surpresa.md` → "Sem emojis (10/12)".
-  - **50/50**: ✅❌🎯🤝⏱⚖✏🔄🤞 (`regras.ts`, `telemovel.tsx`, `tv.tsx`).
+  - **50/50**: FEITO e aprovado 11/12 (commit + push) — ícones autocolante em `src/jogos/5050/icones.tsx` (lápis, trocar, feito, trevo, alvo, todos, relógio, balança). Detalhe em `info/jogos/meio-a-meio.md` → "Sem emojis (11/12)". O visto verde nos bonecos (`Feito` em `src/ui/comuns.tsx`) é da app comum.
   - **Duelo de Rabiscos**: ✅🎲⚔🏆💥✨🐾🪄📜⏳🗑 (`comuns.tsx`, `batalhaTel.tsx`, `telemovel.tsx`, `duelo.css`).
   - **Senha do Wi-Fi**: 🤖🎯❌🔄 (`regras.ts`, `telemovel.tsx`, `wifi.css`).
   - Restos pequenos: Mona 🏛✅🎨, Ideias ✅, Pirata 🎣☀, Rei 🔵🔴🥔 (`regras.ts`), Máquinas 🔧💥📢🔍👀🚀 (`regras.ts`: textos da narração?), Sem Juízo: FEITO 11/12 — a prova sem imagem mostra o ícone câmara/globo (`comuns.tsx` → `Reserva`); o campo `emoji` (🖼🌐❓ em `regras.ts`/`conteudo.ts`) ficou nos dados mas já não aparece.

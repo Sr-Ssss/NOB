@@ -64,3 +64,8 @@ O autor escreve uma pergunta com 2 respostas e tenta dividir a sala exatamente a
 - TV "escrever": centrado, ⚖️ a baloiçar, contagem x/n ✅.
 - Balança: topo de latão (D2) + base de madeira polida (D1), gradientes `b5-*` no SVG.
 - Placar/fim: `PodioEscada` (`src/ui/podio.tsx`) — padrão para todos os jogos.
+
+## Sem emojis (11/12)
+- Ícones SVG em `src/jogos/5050/icones.tsx` (`<Icone n=… />`, 1.4em), estilo autocolante como o Se Vira! (borda branca + sombra), traço #1d1b26, cores Sim/Não e latão.
+- lápis (toque para editar), trocar (setas azul/vermelha), feito (Enviado!, contagem na TV), trevo ("Essa é a sua!", no lugar de 🤞), alvo (Mestre do Meio), todos (Unanimidade), relógio (Último Segundo), balança (TV a escrever e relógio da balança em pausa; `Icone` aceita `x`/`y` para ir dentro de outro svg). O ∞ e o ★ ficam como texto.
+- Prints: `node prints-montra/prints-5050-icones.mjs <antes|depois> [porta]` → `prints-montra/todos/i5050_*.png`.

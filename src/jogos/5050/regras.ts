@@ -123,7 +123,7 @@ export function votantes(e: Estado5050): string[] {
 }
 
 /**
- * quem aparece a votar (caixinhas ✅/❌): os votantes + o autor, que vê o mesmo ecrã e "vota" sem contar;
+ * quem aparece a votar (caixinhas sim/não): os votantes + o autor, que vê o mesmo ecrã e "vota" sem contar;
  * assim ninguém descobre o autor por ser o único sem caixinha
  */
 export function aVotar(e: Estado5050): string[] {

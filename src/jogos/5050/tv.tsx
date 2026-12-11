@@ -5,6 +5,7 @@ import { infinito } from '../../core/jogo';
 import { Avatar, Boneco, COR_NAO, COR_SIM, CORAL, Feito, Temporizador } from '../../ui/comuns';
 import { PodioEscada } from '../../ui/podio';
 import { T_REVELAR, type Resultado, type Vista5050 } from './regras';
+import { Icone, type NomeIcone } from './icones';
 
 export interface PropsJogo {
   sala: VistaSala;
@@ -43,7 +44,7 @@ export function Cabecalho({ v, agora, comTempo = true }: Omit<PropsJogo, 'sala'>
   );
 }
 
-/** linha de bonecos com ✅ / balão de pensamento */
+/** linha de bonecos com visto / balão de pensamento */
 export function Estado({ sala, ids, feitos, tam }: { sala: VistaSala; ids: string[]; feitos: string[]; tam?: number }) {
   return (
     <div class="estado">
@@ -73,10 +74,10 @@ export function Placar({ sala, v, tv = false }: { sala: VistaSala; v: Vista5050;
 }
 
 export function Premios({ sala, v }: { sala: VistaSala; v: Vista5050 }) {
-  const lista: [string, string, string | undefined][] = [
-    ['🎯', t('mestreDoMeio'), v.premios.mestreDoMeio],
-    ['🤝', t('unanimidade'), v.premios.unanimidade],
-    ['⏱️', t('ultimoSegundo'), v.premios.ultimoSegundo],
+  const lista: [NomeIcone, string, string | undefined][] = [
+    ['alvo', t('mestreDoMeio'), v.premios.mestreDoMeio],
+    ['todos', t('unanimidade'), v.premios.unanimidade],
+    ['relogio', t('ultimoSegundo'), v.premios.ultimoSegundo],
   ];
   return (
     <div class="linha">
@@ -84,7 +85,7 @@ export function Premios({ sala, v }: { sala: VistaSala; v: Vista5050 }) {
         .filter((p) => p[2])
         .map(([ic, nome, id]) => (
           <div class="premio" key={nome}>
-            {ic} {nome}: <b>{nomeDe(sala, id!)}</b>
+            <Icone n={ic} /> {nome}: <b>{nomeDe(sala, id!)}</b>
           </div>
         ))}
     </div>
@@ -231,9 +232,13 @@ export function Balanca({
       <circle cx={PIVO_X} cy={PIVO_Y} r="72" fill="url(#b5-mad)" stroke="#1d1b26" stroke-width="7" />
       <path d={`M${PIVO_X} ${PIVO_Y - 64} v10 M${PIVO_X} ${PIVO_Y + 54} v10 M${PIVO_X - 64} ${PIVO_Y} h10 M${PIVO_X + 54} ${PIVO_Y} h10`} stroke="#1d1b26" stroke-width="4" stroke-linecap="round" />
       <circle cx={PIVO_X} cy={PIVO_Y} r="52" fill={segundos !== null && segundos <= 5 ? CORAL : 'url(#b5-mostr)'} stroke="#1d1b26" stroke-width="5" />
-      <text x={PIVO_X} y={PIVO_Y + 22} text-anchor="middle" class="relogio">
-        {segundos === null ? '⚖' : segundos === Infinity ? '∞' : segundos}
-      </text>
+      {segundos === null ? (
+        <Icone n="balanca" tam={70} x={PIVO_X - 35} y={PIVO_Y - 35} />
+      ) : (
+        <text x={PIVO_X} y={PIVO_Y + 22} text-anchor="middle" class="relogio">
+          {segundos === Infinity ? '∞' : segundos}
+        </text>
+      )}
     </svg>
   );
 }
@@ -256,10 +261,12 @@ export function Tv5050({
 
       {v.fase === 'escrever' && (
         <div class="escrever-tv">
-          <div class="icone-balanca" aria-hidden="true">⚖️</div>
+          <div class="icone-balanca" aria-hidden="true">
+            <Icone n="balanca" />
+          </div>
           <h1 class="pergunta">{t('fEscrever')}</h1>
           <p class="contagem">
-            {v.enviaram.length}/{v.participantes.length} ✅
+            {v.enviaram.length}/{v.participantes.length} <Icone n="feito" />
           </p>
           <Estado sala={sala} ids={v.participantes} feitos={v.enviaram} tam={110} />
         </div>

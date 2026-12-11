@@ -13,6 +13,7 @@ import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
 import { olhoFase } from '../../ui/olhoSegredo';
 import { BotaoMudar } from '../../ui/mudar';
+import { Icone } from './icones';
 
 interface Frase {
   id: string;
@@ -48,7 +49,9 @@ function RespostaEditavel({ valor, mudar, lado }: { valor: string; mudar: (s: st
   return (
     <button class={cls} onClick={() => setEditar(true)}>
       {valor || '…'}
-      <small>✏️ {t('tocarEditar')}</small>
+      <small>
+        <Icone n="lapis" /> {t('tocarEditar')}
+      </small>
     </button>
   );
 }
@@ -122,7 +125,7 @@ function Escrever({ sala, v, agora, enviar }: Pick<PropsJogo, 'sala' | 'v' | 'ag
             </p>
             <input value={lacuna} maxLength={Math.max(1, MAX_TEXTO - frase.texto.length + LACUNA.length)} placeholder={t('lacuna')} onInput={(e) => setLacuna(e.currentTarget.value)} />
             <button class="chip trocar" disabled={trocas >= 2} onClick={trocar}>
-              🔄 {t('trocar')} ({2 - trocas})
+              <Icone n="trocar" /> {t('trocar')} ({2 - trocas})
             </button>
           </div>
           <div class="respostas">
@@ -216,7 +219,7 @@ export function Telemovel5050({
           <p class="centro">{t('audiencia')}</p>
         ) : v.enviaram.includes(eu) ? (
           <div class="cartao centro">
-            ✅ {t('enviado')}
+            <Icone n="feito" /> {t('enviado')}
             <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => enviar({ tipo: 'jogo', acao: { tipo: 'desfazer', id: '' } })} />
           </div>
         ) : (
@@ -244,7 +247,11 @@ export function Telemovel5050({
           <>
             <Votar texto={dil.texto} a={dil.a} b={dil.b} voto={voto} ativo={v.fase === 'votar'} aoVotar={votar} />
             <p class="centro mini">{v.fase === 'votar' ? (voto ? t('votoFeito') : t('fVotar')) : v.fase === 'mostrar' ? t('fMostrar') : t('olhaTv')}</p>
-            {eAutor && <p class="centro mini">🤞 {t('esTuAutor')}</p>}
+            {eAutor && (
+              <p class="centro mini">
+                <Icone n="trevo" /> {t('esTuAutor')}
+              </p>
+            )}
             {v.fase === 'votar' && <Progresso semTv={sala.semTv} ids={v.votantes} feitos={v.votaram} />}
           </>
         )}
