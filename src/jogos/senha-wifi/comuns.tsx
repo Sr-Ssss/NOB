@@ -1,6 +1,6 @@
 import type { ComponentChildren } from 'preact';
 import { IcoAlvo, IcoErro } from '../../tutorial/icones';
-import { IcoCerto, IcoChave } from './icones';
+import { IcoCerto, IcoChave, IcoVisto } from './icones';
 import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Avatar, Temporizador } from '../../ui/comuns';
@@ -29,12 +29,16 @@ export function Letra({ children, cls = '' }: { children: ComponentChildren; cls
   return <div class={'wf-letra ' + cls}>{children}</div>;
 }
 
-/** boneco num círculo branco; ✓ = feito; chave = Criptógrafo */
+/** boneco num círculo branco; visto = feito; chave = Criptógrafo */
 export function Circulo({ sala, id, tam, ok, chave }: { sala: VistaSala; id: string; tam: number; ok?: boolean; chave?: boolean }) {
   return (
     <span class="wf-circ" style={{ width: tam, height: tam }}>
       <Avatar n={avatarDe(sala, id)} tam={Math.round(tam * 0.76)} />
-      {ok && <i class="wf-ok">✓</i>}
+      {ok && (
+        <i class="wf-ok">
+          <IcoVisto />
+        </i>
+      )}
       {chave && (
         <i class="wf-chave" aria-label={t('swCriptografo')}>
           <IcoChave />

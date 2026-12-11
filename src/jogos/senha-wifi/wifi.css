@@ -24,7 +24,8 @@
 .wf-ok { position: absolute; top: -6%; right: -6%; width: 38%; min-width: 16px; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%; background: #2f9e44; color: #fff; border: 2px solid #fff; font-style: normal; font-weight: 800; font-size: max(10px, 0.22em); line-height: 1; box-sizing: border-box; }
 .wf-chave { position: absolute; bottom: -8%; right: -14%; font-style: normal; font-size: 0.5em; line-height: 1; }
 
-/* fichas: 2 🎯 + 2 ✖; vazio tracejado, ganho = círculo branco */
+.wf-ok svg { width: 68%; height: 68%; }
+/* fichas: 2 alvos + 2 cruzes; vazio tracejado, ganho = círculo branco */
 .wf-fichas { display: flex; gap: 0.3em; font-size: 22px; }
 .wf-ficha { width: 1.6em; height: 1.6em; border-radius: 50%; display: grid; place-items: center; font-size: 0.9em; line-height: 1; border: 2px dashed rgba(255, 255, 255, 0.7); background: rgba(0, 0, 0, 0.15); opacity: 0.55; box-sizing: border-box; }
 .wf-ficha.erro { color: #e5484d; font-weight: 800; }

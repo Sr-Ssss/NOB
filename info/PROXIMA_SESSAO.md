@@ -20,7 +20,7 @@
   - **Se Vira!**: FEITO e aprovado 11/12 (commit + push) — ícones autocolante em `src/jogos/se-vira/icones.tsx` (traço/cores do tutorial + borda branca e sombra), reações agora por nome (`riso/palmas/uau/zzz`), reservas por nome (`Visual.desenho`). Detalhe em `info/jogos/apresentacao-surpresa.md` → "Sem emojis (10/12)".
   - **50/50**: FEITO e aprovado 11/12 (commit + push) — ícones autocolante em `src/jogos/5050/icones.tsx` (lápis, trocar, feito, trevo, alvo, todos, relógio, balança). Detalhe em `info/jogos/meio-a-meio.md` → "Sem emojis (11/12)". O visto verde nos bonecos (`Feito` em `src/ui/comuns.tsx`) é da app comum.
   - **Duelo de Rabiscos**: ✅🎲⚔🏆💥✨🐾🪄📜⏳🗑 (`comuns.tsx`, `batalhaTel.tsx`, `telemovel.tsx`, `duelo.css`).
-  - **Senha do Wi-Fi**: 🤖🎯❌🔄 (`regras.ts`, `telemovel.tsx`, `wifi.css`).
+  - **Senha do Wi-Fi**: FEITO 11/12 (commit + push) — eram só comentários (já tinha `icones.tsx`); vistos ✓ de texto passaram a `IcoVisto`/`IcoCerto`. Detalhe em `info/jogos/encriptado.md` → "Sem emojis (11/12)".
   - Restos pequenos: Mona 🏛✅🎨, Ideias ✅, Pirata 🎣☀, Rei 🔵🔴🥔 (`regras.ts`), Máquinas 🔧💥📢🔍👀🚀 (`regras.ts`: textos da narração?), Sem Juízo: FEITO 11/12 — a prova sem imagem mostra o ícone câmara/globo (`comuns.tsx` → `Reserva`); o campo `emoji` (🖼🌐❓ em `regras.ts`/`conteudo.ts`) ficou nos dados mas já não aparece.
   - **App comum** (menus, sala, TV): i18n (🔄🔒🔓🚫👑👥📺🎲🏆⭐), `jogar/Jogar.tsx`, `jogar/MenuJogos.tsx`, `ui/{modos,membros,comuns,abertura,acabarPartida,ecraunico}.tsx` (👥👑🔒🏆🥇🥈🥉⚠⏹⏸…), `main.tsx`/`tv/Tv.tsx` ⚙⏩. `src/ui/tela.*` não é para mexer.
 - Próxima sessão: um jogo de cada vez (ou a app comum), ícones SVG no estilo do jogo como no Sem Juízo (`src/jogos/semjuizo/icones.tsx`), prints antes/depois para aprovar.

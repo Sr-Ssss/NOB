@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { IcoAmpulheta, IcoAviso, IcoChave, IcoEspiao, IcoFecho, IcoLapis, IcoOlhos, IcoPensa, IcoPlay, IcoTrocar, IcoTrofeu, IcoWifi } from './icones';
+import { IcoAmpulheta, IcoAviso, IcoCerto, IcoChave, IcoEspiao, IcoFecho, IcoLapis, IcoOlhos, IcoPensa, IcoPlay, IcoTrocar, IcoTrofeu, IcoVisto, IcoWifi } from './icones';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { nomeDe } from '../5050/tv';
@@ -19,7 +19,7 @@ type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
 
 /** o papel do jogador, em letra grande no topo */
-function Papel({ ic, txt, sub }: { ic: ComponentChildren; txt: string; sub?: string }) {
+function Papel({ ic, txt, sub }: { ic: ComponentChildren; txt: string; sub?: ComponentChildren }) {
   return (
     <div class="wf-papel">
       <Letra>
@@ -30,7 +30,7 @@ function Papel({ ic, txt, sub }: { ic: ComponentChildren; txt: string; sub?: str
   );
 }
 
-/** as 4 palavras da equipa (🔄 só na preparação) */
+/** as 4 palavras da equipa (trocar só na preparação) */
 function Palavras({ sala, p, trocar }: { sala: PropsWifi['sala']; p: PrivadoWifi; trocar?: (i: number) => void }) {
   return (
     <div class="wf-minhas">
@@ -162,7 +162,11 @@ function RespostaPartilhada({ sala, v, eu, lado, r = VAZIA, enviar }: { sala: Pr
         </div>
       ))}
       <button class="botao wf-botao" disabled={!completa || confirmei} onClick={() => (setConf(true), jogo(enviar, { tipo: 'confirmar' }))}>
-        {confirmei ? '✓ ' : ''}
+        {confirmei && (
+          <>
+            <IcoCerto />{' '}
+          </>
+        )}
         {t('swConfirmar')}
       </button>
       <div class="wf-quem" aria-label={t('swConfirmaram', { n: r.confirmados.length, t: v.precisa[lado] })}>
@@ -199,7 +203,7 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
             <span class="cresce">{nomeDe(sala, id)}</span>
             {(['b', 'p'] as Lado[]).map((l) => (
               <button key={l} class={'eq-' + l + (v.equipas[l].includes(id) ? ' on' : '')} aria-label={nomeEquipa(l)} onClick={() => jogo(enviar, { tipo: 'mover', jogador: id, lado: l })}>
-                {v.equipas[l].includes(id) ? '✓' : ''}
+                {v.equipas[l].includes(id) && <IcoVisto />}
               </button>
             ))}
           </div>
@@ -228,7 +232,9 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
         {v.prontos.includes(eu) ? (
           <>
             <Imagem />
-            <div class="wf-sub">✓ {t('swEsperaProntos')}</div>
+            <div class="wf-sub">
+              <IcoCerto /> {t('swEsperaProntos')}
+            </div>
             {/* ainda falta alguém: pode voltar e trocar palavras */}
             <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'voltar' })} />
           </>
@@ -290,7 +296,13 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
 
   // à espera (pistas dos outros, a outra equipa a responder, Criptógrafo a assistir)
   const assiste = v.fase === 'responder' && souCripto && v.passos[p.lado] === 'descodificar';
-  const sub = v.fase === 'pistas' ? (souCripto ? '✓ ' + t('enviado') : t('swEsperaPistas')) : assiste ? t('swCriptoVe') : t('swEsperaResp', { eq: nomeEquipa(v.turno) });
+  const sub = v.fase === 'pistas' ? (souCripto ? (
+        <>
+          <IcoCerto /> {t('enviado')}
+        </>
+      ) : (
+        t('swEsperaPistas')
+      )) : assiste ? t('swCriptoVe') : t('swEsperaResp', { eq: nomeEquipa(v.turno) });
   return (
     <>
       {assiste ? <Papel ic={<IcoFecho />} txt={t('swPapelAssista')} sub={sub} /> : v.fase === 'pistas' ? <Papel ic={<IcoLapis />} txt={t('swPapelEspera')} sub={sub} /> : <Papel ic={<IcoOlhos />} txt={olhe} sub={sub} />}

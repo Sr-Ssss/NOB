@@ -25,7 +25,7 @@ export const T_REVELAR = 8;
 export const MAX_PISTA = 30;
 export const PONTOS_VITORIA = 1000;
 export const PONTOS_INTERCECAO = 200;
-export const SEM_PISTA = ''; // pista de recurso ("🤖 sem pista")
+export const SEM_PISTA = ''; // pista de recurso ("sem pista", dada pela app)
 
 export interface Palavra {
   id: string;
@@ -54,8 +54,8 @@ export interface Revelacao {
   codigo: Codigo;
   intercecao: (number | null)[] | null; // null na ronda 1
   descodificacao: (number | null)[];
-  intercetou: boolean; // 🎯 para a outra equipa
-  errou: boolean; // ❌ para esta equipa
+  intercetou: boolean; // alvo para a outra equipa
+  errou: boolean; // erro para esta equipa
 }
 
 export type FaseWifi = 'equipas' | 'palavras' | 'pistas' | 'responder' | 'revelar' | 'fim';
@@ -257,7 +257,7 @@ export function decidir(f: EstadoWifi['fichas'], ronda: number): Lado | null | '
   const gp = ganha('p');
   if (gb !== gp) return gb ? 'b' : 'p';
   if (!gb && ronda < MAX_RONDAS) return null;
-  // as duas na mesma ronda, ou limite de rondas: 🎯 − ❌; empate = mais uma ronda
+  // as duas na mesma ronda, ou limite de rondas: alvos − erros; empate = mais uma ronda
   const sb = f.b.alvo - f.b.erro;
   const sp = f.p.alvo - f.p.erro;
   return sb === sp ? 'empate' : sb > sp ? 'b' : 'p';

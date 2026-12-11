@@ -140,12 +140,21 @@ export function IcoAviso() {
   );
 }
 
-/** certo (✓ verde num círculo) */
+/** certo (visto branco num círculo verde) */
 export function IcoCerto() {
   return (
     <svg {...P}>
       <circle cx="50" cy="50" r="42" fill="#3cb371" />
       <path d="M28 52 L44 68 L74 34" stroke="#fff" stroke-width="12" fill="none" />
+    </svg>
+  );
+}
+
+/** visto sozinho (cor do texto): dentro de círculos e botões já coloridos */
+export function IcoVisto() {
+  return (
+    <svg {...P} stroke="currentColor" stroke-width="16" fill="none">
+      <path d="M20 52 L42 74 L80 28" />
     </svg>
   );
 }

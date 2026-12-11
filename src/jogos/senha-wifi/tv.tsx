@@ -72,7 +72,7 @@ export function Palco({ sala, v, agora }: PropsWifi) {
   );
 }
 
-/** equipas / palavras: cada metade com os seus bonecos (✓ = pronto) */
+/** equipas / palavras: cada metade com os seus bonecos (visto = pronto) */
 function Equipas({ sala, v, prontos }: { sala: VistaSala; v: VistaWifi; prontos?: boolean }) {
   return (
     <div class="wf-palco">
