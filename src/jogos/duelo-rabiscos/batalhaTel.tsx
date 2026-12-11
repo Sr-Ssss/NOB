@@ -1,4 +1,5 @@
 import { useState } from 'preact/hooks';
+import { Icone } from './icones';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { nomeDe } from '../5050/tv';
@@ -123,7 +124,7 @@ function Rodar({ v, sala, eu, agora, desenhos, enviar }: PropsBatalha) {
       {m.pronto ? (
         <>
           <p class="dr-espera" role="status" aria-label={TXT.aEspera}>
-            ⏳
+            <Icone n="ampulheta" />
           </p>
           {/* enquanto falta alguém: voltar a relançar (src/ui/mudar.tsx) */}
           <BotaoMudar terminaEm={v.terminaEm} restante={v.pausaRestante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'dr_voltar' })} />
@@ -228,7 +229,7 @@ function Vez(p: PropsBatalha) {
           ))}
           {face && (
             <button class={'dr-largar' + (largaGema ? ' gema' : '')} aria-label={largaGema ? TXT.passarGema : TXT.passar} onClick={() => jogo(enviar, { tipo: 'dr_passar', i: dado })}>
-              {largaGema ? <Gemas n={1} tam={26} /> : <span aria-hidden="true">🗑️</span>}
+              {largaGema ? <Gemas n={1} tam={26} /> : <Icone n="lixo" tam={30} />}
             </button>
           )}
           <Gemas n={m.gemas} />
@@ -371,7 +372,7 @@ export function BatalhaTel(p: PropsBatalha) {
                 {v.magos[eu].gratis > 0 ? TXT.comprarGratis : TXT.comprarDado(custoDado(v, eu))} <Gemas n={v.magos[eu].gemas} tam={18} />
               </button>
               <button class="botao grande cresce" onClick={() => jogo(enviar, { tipo: 'dr_pronto' })}>
-                🎲 {TXT.rolar}
+                <Icone n="dado" /> {TXT.rolar}
               </button>
             </div>
           )}

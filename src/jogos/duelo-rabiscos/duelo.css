@@ -17,10 +17,10 @@
 .dr-palco { display: flex; flex-direction: column; gap: 24px; align-items: center; }
 .dr-magos { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
 .dr-mago-tv { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 18px; }
-.dr-mago-tv svg.dr-mago, .dr-sem-roupa { width: 96px; height: 158px; }
+.dr-mago-tv svg.dr-mago, .dr-sem-roupa { width: 96px; height: 108px; }
 .dr-sem-roupa { display: flex; align-items: center; justify-content: center; opacity: 0.6; }
 .tv .dr-mago-tv { font-size: clamp(22px, 2.6cqw, 40px); min-width: 20cqw; }
-.tv .dr-mago-tv svg.dr-mago, .tv .dr-sem-roupa { width: 15cqw; height: 24.75cqw; }
+.tv .dr-mago-tv svg.dr-mago, .tv .dr-sem-roupa { width: 15cqw; height: 16.8cqw; }
 .tv .dr-sem-roupa svg { width: 8cqw; height: 8cqw; }
 .dr-colmeia { display: block; width: 100%; max-height: 100%; }
 .dr-casa.toca { cursor: pointer; }
@@ -48,7 +48,8 @@
 .dr-lado { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .dr-vs { font-size: 1.6em; }
 /* resultado da batalha: quem caiu fica cinzento e pequeno, com a marca do golpe; quem ficou de pé dá um salto */
-.dr-retrato-luta { position: relative; display: inline-flex; }
+/* moldura na cor do dono (sem nomes na tábua) */
+.dr-retrato-luta { position: relative; display: inline-flex; padding: 4px 8px; border: 6px solid var(--dono, #2b2a33); border-radius: 16px; background: #fffdf2; box-shadow: 0 0 0 3px #2b2a33, 0 5px 0 3px #0006; }
 .dr-golpe { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; animation: dr-golpe 0.5s ease-out; }
 .dr-caiu .dr-retrato-luta > :first-child, .dr-caiu .dr-dados, .dr-caiu > span, .dr-caiu > b { filter: grayscale(1); opacity: 0.55; }
 .dr-caiu .dr-retrato-luta { transform: scale(0.72) rotate(-8deg); transition: transform 0.4s ease-out; }
@@ -99,7 +100,8 @@
 .dr-dica { position: relative; }
 /* sem TV, o tabuleiro vai para cima (como antes do invólucro da mãozinha) */
 .dr-mesa-caixa:has(> .dr-mesa-tel.cima) { order: -1; position: sticky; top: 0; z-index: 3; }
-.dr-dica::after { content: '👆'; position: absolute; right: 6px; bottom: -6px; font-size: 34px; z-index: 6; pointer-events: none; animation: dr-mao 0.9s ease-in-out infinite; }
+/* mãozinha = o ícone `mao` de icones.tsx (autocolante), em data-URI */
+.dr-dica::after { content: ''; position: absolute; right: 6px; bottom: -10px; width: 46px; height: 46px; z-index: 6; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-8 -8 116 116'%3E%3Cfilter id='a' x='-20%25' y='-20%25' width='140%25' height='140%25'%3E%3CfeMorphology in='SourceAlpha' operator='dilate' radius='5' result='d'/%3E%3CfeFlood flood-color='%23fff'/%3E%3CfeComposite in2='d' operator='in' result='w'/%3E%3CfeOffset in='d' dx='2' dy='5' result='o'/%3E%3CfeFlood flood-opacity='.35'/%3E%3CfeComposite in2='o' operator='in' result='s'/%3E%3CfeMerge%3E%3CfeMergeNode in='s'/%3E%3CfeMergeNode in='w'/%3E%3CfeMergeNode in='SourceGraphic'/%3E%3C/feMerge%3E%3C/filter%3E%3Cg filter='url(%23a)' stroke='%232b2a33' stroke-width='6' stroke-linejoin='round' stroke-linecap='round' fill='none'%3E%3Cpath d='M28 52Q28 44 36 44H72Q82 44 82 54V72Q82 94 60 94H46Q28 94 28 76Z' fill='%23ffdcc2'/%3E%3Cpath d='M28 54V12Q28 4 36 4Q44 4 44 12V54' fill='%23ffdcc2'/%3E%3Cpath d='M44 48Q50 42 56 48Q62 42 69 48Q76 42 82 52M56 48V60M69 48V60' stroke-width='4'/%3E%3Cpath d='M30 70Q48 60 66 66Q70 72 62 76Q46 80 32 80Z' fill='%23ffdcc2' stroke-width='5'/%3E%3Cpath d='M33 12H39' stroke='%23e9a98a' stroke-width='3'/%3E%3C/g%3E%3C/svg%3E") center / contain no-repeat; pointer-events: none; animation: dr-mao 0.9s ease-in-out infinite; }
 @keyframes dr-mao { 50% { transform: translateY(-10px); } }
 @media (prefers-reduced-motion: reduce) { .dr-dica::after { animation: none; } }
 .dr-por-rolar { opacity: 0.45; filter: grayscale(0.6); }
@@ -116,7 +118,7 @@
 .dr-canto { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px; border-radius: 20px; font-size: clamp(24px, 2cqw, 34px); text-align: center; }
 .dr-canto.on { background: var(--noite-2); box-shadow: 0 0 0 4px #ffd25a; }
 .dr-canto.fora { opacity: 0.5; }
-.dr-canto svg.dr-mago { width: 10cqw; height: 16.5cqw; }
+.dr-canto svg.dr-mago { width: 10cqw; height: 11.2cqw; }
 .dr-canto-linha { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 4px 12px; }
 .dr-dados > .dr-bt-dado { flex: 1 1 0; min-width: 0; max-width: 96px; font-size: 14px; line-height: 1.1; }
 .dr-dados > .dr-bt-dado svg { max-width: 100%; }
@@ -133,7 +135,7 @@
 @media (max-height: 560px) { .dr-mesa-tel.cima { position: static; } }
 .dr-cantos-tel { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
 .dr-cantos-tel .dr-canto { padding: 8px; font-size: 15px; background: var(--noite-2); }
-.dr-cantos-tel .dr-canto svg.dr-mago { width: 48px; height: 79px; }
+.dr-cantos-tel .dr-canto svg.dr-mago { width: 48px; height: 54px; }
 .dr-cantos-tel .dr-canto .dr-dados svg { width: 26px; height: 26px; }
 .dr-cantos-tel .dr-gemas svg { width: 22px; height: 22px; }
 .dr-peca { animation: dr-entra 0.35s ease-out; transform-box: fill-box; transform-origin: center; }
@@ -175,8 +177,8 @@
 .dr-carta-mago:not(.on) { filter: brightness(0.85); }
 .dr-carta-mago.fora { filter: grayscale(1) brightness(0.8); }
 .dr-cm-topo { display: flex; align-items: center; gap: 8px; }
-.dr-cm-img { flex: none; width: 6.5cqw; aspect-ratio: 11 / 15; display: flex; justify-content: center; align-items: flex-end; overflow: hidden; border: 3px solid #2b2a33; border-radius: 12px; background: radial-gradient(circle at 50% 70%, #3a5a8a, #1b2550); }
-.dr-cm-img svg.dr-mago { width: 88%; height: auto; }
+.dr-cm-img { flex: none; width: 6.5cqw; aspect-ratio: 1; display: flex; justify-content: center; align-items: center; overflow: hidden; border: 3px solid #2b2a33; border-radius: 12px; background: radial-gradient(circle at 50% 70%, #3a5a8a, #1b2550); }
+.dr-cm-img svg.dr-mago { width: auto; height: 100%; }
 .dr-cm-nome { min-width: 0; display: flex; flex-direction: column; line-height: 1.1; }
 .dr-cm-nome .dr-nome { font-size: 1.7em; }
 .dr-cm-nome small { font-weight: 700; opacity: 0.75; }
@@ -206,9 +208,8 @@
 .tv.jogo-duelo .dr-por-cima::before, .tv.jogo-duelo .dr-por-cima::after { content: ''; position: absolute; top: 12px; width: 18px; height: 18px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #eee, #777); border: 2px solid #2b2a33; }
 .tv.jogo-duelo .dr-por-cima::before { left: 12px; }
 .tv.jogo-duelo .dr-por-cima::after { right: 12px; }
-.tv.jogo-duelo .dr-por-cima .dr-retrato-luta { padding: 6px 10px; border: 3px solid #2b2a33; border-radius: 12px; background: #fbf3dc; box-shadow: 0 5px 0 #0006; }
-.tv.jogo-duelo .dr-por-cima .dr-nome { padding: 0 12px; border-radius: 10px; background: #fbf3dc; color: #2b2a33; text-shadow: none; }
-.tv.jogo-duelo .dr-por-cima { left: 50%; right: auto; width: min(46cqw, 760px); transform: translate(-50%, -50%); padding: 26px 18px 16px; font-size: clamp(16px, 1.5cqw, 26px); }
+.tv.jogo-duelo .dr-por-cima .dr-retrato-luta { padding: 6px 10px; border-width: 8px; background: #fbf3dc; }
+.tv.jogo-duelo .dr-por-cima { left: 50%; right: auto; width: min(62cqw, 1040px); transform: translate(-50%, -50%); padding: 26px 18px 16px; font-size: clamp(16px, 1.5cqw, 26px); }
 
 /* 03/12: escolher o mago no telemóvel sem scroll (360×640): grelha 3×2 só com nome e mago; poderes do escolhido por baixo */
 .dr-magos-tel { grid-template-columns: repeat(3, 1fr); gap: 6px; }

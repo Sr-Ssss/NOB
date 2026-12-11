@@ -14,6 +14,7 @@ import { faceAcao, facesLado, total } from './jogadas';
 import { NOME_DADO, NOME_MAGO, TEXTO_CRIATURA, TEXTO_PODER, TXT } from './textos';
 import { classificacao, cria, feitosPreparacao, foraDuelo, type Batalha, type Cria, type Desenhos, type VistaDuelo } from './regras';
 import { somDados, somGolpe } from './sons';
+import { Icone, type NomeIcone } from './icones';
 import './duelo.css';
 
 export interface PropsDuelo {
@@ -37,7 +38,7 @@ export function Palco({ sala, v }: Omit<PropsDuelo, 'agora'>) {
             <div key={id} class={'dr-mago-tv' + (pronto ? ' pronto' : '')}>
               {m.roupa ? <Mago roupa={m.roupa}>{avatar}</Mago> : <div class="dr-sem-roupa">{avatar}</div>}
               <b>{nomeDe(sala, id)}</b>
-              <span>{pronto ? '✅ ' + TXT.pronto : v.fase === 'desenhar' ? TXT.desenhos(Object.keys(m.desenhos).length, Object.keys(m.exercito ?? {}).length) : '…'}</span>
+              <span>{pronto ? <><Icone n="feito" /> {TXT.pronto}</> : v.fase === 'desenhar' ? TXT.desenhos(Object.keys(m.desenhos).length, Object.keys(m.exercito ?? {}).length) : '…'}</span>
             </div>
           );
         })}
@@ -109,16 +110,15 @@ export function Luta({
       );
     return (
       <div class={'dr-lado' + (caiu ? (morreu ? ' dr-caiu' : ' dr-de-pe') : '')}>
-        <NomeMago sala={sala} v={v} id={q.dono} tam={tam / 2} />
-        <div class="dr-retrato-luta">
-          <Retrato criatura={q.tipo} tracos={desenhos[q.dono]?.[q.tipo]} tam={tam * 2} />
+        {/* sem nomes (pedido 11/12): a moldura tem a cor do dono */}
+        <div class="dr-retrato-luta" role="img" aria-label={TEXTO_CRIATURA[q.tipo].nome + ' · ' + nomeDe(sala, q.dono)} style={{ '--dono': CORES_MAGO[indice(v, q.dono)] }}>
+          <Retrato criatura={q.tipo} tracos={desenhos[q.dono]?.[q.tipo]} tam={tam * 3} />
           {morreu && marca && (
             <span class="dr-golpe" aria-hidden="true">
               <MarcaGolpe marca={marca} tam={tam * 1.4} />
             </span>
           )}
         </div>
-        <span>{TEXTO_CRIATURA[q.tipo].nome}</span>
         <div class="dr-dados">
           {porRolar
             ? Array.from({ length: n }, (_, i) => (
@@ -129,7 +129,7 @@ export function Luta({
             : facesLado(normais, feridas, ataca).map(dado)}
         </div>
         <b>
-          {ataca ? TXT.ataca : TXT.defende} {porRolar ? n + ' 🎲' : total(normais, feridas, ataca)}
+          {ataca ? TXT.ataca : TXT.defende} {porRolar ? <>{n} <Icone n="dado" /></> : total(normais, feridas, ataca)}
         </b>
       </div>
     );
@@ -137,7 +137,7 @@ export function Luta({
   return (
     <div class="dr-luta">
       {lado(de, true)}
-      <span class="dr-vs" aria-hidden="true">⚔️</span>
+      <span class="dr-vs" aria-hidden="true"><Icone n="espadas" /></span>
       {lado(alvo, false)}
     </div>
   );
@@ -216,7 +216,7 @@ export function Classificacao({ sala, v, tv = false }: Omit<PropsDuelo, 'agora'>
   const primeiros = l.filter((p) => p.lugar === 1);
   return (
     <>
-      <h1 class="pergunta">{primeiros.length === 1 ? '🏆 ' + TXT.venceu(nomeDe(sala, primeiros[0].id)) : TXT.empate}</h1>
+      <h1 class="pergunta">{primeiros.length === 1 ? <><Icone n="trofeu" /> {TXT.venceu(nomeDe(sala, primeiros[0].id))}</> : TXT.empate}</h1>
       <PodioEscada sala={sala} podio={l} tv={tv} />
     </>
   );
@@ -251,7 +251,7 @@ export function CartaMago({ sala, v, id }: Omit<PropsDuelo, 'agora'> & { id: str
         {m.dados.map((f, i) => (
           <DadoRola key={i} face={faceAcao(f)} tam={48} />
         ))}
-        {v.fase === 'rodar' && !fora && <b>{m.pronto ? '✅' : '…'}</b>}
+        {v.fase === 'rodar' && !fora && <b>{m.pronto ? <Icone n="feito" /> : '…'}</b>}
       </span>
       {m.roupa && (
         <ul class="dr-cm-poderes">
@@ -271,6 +271,7 @@ export function CartaMago({ sala, v, id }: Omit<PropsDuelo, 'agora'> & { id: str
 export interface Jogada {
   k: number;
   dono: string;
+  ic: NomeIcone;
   texto: string;
 }
 const MAX_HISTORICO = 6;
@@ -284,18 +285,18 @@ export function useHistorico(sala: VistaSala, v: VistaDuelo): Jogada[] {
     const nomeC = (c: Pick<Cria, 'tipo'>) => TEXTO_CRIATURA[c.tipo].nome;
     if ((v.ultimo?.n ?? 0) !== (a.ultimo?.n ?? 0) && v.ultimo) {
       const u = v.ultimo;
-      novas.push({ dono: u.quemAtacou.dono, texto: '⚔️ ' + TXT.hLuta(nomeC(u.quemAtacou), nomeC(u.quemDefendeu)) });
-      if (u.morreu) novas.push({ dono: u.quemDefendeu.dono, texto: '💥 ' + TXT.hCaiu(nomeC(u.quemDefendeu)) });
-      if (u.morreuQuemAtacou) novas.push({ dono: u.quemAtacou.dono, texto: '💥 ' + TXT.hCaiu(nomeC(u.quemAtacou)) });
+      novas.push({ dono: u.quemAtacou.dono, ic: 'espadas', texto: TXT.hLuta(nomeC(u.quemAtacou), nomeC(u.quemDefendeu)) });
+      if (u.morreu) novas.push({ dono: u.quemDefendeu.dono, ic: 'explosao', texto: TXT.hCaiu(nomeC(u.quemDefendeu)) });
+      if (u.morreuQuemAtacou) novas.push({ dono: u.quemAtacou.dono, ic: 'explosao', texto: TXT.hCaiu(nomeC(u.quemAtacou)) });
     }
     for (const c of v.criaturas) {
       const velha = a.criaturas.find((x) => x.id === c.id);
       if (!velha) {
-        if (a.fase !== 'desenhar' && !PREP_HIST.includes(a.fase)) novas.push({ dono: c.dono, texto: '✨ ' + TXT.hNova(nomeC(c)) });
-      } else if (velha.casa !== c.casa) novas.push({ dono: c.dono, texto: '🐾 ' + TXT.hAndou(nomeC(c)) });
+        if (a.fase !== 'desenhar' && !PREP_HIST.includes(a.fase)) novas.push({ dono: c.dono, ic: 'brilho', texto: TXT.hNova(nomeC(c)) });
+      } else if (velha.casa !== c.casa) novas.push({ dono: c.dono, ic: 'pegadas', texto: TXT.hAndou(nomeC(c)) });
     }
     if (a.volta === v.volta)
-      for (const id of v.participantes) if (v.magos[id].gemas < a.magos[id].gemas && !(v.batalha || v.ultimo?.n !== a.ultimo?.n)) novas.push({ dono: id, texto: '🪄 ' + TXT.hPoder });
+      for (const id of v.participantes) if (v.magos[id].gemas < a.magos[id].gemas && !(v.batalha || v.ultimo?.n !== a.ultimo?.n)) novas.push({ dono: id, ic: 'varinha', texto: TXT.hPoder });
     if (novas.length) lista.current = [...novas.reverse().map((x) => ({ ...x, k: ++k.current })), ...lista.current].slice(0, MAX_HISTORICO);
   }
   antes.current = v;
@@ -307,12 +308,14 @@ const PREP_HIST = ['mago', 'exercito', 'desenhar'];
 export function Historico({ sala, v, lista }: Omit<PropsDuelo, 'agora'> & { lista: Jogada[] }) {
   return (
     <section class="dr-historico" aria-label={TXT.historico}>
-      <h3>📜 {TXT.historico}</h3>
+      <h3>
+        <Icone n="pergaminho" /> {TXT.historico}
+      </h3>
       {lista.length === 0 && <p class="dr-h-vazio">{TXT.hNada}</p>}
       <ol>
         {lista.map((j) => (
           <li key={j.k}>
-            <b style={{ background: CORES_MAGO[indice(v, j.dono)] }}>{nomeDe(sala, j.dono)}</b> {j.texto}
+            <b style={{ background: CORES_MAGO[indice(v, j.dono)] }}>{nomeDe(sala, j.dono)}</b> <Icone n={j.ic} /> {j.texto}
           </li>
         ))}
       </ol>

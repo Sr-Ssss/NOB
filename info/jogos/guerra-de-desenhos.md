@@ -233,3 +233,10 @@ Código: `Vez` em `batalhaTel.tsx` (estados dado/qual/modo/casa), `Baralho`, `Ca
 - **Parado (02/12)**: limite de 5 h a 100% (volta às 19:00), semanal 60%.
 - Próximo: aprovar a v5, depois aplicar (TV, telemóvel em relva, cartas, histórico, `PodioEscada`, e2e). Visto: na TV o SVG da colmeia tem muito espaço vazio em cima (fica pequena); o mago no telemóvel faz scroll.
 - (27/11) Carta: status (ataque/tiro/defesa) à direita sem caixa; ferimentos à esquerda. Ranhuras Andar e Fazer algo com as casas como hexágonos colados (`Favo` em `cartaJogo.tsx`: 1; 2 lado a lado; 3.º em cima no meio; 4.º ao lado do de cima) no canto de baixo à direita. Ranhura vazia: só o símbolo do dado (sem quadrado branco), maior e com contorno branco.
+
+## Sem emojis (11/12)
+- Ícones autocolante (borda branca + sombra, como Se Vira! e 50/50; escolhido o A em vez do "lápis do Duelo") em `src/jogos/duelo-rabiscos/icones.tsx`: `feito`, `dado`, `espadas`, `trofeu`, `explosao`, `brilho`, `pegadas`, `varinha`, `pergaminho`, `ampulheta`, `lixo`, `mao`. Filtro `#dr-autocolante`.
+- Histórico da TV: `Jogada.ic` (nome do ícone) em vez do emoji no texto. A mãozinha da 1.ª volta (`.dr-dica::after` em `duelo.css`) é o ícone `mao` em data-URI. Espera no telemóvel ficou só com o texto.
+- **Mago só com avatar + chapéu** (pedido 11/12): `artes/magos.tsx` sem corpo/túnica/varinha (`MAGOS[roupa]` = só as camadas do chapéu; avatar grande 160 num quadro 200×224, chapéu ×0.95 a assentar na cabeça via `CHAPEU`; `PROPORCAO` = 224/200 — o `tutorial.tsx` deve usar os dois); alturas fixas em `duelo.css` ajustadas; retrato dos cantos da TV (`.dr-cm-img`) passou a quadrado.
+- **Tábua da batalha sem nomes** (pedido 11/12): `Luta` em `comuns.tsx` já não mostra o nome do mago nem o da criatura (ficam só no `aria-label`); a moldura do retrato (`.dr-retrato-luta`) tem a cor do dono (`--dono` = `CORES_MAGO`); retratos a `tam * 3` (eram ×2); tábua da TV mais larga (`min(62cqw, 1040px)`). Prints: `node prints-montra/prints-duelo-tabua.mjs <prefixo> [porta]`.
+- Prints: `node prints-montra/prints-duelo-icones.mjs <antes|depois> [porta]` → `prints-montra/todos/idr_*`; propostas em `idr_propostas.png`.

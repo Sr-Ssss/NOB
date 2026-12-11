@@ -281,7 +281,7 @@ function Eu(p: Props) {
   if (v.fase !== 'mago' && feitos.includes(eu))
     return (
       <>
-        {espero('✅ ' + TXT.espera)}
+        {espero(TXT.espera)}
         <BotaoMudar terminaEm={v.terminaEm} restante={v.pausaRestante} agora={p.agora()} aoMudar={() => jogo(p.enviar, { tipo: 'dr_voltar' })} />
       </>
     );
