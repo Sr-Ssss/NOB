@@ -29,14 +29,14 @@ function estado(fase: string): EstadoMaquinas {
   if (fase === 'comandante') return e;
   ap({ tipo: 'rm_descartar', id: 'j1', i: 0 });
   if (fase === 'piloto') return e;
-  ap({ tipo: 'rm_escolher', id: 'j2', i: 0 }); // 2.ª 💥 com 7 → 🔍
+  ap({ tipo: 'rm_escolher', id: 'j2', i: 0 }); // 2.ª Sabotagem com 7 → Investigar
   tick();
   if (fase === 'poder') return e;
   ap({ tipo: 'rm_poder', id: 'j1', alvo: 'j4' });
   if (fase === 'ver') return e;
   ap({ tipo: 'rm_visto', id: 'j1' });
   if (fase === 'discussao') return e;
-  // fim: a IA chega a Piloto com 3+ 💥
+  // fim: a IA chega a Piloto com 3+ Sabotagens
   e = { ...e, sabotagens: 3 };
   tick();
   ap({ tipo: 'rm_piloto', id: e.comandante, alvo: elegiveis(e).includes('j4') ? 'j4' : elegiveis(e)[0] });

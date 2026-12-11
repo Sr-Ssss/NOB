@@ -10,7 +10,7 @@ import { irPara, pausaPorFalta, podio, quantosLigados, SEM_FIM_S } from '../../c
  */
 
 export type PapelM = 'tripulacao' | 'amotinado' | 'ia';
-export type Carta = 'R' | 'S'; // 🔧 Reparação / 💥 Sabotagem
+export type Carta = 'R' | 'S'; // R = Reparação / S = Sabotagem
 export type Poder = 'investigar' | 'espiar' | 'eleger' | 'ejetar';
 export type FaseM = 'carta' | 'nomear' | 'votar' | 'votos' | 'comandante' | 'piloto' | 'veto' | 'entrou' | 'poder' | 'ver' | 'discussao' | 'fim';
 
@@ -34,7 +34,7 @@ export const REP_VENCE = 5;
 export const SAB_VENCE = 6;
 /**
  * Números próprios (decisão do utilizador, 17/11 — não copiar as tabelas do Secret Hitler):
- * baralho 7 🔧 + 12 💥; veto e "IA eleita Piloto" contam a partir de 4 💥.
+ * baralho 7 Reparações + 12 Sabotagens; veto e "IA eleita Piloto" contam a partir de 4 Sabotagens.
  */
 export const CARTAS_R = 7;
 export const CARTAS_S = 12;
@@ -82,7 +82,7 @@ export interface EstadoMaquinas {
   piloto: string | null;
   /** governo anterior aprovado: [Comandante, Piloto] (com ≤ 5 vivos só o Piloto conta) */
   bloqueados: string[];
-  /** 📢: próximo Comandante escolhido (a rotação continua depois) */
+  /** Anúncio: próximo Comandante escolhido (a rotação continua depois) */
   eleito: string | null;
   votos: Record<string, boolean>;
   /** votação revelada (fica até à votação seguinte) */
@@ -110,7 +110,7 @@ export function contarPapeis(n: number): { amotinados: number; iaSabe: boolean }
 /** poderes por n.º de Sabotagens (índice 1..5) */
 export function poderDe(n: number, sab: number): Poder | null {
   const t: (Poder | null)[] =
-    // 🔍 aos 2 💥 em todos os tamanhos; aos 3 💥, 👀 com 5–6 e 📢 com 7–10; 🚀 aos 4 e 5 💥
+    // Investigar aos 2 S em todos os tamanhos; aos 3 S, Espiar com 5–6 e Anúncio com 7–10; Lançar aos 4 e 5 S
     n <= 6 ? [null, null, 'investigar', 'espiar', 'ejetar', 'ejetar'] : [null, null, 'investigar', 'eleger', 'ejetar', 'ejetar'];
   return t[sab] ?? null;
 }

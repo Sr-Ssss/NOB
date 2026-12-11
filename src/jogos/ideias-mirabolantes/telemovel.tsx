@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { Icone } from './icones';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Avatar, Temporizador } from '../../ui/comuns';
@@ -187,7 +189,7 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsIdeias & { eu: string; tag
   // sem TV, à espera vê-se o que a TV mostraria (um só ecrã)
   const palco = <Palco sala={sala} v={v} compacto />;
   // com TV, ecrã vazio = planta enrolada + frase; sem TV, o palco por baixo
-  const espero = (txt: string) =>
+  const espero = (txt: ComponentChildren) =>
     sala.semTv ? (
       <Espera semTv texto={txt} palco={palco} />
     ) : (
@@ -201,7 +203,11 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsIdeias & { eu: string; tag
   // já enviei, mas ainda falta alguém: posso voltar e mudar (src/ui/mudar.tsx)
   const enviado = (txt: string) => (
     <>
-      {espero('✅ ' + txt)}
+      {espero(
+        <>
+          <Icone n="feito" /> {txt}
+        </>,
+      )}
       <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'im_desfazer' })} />
     </>
   );
