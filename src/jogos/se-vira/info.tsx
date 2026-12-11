@@ -1,4 +1,5 @@
 import type { InfoJogo } from '../../ui/infoJogo';
+import { Icone } from './icones';
 
 /** conteúdo do popup de informação comum (src/ui/infoJogo.tsx); regras em info/jogos/apresentacao-surpresa.md. Ícones: slides de empresa */
 const P = { width: '1em', height: '1em', viewBox: '0 0 100 100', 'aria-hidden': true, stroke: '#1b1747', 'stroke-width': 6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', fill: 'none' } as const;
@@ -35,13 +36,8 @@ export const Setas = () => (
   </svg>
 );
 /** carinha a rir (reação) */
-export const Riso = () => (
-  <svg {...P}>
-    <circle cx="50" cy="50" r="40" fill="#ffd23f" />
-    <path d="M30 40 q6 -8 12 0 M58 40 q6 -8 12 0" />
-    <path d="M28 56 Q50 84 72 56 Z" fill="#fff" />
-  </svg>
-);
+/** a reação do jogo (icones.tsx) */
+export const Riso = () => <Icone n="riso" />;
 export const Estrela = () => (
   <svg {...P}>
     <path d="M50 8 L61 36 L92 38 L68 58 L76 90 L50 72 L24 90 L32 58 L8 38 L39 36 Z" fill="#ffd23f" />

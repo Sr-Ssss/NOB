@@ -69,4 +69,4 @@ Maquetes: `prints-montra/proposta-sevira-limpo.html` (D/E/F; **escolhida E**); r
 - Imagem de reserva (pesquisa falhou): `Visual.desenho` = um de 10 desenhos (peixe, pato, gato, meia, batata, pizza, cato, foguete, balão, pinguim).
 - Botões: galeria, gif, link, lupa, aviso, feito (Enviado/Nota enviada), meta (Terminar). Ficam como texto: ★ ✓ ✕ ✎ ◀ ▶.
 - Prints: `node prints-montra/prints-sevira-icones.mjs <antes|depois>` → `prints-montra/todos/svi_*.png`.
-- **Por aprovar:** o utilizador achou os ícones "meio sem sal". Próximo passo: versão mais rica (sombreado, brilhos, mais expressão, mãos/lágrimas nas reações), mostrar 2–3 estilos em prints antes de aplicar.
+- 1.ª versão "sem sal" → escolhido o estilo B "autocolante" (filtro `sv-autocolante`: borda branca + sombra, em todos os ícones); reações com mais expressão (lágrimas, palmas = duas mãos com dedos, cabeça a explodir em fumo, bolha a dormir). Aprovado 11/12. O tutorial (passo 5) e o "Como jogar" (`info.tsx` → `Riso`) usam os mesmos ícones.

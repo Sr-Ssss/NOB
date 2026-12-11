@@ -1,4 +1,4 @@
-/** ícones do Se Vira! (sem emojis): o traço azul-escuro e o amarelo dos desenhos do tutorial; 1em por defeito, seguem o font-size */
+/** ícones do Se Vira! (sem emojis): autocolantes (borda branca + sombra) com o traço azul-escuro e o amarelo do tutorial; 1em por defeito, seguem o font-size */
 
 const T = { stroke: '#1b1747', 'stroke-width': 6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' } as const;
 const AM = '#ffd23f';
@@ -11,36 +11,81 @@ const olhos = (y: number, d = 12) => (
   </>
 );
 
+/** uma mão aberta (dedos para cima, polegar à esquerda) */
+const MAO = (
+  <>
+    <rect x="50" y="20" width="9" height="36" rx="4.5" />
+    <rect x="59" y="14" width="9" height="42" rx="4.5" />
+    <rect x="68" y="18" width="9" height="38" rx="4.5" />
+    <rect x="77" y="28" width="8" height="30" rx="4" />
+    <path d="M50 46h35v18q0 24-20 24h-2q-13 0-13-14z" />
+    <rect x="38" y="46" width="9" height="28" rx="4.5" transform="rotate(-40 46 72)" />
+  </>
+);
+
+/** estilo autocolante: borda branca grossa + sombra (o mesmo filtro repetido em cada svg; ids iguais com o mesmo conteúdo não fazem mal) */
+const AUTOCOLANTE = (
+  <filter id="sv-autocolante" x="-20%" y="-20%" width="140%" height="140%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="5" result="d" />
+    <feFlood flood-color="#fff" />
+    <feComposite in2="d" operator="in" result="w" />
+    <feOffset in="d" dx="2" dy="5" result="o" />
+    <feFlood flood-color="#000" flood-opacity=".35" />
+    <feComposite in2="o" operator="in" result="sh" />
+    <feMerge>
+      <feMergeNode in="sh" />
+      <feMergeNode in="w" />
+      <feMergeNode in="SourceGraphic" />
+    </feMerge>
+  </filter>
+);
+
 const ICONES = {
   // reações
   riso: (
     <g {...T}>
       <circle cx="50" cy="52" r="38" fill={AM} />
-      <path d="M30 44q6-8 12 0M58 44q6-8 12 0" fill="none" />
-      <path d="M28 58h44q-4 22-22 22T28 58z" fill="#fff" />
-      <path d="M18 50q-8 6-6 16M82 50q8 6 6 16" fill="none" stroke="#5bb6ff" />
+      <path d="M28 42l12 6-12 6M72 42l-12 6 12 6" fill="none" />
+      <path d="M26 58h48q-2 26-24 26T26 58z" fill="#7a1f2b" />
+      <path d="M30 60h40v6H30z" fill="#fff" stroke="none" />
+      <path d="M38 78q12-8 24 0" fill="#ff7a8a" stroke="none" />
+      <path d="M16 46q-10 10-4 22 10-2 8-14zM84 46q10 10 4 22-10-2-8-14z" fill="#5bb6ff" stroke-width="4" />
     </g>
   ),
+  // duas mãos a bater (a segunda é a primeira ao espelho)
   palmas: (
-    <g {...T}>
-      <rect x="22" y="26" width="26" height="54" rx="13" fill={AM} transform="rotate(-18 35 53)" />
-      <rect x="52" y="26" width="26" height="54" rx="13" fill={AM} transform="rotate(18 65 53)" />
-      <path d="M30 12l6 8M50 6v10M70 12l-6 8" fill="none" />
+    <g {...T} stroke-width="5">
+      <g transform="rotate(-18 60 70) translate(-8 4)" fill={AM}>
+        {MAO}
+      </g>
+      <g transform="translate(100 0) scale(-1 1) rotate(-18 60 70) translate(-8 4)" fill={AM}>
+        {MAO}
+      </g>
+      <path d="M30 8l6 10M50 0v12M70 8l-6 10M14 26l10 4M86 26l-10 4" fill="none" stroke={LJ} stroke-width="6" />
     </g>
   ),
+  // cabeça a explodir: fumo por cima, olhos arregalados
   uau: (
     <g {...T}>
-      <path d="M30 34L22 10l18 12L50 4l10 18 18-12-8 24z" fill={LJ} />
-      <circle cx="50" cy="60" r="32" fill={AM} />
-      {olhos(54)}
-      <ellipse cx="50" cy="76" rx="7" ry="9" fill="#fff" />
+      <path d="M22 40Q8 30 18 18q4-14 18-8 6-10 16-4 12-8 20 4 14-2 14 12 10 10-2 20z" fill={LJ} />
+      <path d="M30 32q4-12 14-8 4-8 12-2 10-4 12 6" fill={AM} stroke-width="4" />
+      <circle cx="50" cy="62" r="30" fill={AM} />
+      <circle cx="38" cy="56" r="9" fill="#fff" />
+      <circle cx="62" cy="56" r="9" fill="#fff" />
+      <circle cx="38" cy="57" r="4" fill={AZ} stroke="none" />
+      <circle cx="62" cy="57" r="4" fill={AZ} stroke="none" />
+      <ellipse cx="50" cy="78" rx="7" ry="8" fill="#7a1f2b" />
     </g>
   ),
+  // a dormir: bolha no nariz e ZZ
   zzz: (
     <g {...T}>
-      <circle cx="44" cy="56" r="36" fill={AM} />
-      <path d="M26 52q6 6 12 0M50 52q6 6 12 0M36 72h16" fill="none" />
-      <path d="M70 8h20L70 30h20" fill="none" stroke-width="5" />
+      <circle cx="44" cy="58" r="34" fill={AM} />
+      <path d="M26 54q6 6 12 0M50 54q6 6 12 0" fill="none" />
+      <ellipse cx="44" cy="74" rx="5" ry="4" fill="#7a1f2b" />
+      <path d="M70 74q10 0 10 8t-8 8q-6 0-4-6" fill="#cfe8ff" stroke-width="4" />
+      <path d="M66 8h18L66 26h18" fill="none" stroke="#5b8cff" />
+      <path d="M82 30h10l-10 12h10" fill="none" stroke="#5b8cff" stroke-width="4" />
     </g>
   ),
   // botões
@@ -179,8 +224,9 @@ export const eIcone = (n: string): n is NomeIcone => n in ICONES;
 export function Icone({ n, tam, cls = '' }: { n: NomeIcone; tam?: number; cls?: string }) {
   const lado = tam ?? '1em';
   return (
-    <svg class={'sv-ic ' + cls} width={lado} height={lado} viewBox="0 0 100 100" aria-hidden="true">
-      {ICONES[n]}
+    <svg class={'sv-ic ' + cls} width={lado} height={lado} viewBox="-8 -8 116 116" aria-hidden="true">
+      <defs>{AUTOCOLANTE}</defs>
+      <g filter="url(#sv-autocolante)">{ICONES[n]}</g>
     </svg>
   );
 }

@@ -2,7 +2,8 @@ import { useContext } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { Jogador, Tam, Tutorial, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoTrofeu, Pessoa, type Rosto } from '../../tutorial/icones';
-import { Estrela, Riso, Setas } from './info';
+import { Estrela, Setas } from './info';
+import { Icone } from './icones';
 import './tutorial.css';
 
 /* a história segue sempre a mesma pessoa: a roxa (cor do jogo), que monta e depois apresenta; a plateia tem outras cores */
@@ -11,7 +12,6 @@ const AM = '#e0a100';
 const VD = '#1d9e75';
 const CR = '#f0795a';
 const NOITE = '#26215c';
-const LJ = '#e8762b';
 
 /** tamanho de um boneco em fração do lado menor do palco */
 function useLado(f: number) {
@@ -237,34 +237,8 @@ function Cena4() {
   );
 }
 
-const P = { width: '1em', height: '1em', viewBox: '0 0 100 100', 'aria-hidden': true, stroke: '#1b1747', 'stroke-width': 6, 'stroke-linejoin': 'round', 'stroke-linecap': 'round', fill: 'none' } as const;
-/** palmas (no jogo é emoji) */
-const Palmas = () => (
-  <svg {...P}>
-    <rect x="22" y="26" width="26" height="54" rx="13" fill="#ffd23f" transform="rotate(-18 35 53)" />
-    <rect x="52" y="26" width="26" height="54" rx="13" fill="#ffd23f" transform="rotate(18 65 53)" />
-    <path d="M30 12 L36 20 M50 6 V16 M70 12 L64 20" />
-  </svg>
-);
-/** cabeça a explodir (no jogo é emoji) */
-const Explode = () => (
-  <svg {...P}>
-    <path d="M30 34 L22 10 L40 22 L50 4 L60 22 L78 10 L70 34 Z" fill={LJ} />
-    <circle cx="50" cy="60" r="32" fill="#ffd23f" />
-    <circle cx="38" cy="54" r="5" fill="#1b1747" />
-    <circle cx="62" cy="54" r="5" fill="#1b1747" />
-    <ellipse cx="50" cy="76" rx="7" ry="9" fill="#fff" />
-  </svg>
-);
-/** sono (no jogo é emoji) */
-const Sono = () => (
-  <svg {...P}>
-    <circle cx="44" cy="56" r="36" fill="#ffd23f" />
-    <path d="M26 52 q6 6 12 0 M50 52 q6 6 12 0 M36 72 H52" />
-    <path d="M70 8 H90 L70 30 H90" stroke-width="5" />
-  </svg>
-);
-const REACOES = [Riso, Palmas, Explode, Sono];
+/** as mesmas reações do jogo (icones.tsx) */
+const REACOES = ['riso', 'palmas', 'uau', 'zzz'] as const;
 
 /* 5. a plateia reage: as reações sobem por cima das pessoas */
 function Cena5() {
@@ -273,10 +247,9 @@ function Cena5() {
     <div class="tsv-c5">
       <div class="tsv-ar" aria-hidden="true">
         {[0, 1, 2, 3, 4, 5, 6, 7].map((k) => {
-          const R = REACOES[k % REACOES.length];
           return (
             <span key={k} class="tsv-sobe" style={{ left: 2 + ((k * 37) % 74) + '%', animationDelay: k * 0.45 + 's' }}>
-              <R />
+              <Icone n={REACOES[k % REACOES.length]} />
             </span>
           );
         })}

@@ -41,10 +41,17 @@ export function Letra({ children, cls = '' }: { children: ComponentChildren; cls
   return <div class={'sj-letra ' + cls}>{children}</div>;
 }
 
+/** a imagem não chegou: desenho no lugar (câmara = foto da galeria; globo = imagem da net) */
+const Reserva = ({ p }: { p: Prova }) => (
+  <span class="sj-emoji">
+    <Icone n={p.foto ? 'camara' : 'globo'} />
+  </span>
+);
+
 /** a imagem que quem jogou a prova viu: sem nova pesquisa (outra pesquisa podia dar outra imagem) */
 function Fixa({ p, url }: { p: Prova; url: string }) {
   const [falhou, setFalhou] = useState(false);
-  if (falhou) return <span class="sj-emoji">{p.emoji}</span>;
+  if (falhou) return <Reserva p={p} />;
   return (
     <>
       <img src={url} alt={p.busca} referrerpolicy="no-referrer" onError={() => setFalhou(true)} />
@@ -56,7 +63,7 @@ function Fixa({ p, url }: { p: Prova; url: string }) {
 function DaNet({ p }: { p: Prova }) {
   const r = useFoto(p.busca, p.id);
   const [falhou, setFalhou] = useState<string | null>(null);
-  if (!r || falhou === r.url) return <span class="sj-emoji">{p.emoji}</span>;
+  if (!r || falhou === r.url) return <Reserva p={p} />;
   return (
     <>
       <img src={r.url} alt={p.busca} referrerpolicy="no-referrer" onError={() => setFalhou(r.url)} />
@@ -65,9 +72,9 @@ function DaNet({ p }: { p: Prova }) {
   );
 }
 
-/** a imagem de uma prova: a da galeria (chega à parte), a da net ou o emoji */
+/** a imagem de uma prova: a da galeria (chega à parte), a da net ou um desenho de reserva */
 export function FotoProva({ p, fotos }: { p: Prova; fotos: Record<string, string> }) {
-  return <span class="sj-foto">{p.foto ? fotos[p.foto] ? <img src={fotos[p.foto]} alt="" /> : <span class="sj-emoji">{p.emoji}</span> : p.url ? <Fixa key={p.url} p={p} url={p.url} /> : <DaNet key={p.id} p={p} />}</span>;
+  return <span class="sj-foto">{p.foto ? fotos[p.foto] ? <img src={fotos[p.foto]} alt="" /> : <Reserva p={p} /> : p.url ? <Fixa key={p.url} p={p} url={p.url} /> : <DaNet key={p.id} p={p} />}</span>;
 }
 
 /** o que veste quem tem papel: juiz peruca, acusador gravata, réu gorro às riscas */
