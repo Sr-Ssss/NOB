@@ -634,6 +634,9 @@ html.texto-grande { zoom: 1.2; }
 .podio { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
 .podio-escada { display: flex; align-items: flex-end; justify-content: center; gap: 8px; width: 100%; }
 .degrau { flex: 1; max-width: 140px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: subir 0.5s ease-out both; }
+/* medalha ao peito do boneco (todos os jogos); seletor forte p/ ganhar aos `.degrau svg` dos jogos */
+.podio-av { position: relative; display: inline-flex; line-height: 0; }
+.podio .degrau .podio-av svg.podio-medalha { position: absolute; width: 56%; height: auto; left: 50%; bottom: -14%; transform: translateX(-50%); max-width: none; max-height: none; }
 .degrau .podio-nome { font-weight: 800; font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .podio-bloco { width: 100%; border-radius: 14px 14px 0 0; display: flex; flex-direction: column; align-items: center; padding-top: 8px; color: var(--tinta); }
 .podio-bloco b { font-size: 28px; line-height: 1; }

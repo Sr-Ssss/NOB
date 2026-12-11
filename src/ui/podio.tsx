@@ -1,8 +1,14 @@
 import type { VistaSala } from '../core/sala';
 import type { Podio } from '../core/jogo';
 import { Avatar } from './comuns';
+import { Icone } from './icones';
 
-/** Placar padrão de todos os jogos: escadinha para os 3 primeiros (2º · 1º · 3º) e o resto numa lista por baixo. */
+const MEDALHAS = ['ouro', 'prata', 'bronze'] as const;
+
+/**
+ * Placar padrão de todos os jogos (e do fim do torneio): escadinha para os 3 primeiros (2º · 1º · 3º), com a medalha
+ * ao peito do boneco, lugar e pontos no degrau; o resto numa lista por baixo, por ordem, com o lugar.
+ */
 export function PodioEscada({ sala, podio, tv = false }: { sala: VistaSala; podio: Podio[]; tv?: boolean }) {
   const jog = (id: string) => sala.jogadores.find((j) => j.id === id);
   const topo = podio.slice(0, 3);
@@ -14,7 +20,10 @@ export function PodioEscada({ sala, podio, tv = false }: { sala: VistaSala; podi
       <div class="podio-escada">
         {ordem.map((p) => (
           <div key={p.id} class={'degrau d' + Math.min(3, p.lugar)}>
-            <Avatar n={jog(p.id)?.avatar ?? 0} tam={tam} />
+            <span class="podio-av">
+              <Avatar n={jog(p.id)?.avatar ?? 0} tam={tam} />
+              {p.lugar <= 3 && <Icone n={MEDALHAS[p.lugar - 1]} cls="podio-medalha" />}
+            </span>
             <span class="podio-nome">{jog(p.id)?.nome ?? '?'}</span>
             <div class="podio-bloco">
               <b>{p.lugar}º</b>

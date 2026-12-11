@@ -1,8 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { t, trocarTextos } from '../core/i18n';
 import { Icone } from './icones';
-
-const MEDALHAS = ['ouro', 'prata', 'bronze'] as const;
+import { PodioEscada } from './podio';
 import { CATALOGO, motivo, nome } from '../core/jogos';
 import { N_TORNEIO, podioTorneio } from '../core/modos';
 import type { AcaoSala, VistaSala } from '../core/sala';
@@ -123,20 +122,24 @@ export function PlacarTorneio({ vista, lider, enviar, tv }: { vista: VistaSala; 
       <h1 class="centro">
         <Icone n="taca" /> {fim ? t('tnCampeao') : t('tnJogoN', { a: tn.feitos.length, b: tn.total })}</h1>
       {ultimo && !fim && <p class="centro mini">{nomeDe(ultimo, vista)}</p>}
-      <ol class="cartao lista-placar">
-        {podioTorneio(tn, ids).map((p) => {
-          const j = vista.jogadores.find((x) => x.id === p.id)!;
-          return (
-            <li key={p.id} class="linha">
-              <b>{fim && p.lugar <= 3 ? <Icone n={MEDALHAS[p.lugar - 1]} tam="1.6em" /> : `${p.lugar}.º`}</b>
-              <Boneco j={j} tam={tv ? 64 : 36} />
-              <span class="cresce">{j.nome}</span>
-              {!fim && !!tn.ultimo[p.id] && <small>+{tn.ultimo[p.id]}</small>}
-              <b>{p.pontos}</b>
-            </li>
-          );
-        })}
-      </ol>
+      {fim ? (
+        <PodioEscada sala={vista} podio={podioTorneio(tn, ids)} tv={tv} />
+      ) : (
+        <ol class="cartao lista-placar">
+          {podioTorneio(tn, ids).map((p) => {
+            const j = vista.jogadores.find((x) => x.id === p.id)!;
+            return (
+              <li key={p.id} class="linha">
+                <b>{p.lugar}.º</b>
+                <Boneco j={j} tam={tv ? 64 : 36} />
+                <span class="cresce">{j.nome}</span>
+                {!!tn.ultimo[p.id] && <small>+{tn.ultimo[p.id]}</small>}
+                <b>{p.pontos}</b>
+              </li>
+            );
+          })}
+        </ol>
+      )}
       {lider ? (
         <div class="linha">
           {!fim && (

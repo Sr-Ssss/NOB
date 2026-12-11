@@ -23,7 +23,7 @@ Commits: `e457362` (menus jogos/TV), `17f9563` (lobby B, inicial, robô). Tudo p
 - Feito: cartão "Como funciona" no topo do Como jogar (criar, entrar, TV, robôs, jogar) — `COMO_FUNCIONA` em `ComoJogar.tsx`, mesmo `PopupInfo`.
 - Feito: Configurações → Som, Vibração (ligados por defeito) e Menos animações (classe `menos-animacoes` no <html>, CSS no fim de `estilo.css`). Em `ui/acessibilidade.ts`: `vibrar()` (usar sempre em vez de `navigator.vibrate`) e `somLigado()` (sons do Duelo). Textos PT/EN em `TXT` no `Definicoes.tsx`, fora dos i18n.
 - Ideias de configurações por fazer: boneco/nome padrão, cores para daltónicos, apagar os meus dados, enviar opinião, manter ecrã ligado.
-- Por fazer: placar/pódio do torneio ainda usam emojis (🏆🥇) — trocar por SVG no redesenho do item 1.
+- Feito 11/12: placar do torneio com SVG (`Icone` taça); o fim do torneio usa o `PodioEscada` comum (escadinha + lista), com a medalha ao peito do boneco como em todos os jogos.
 
 ## Pedido (10/12) — feito
 - Escolher boneco: `form.pag.lobby-b.boneco-b` (← · código; boneco 140px + nome com lápis; grelha 6×3; Entrar). e2e espera `.boneco-b` (já não há o texto "Escolha seu boneco").

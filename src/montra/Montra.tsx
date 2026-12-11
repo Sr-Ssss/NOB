@@ -4,6 +4,7 @@ import { paramsHash } from '../core/ids';
 import { LISTA, jogoEmCurso } from '../core/registo';
 import { minhaMarca, novaSala, privadoSala, reduzSala, vistaSala, type AcaoSala, type EstadoSala } from '../core/sala';
 import { COM_ECRAS, emCurso } from '../jogos/ecras';
+import { Icone } from '../ui/icones';
 
 /**
  * Só em dev: `#/montra?jogo=pensa&n=6&semtv=0`. Joga o jogo sozinho com bots (o mesmo motor de src/core/ia.test.ts)
@@ -97,13 +98,17 @@ export function Montra() {
         ))}
       </select>
       <label>
-        👥 <input type="number" min={def?.min} max={def?.max ?? 16} value={nn} onChange={(e) => (setN(Number(e.currentTarget.value)), setI(0))} style={{ width: 60 }} />
+        <Icone n="pessoas" tam="1.3em" /> <input type="number" min={def?.min} max={def?.max ?? 16} value={nn} onChange={(e) => (setN(Number(e.currentTarget.value)), setI(0))} style={{ width: 60 }} />
       </label>
       <label>
         <input type="checkbox" checked={semTv} onChange={(e) => (setSemTv(e.currentTarget.checked), setI(0))} /> sem TV
       </label>
       <label>
-        🔍 <input type="range" min={0.25} max={1} step={0.05} value={k} onInput={(e) => setK(Number(e.currentTarget.value))} />
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-label="zoom">
+          <circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.6" />
+          <path d="M15 15 L21 21" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" />
+        </svg>{' '}
+        <input type="range" min={0.25} max={1} step={0.05} value={k} onInput={(e) => setK(Number(e.currentTarget.value))} />
       </label>
       <button onClick={() => setI(Math.max(0, i - 1))}>◀</button>
       <button onClick={() => setI(Math.min(fotos.length - 1, i + 1))}>▶</button>
