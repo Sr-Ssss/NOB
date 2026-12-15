@@ -17,6 +17,7 @@ import { CODIGO_VALIDO, paramsHash } from './core/ids';
 import { PalcoTv } from './ui/palco';
 import { manterEcraLigado } from './ui/ecraLigado';
 import { BotaoEcraCheio } from './ui/ecraCheio';
+import { AvisoVersao } from './ui/versaoNova';
 import { comecarAPiscar } from './ui/piscar';
 import type { JSX } from 'preact';
 import { Tv } from './tv/Tv';
@@ -75,7 +76,8 @@ function tirarAviso(): string {
 function Inicio() {
   // o input guarda o que o teclado escreveu, sem o reescrever: mudar o valor a meio da composição
   // (Gboard, correção do iPhone) duplica ou troca letras. O código limpo deriva-se daqui.
-  const [bruto, setBruto] = useState('');
+  // "Corrigir código" (sala não encontrada) volta com o código que falhou já escrito
+  const [bruto, setBruto] = useState(() => paramsHash().get('codigo') ?? '');
   const codigo = bruto.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   const [aviso, setAviso] = useState(() => (tirarAviso() === 'avisoOutraTv' ? t('avisoOutraTv') : ''));
   const ok = CODIGO_VALIDO.test(codigo);
@@ -211,6 +213,7 @@ function App() {
     <>
       {ecraDaRota(r, idioma, mudar)}
       <BotaoEcraCheio />
+      <AvisoVersao />
     </>
   );
 }

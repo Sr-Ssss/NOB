@@ -533,6 +533,14 @@ html.texto-grande { zoom: 1.2; }
 .popup-jogo .video { max-height: 30cqh; }
 .popup-codigo .qr { display: block; margin: 0 auto 8px; max-width: 70cqw; height: auto; }
 .popup-codigo .codigo-grande { font-size: 56px; }
+.popup-codigo .partilhar { margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
+/* ligação: sala não encontrada (código + 2 botões), faixa "a religar", aviso de versão nova */
+.codigo-falhado { font-size: 20px; font-weight: 800; letter-spacing: 2px; margin: 4px 0 12px; }
+.botoes-falhou { display: flex; flex-direction: column; gap: 10px; width: min(320px, 90vw); }
+.botoes-falhou .botao { width: 100%; text-align: center; }
+.faixa-religar { position: fixed; top: 0; left: 0; right: 0; z-index: 900; background: #ffd25a; color: var(--tinta); text-align: center; font-weight: 800; padding: calc(6px + env(safe-area-inset-top)) 12px 6px; box-shadow: 0 2px 6px #0003; }
+.aviso-versao { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 950; width: min(420px, 92vw); display: flex; align-items: center; gap: 10px; justify-content: space-between; background: #fff; color: var(--tinta); border-radius: 14px; padding: 10px 12px; box-shadow: 0 4px 14px #0004; font-weight: 700; }
+.aviso-versao .botao { padding: 8px 14px; font-size: 16px; flex: none; }
 .menu-tel .item-tel { width: 100%; text-align: left; font: inherit; border: 0; }
 .abertura { min-height: 80cqh; justify-content: center; align-items: center; gap: 14px; }
 .abertura .video { width: min(900px, 86cqw); max-height: 42cqh; }

@@ -7,6 +7,34 @@ import { Confirmar } from './confirmar';
 import { Qr } from './qr';
 import { SvgCoroa, SvgRobo } from './iconesMenu';
 import { Icone } from './icones';
+import { tx } from './ligacaoTextos';
+
+/** partilhar: menu do sistema (WhatsApp, SMS…); sem ele, copia o link. true = copiou */
+async function partilharLink(link: string): Promise<boolean> {
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: 'NOB', text: tx('convite'), url: link });
+      return false;
+    } catch (e) {
+      if ((e as Error).name === 'AbortError') return false; // fechou o menu
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(link);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+const SvgPartilhar = () => (
+  <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="18" cy="5" r="3" />
+    <circle cx="6" cy="12" r="3" />
+    <circle cx="18" cy="19" r="3" />
+    <path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4" />
+  </svg>
+);
 
 /**
  * Quem pode estar na party (src/core/membros.ts, auditoria T8), no telemóvel:
@@ -140,6 +168,7 @@ export function EscolherLider({ vista, eu, enviar, fechar }: { vista: VistaSala;
 
 /** tocar no código da party: o QR + o código em grande + ✕ */
 export function PopupCodigo({ codigo, link, fechar }: { codigo: string; link: string; fechar: () => void }) {
+  const [copiado, setCopiado] = useState(false);
   return (
     <div class="popup" onClick={fechar}>
       <div class="cartao centro popup-codigo" role="dialog" aria-modal="true" aria-label={t('codigoParty')} onClick={(e) => e.stopPropagation()}>
@@ -152,6 +181,11 @@ export function PopupCodigo({ codigo, link, fechar }: { codigo: string; link: st
         <Qr texto={link} tam={240} />
         <div class="codigo-grande">{codigo}</div>
         <p class="mini">{t('lbQrDica')}</p>
+        {/* o link leva a impressão da TV (como o QR): quem o recebe entra sem escrever o código */}
+        <button class="botao partilhar" onClick={() => void partilharLink(link).then(setCopiado)}>
+          <SvgPartilhar />
+          {copiado ? tx('copiado') : tx('partilhar')}
+        </button>
       </div>
     </div>
   );

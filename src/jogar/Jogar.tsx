@@ -16,6 +16,7 @@ import { EcraAbertura } from '../ui/abertura';
 import { PlacarTorneio, Roleta, textosDoModo } from '../ui/modos';
 import { nomeBoneco } from '../ui/bonecos';
 import { vibrar } from '../ui/acessibilidade';
+import { tx } from '../ui/ligacaoTextos';
 
 /** tags dos bots que este aparelho criou (o líder precisa delas para "és tu o autor") */
 function tagsBots(): Record<string, string> {
@@ -38,7 +39,8 @@ function novoBot(enviar: (a: AcaoSala) => void) {
 }
 
 /** quanto se espera por uma party que não responde antes de dizer "não encontrada" */
-const ESPERA_PARTY = 6000;
+/** rede fraca (4G má, Wi-Fi cheia): ligar ao canal pode levar mais de 10 s */
+const ESPERA_PARTY = 15_000;
 
 /** true quando `esperando` já dura `ms` seguidos (volta a false assim que deixa de esperar) */
 function useEsgotado(esperando: boolean, ms: number): boolean {
@@ -396,7 +398,7 @@ export function Jogar() {
     }
   }, [fase]);
 
-  // à espera de uma party que não responde (não existe, a TV recarregou com outro código, acabou): ao fim de 6 s, avisa (auditoria E5)
+  // à espera de uma party que não responde (não existe, a TV recarregou com outro código, acabou): ao fim de 15 s, avisa (auditoria E5)
   const esgotou = useEsgotado((!vista && estado === 'a_ligar') || (!!vista && !!entrada && !dentro), ESPERA_PARTY);
 
   const entrar = (e: Entrada) => {
@@ -417,9 +419,18 @@ export function Jogar() {
           {msg}
         </p>
         {(esgotou || estado !== 'a_ligar') && (
-          <a href="#/" class="botao sec" style={{ textDecoration: 'none' }}>
-            ← {t('voltar')}
-          </a>
+          <>
+            {/* mostra o código usado: um engano ao escrever vê-se logo */}
+            <p class="codigo-falhado">{tx('codigoEscrito', codigo)}</p>
+            <div class="botoes-falhou">
+              <button class="botao" onClick={() => location.reload()}>
+                {tx('tentarDeNovo')}
+              </button>
+              <a href={`#/?codigo=${codigo}`} class="botao sec" style={{ textDecoration: 'none' }}>
+                {tx('corrigirCodigo')}
+              </a>
+            </div>
+          </>
         )}
       </div>
     );
@@ -434,7 +445,17 @@ export function Jogar() {
     return <EscolherBoneco vista={vista} eu={eu} aoEntrar={entrar} />;
   }
 
-  return <EcraJogador vista={vista} eu={eu} entrada={entrada} mudar={entrar} enviar={acao} agora={agoraTv} privadoDe={(id) => privados[id] ?? null} impressao={impressaoHost} />;
+  return (
+    <>
+      {/* a ligação caiu (rede, ecrã bloqueado): o jogo fica à vista e a faixa diz que está a voltar */}
+      {estado === 'erro' && (
+        <div class="faixa-religar" role="status">
+          {tx('aReligar')}
+        </div>
+      )}
+      <EcraJogador vista={vista} eu={eu} entrada={entrada} mudar={entrar} enviar={acao} agora={agoraTv} privadoDe={(id) => privados[id] ?? null} impressao={impressaoHost} />
+    </>
+  );
 }
 
 /**

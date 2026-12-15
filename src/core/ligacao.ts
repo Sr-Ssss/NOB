@@ -518,7 +518,8 @@ export function useCliente(codigo: string, eu: string, entrada: Entrada | null, 
       entrar();
       c.enviar('pedir', { de: eu } satisfies MsgPedir);
     });
-    const t = setTimeout(() => !recebeu && setEstado('sem_sala'), 6000);
+    // rede fraca: dar tempo antes de dizer que a sala não existe (se a vista chegar depois, recupera)
+    const t = setTimeout(() => !recebeu && setEstado('sem_sala'), 15_000);
     return () => {
       clearTimeout(t);
       clearInterval(vigia);
