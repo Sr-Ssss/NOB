@@ -4,7 +4,7 @@ import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Avatar } from '../../ui/comuns';
 import { avatarDe, nomeDe } from '../5050/tv';
-import { useFoto } from '../se-vira/imagens';
+import { creditoDe, useFoto } from '../se-vira/imagens';
 import { Cena, Emperucado, Martelo, type Veste } from './desenhos';
 import { Icone, REACOES, type NomeIcone } from './icones';
 import { objecoesPorGastar, type Caso, type Lado, type Prova, type Txt, type VistaSemJuizo } from './regras';
@@ -55,7 +55,7 @@ function Fixa({ p, url }: { p: Prova; url: string }) {
   return (
     <>
       <img src={url} alt={p.busca} referrerpolicy="no-referrer" onError={() => setFalhou(true)} />
-      {url.includes('giphy.com') && <span class="sj-giphy">{t('svPowered')}</span>}
+      <Credito url={url} />
     </>
   );
 }
@@ -67,9 +67,15 @@ function DaNet({ p }: { p: Prova }) {
   return (
     <>
       <img src={r.url} alt={p.busca} referrerpolicy="no-referrer" onError={() => setFalhou(r.url)} />
-      {r.fonte === 'giphy' && <span class="sj-giphy">{t('svPowered')}</span>}
+      <Credito url={r.url} />
     </>
   );
+}
+
+/** de onde vem a imagem (GIPHY / Pixabay), no canto */
+function Credito({ url }: { url: string }) {
+  const c = creditoDe(url);
+  return c ? <span class="sj-giphy">{t(c)}</span> : null;
 }
 
 /** a imagem de uma prova: a da galeria (chega à parte), a da net ou um desenho de reserva */

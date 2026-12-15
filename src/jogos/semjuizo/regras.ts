@@ -75,8 +75,8 @@ export interface Prova {
   /** a imagem da net que quem a jogou estava a ver (assim todos os ecrãs mostram a mesma) */
   url?: string;
 }
-/** só links de imagens das fontes que o jogo usa (GIPHY/Pexels) */
-export const urlProvaOk = (u: unknown): u is string => typeof u === 'string' && u.length <= 500 && /^https:\/\/([a-z0-9-]+\.)*(giphy\.com|pexels\.com)\//.test(u);
+/** só links de imagens das fontes que o jogo usa (GIPHY/Pixabay/Pexels) */
+export const urlProvaOk = (u: unknown): u is string => typeof u === 'string' && u.length <= 500 && /^https:\/\/([a-z0-9-]+\.)*(giphy\.com|pixabay\.com|pexels\.com)\//.test(u);
 export type Lado = 'reu' | 'acusador';
 export interface NaMesa {
   prova: Prova;

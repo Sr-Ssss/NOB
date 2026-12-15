@@ -4,7 +4,7 @@ import { t } from '../../core/i18n';
 import { Avatar, Temporizador } from '../../ui/comuns';
 import { PodioEscada } from '../../ui/podio';
 import { avatarDe, nomeDe } from '../5050/tv';
-import { useFoto } from './imagens';
+import { creditoDe, useFoto } from './imagens';
 import { Icone, eIcone } from './icones';
 import type { Slide, Txt, Visual, VistaSevira } from './regras';
 import './sevira.css';
@@ -13,15 +13,17 @@ export const txt = (x: Txt | undefined, sala: Pick<VistaSala, 'idioma'>): string
 
 const CORES = ['#3E63DD', '#E5484D', '#30A46C', '#F0A830'];
 
-function Selo() {
-  return <span class="sv-giphy">{t('svPowered')}</span>;
+/** de onde vem a imagem (GIPHY / Pixabay), no canto */
+function Selo({ url }: { url: string }) {
+  const c = creditoDe(url);
+  return c ? <span class="sv-giphy">{t(c)}</span> : null;
 }
 
-function Foto({ url, giphy, aoFalhar }: { url: string; giphy: boolean; aoFalhar?: () => void }) {
+function Foto({ url, aoFalhar }: { url: string; aoFalhar?: () => void }) {
   return (
     <div class="sv-foto">
       {url ? <img src={url} alt="" referrerpolicy="no-referrer" onError={aoFalhar} /> : <span class="sv-sem">{t('svSemImagem')}</span>}
-      {giphy && <Selo />}
+      <Selo url={url} />
     </div>
   );
 }
@@ -30,14 +32,14 @@ function FotoGerada({ busca, desenho, chave }: { busca: string; desenho: string;
   const r = useFoto(busca, chave);
   // a imagem que não carrega também cai no desenho
   const [falhou, setFalhou] = useState<string | null>(null);
-  if (r && falhou !== r.url) return <Foto url={r.url} giphy={r.fonte === 'giphy'} aoFalhar={() => setFalhou(r.url)} />;
+  if (r && falhou !== r.url) return <Foto url={r.url} aoFalhar={() => setFalhou(r.url)} />;
   return <div class="sv-foto sv-emoji">{eIcone(desenho) && <Icone n={desenho} />}</div>;
 }
 
 /** a imagem do slide: a do jogador (galeria chega só à TV, em `imagem`) ou a automática */
 function ImagemSlide({ v, imagem, chave }: { v: Visual; imagem?: string | null; chave: string }) {
   if (v.tipo === 'auto') return <FotoGerada key={chave} busca={v.busca} desenho={v.desenho} chave={chave} />;
-  return <Foto url={v.img.tipo === 'galeria' ? imagem ?? '' : v.img.url} giphy={v.img.tipo === 'giphy'} />;
+  return <Foto url={v.img.tipo === 'galeria' ? imagem ?? '' : v.img.url} />;
 }
 
 function Grafico({ s, sala }: { s: Extract<Slide, { tipo: 'grafico' }>; sala: VistaSala }) {

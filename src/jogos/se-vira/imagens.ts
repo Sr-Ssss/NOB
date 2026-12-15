@@ -1,15 +1,35 @@
 import { useEffect, useState } from 'preact/hooks';
 
-/** imagens do Se Vira!: só links (GIPHY/Pexels) ou WebP da galeria pelo canal; nada fica guardado */
+import type { Chave } from '../../core/i18n';
+
+/** imagens do Se Vira! (e das provas do Sem Juízo): só links (GIPHY/Pixabay/Pexels) ou WebP da galeria pelo canal; nada fica guardado */
 
 const GIPHY = import.meta.env.VITE_GIPHY_KEY as string | undefined;
+const PIXABAY = import.meta.env.VITE_PIXABAY_KEY as string | undefined;
+// a Pexels suspendeu as chaves novas (12/2026): fica ligada para quando houver chave
 const PEXELS = import.meta.env.VITE_PEXELS_KEY as string | undefined;
 
 export const temGiphy = (): boolean => !!GIPHY;
 
 export interface Resultado {
   url: string;
-  fonte: 'giphy' | 'pexels';
+  fonte: 'giphy' | 'pixabay' | 'pexels';
+}
+
+/** crédito a mostrar por cima da imagem (a GIPHY e a Pixabay pedem que se diga de onde vem) */
+export function creditoDe(url: string): Chave | null {
+  if (/^https:\/\/([a-z0-9-]+\.)*giphy\.com\//.test(url)) return 'svPowered';
+  if (/^https:\/\/([a-z0-9-]+\.)*pixabay\.com\//.test(url)) return 'svPixabay';
+  return null;
+}
+
+/** Pixabay: só fotos, filtro de família ligado; o `webformatURL` (≤640 px) dura 24 h, chega para uma partida */
+async function buscarPixabay(q: string): Promise<string[]> {
+  if (!PIXABAY) return [];
+  const r = await fetch(`https://pixabay.com/api/?key=${encodeURIComponent(PIXABAY)}&q=${encodeURIComponent(q)}&image_type=photo&safesearch=true&per_page=20`);
+  if (!r.ok) return [];
+  const j = (await r.json()) as { hits?: { webformatURL?: string }[] };
+  return (j.hits ?? []).map((h) => h.webformatURL ?? '').filter(Boolean);
 }
 
 /** GIPHY com classificação G (família) */
@@ -35,7 +55,7 @@ const cache = new Map<string, Promise<Resultado | null>>();
 const pesquisas = new Map<string, Promise<string[]>>();
 function pesquisar(fonte: Resultado['fonte'], busca: string): Promise<string[]> {
   const k = fonte + '|' + busca;
-  if (!pesquisas.has(k)) pesquisas.set(k, (fonte === 'giphy' ? buscarGiphy(busca, 25) : buscarPexels(busca)).catch(() => []));
+  if (!pesquisas.has(k)) pesquisas.set(k, (fonte === 'giphy' ? buscarGiphy(busca, 25) : fonte === 'pixabay' ? buscarPixabay(busca) : buscarPexels(busca)).catch(() => []));
   return pesquisas.get(k)!;
 }
 
@@ -49,14 +69,14 @@ function hash(s: string): number {
 const RESERVA = ['funny', 'office'];
 
 /**
- * imagem sorteada pelo jogo para um termo (alterna GIPHY/Pexels conforme as chaves que há).
+ * imagem sorteada pelo jogo para um termo (alterna GIPHY/Pixabay/Pexels conforme as chaves que há).
  * Se não houver resultados: a outra fonte, depois outro termo; só no fim null (= emoji)
  */
 export function fotoPara(busca: string, chave: string): Promise<Resultado | null> {
   const k = busca + '|' + chave;
   if (!cache.has(k)) {
     const h = hash(k);
-    const fontes: Resultado['fonte'][] = [...(GIPHY ? ['giphy' as const] : []), ...(PEXELS ? ['pexels' as const] : [])];
+    const fontes: Resultado['fonte'][] = [...(GIPHY ? ['giphy' as const] : []), ...(PIXABAY ? ['pixabay' as const] : []), ...(PEXELS ? ['pexels' as const] : [])];
     const p = (async (): Promise<Resultado | null> => {
       if (!fontes.length) return null;
       const ordem = [...fontes.slice(h % fontes.length), ...fontes.slice(0, h % fontes.length)];
