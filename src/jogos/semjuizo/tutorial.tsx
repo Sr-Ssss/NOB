@@ -331,8 +331,8 @@ const PASSOS: Passo[] = [
         <span class="tsj-linha"><Ic><Mao /></Ic> Objeção! O juiz decide.</span>
       </>
     ),
-    voz: 'Cada lado tem 2 objeções contra as provas do outro. O juiz decide: se aceitar, a prova não conta; se recusar, o outro ganha mais 10 segundos.',
-    en: { frase: <><span class="tsj-linha"><Ic><Mao /></Ic> Objection! The judge decides.</span></>, voz: 'Each side has 2 objections against the other side\'s evidence. The judge decides: if accepted, the evidence doesn\'t count; if refused, the other side gets 10 more seconds.' }, cena: <Cena8 />,
+    voz: 'Cada lado tem 2 objeções. Se o juiz aceitar, a prova do outro não conta.',
+    en: { frase: <><span class="tsj-linha"><Ic><Mao /></Ic> Objection! The judge decides.</span></>, voz: 'Each side has 2 objections. If the judge accepts one, the other side\'s evidence doesn\'t count.' }, cena: <Cena8 />,
   },
   { frase: <><Ic><Galinha /></Ic> Testemunha: um jurado fala por você!</>, voz: 'Cada lado tem 1 testemunha: alguém do júri, à sorte, fala 15 segundos a seu favor.', en: { frase: <><Ic><Galinha /></Ic> Witness: a juror speaks for you!</>, voz: 'Each side has 1 witness: a random juror speaks for 15 seconds in their favor.' }, cena: <Cena9 /> },
   { frase: <>O júri vota em segredo.</>, voz: 'O júri reage às provas e vota em segredo: culpado ou inocente.', en: { frase: <>The jury votes in secret.</>, voz: 'The jury reacts to the evidence and votes in secret: guilty or innocent.' }, cena: <Cena10 /> },
@@ -344,8 +344,8 @@ const PASSOS: Passo[] = [
         <span class="tsj-linha">Mais inocente: ganha o <Re>Réu</Re>!</span>
       </>
     ),
-    voz: 'Mais votos culpado: ganha o Acusador. Mais votos inocente: ganha o Réu. Os 100 pontos dividem-se pelos votos, e quem ganha leva mais 50.',
-    en: { frase: <><span class="tsj-linha">More guilty: the <Ac>Prosecutor</Ac> wins!</span><span class="tsj-linha">More innocent: the <Re>Defendant</Re> wins!</span></>, voz: 'More guilty votes: the Prosecutor wins. More innocent votes: the Defendant wins. The 100 points are split by the votes, and the winner gets 50 more.' }, cena: <Cena12 />,
+    voz: 'Mais votos culpado: ganha o Acusador. Mais votos inocente: ganha o Réu.',
+    en: { frase: <><span class="tsj-linha">More guilty: the <Ac>Prosecutor</Ac> wins!</span><span class="tsj-linha">More innocent: the <Re>Defendant</Re> wins!</span></>, voz: 'More guilty votes: the Prosecutor wins. More innocent votes: the Defendant wins.' }, cena: <Cena12 />,
   },
 ];
 
