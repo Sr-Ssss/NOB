@@ -40,6 +40,35 @@ function desbloquear(): void {
     b.start(0);
   }
   if (a.state === 'running') desbloqueado = true;
+  manterAcordado(true);
+}
+
+/**
+ * Saída de áudio sempre acordada (15/12): no Android, depois de uns segundos só com silêncio, o browser/sistema
+ * fecha a saída e o som seguinte espera 0,5–1 s que ela volte a abrir. Um sinal contínuo e inaudível
+ * (corrente constante de 1e-4, ≈ −80 dB) mantém-na aberta enquanto a app está à vista; ao esconder, para.
+ */
+let acordado: ConstantSourceNode | null = null;
+function manterAcordado(ligar: boolean): void {
+  if (!ligar) {
+    try {
+      acordado?.stop();
+    } catch {
+      /* já parado */
+    }
+    acordado = null;
+    return;
+  }
+  if (acordado || !ctx || !somLigado() || document.visibilityState !== 'visible') return;
+  try {
+    const c = ctx.createConstantSource();
+    c.offset.value = 1e-4;
+    c.connect(ctx.destination);
+    c.start();
+    acordado = c;
+  } catch {
+    acordado = null;
+  }
 }
 
 function audio(forcar = false): AudioContext | null {
@@ -157,11 +186,13 @@ export function sonsNosBotoes(): () => void {
   // continua a correr (o iPhone pode interromper o contexto e só o deixa voltar com um gesto)
   const gestos = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
   const gesto = () => {
-    if (!desbloqueado || ctx?.state !== 'running') desbloquear();
+    if (!desbloqueado || ctx?.state !== 'running' || !acordado) desbloquear();
   };
-  // ao voltar à app (ecrã bloqueado, outra app) o sistema pode ter suspendido o contexto
+  // ao voltar à app (ecrã bloqueado, outra app) o sistema pode ter suspendido o contexto; escondida, a saída descansa
   const visivel = () => {
-    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+    if (document.visibilityState !== 'visible') return manterAcordado(false);
+    if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+    manterAcordado(true);
   };
   gestos.forEach((g) => document.addEventListener(g, gesto, true));
   document.addEventListener('pointerdown', ouvir, true);
