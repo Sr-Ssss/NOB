@@ -1,5 +1,16 @@
 import { describe, expect, it } from 'vitest';
-import { ehTvPeloUA } from './aparelhoTv';
+import { ehTvPeloUA, ehTvPorSinais } from './aparelhoTv';
+
+describe('ehTvPorSinais (browsers que não dizem TV)', () => {
+  const chromeAndroid = 'Mozilla/5.0 (Linux; Android 11; SHIELD) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Safari/537.36';
+  const chromePc = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0 Safari/537.36';
+  it('Android sem toque (box / TV) é TV', () => expect(ehTvPorSinais({ ua: chromeAndroid, toques: 0, semPonteiro: false })).toBe(true));
+  it('tablet Android (com toque) não é', () => expect(ehTvPorSinais({ ua: chromeAndroid, toques: 5, semPonteiro: false })).toBe(false));
+  it('telemóvel Android não é', () => expect(ehTvPorSinais({ ua: chromeAndroid.replace('Safari', 'Mobile Safari'), toques: 0, semPonteiro: false })).toBe(false));
+  it('só comando (sem ponteiro, sem toque) é TV', () => expect(ehTvPorSinais({ ua: chromePc, toques: 0, semPonteiro: true })).toBe(true));
+  it('PC com rato não é', () => expect(ehTvPorSinais({ ua: chromePc, toques: 0, semPonteiro: false })).toBe(false));
+  it('portátil tátil não é', () => expect(ehTvPorSinais({ ua: chromePc, toques: 10, semPonteiro: false })).toBe(false));
+});
 
 describe('ehTvPeloUA', () => {
   it.each([

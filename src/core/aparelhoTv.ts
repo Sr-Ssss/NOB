@@ -1,7 +1,8 @@
 /**
  * Este aparelho é uma TV? (15/12/2026) Se for, a app abre logo como TV (`#/tv`), sem ninguém ter de ser líder.
  * - App Android: pergunta ao sistema (plugin `Aparelho`, android/.../AparelhoPlugin.kt): Android TV, Google TV, Fire TV.
- * - Browser: o user agent das Smart TV (Samsung Tizen, LG webOS, Fire TV, Android TV, Hisense VIDAA, Philips, Sony…).
+ * - Browser: o user agent das Smart TV (Samsung Tizen, LG webOS, Fire TV, Android TV, Hisense VIDAA, Philips, Sony…)
+ *   e, se não disser, os sinais do aparelho (`ehTvPorSinais`).
  * Um telemóvel ligado à TV (Chromecast, espelhar) não se distingue: aí continua o "Tornar TV" da coroa.
  */
 import { Capacitor, registerPlugin } from '@capacitor/core';
@@ -13,7 +14,25 @@ export function ehTvPeloUA(ua: string): boolean {
   return UA_TV.test(ua) && !/mobile|watch/i.test(ua);
 }
 
-const Aparelho = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android' ? registerPlugin<{ ehTv(): Promise<{ tv: boolean }> }>('Aparelho') : null;
+/**
+ * Sinais do aparelho (15/12), para os browsers que não dizem "TV" no user agent (Chrome, TV Bro… numa Android TV):
+ * - Android sem ecrã tátil: telemóveis e tablets têm sempre toque, uma box/TV Android não;
+ * - nenhum ponteiro (`pointer: none`) e sem toque: só comando (TV); um PC tem rato ou trackpad.
+ * Um browser de TV com cursor de rato a fingir ser PC continua sem se distinguir.
+ */
+export function ehTvPorSinais(s: { ua: string; toques: number; semPonteiro: boolean }): boolean {
+  if (ehTvPeloUA(s.ua)) return true;
+  if (s.toques > 0 || /mobile|watch|iphone|ipad/i.test(s.ua)) return false;
+  return /android/i.test(s.ua) || s.semPonteiro;
+}
+
+function sinaisDoBrowser(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const semPonteiro = typeof matchMedia === 'function' && matchMedia('(any-pointer: none)').matches;
+  return ehTvPorSinais({ ua: navigator.userAgent, toques: navigator.maxTouchPoints ?? 0, semPonteiro });
+}
+
+const Aparelho =Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android' ? registerPlugin<{ ehTv(): Promise<{ tv: boolean }> }>('Aparelho') : null;
 
 export async function ehTv(): Promise<boolean> {
   if (Aparelho) {
@@ -23,7 +42,7 @@ export async function ehTv(): Promise<boolean> {
       return false;
     }
   }
-  return typeof navigator !== 'undefined' && ehTvPeloUA(navigator.userAgent);
+  return sinaisDoBrowser();
 }
 
 const CHAVE = 'nob.tvAuto';
