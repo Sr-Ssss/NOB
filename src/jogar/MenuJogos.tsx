@@ -89,7 +89,7 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vist
     <>
       {Tut && verTut && (
         <div class="tut-popup" role="dialog" aria-modal="true" aria-label={t('tutorial')}>
-          <Tut aoAcabar={() => setVerTut(false)} />
+          <Tut aoAcabar={() => setVerTut(false)} falar />
           <button class="botao-icone tut-popup-fechar" onClick={() => setVerTut(false)} aria-label={t('fechar')} title={t('fechar')}>
             ✕
           </button>

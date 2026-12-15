@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { useSomAoSubir, useSomFase } from '../ui/sons';
 import { useHost } from '../core/ligacao';
 import { t, usarIdioma } from '../core/i18n';
 import { Icone } from '../ui/icones';
@@ -49,6 +50,10 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
   textosDoModo(s);
 
   const n = ligados(s).length;
+  // sons da TV: entrou alguém (fora do jogo), revelação e placar (pela fase do jogo)
+  const faseJogo = jogoAtivo(s)?.fase;
+  useSomAoSubir('entrar', s.jogadores.length, !faseJogo);
+  useSomFase(faseJogo);
   // sem filtros (20/11): os que dão primeiro, por duração; os que não dão no fim
   const lista = ordenarMenu(CATALOGO, n);
   const atual = lista[Math.min(sel, lista.length - 1)];

@@ -8,6 +8,7 @@ import { Qr } from './qr';
 import { SvgCoroa, SvgRobo } from './iconesMenu';
 import { Icone } from './icones';
 import { tx } from './ligacaoTextos';
+import { useSomAoMostrar } from './sons';
 
 /** partilhar: menu do sistema (WhatsApp, SMS…); sem ele, copia o link. true = copiou */
 async function partilharLink(link: string): Promise<boolean> {
@@ -269,6 +270,7 @@ export function avisoPorta(vista: VistaSala, aparelho: string, eu: string) {
 }
 
 function Aviso({ texto }: { texto: ComponentChildren }) {
+  useSomAoMostrar('erro');
   return (
     <div class="pag centro">
       <p class="aviso" role="alert" style={{ marginTop: 80, fontSize: 22 }}>

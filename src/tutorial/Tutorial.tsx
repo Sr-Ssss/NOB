@@ -3,6 +3,7 @@ import { useContext, useEffect, useRef, useState } from 'preact/hooks';
 import { idiomaAtual } from '../core/i18n';
 import './tutorial.css';
 import { IcoPausa, IcoSeta, Pessoa, type Rosto } from './icones';
+import { audioVoz, falarPasso, pararVoz, pausarVoz } from './vozTutorial';
 
 /** tamanho do palco do tutorial (o telemóvel e a TV desenhados encolhem a partir dele) */
 export const Tam = createContext({ w: 375, h: 812 });
@@ -20,10 +21,11 @@ export const tx = (pt: string, en: string): string => (idiomaAtual() === 'en' ? 
 
 /** controlo de fora (tutorial antes do jogo, sincronizado pela sala): passo atual, pausa, ms já passados do passo; `ir`/`pausar` só no líder */
 export type Controlo = { i: number; pausa: boolean; passou: number; ir?: (k: number) => void; pausar?: (p: boolean) => void };
-export type PropsTutorial = { aoAcabar?: () => void; ctl?: Controlo };
+/** `falar` = este ecrã lê a `voz` de cada passo (áudio gravado, só pt-BR; um ecrã por sala para não haver eco) */
+export type PropsTutorial = { aoAcabar?: () => void; ctl?: Controlo; falar?: boolean };
 
 /** leitor padrão de tutoriais (todos os jogos): passa sozinho a cada `dur` ms, recuar/pausa/avançar; com `ctl` quem manda é a sala */
-export function Tutorial({ passos, cenario, dur = 7000, aoAcabar, ctl }: { passos: Passo[]; cenario: string; dur?: number } & PropsTutorial) {
+export function Tutorial({ passos, cenario, dur = 7000, aoAcabar, ctl, falar }: { passos: Passo[]; cenario: string; dur?: number } & PropsTutorial) {
   const [iLocal, setI] = useState(0);
   const [pausaLocal, setPausa] = useState(false);
   const i = ctl ? Math.max(0, Math.min(passos.length - 1, ctl.i)) : iLocal;
@@ -53,6 +55,20 @@ export function Tutorial({ passos, cenario, dur = 7000, aoAcabar, ctl }: { passo
   };
   const comNav = !ctl || !!ctl.ir;
   const p = passos[i];
+  // voz gravada (pt-BR): pré-carrega todas, lê a do passo ao entrar nele, pausa com o tutorial
+  const pt = idiomaAtual() !== 'en';
+  useEffect(() => {
+    if (falar && pt) passos.forEach((x) => x.voz && audioVoz(x.voz));
+    return pararVoz;
+  }, [falar, pt]);
+  useEffect(() => {
+    if (!falar || !pt) return;
+    falarPasso(p.voz);
+    if (pausa) pausarVoz(true);
+  }, [i, falar, pt]);
+  useEffect(() => {
+    if (falar) pausarVoz(pausa);
+  }, [pausa]);
   const raiz = useRef<HTMLDivElement>(null);
   const [tam, setTam] = useState({ w: 375, h: 812 });
   useEffect(() => {

@@ -4,6 +4,7 @@
  * Catálogo em `SONS` (nome + onde toca), que a página Definições → Sons mostra para ouvir.
  * Respeita Definições → Som (`somLigado`). Se o browser não deixar, fica calado.
  */
+import { useEffect, useRef } from 'preact/hooks';
 import { somLigado } from './acessibilidade';
 
 export type IdSom = 'toque' | 'voltar' | 'interruptor' | 'enviar' | 'entrar' | 'contagem' | 'fimTempo' | 'revelar' | 'pontos' | 'vitoria' | 'erro' | 'dados' | 'golpe';
@@ -12,16 +13,43 @@ type Txt = { pt: string; en: string };
 export type InfoSom = { nome: Txt; onde: Txt; /** já toca na app (senão: lugar previsto) */ ligado: boolean };
 
 let ctx: AudioContext | null = null;
+let desbloqueado = false;
 
-function audio(forcar = false): AudioContext | null {
-  if (!forcar && !somLigado()) return null;
+/** cria o contexto (uma vez) e pede para o pôr a correr; mantém-se vivo até a app fechar */
+function contexto(): AudioContext | null {
   try {
-    ctx ??= new AudioContext();
-    if (ctx.state === 'suspended') void ctx.resume();
+    ctx ??= new AudioContext({ latencyHint: 'interactive' });
+    if (ctx.state !== 'running') void ctx.resume().catch(() => undefined);
     return ctx;
   } catch {
     return null;
   }
+}
+
+/**
+ * Desbloqueio no 1.º gesto: resume + buffer mudo. No telemóvel o `pointerdown` de um dedo
+ * não conta como gesto para o áudio (só o `pointerup`/`touchend`/`click`), por isso ouvimos todos.
+ */
+function desbloquear(): void {
+  const a = contexto();
+  if (!a) return;
+  if (!desbloqueado) {
+    const b = a.createBufferSource();
+    b.buffer = a.createBuffer(1, 1, a.sampleRate);
+    b.connect(a.destination);
+    b.start(0);
+  }
+  if (a.state === 'running') desbloqueado = true;
+}
+
+function audio(forcar = false): AudioContext | null {
+  if (!forcar && !somLigado()) return null;
+  return contexto();
+}
+
+/** estado do áudio (testes e diagnóstico) */
+export function estadoAudio(): { estado: string; base?: number; saida?: number } | null {
+  return ctx ? { estado: ctx.state, base: ctx.baseLatency, saida: (ctx as AudioContext & { outputLatency?: number }).outputLatency } : null;
 }
 
 /** uma nota curta: frequência (pode deslizar até `ate`), início (s), duração, volume e forma */
@@ -33,8 +61,9 @@ function nota(a: AudioContext, o: { f: number; ate?: number; t?: number; d?: num
   osc.type = o.forma ?? 'triangle';
   osc.frequency.setValueAtTime(o.f, t0);
   if (o.ate) osc.frequency.exponentialRampToValueAtTime(o.ate, t0 + d);
+  // ataque de 2 ms: só tira o estalido, não se nota atraso
   g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(o.v ?? 0.12, t0 + 0.008);
+  g.gain.exponentialRampToValueAtTime(o.v ?? 0.12, t0 + 0.002);
   g.gain.exponentialRampToValueAtTime(0.0001, t0 + d);
   osc.connect(g).connect(a.destination);
   osc.start(t0);
@@ -66,14 +95,14 @@ export const SONS: Record<IdSom, InfoSom> = {
   toque: { nome: { pt: 'Toque', en: 'Tap' }, onde: { pt: 'Qualquer botão da app, no celular e na TV.', en: 'Any button in the app, on phone and TV.' }, ligado: true },
   voltar: { nome: { pt: 'Voltar', en: 'Back' }, onde: { pt: 'Botões de voltar (seta no canto) e de fechar.', en: 'Back (corner arrow) and close buttons.' }, ligado: true },
   interruptor: { nome: { pt: 'Interruptor', en: 'Switch' }, onde: { pt: 'Ligar e desligar opções (Configurações, opções dos jogos).', en: 'Turning options on and off (Settings, game options).' }, ligado: true },
-  enviar: { nome: { pt: 'Enviado', en: 'Sent' }, onde: { pt: 'Quando você envia uma resposta, desenho ou voto.', en: 'When you send an answer, drawing or vote.' }, ligado: false },
-  entrar: { nome: { pt: 'Entrou alguém', en: 'Someone joined' }, onde: { pt: 'TV e lobby, quando um jogador entra na party.', en: 'TV and lobby, when a player joins the party.' }, ligado: false },
+  enviar: { nome: { pt: 'Enviado', en: 'Sent' }, onde: { pt: 'Quando você envia uma resposta ou desenho (aparece "Voltar e mudar").', en: 'When you send an answer or drawing ("Go back and change" shows up).' }, ligado: true },
+  entrar: { nome: { pt: 'Entrou alguém', en: 'Someone joined' }, onde: { pt: 'Lobby, quando um jogador entra na party (na TV; sem TV, no celular).', en: 'Lobby, when a player joins the party (on the TV; without a TV, on the phone).' }, ligado: true },
   contagem: { nome: { pt: 'Contagem', en: 'Countdown' }, onde: { pt: 'Relógio dos jogos, a cada segundo nos últimos 5 s.', en: 'Game timer, every second in the last 5 s.' }, ligado: true },
   fimTempo: { nome: { pt: 'Acabou o tempo', en: "Time's up" }, onde: { pt: 'Quando o relógio chega a zero.', en: 'When the timer reaches zero.' }, ligado: true },
-  revelar: { nome: { pt: 'Revelação', en: 'Reveal' }, onde: { pt: 'TV, quando se mostra a resposta certa, o papel de alguém ou o vencedor da ronda.', en: 'TV, when the right answer, a role or the round winner is shown.' }, ligado: false },
-  pontos: { nome: { pt: 'Pontos', en: 'Points' }, onde: { pt: 'Placar, quando os pontos sobem.', en: 'Scoreboard, when points go up.' }, ligado: false },
+  revelar: { nome: { pt: 'Revelação', en: 'Reveal' }, onde: { pt: 'TV, quando o jogo mostra os resultados da rodada.', en: 'TV, when the game shows the round results.' }, ligado: true },
+  pontos: { nome: { pt: 'Pontos', en: 'Points' }, onde: { pt: 'TV, quando aparece o placar.', en: 'TV, when the scoreboard shows up.' }, ligado: true },
   vitoria: { nome: { pt: 'Vitória', en: 'Victory' }, onde: { pt: 'Pódio do fim de cada jogo e do torneio.', en: 'Podium at the end of each game and tournament.' }, ligado: true },
-  erro: { nome: { pt: 'Não deu', en: 'Nope' }, onde: { pt: 'Ação recusada (party fechada, nome repetido, palavra bloqueada).', en: 'Action refused (party closed, repeated name, blocked word).' }, ligado: false },
+  erro: { nome: { pt: 'Não deu', en: 'Nope' }, onde: { pt: 'Ação recusada (party fechada, expulso, título recusado na Mona Lixa).', en: 'Action refused (party closed, kicked out, title refused in Mona Lixa).' }, ligado: true },
   dados: { nome: { pt: 'Dados a rolar', en: 'Rolling dice' }, onde: { pt: 'Duelo de Rabiscos, ao rodar os dados.', en: 'Doodle Duel, when rolling the dice.' }, ligado: true },
   golpe: { nome: { pt: 'Golpe', en: 'Hit' }, onde: { pt: 'Duelo de Rabiscos, quando uma criatura ataca (mais forte se alguém cai).', en: 'Doodle Duel, when a creature attacks (louder if one falls).' }, ligado: true },
 };
@@ -82,6 +111,33 @@ export const SONS: Record<IdSom, InfoSom> = {
 export function tocarSom(id: IdSom, o: { extra?: boolean; forcar?: boolean } = {}): void {
   const a = audio(o.forcar);
   if (a) TOCAR[id](a, o.extra);
+}
+
+/** toca ao montar (ecrã de "enviado", aviso de recusa…) */
+export function useSomAoMostrar(id: IdSom): void {
+  useEffect(() => tocarSom(id), []);
+}
+
+/** toca quando o número sobe (ex.: jogadores no lobby); `ativo = false` só acompanha, sem tocar */
+export function useSomAoSubir(id: IdSom, n: number, ativo = true): void {
+  const ant = useRef(n);
+  useEffect(() => {
+    if (ativo && n > ant.current) tocarSom(id);
+    ant.current = n;
+  }, [n]);
+}
+
+/** fases dos jogos com som na TV: revelação e placar */
+const SOM_FASE: Record<string, IdSom> = { revelar: 'revelar', resultado: 'revelar', placar: 'pontos' };
+
+/** toca o som da fase quando o jogo entra nela (TV) */
+export function useSomFase(fase: string | undefined): void {
+  const ant = useRef(fase);
+  useEffect(() => {
+    const id = fase && fase !== ant.current ? SOM_FASE[fase] : undefined;
+    if (id) tocarSom(id);
+    ant.current = fase;
+  }, [fase]);
 }
 
 /** botões que tocam "voltar" em vez de "toque" */
@@ -97,6 +153,22 @@ export function sonsNosBotoes(): () => void {
     if (pedido === 'nenhum') return;
     tocarSom(el.matches(VOLTAR) ? 'voltar' : el.getAttribute('role') === 'switch' ? 'interruptor' : 'toque');
   };
+  // desbloquear nos gestos (o 1.º toque já deixa o 2.º sem atraso); depois só confirma que
+  // continua a correr (o iPhone pode interromper o contexto e só o deixa voltar com um gesto)
+  const gestos = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
+  const gesto = () => {
+    if (!desbloqueado || ctx?.state !== 'running') desbloquear();
+  };
+  // ao voltar à app (ecrã bloqueado, outra app) o sistema pode ter suspendido o contexto
+  const visivel = () => {
+    if (document.visibilityState === 'visible' && ctx && ctx.state !== 'running') void ctx.resume().catch(() => undefined);
+  };
+  gestos.forEach((g) => document.addEventListener(g, gesto, true));
   document.addEventListener('pointerdown', ouvir, true);
-  return () => document.removeEventListener('pointerdown', ouvir, true);
+  document.addEventListener('visibilitychange', visivel);
+  return () => {
+    gestos.forEach((g) => document.removeEventListener(g, gesto, true));
+    document.removeEventListener('pointerdown', ouvir, true);
+    document.removeEventListener('visibilitychange', visivel);
+  };
 }

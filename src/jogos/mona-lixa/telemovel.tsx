@@ -15,6 +15,7 @@ import { useRascunho, useSoRascunho } from '../../ui/rascunho';
 import { useEnviarNoFim } from '../../ui/enviarNoFim';
 import { olhoFase } from '../../ui/olhoSegredo';
 import { BotaoMudar, podeMudar } from '../../ui/mudar';
+import { useSomAoSubir } from '../../ui/sons';
 
 type Enviar = (a: AcaoSala) => void;
 type FimTempo = { terminaEm: number; restante: number | null; agora: () => number };
@@ -71,6 +72,7 @@ function Desenhar({ sorteado, idioma, enviar, grupo, fim }: { sorteado: Titulo |
 
 function Inventar({ recusado, enviar, grupo, fim }: { recusado: boolean; enviar: Enviar; grupo: string; fim: FimTempo }) {
   const [texto, setTexto] = useRascunho(grupo, 'texto', '');
+  useSomAoSubir('erro', recusado ? 1 : 0);
   useEnviarNoFim(fim.terminaEm, fim.restante, fim.agora, () => {
     if (texto.trim()) jogo(enviar, { tipo: 'ml_falso', texto });
   });

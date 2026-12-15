@@ -8,7 +8,7 @@
 - Aparece antes do jogo ("Mostrar tutorial") **e** no popup do jogo no menu, **já a rodar em pequeno** (`Miniatura`: desenhado a 1280×720 e encolhido; tocar abre em grande).
 - Pode ter mais de 8 slides se o jogo precisar (o nº tem de bater com `PASSOS_TUTORIAL` em `src/core/sala.ts`).
 - Barra: com a sala a mandar segue `passou` pela largura (um `animationDelay` mudado a cada render fazia a barra encher antes do slide passar); sem sala, a pausa guarda o tempo corrido.
-- Cada passo: `{ frase, cena, voz? }`. `voz` = texto para leitura futura (quando a frase tem desenhos, escrever a voz por extenso).
+- Cada passo: `{ frase, cena, voz? }`. `voz` = texto lido em voz alta (quando a frase tem desenhos, escrever a voz por extenso). Desde 15/12 a `voz` pt-BR é áudio gravado (Kokoro "Santa", `app/public/voz-tutorial/santa/`): **mudar ou criar uma `voz` = gerar o áudio** (`info/voz-tutorial/gerar.mjs`, passos em `info/PROXIMA_SESSAO.md`); o teste `vozTutorial.test.ts` avisa. Cabe nos 7 s do passo.
 - Ordem típica: equipas/jogadores → o que cada um tem → papel especial → o que faz → o que os outros fazem → regras de pontos → como se ganha.
 
 ## Visual

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'preact/hooks';
+import { useSomAoSubir } from '../ui/sons';
 import { useCliente, type Entrada } from '../core/ligacao';
 import { CODIGO_VALIDO, idAleatorio, meuId, paramsHash } from '../core/ids';
 import { t, usarIdioma } from '../core/i18n';
@@ -224,6 +225,8 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
   /** jogador em que o líder tocou (também ele próprio): Tornar TV, expulsar, ou tirar o bot (src/ui/membros.tsx) */
   const [tocado, setTocado] = useState<string | null>(null);
   const jTocado = souLider ? vista.jogadores.find((j) => j.id === tocado) : undefined;
+  // "entrou alguém": com TV toca só na TV (src/tv/Tv.tsx), para não tocar em todos os celulares ao mesmo tempo
+  useSomAoSubir('entrar', vista.jogadores.length, vista.semTv);
 
   if (menu) return <MenuJogos vista={vista} enviar={enviar} fechar={() => setMenu(false)} />;
   if (comando) return <Comando enviar={enviar} fechar={() => setComando(false)} codigo={vista.codigo} />;

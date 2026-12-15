@@ -85,7 +85,8 @@ export function EcraAbertura({ ab, idioma, agora, saltar, soNaTv, tv, controlar 
   const slides = (sl: { i: number; passou: number; pausa: boolean }, escondido: boolean) =>
     Tut && (
       <div class={'abertura-tut' + (tv ? ' tv' : '') + (escondido ? ' pre' : '')} aria-hidden={escondido || undefined}>
-        <Tut ctl={{ ...sl, ir: tv ? undefined : ir, pausar: tv ? undefined : pausar }} aoAcabar={saltar ?? undefined} />
+        {/* voz: só a TV, ou (sem TV) só o celular do líder, para não haver eco na sala */}
+        <Tut ctl={{ ...sl, ir: tv ? undefined : ir, pausar: tv ? undefined : pausar }} aoAcabar={saltar ?? undefined} falar={!escondido && (!!tv || !!controlar)} />
         {botaoSaltar}
       </div>
     );

@@ -1,6 +1,7 @@
 import { t } from '../core/i18n';
 import { SvgVoltar } from './iconesMenu';
 import { MARGEM_FIM } from './enviarNoFim';
+import { useSomAoMostrar } from './sons';
 
 /**
  * Pedido das crianças (09/12): enquanto ainda falta alguém e há tempo, quem já enviou pode voltar atrás e mudar.
@@ -16,6 +17,8 @@ export function podeMudar(terminaEm: number, restante: number | null, agora: num
 
 /** "Voltar e mudar" + a frase de que ainda dá (em pequeno) */
 export function BotaoMudar({ terminaEm, restante, agora, aoMudar }: { terminaEm: number; restante: number | null; agora: number; aoMudar: () => void }) {
+  // só aparece depois de enviar: é o sítio comum a todos os jogos para o som "Enviado"
+  useSomAoMostrar('enviar');
   if (!podeMudar(terminaEm, restante, agora)) return null;
   return (
     <div class="botao-mudar">

@@ -96,35 +96,8 @@ export function PaginaSons({ idioma }: { idioma: Idioma }) {
           ))}
         </div>
       )}
-      {/* teste 15/12: vozes de IA Kokoro (Apache 2.0) geradas no PC, para o utilizador escolher; só pt-BR */}
-      <h3 class="sons-sub">Vozes de IA (amostras)</h3>
-      <p class="sons-dica">Kokoro, gravadas no PC. Toque para ouvir.</p>
-      <div class="def-grupo">
-        {AMOSTRAS.map(([arq, nome]) => (
-          <button key={arq} class="def-linha" data-som="nenhum" onClick={() => tocarAmostra(arq)}>
-            <SvgSom />
-            <span class="def-txt">{nome}</span>
-          </button>
-        ))}
-      </div>
     </div>
   );
-}
-
-const AMOSTRAS: [string, string][] = [
-  ['pf_dora-festa', 'Dora (feminina) · boas-vindas'],
-  ['pf_dora-tutorial', 'Dora (feminina) · tutorial'],
-  ['pm_alex-festa', 'Alex (masculina) · boas-vindas'],
-  ['pm_alex-tutorial', 'Alex (masculina) · tutorial'],
-  ['pm_santa-festa', 'Santa (masculina) · boas-vindas'],
-  ['pm_santa-tutorial', 'Santa (masculina) · tutorial'],
-];
-
-let amostra: HTMLAudioElement | null = null;
-function tocarAmostra(arq: string) {
-  amostra?.pause();
-  amostra = new Audio(`./amostras-voz/${arq}.wav`);
-  void amostra.play().catch(() => {});
 }
 
 const Item = ({ nome, children }: { nome: string; children: ComponentChildren }) => (
@@ -148,7 +121,9 @@ export function Creditos() {
         <Item nome="GIPHY">{en ? 'GIFs in Wing It! and Out of Order. Powered by GIPHY.' : 'GIFs do Se Vira! e do Sem Juízo. Powered by GIPHY.'}</Item>
         <Item nome="Pixabay">{en ? 'photos in Wing It! and Out of Order, under the Pixabay Content License.' : 'fotos do Se Vira! e do Sem Juízo, com a Pixabay Content License.'}</Item>
         <Item nome={en ? 'Sounds' : 'Sons'}>{en ? 'made by NOB in real time (no recorded files).' : 'feitos pelo NOB na hora (sem ficheiros gravados).'}</Item>
-        <Item nome={en ? 'Voice' : 'Voz'}>{en ? "your device's own text-to-speech voices." : 'as vozes de leitura do próprio aparelho.'}</Item>
+        <Item nome={en ? 'Voice' : 'Voz'}>{en
+            ? "your device's own text-to-speech voices; the Portuguese tutorials are read by the AI voice Kokoro “Santa” (Apache 2.0), recorded by NOB."
+            : 'as vozes de leitura do próprio aparelho; os tutoriais em português são lidos pela voz de IA Kokoro “Santa” (Apache 2.0), gravada pelo NOB.'}</Item>
         <Item nome={en ? 'Drawings and icons' : 'Desenhos e ícones'}>{en ? 'made by NOB.' : 'feitos pelo NOB.'}</Item>
       </ul>
     </div>
