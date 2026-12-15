@@ -47,35 +47,21 @@ const SvgPartilhar = () => (
 type J = VistaSala['jogadores'][number];
 
 /**
- * O líder tocou num jogador (humano) no lobby, ou em si próprio: "Tornar TV" (com popup a explicar) e expulsar.
- * `eu`: é o próprio líder (não se expulsa). A liderança passa-se no "Líder" (coroa) do topo (`EscolherLider`).
+ * O líder tocou num jogador (humano) no lobby: expulsar. Passar a coroa e Tornar TV estão no botão da coroa (`MenuCoroa`).
  */
-export function PopupJogador({ j, eu, vista, enviar, fechar }: { j: J; eu: boolean; vista: VistaSala; enviar: (a: AcaoSala) => void; fechar: () => void }) {
-  const [confirmar, setConfirmar] = useState<'tv' | 'expulsar' | null>(null);
-  if (confirmar === 'expulsar')
+export function PopupJogador({ j, enviar, fechar }: { j: J; enviar: (a: AcaoSala) => void; fechar: () => void }) {
+  const [confirmar, setConfirmar] = useState(false);
+  if (confirmar)
     return <Confirmar texto={t('mbExpulsarConfirma', { nome: j.nome })} sim={t('mbExpulsar')} aoSim={() => enviar({ tipo: 'expulsar', id: '', alvo: j.id })} fechar={fechar} />;
-  if (confirmar === 'tv') {
-    const texto = (eu ? t('lbTvExplicaEu') : t('lbTvExplica', { nome: j.nome })) + (vista.semTv ? '' : ' ' + t('lbTvSubstitui'));
-    return <Confirmar texto={texto} sim={t('confirmar')} aoSim={() => enviar({ tipo: 'tornar_tv', id: '', alvo: j.id })} fechar={fechar} />;
-  }
-  // a TV precisa de alguém que fique a jogar
-  const outros = vista.jogadores.some((x) => x.ligado && !x.bot && x.id !== j.id);
   return (
     <div class="popup" onClick={fechar}>
       <div class="cartao centro" role="dialog" aria-modal="true" aria-label={j.nome} onClick={(e) => e.stopPropagation()}>
         <div style={{ display: 'flex', justifyContent: 'center' }}>
           <Boneco j={j} tam={72} />
         </div>
-        {j.ligado && outros && !vista.novaTv && (
-          <button class="botao" style={{ width: '100%', marginTop: 12 }} onClick={() => setConfirmar('tv')}>
-            <Icone n="tv" /> {t('lbTornarTv')}
-          </button>
-        )}
-        {!eu && (
-          <button class="botao sec" style={{ width: '100%', marginTop: 8 }} onClick={() => setConfirmar('expulsar')}>
-            <Icone n="expulsar" /> {t('mbExpulsar')}
-          </button>
-        )}
+        <button class="botao sec" style={{ width: '100%', marginTop: 12 }} onClick={() => setConfirmar(true)}>
+          <Icone n="expulsar" /> {t('mbExpulsar')}
+        </button>
         <button class="botao sec" style={{ width: '100%', marginTop: 8 }} onClick={fechar}>
           {t('fechar')}
         </button>
@@ -131,23 +117,48 @@ export function CadeadoParty({ vista, lider, enviar }: { vista: VistaSala; lider
   );
 }
 
-/** "Líder" (coroa) no topo: a lista da sala, e o escolhido passa a ser o líder (o atual deixa de ser) */
-export function EscolherLider({ vista, eu, enviar, fechar }: { vista: VistaSala; eu: string; enviar: (a: AcaoSala) => void; fechar: () => void }) {
-  const outros = vista.jogadores.filter((j) => j.id !== eu && j.ligado && !j.bot && !(vista.expulsos ?? []).includes(j.id));
+/**
+ * Botão da coroa no topo (só o líder, 15/12): duas opções, "Passar a coroa" e "Tornar TV";
+ * cada uma abre a lista dos jogadores. Na TV o líder pode escolher-se a si próprio (esta tela vira a TV),
+ * desde que fique pelo menos outra pessoa a jogar.
+ */
+export function MenuCoroa({ vista, eu, enviar, fechar }: { vista: VistaSala; eu: string; enviar: (a: AcaoSala) => void; fechar: () => void }) {
+  const [modo, setModo] = useState<'menu' | 'lider' | 'tv'>('menu');
+  const [tvPara, setTvPara] = useState<J | null>(null);
+  const humanos = vista.jogadores.filter((j) => j.ligado && !j.bot && !(vista.expulsos ?? []).includes(j.id));
+  if (tvPara) {
+    const texto = (tvPara.id === eu ? t('lbTvExplicaEu') : t('lbTvExplica', { nome: tvPara.nome })) + (vista.semTv ? '' : ' ' + t('lbTvSubstitui'));
+    return <Confirmar texto={texto} sim={t('confirmar')} aoSim={() => enviar({ tipo: 'tornar_tv', id: '', alvo: tvPara.id })} fechar={fechar} />;
+  }
+  // a TV precisa de alguém que fique a jogar
+  const lista = modo === 'lider' ? humanos.filter((j) => j.id !== eu) : humanos.filter((j) => humanos.some((x) => x.id !== j.id));
+  const titulo = modo === 'lider' ? t('lbEscolherLider') : modo === 'tv' ? t('lbQuemTv') : t('lbCoroa');
   return (
     <div class="popup" onClick={fechar}>
-      <div class="cartao centro" role="dialog" aria-modal="true" aria-label={t('lbEscolherLider')} onClick={(e) => e.stopPropagation()}>
+      <div class="cartao centro" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
         <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          <SvgCoroa /> {t('lbEscolherLider')}
+          {modo === 'tv' ? <Icone n="tv" /> : <SvgCoroa />} {titulo}
         </h3>
-        {outros.length ? (
+        {modo === 'menu' ? (
+          <>
+            <button class="botao" style={{ width: '100%' }} onClick={() => setModo('lider')}>
+              <SvgCoroa /> {t('lbPassarCoroa')}
+            </button>
+            {!vista.novaTv && (
+              <button class="botao" style={{ width: '100%', marginTop: 8 }} onClick={() => setModo('tv')}>
+                <Icone n="tv" /> {t('lbTornarTv')}
+              </button>
+            )}
+          </>
+        ) : lista.length ? (
           <div class="fila-bonecos">
-            {outros.map((j) => (
+            {lista.map((j) => (
               <button
                 key={j.id}
-                class="escolha-boneco"
-                aria-label={j.nome}
+                class={'escolha-boneco' + (j.id === eu ? ' eu' : '')}
+                aria-label={j.id === eu ? `${j.nome} (${t('lbEu')})` : j.nome}
                 onClick={() => {
+                  if (modo === 'tv') return setTvPara(j);
                   enviar({ tipo: 'lideranca', id: '', para: j.id });
                   fechar();
                 }}
@@ -159,8 +170,8 @@ export function EscolherLider({ vista, eu, enviar, fechar }: { vista: VistaSala;
         ) : (
           <p class="mini">{t('lbSemOutros')}</p>
         )}
-        <button class="botao sec" style={{ width: '100%', marginTop: 12 }} onClick={fechar}>
-          {t('cancelar')}
+        <button class="botao sec" style={{ width: '100%', marginTop: 12 }} onClick={modo === 'menu' ? fechar : () => setModo('menu')}>
+          {modo === 'menu' ? t('cancelar') : t('voltar')}
         </button>
       </div>
     </div>

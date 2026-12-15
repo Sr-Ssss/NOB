@@ -52,6 +52,7 @@ import { DemoDuelo } from './jogos/duelo-rabiscos/demo';
 import { Definicoes } from './ui/Definicoes';
 import { Creditos, PaginaSons } from './ui/PaginaSons';
 import { sonsNosBotoes } from './ui/sons';
+import { abrirComoTvSeFor } from './core/aparelhoTv';
 import { ComoJogar } from './ui/ComoJogar';
 import { Montra } from './montra/Montra';
 import { NpnTeste } from './npn/Npn';
@@ -203,6 +204,7 @@ function App() {
   useEffect(() => manterEcraLigado(), []);
   useEffect(() => comecarAPiscar(), []);
   useEffect(() => sonsNosBotoes(), []); // som de toque em todos os botões (src/ui/sons.ts)
+  useEffect(() => void abrirComoTvSeFor(), []); // numa TV a app abre logo como TV (src/core/aparelhoTv.ts)
   const [idioma, setIdioma] = useState<Idioma>(idiomaDispositivo());
   useEffect(() => {
     const f = () => setR(rota());

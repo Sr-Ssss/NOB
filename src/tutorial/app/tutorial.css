@@ -83,6 +83,10 @@
 .tap-tocado { animation: tap-toca 0.5s 1.4s both; }
 @keyframes tap-toca { 50% { transform: scale(0.85); } to { outline: 1cqmin solid #ffd25a; } }
 .tap-menu { animation: tap-aparece 0.45s 2s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-pulsa 1s 2.6s ease-in-out infinite; }
+/* 15/12: o líder toca no botão da coroa (topo); aparecem "Passar a coroa" (quieto) e "Tornar TV" (a pulsar) */
+.tap-coroa-bt { align-self: flex-end; display: block; width: 9cqmin; height: 9cqmin; padding: 1.5cqmin; border-radius: 50%; background: #ffd25a; border: 0.6cqmin solid #000; }
+.tap-coroa-bt svg { display: block; width: 100%; height: 100%; }
+.tap-menu.tap-menu-sec { animation: tap-aparece 0.45s 2s cubic-bezier(0.3, 1.6, 0.6, 1) both; opacity: 0.85; }
 
 /* o celular vira TV; placar */
 .tap-placar { display: flex; align-items: flex-end; justify-content: center; gap: 4cqmin; width: 70%; height: 70%; }

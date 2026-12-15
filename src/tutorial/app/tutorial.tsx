@@ -252,14 +252,17 @@ function Cena7() {
   );
 }
 
-/* 8. no lobby, o líder toca num jogador: aparece "Tornar TV" */
+/* 8. no lobby, o líder toca na coroa (15/12): "Passar a coroa" ou "Tornar TV" */
 function Cena8() {
   return (
     <div class="tap-lado">
       <Cel>
+        <span class="tap-coroa-bt tap-tocado">
+          <SvgCoroa />
+        </span>
         <div class="tap-lobby">
           {[RX, AM, VD, CR].map((c, k) => (
-            <span key={c} class={'tap-bola' + (k === 2 ? ' tap-tocado' : '')} style={{ background: c }}>
+            <span key={c} class="tap-bola" style={{ background: c }}>
               {k === 0 && (
                 <i class="tap-bola-coroa">
                   <SvgCoroa />
@@ -268,6 +271,7 @@ function Cena8() {
             </span>
           ))}
         </div>
+        <Bt cls="tap-menu tap-menu-sec">{tx('Passar a coroa', 'Pass the crown')}</Bt>
         <Bt cls="tap-menu">{tx('Tornar TV', 'Make TV')}</Bt>
       </Cel>
     </div>
@@ -313,7 +317,7 @@ const PASSOS: Passo[] = [
   { frase: <>Falta gente? Chame um <Ic><SvgRobo ligado /></Ic></>, voz: 'Falta gente? O líder toca no robô tracejado, no fim da fila.', en: { frase: <>Not enough people? Add a <Ic><SvgRobo ligado /></Ic></>, voz: 'Not enough people? The leader taps the dashed robot at the end of the row.' }, cena: <Cena5 /> },
   { frase: <>Todos tocam em <Bt>Pronto</Bt></>, voz: 'Todos tocam em Pronto.', en: { frase: <>Everyone taps <Bt>Ready</Bt></>, voz: 'Everyone taps Ready.' }, cena: <Cena6 /> },
   { frase: <>O <Ic><SvgCoroa /></Ic> líder escolhe o jogo!</>, voz: 'O líder escolhe um jogo, Aleatório ou Torneio.', en: { frase: <>The <Ic><SvgCoroa /></Ic> leader picks the game!</>, voz: 'The leader picks a game, Random or Tournament.' }, cena: <Cena7 /> },
-  { frase: <>Quer uma TV? Toque num jogador: <Bt>Tornar TV</Bt></>, voz: 'Quer uma tela grande? O líder toca num jogador e escolhe Tornar TV.', en: { frase: <>Want a TV? Tap a player: <Bt>Make TV</Bt></>, voz: 'Want a big screen? The leader taps a player and picks Make TV.' }, cena: <Cena8 /> },
+  { frase: <>Quer uma TV? O líder toca na coroa: <Bt>Tornar TV</Bt></>, voz: 'Quer uma tela grande? O líder toca na coroa e escolhe Tornar TV.', en: { frase: <>Want a TV? The leader taps the crown: <Bt>Make TV</Bt></>, voz: 'Want a big screen? The leader taps the crown and picks Make TV.' }, cena: <Cena8 /> },
   { frase: <>Essa tela vira a TV!</>, voz: 'Essa tela mostra o jogo para todos, e essa pessoa sai do jogo.', en: { frase: <>That screen becomes the TV!</>, voz: 'That screen shows the game to everyone, and that person leaves the game.' }, cena: <Cena9 /> },
 ];
 

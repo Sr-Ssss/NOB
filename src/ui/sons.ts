@@ -4,6 +4,7 @@
  * Catálogo em `SONS` (nome + onde toca), que a página Definições → Sons mostra para ouvir.
  * Respeita Definições → Som (`somLigado`). Se o browser não deixar, fica calado.
  */
+import { Capacitor, registerPlugin } from '@capacitor/core';
 import { useEffect, useRef } from 'preact/hooks';
 import { somLigado } from './acessibilidade';
 
@@ -82,7 +83,7 @@ export function estadoAudio(): { estado: string; base?: number; saida?: number }
 }
 
 /** uma nota curta: frequência (pode deslizar até `ate`), início (s), duração, volume e forma */
-function nota(a: AudioContext, o: { f: number; ate?: number; t?: number; d?: number; v?: number; forma?: OscillatorType }) {
+function nota(a: BaseAudioContext, o: { f: number; ate?: number; t?: number; d?: number; v?: number; forma?: OscillatorType }) {
   const t0 = a.currentTime + (o.t ?? 0);
   const d = o.d ?? 0.08;
   const osc = a.createOscillator();
@@ -99,7 +100,7 @@ function nota(a: AudioContext, o: { f: number; ate?: number; t?: number; d?: num
   osc.stop(t0 + d + 0.02);
 }
 
-const TOCAR: Record<IdSom, (a: AudioContext, extra?: boolean) => void> = {
+const TOCAR: Record<IdSom, (a: BaseAudioContext, extra?: boolean) => void> = {
   toque: (a) => nota(a, { f: 880, ate: 1200, d: 0.05, v: 0.07 }),
   voltar: (a) => nota(a, { f: 900, ate: 500, d: 0.08, v: 0.07 }),
   interruptor: (a) => (nota(a, { f: 660, d: 0.04, v: 0.08 }), nota(a, { f: 990, t: 0.05, d: 0.05, v: 0.08 })),
@@ -136,8 +137,63 @@ export const SONS: Record<IdSom, InfoSom> = {
   golpe: { nome: { pt: 'Golpe', en: 'Hit' }, onde: { pt: 'Duelo de Rabiscos, quando uma criatura ataca (mais forte se alguém cai).', en: 'Doodle Duel, when a creature attacks (louder if one falls).' }, ligado: true },
 };
 
+/**
+ * App Android (15/12): a WebView punha ~1 s entre o toque e o som (os sons não têm silêncio no início:
+ * são gerados a partir do instante 0). Lá, cada som é gerado uma vez com OfflineAudioContext em PCM
+ * e tocado pelo plugin nativo `Sons` (android/.../SonsPlugin.kt, AudioTrack de baixa latência).
+ * Enquanto não está pronto (ou se falhar), toca pelo Web Audio como no browser.
+ */
+interface SonsNativo {
+  taxa(): Promise<{ taxa: number }>;
+  carregar(o: { id: string; pcm: string; taxa: number }): Promise<void>;
+  tocar(o: { id: string }): Promise<void>;
+}
+const SonsN = Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android' ? registerPlugin<SonsNativo>('Sons') : null;
+const prontos = new Set<string>();
+let aPreparar = false;
+
+const chaveNativa = (id: IdSom, extra?: boolean) => (extra ? `${id}+` : id);
+
+/** PCM 16 bits little-endian em base64, sem o silêncio do fim */
+export function paraBase64(f: Float32Array): string {
+  let fim = f.length;
+  while (fim > 0 && Math.abs(f[fim - 1]) < 1e-4) fim--;
+  const b = new Uint8Array(fim * 2);
+  const v = new DataView(b.buffer);
+  for (let i = 0; i < fim; i++) v.setInt16(i * 2, Math.round(Math.max(-1, Math.min(1, f[i])) * 32767), true);
+  let s = '';
+  for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000));
+  return btoa(s);
+}
+
+async function prepararNativo(): Promise<void> {
+  if (!SonsN || aPreparar || typeof OfflineAudioContext === 'undefined') return;
+  aPreparar = true;
+  try {
+    const { taxa } = await SonsN.taxa();
+    const lista: [IdSom, boolean][] = (Object.keys(TOCAR) as IdSom[]).map((id) => [id, false]);
+    lista.push(['golpe', true]);
+    for (const [id, extra] of lista) {
+      const off = new OfflineAudioContext(1, Math.ceil(taxa * 1.3), taxa);
+      TOCAR[id](off, extra);
+      const buf = await off.startRendering();
+      const chave = chaveNativa(id, extra);
+      await SonsN.carregar({ id: chave, pcm: paraBase64(buf.getChannelData(0)), taxa });
+      prontos.add(chave);
+    }
+  } catch {
+    /* fica o Web Audio */
+  }
+}
+
 /** toca um som (se o Som estiver ligado; `forcar` = página de ouvir sons, toca sempre) */
 export function tocarSom(id: IdSom, o: { extra?: boolean; forcar?: boolean } = {}): void {
+  if (!o.forcar && !somLigado()) return;
+  const chave = chaveNativa(id, o.extra);
+  if (SonsN && prontos.has(chave)) {
+    void SonsN.tocar({ id: chave }).catch(() => undefined);
+    return;
+  }
   const a = audio(o.forcar);
   if (a) TOCAR[id](a, o.extra);
 }
@@ -174,6 +230,7 @@ const VOLTAR = '.voltar-canto, .fechar, [data-som="voltar"]';
 
 /** som de toque em todos os botões (chamar 1× ao arrancar; devolve a limpeza) */
 export function sonsNosBotoes(): () => void {
+  void prepararNativo();
   const ouvir = (e: PointerEvent) => {
     if (e.button !== 0) return;
     const el = (e.target as Element | null)?.closest?.('button, a[href], [role="button"], [role="switch"]');
@@ -186,6 +243,7 @@ export function sonsNosBotoes(): () => void {
   // continua a correr (o iPhone pode interromper o contexto e só o deixa voltar com um gesto)
   const gestos = ['pointerdown', 'pointerup', 'touchend', 'click', 'keydown'] as const;
   const gesto = () => {
+    if (SonsN && prontos.size) return; // som nativo: o Web Audio não é preciso
     if (!desbloqueado || ctx?.state !== 'running' || !acordado) desbloquear();
   };
   // ao voltar à app (ecrã bloqueado, outra app) o sistema pode ter suspendido o contexto; escondida, a saída descansa

@@ -10,7 +10,7 @@ import { emCurso } from '../jogos/ecras';
 import { MenuJogos, Preparar } from './MenuJogos';
 import { AvisosSaidas } from '../ui/saidas';
 import { VeuPausa } from '../ui/acabarPartida';
-import { CadeadoParty, CtxGerir, EscolherLider, PopupBot, PopupCodigo, PopupJogador, avisoPorta } from '../ui/membros';
+import { CadeadoParty, CtxGerir, MenuCoroa, PopupBot, PopupCodigo, PopupJogador, avisoPorta } from '../ui/membros';
 import { linkJogar } from '../ui/qr';
 import { SvgComando, SvgCoroa, SvgLapis, SvgPlay, SvgRobo, SvgSeta, SvgTri, SvgTv, SvgVoltar, marcaJogador } from '../ui/iconesMenu';
 import { EcraAbertura } from '../ui/abertura';
@@ -256,7 +256,7 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
           <CadeadoParty vista={vista} lider={souLider} enviar={enviar} />
         </div>
         {souLider ? (
-          <button class="chip on so-icone" onClick={() => setLideres(true)} aria-label={t('lbEscolherLider')} title={t('lbEscolherLider')}>
+          <button class="chip on so-icone" onClick={() => setLideres(true)} aria-label={t('lbCoroa')} title={t('lbCoroa')}>
             <SvgCoroa />
           </button>
         ) : (
@@ -293,9 +293,9 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
           <SvgLapis />
         </label>
 
-        {/* a party: o jogador vê os outros; o líder vê todos (ele incluído, para "Tornar TV") e toca para Tornar TV / Expulsar; robô tracejado no fim */}
+        {/* a party: todos veem os outros; o líder toca para expulsar (Passar a coroa e Tornar TV: botão da coroa no topo); robô tracejado no fim */}
         <div class="fila-bonecos">
-          {(souLider ? vista.jogadores : outros).map((j) => (
+          {outros.map((j) => (
             <button key={j.id} class={'escolha-boneco' + (j.id === eu ? ' eu' : '')} disabled={!souLider} aria-label={j.id === eu ? `${j.nome} (${t('lbEu')})` : j.nome} onClick={() => setTocado(j.id)}>
               <Boneco j={j} tam={52} marca={marcaJogador(j, vista.vipId)} />
             </button>
@@ -326,8 +326,8 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
         )}
       </div>
       {jTocado?.bot && <PopupBot j={jTocado} enviar={enviar} fechar={() => setTocado(null)} />}
-      {jTocado && !jTocado.bot && <PopupJogador j={jTocado} eu={jTocado.id === eu} vista={vista} enviar={enviar} fechar={() => setTocado(null)} />}
-      {lideres && <EscolherLider vista={vista} eu={eu} enviar={enviar} fechar={() => setLideres(false)} />}
+      {jTocado && !jTocado.bot && jTocado.id !== eu && <PopupJogador j={jTocado} enviar={enviar} fechar={() => setTocado(null)} />}
+      {lideres && <MenuCoroa vista={vista} eu={eu} enviar={enviar} fechar={() => setLideres(false)} />}
       {qr && <PopupCodigo codigo={vista.codigo} link={linkJogar(vista.codigo, impressao?.() ?? '')} fechar={() => setQr(false)} />}
 
       {/* em baixo, perto do polegar: Pronto; o líder tem ainda "Escolher jogo" (grande) e o comando da TV (só ícone) */}
