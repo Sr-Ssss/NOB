@@ -139,7 +139,7 @@ function cartaDe(c: Cria, desenhos: Desenhos, apagada = false, podem: Modo[] = [
     rotulo: `${TEXTO_CRIATURA[c.tipo].nome}${c.ferimentos ? ', ' + TXT.ferimentos(c.ferimentos) : ''} ${efeitosTexto(c)}`,
     carta: (
       <CartaJogo criatura={c.tipo} estilo="classe" ferimentos={c.ferimentos} ranhuras={ranhurasDe(c, podem, lutaSemDado)} aoTocar={aoTocar} efeitos={<EfeitosHtml c={c} tam={16} class="cj-efeitos" />}>
-        <Retrato criatura={c.tipo} tracos={desenhos[c.dono]?.[c.tipo]} tam={150} />
+        <Retrato criatura={c.tipo} tracos={desenhos[c.dono]?.[c.tipo]} tam={150} autocolante />
       </CartaJogo>
     ),
   };

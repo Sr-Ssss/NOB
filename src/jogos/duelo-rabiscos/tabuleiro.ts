@@ -104,8 +104,8 @@ export function ligado(casas: Casa[]): boolean {
   return alcance(casas[0], casas.length, (c) => tudo.has(c), () => false).length === casas.length - 1;
 }
 
-/** lado da colmeia (hexágono grande) por nº de magos: os exércitos começam a 7 ou mais, por isso na 1.ª volta nenhuma criatura chega a um inimigo parado (Elfo: anda 3 e atira a 3) */
-export const LADO: Record<number, number> = { 2: 6, 3: 7, 4: 8 };
+/** lado da colmeia (hexágono grande) por nº de magos (15/12: 2 e 3 magos encolheram 1; com 4 fica 8, senão a tinta 30 não cabia): os exércitos começam a 7 ou mais (ver `comecar` em regras.ts), por isso na 1.ª volta nenhuma criatura chega a um inimigo parado (Elfo: anda 3 e atira a 3) */
+export const LADO: Record<number, number> = { 2: 5, 3: 6, 4: 8 };
 /** em que pontas do hexágono ficam os magos (0 = direita, depois contra os ponteiros: 1 cima-direita, 2 cima-esquerda…) */
 const PONTAS: Record<number, number[]> = { 2: [3, 0], 3: [2, 0, 4] };
 const DIRECOES = [[1, 0], [1, -1], [0, -1], [-1, 0], [-1, 1], [0, 1]];

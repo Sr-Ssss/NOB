@@ -360,3 +360,5 @@ body:has(.pag.jogo-duelo) { background: url("data:image/svg+xml,%3Csvg%20xmlns%3
 .pag.jogo-duelo:not(.tv) .cartao, .pag.jogo-duelo .dr-topo-tel, .dr-mago-poderes, .tv.jogo-duelo .dr-carta-mago, .tv.jogo-duelo .dr-carta-mago.dr-tema:not(.dr-carta), .dr-historico, .tv.jogo-duelo .dr-faixa { background: linear-gradient(160deg, #3b2c78ee, #241a52ee); color: #fbf3dc; }
 .pag.jogo-duelo:not(.tv) .cartao, .pag.jogo-duelo .dr-topo-tel, .dr-mago-poderes, .dr-historico, .tv.jogo-duelo .dr-faixa { border-color: #e8c25a; }
 .tv.jogo-duelo .dr-cm-poderes li { background: #ffffff1a; }
+/* 15/12: a carta de cada mago na TV fica na cor do mago (escurecida para o texto claro se ler bem) */
+.tv.jogo-duelo .dr-carta-mago.dr-tema:not(.dr-carta) { background: linear-gradient(160deg, #00000033, #00000073), var(--mt-cor); }

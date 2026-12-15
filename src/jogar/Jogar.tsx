@@ -303,6 +303,11 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
           {souLider && (
             <button class="escolha-boneco mais-bot" onClick={() => novoBot(enviar)} aria-label={t('lbMaisBot')} title={t('lbMaisBot')}>
               <SvgRobo ligado={false} />
+              {/* sinal de mais ao lado do robô: "adicionar um robô" (15/12, sem ele confundia) */}
+              <svg class="mais-bot-mais" viewBox="0 0 20 20" aria-hidden="true">
+                <circle cx="10" cy="10" r="9" fill="#5cc16f" stroke="#26215c" stroke-width="2" />
+                <path d="M10 5.5v9M5.5 10h9" stroke="#fff" stroke-width="3" stroke-linecap="round" />
+              </svg>
             </button>
           )}
         </div>

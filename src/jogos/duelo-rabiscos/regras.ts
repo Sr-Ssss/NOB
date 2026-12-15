@@ -441,13 +441,23 @@ function porCriatura(s: EstadoDuelo, dono: string, tipo: Criatura, c: Casa, fant
 }
 
 function comecar(s: EstadoDuelo, agora: number, rnd?: Rodar): void {
-  s.participantes.forEach((id, i) => {
+  const filas = s.participantes.map((id) => {
     const m = s.magos[id];
     m.gemas = Math.min(MAX_GEMAS, s.def.tinta - custoExercito(m.exercito!));
-    const perto = [...s.tabuleiro.casas].sort((a, b) => distancia(a, s.tabuleiro.cantos[i]) - distancia(b, s.tabuleiro.cantos[i]));
-    for (const [tipo, n] of Object.entries(m.exercito!) as [Criatura, number][])
-      for (let k = 0; k < n; k++) porCriatura(s, id, tipo, perto.find((c) => livre(s, c))!);
+    return (Object.entries(m.exercito!) as [Criatura, number][]).flatMap(([tipo, n]) => Array<Criatura>(n).fill(tipo));
   });
+  // à vez, uma criatura de cada mago: na casa livre mais longe dos cantos e das criaturas dos outros (empate: a mais perto do seu canto).
+  // Assim os exércitos espalham-se pelo fundo e ficam o mais afastados possível
+  const { casas, cantos } = s.tabuleiro;
+  for (let k = 0; filas.some((f) => k < f.length); k++)
+    s.participantes.forEach((id, i) => {
+      const tipo = filas[i][k];
+      if (!tipo) return;
+      const longe = [...cantos.filter((_, j) => j !== i && j < s.participantes.length), ...s.criaturas.filter((c) => c.dono !== id).map((c) => c.casa)];
+      const nota = (c: Casa) => 100 * Math.min(10, ...longe.map((o) => distancia(c, o))) - distancia(c, cantos[i]);
+      const melhor = casas.filter((c) => livre(s, c)).reduce((a, b) => (nota(b) > nota(a) ? b : a));
+      porCriatura(s, id, tipo, melhor);
+    });
   novaVolta(s, agora, rnd);
 }
 

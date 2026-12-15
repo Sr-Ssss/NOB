@@ -56,7 +56,7 @@ function pontosCaminho(d: string): [number, number][] {
 }
 
 /** o desenho cortado à volta dos riscos, ou o molde, dentro de `larg`×`alt` centrado em (0,0) */
-function Figura({ criatura, tracos, larg, alt, pe = false }: { criatura: Criatura; tracos?: Traco[]; larg: number; alt: number; pe?: boolean }) {
+function Figura({ criatura, tracos, larg, alt, pe = false, autocolante = pe }: { criatura: Criatura; tracos?: Traco[]; larg: number; alt: number; pe?: boolean; autocolante?: boolean }) {
   const x = useMemo(() => {
     if (!tracos?.length) return null;
     let [x0, y0, x1, y1] = [Infinity, Infinity, -Infinity, -Infinity];
@@ -77,7 +77,7 @@ function Figura({ criatura, tracos, larg, alt, pe = false }: { criatura: Criatur
   // de pé: os pés (o fundo do desenho) em y = 0; o molde vai até ~270 na grelha 400×300
   const cy = x?.cy ?? (pe ? 270 : 150);
   // de pé: o fundo branco é a forma toda por fora (sem buracos), como um autocolante recortado
-  const fundo = useMemo(() => (pe ? envolvente(x ? tracos!.flatMap((t) => t.p.flatMap((v, i) => (i % 2 ? [] : [[v, t.p[i + 1]] as [number, number]]))) : pontosCaminho(MOLDES[criatura])) : ''), [pe, x, tracos, criatura]);
+  const fundo = useMemo(() => (autocolante ? envolvente(x ? tracos!.flatMap((t) => t.p.flatMap((v, i) => (i % 2 ? [] : [[v, t.p[i + 1]] as [number, number]]))) : pontosCaminho(MOLDES[criatura])) : ''), [autocolante, x, tracos, criatura]);
   const riscos = (borda: number, cor?: string) =>
     x ? (
       x.riscos.map((r, i) => <path key={i} d={r.d} stroke={cor ?? r.cor} stroke-width={Math.max(r.g, 2.2 / k) + borda / k} />)
@@ -87,18 +87,18 @@ function Figura({ criatura, tracos, larg, alt, pe = false }: { criatura: Criatur
   return (
     <g transform={`scale(${k}) translate(${-(x?.cx ?? 200)} ${-cy})`} fill="none" stroke-linecap="round" stroke-linejoin="round">
       {/* de pé, como autocolante recortado: borda branca e espessura de cartão */}
-      {pe && <path d={fundo} transform={`translate(${3 / k} ${2 / k})`} fill="#b9ad98" stroke="#b9ad98" stroke-width={6 / k} />}
-      {pe && <path d={fundo} fill="#fff" stroke="#fff" stroke-width={6 / k} />}
+      {autocolante && <path d={fundo} transform={`translate(${3 / k} ${2 / k})`} fill="#b9ad98" stroke="#b9ad98" stroke-width={6 / k} />}
+      {autocolante && <path d={fundo} fill="#fff" stroke="#fff" stroke-width={6 / k} />}
       {riscos(0)}
     </g>
   );
 }
 
 /** desenho de uma criatura, solto (listas e batalha) */
-export function Retrato({ criatura, tracos, tam = 64 }: { criatura: Criatura; tracos?: Traco[]; tam?: number | string }) {
+export function Retrato({ criatura, tracos, tam = 64, autocolante = false }: { criatura: Criatura; tracos?: Traco[]; tam?: number | string; autocolante?: boolean }) {
   return (
     <svg class="dr-retrato" viewBox="-50 -42 100 84" width={tam} aria-hidden="true">
-      <Figura criatura={criatura} tracos={tracos} larg={92} alt={76} />
+      <Figura criatura={criatura} tracos={tracos} larg={92} alt={76} autocolante={autocolante} />
     </svg>
   );
 }

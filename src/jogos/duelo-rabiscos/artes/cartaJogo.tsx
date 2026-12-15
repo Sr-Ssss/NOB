@@ -5,7 +5,7 @@ import { ICONES_STATUS, type Status } from './carta';
 import { Dado, type FaceDado } from './dados';
 import { IconeClasse } from './icones';
 import { Arte, type Camada } from './lapis';
-import { Molde } from './moldes';
+import { Retrato } from '../colmeia';
 import './cartaJogo.css';
 
 /** estilo escolhido (26/11): cor da classe; os outros 2 saíram */
@@ -18,11 +18,11 @@ export type EstadoRanhura = 'livre' | 'acesa' | 'usada' | 'fechada' | 'luta';
 export const COR_CLASSE: Record<Classe, string> = {
   lacaio: '#2fa84f',
   batedor: '#1f86d6',
-  pescador: '#0ea596',
+  pescador: '#8a5a2b',
   arqueiro: '#e2a200',
   guardiao: '#6d63a8',
-  duelista: '#d8333f',
-  barbaro: '#e8650f',
+  duelista: '#4b4f5c',
+  barbaro: '#d8333f',
 };
 const FACE: Record<Ranhura, FaceDado> = { andar: 'andar', atacar: 'fazerAlgo', especial: 'habilidade' };
 
@@ -154,10 +154,10 @@ export function CartaJogo({
   const t = TEXTO_CRIATURA[criatura];
   const lista: Ranhura[] = t.habilidade ? ['andar', 'atacar', 'especial'] : ['andar', 'atacar'];
   return (
-    <div class={`cj cj-e-${estilo}`} style={{ '--cj-cor': COR_CLASSE[f.classe] }}>
+    <div class={`cj cj-e-${estilo} cj-c-${f.classe}`} style={{ '--cj-cor': COR_CLASSE[f.classe] }}>
       {/* o desenho ocupa a carta toda; tudo o resto fica por cima dele */}
       <div class="cj-imagem">
-        <div class="cj-desenho">{children ?? <Molde criatura={criatura} tam={150} cheio />}</div>
+        <div class="cj-desenho">{children ?? <Retrato criatura={criatura} tam={150} autocolante />}</div>
         <div class="cj-faixa">
           <b class="cj-nome">{t.nome}</b>
           <span class="cj-sub" role="img" aria-label={NOME_CLASSE[f.classe]} title={NOME_CLASSE[f.classe]}>
