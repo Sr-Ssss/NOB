@@ -56,7 +56,6 @@ import { abrirComoTvSeFor } from './core/aparelhoTv';
 import { ComoJogar } from './ui/ComoJogar';
 import { Montra } from './montra/Montra';
 import { NpnTeste } from './npn/Npn';
-import { Avatar } from './ui/comuns';
 import { CHAVE_AVISO } from './core/ligacao';
 import { ligarCentralizar } from './ui/centralizar';
 import { SvgEngrenagem, SvgHistorico, SvgLivro } from './ui/iconesMenu';
@@ -96,11 +95,6 @@ function Inicio() {
     <div class="pag inicio inicio-b">
       {/* ecrã inicial (10/12): tudo ao meio; Configurações · Como jogar · Histórico numa barra de ícones em baixo */}
       <div class="logo-nob">
-        <div class="bonecos-logo">
-          <Avatar n={0} tam={54} />
-          <Avatar n={3} tam={54} />
-          <Avatar n={17} tam={54} />
-        </div>
         <Logo />
         <small>{t('slogan')}</small>
       </div>

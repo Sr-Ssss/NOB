@@ -521,8 +521,19 @@ html.texto-grande { zoom: 1.2; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
 }
 
-/* logo v2: "N" + O coral + "B", creme com contorno preto (arquitetura.md → Logo e ícone) */
-.logo-nob .logo-v2 { display: flex; align-items: center; justify-content: center; gap: 2px; color: #f1efe8; -webkit-text-stroke: 5px #1d1b26; paint-order: stroke fill; }
+/* logo v3: N, O e B são personagens que flutuam (arquitetura.md → Logo e ícone).
+   Só transform numa camada própria: a TV não repinta, só compõe. */
+.logo-nob .logo-v3 { display: flex; align-items: center; justify-content: center; gap: 0; margin-bottom: 4px; }
+.letra-flutua { display: block; will-change: transform; animation: flutua 3.6s ease-in-out infinite; }
+.letra-flutua svg { display: block; }
+.letra-flutua:nth-child(1) { --r: -5deg; animation-delay: -1.2s; }
+.letra-flutua:nth-child(2) { --r: 3deg; animation-duration: 4.1s; }
+.letra-flutua:nth-child(3) { --r: 6deg; animation-delay: -2.4s; animation-duration: 3.3s; }
+@keyframes flutua {
+  0%, 100% { transform: translateY(0) rotate(var(--r)); }
+  50% { transform: translateY(-9px) rotate(calc(var(--r) * -0.4)); }
+}
+@media (prefers-reduced-motion: reduce) { .letra-flutua { animation: none; transform: rotate(var(--r)); } }
 
 /* lobby e menus (feedback 20/11, fase 2) */
 .botao-icone { background: var(--noite-2); color: var(--creme); border-radius: 50%; width: 48px; height: 48px; min-width: 48px; display: inline-flex; align-items: center; justify-content: center; font-size: 24px; text-decoration: none; position: relative; padding: 0; }
