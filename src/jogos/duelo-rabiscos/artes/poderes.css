@@ -1,0 +1,65 @@
+/* poderes dos magos com símbolos (artes/poderes.tsx) */
+.dr-poder-simb { position: relative; gap: 6px; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.dr-poder-simb[aria-disabled='true'] { background: #cfccc4; color: #55525f; }
+.dr-poder-simb[aria-disabled='true'] .dr-simb-poder { opacity: 0.55; filter: grayscale(0.8); }
+.dr-poderes.compacto .dr-poder.dr-poder-simb { padding: 3px 10px 3px 6px; }
+.dr-simb-poder { flex: none; display: block; }
+
+/* TV (carta do mago) e escolha do mago: símbolo antes do nome */
+.dr-cm-poderes li > span:not(.dr-gemas) { flex: 1; margin-left: 6px; }
+
+/* balão da explicação (rato por cima ou dedo seguro) */
+.dr-balao-poder {
+  position: absolute; z-index: 30; top: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: min(240px, 80vw); padding: 8px 10px; border: 2px solid #2b2a33; border-radius: 12px;
+  background: #fffdf2; color: #2b2a33; font-size: 14px; font-weight: 500; line-height: 1.3; text-align: left;
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25); pointer-events: none; white-space: normal;
+}
+.dr-balao-poder[hidden] { display: none; }
+.dr-balao-poder::before {
+  content: ''; position: absolute; top: -8px; left: calc(50% - 7px); width: 12px; height: 12px;
+  background: #fffdf2; border: 2px solid #2b2a33; border-right: 0; border-bottom: 0; transform: rotate(45deg);
+}
+.dr-balao-poder b { font-weight: 800; }
+.dr-balao-poder em { color: #a0302a; font-style: normal; }
+.balao-on .dr-balao-poder { animation: dr-balao-entra 0.15s ease-out; }
+@keyframes dr-balao-entra { from { opacity: 0; transform: translate(-50%, -4px); } }
+
+/* título do ecrã de usar: o símbolo salta */
+.dr-poder-tit { display: flex; align-items: center; gap: 8px; }
+.dr-poder-tit .dr-simb-poder { animation: dr-simb-salta 0.45s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes dr-simb-salta { from { transform: scale(0.3) rotate(-20deg); } }
+
+/* animação ao usar: o símbolo cresce no meio do ecrã, com uma onda, e some */
+.dr-poder-lanca { position: fixed; inset: 0; z-index: 200; display: grid; place-items: center; pointer-events: none; }
+.dr-poder-lanca > * { grid-area: 1 / 1; }
+.dr-poder-lanca .dr-simb-poder { filter: drop-shadow(0 6px 0 rgba(0, 0, 0, 0.25)); animation: dr-pl-simb 0.9s cubic-bezier(0.2, 1.4, 0.4, 1) forwards; }
+.dr-pl-onda { width: 140px; height: 140px; border-radius: 50%; border: 8px solid #ffd25a; animation: dr-pl-onda 0.9s ease-out forwards; }
+@keyframes dr-pl-simb {
+  0% { transform: scale(0.2) rotate(-25deg); opacity: 0; }
+  35% { transform: scale(1.15) rotate(6deg); opacity: 1; }
+  70% { transform: scale(1) rotate(0); opacity: 1; }
+  100% { transform: scale(1.4); opacity: 0; }
+}
+@keyframes dr-pl-onda {
+  0% { transform: scale(0.3); opacity: 0.9; }
+  100% { transform: scale(2.6); opacity: 0; }
+}
+/* cada poder com o seu jeito */
+.dr-pl-empurrao .dr-simb-poder { animation-name: dr-pl-empurra; }
+@keyframes dr-pl-empurra {
+  0% { transform: translateX(-120px); opacity: 0; }
+  40% { transform: translateX(20px); opacity: 1; }
+  70% { transform: translateX(0); opacity: 1; }
+  100% { transform: translateX(120px); opacity: 0; }
+}
+.dr-pl-tempestade .dr-pl-onda, .dr-pl-furia .dr-pl-onda { border-color: #ff8a3d; }
+.dr-pl-sono .dr-pl-onda, .dr-pl-copia .dr-pl-onda, .dr-pl-troca .dr-pl-onda { border-color: #b49cf0; }
+.dr-pl-escudo .dr-pl-onda, .dr-pl-retoque .dr-pl-onda { border-color: #9fd38c; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dr-poder-lanca { display: none; }
+  .dr-poder-tit .dr-simb-poder, .balao-on .dr-balao-poder { animation: none; }
+}
+.menos-animacoes .dr-poder-lanca { display: none; }
+.menos-animacoes .dr-poder-tit .dr-simb-poder, .menos-animacoes .balao-on .dr-balao-poder { animation: none; }

@@ -9,7 +9,7 @@ const VD = '#2e9e5b';
 const VM = '#d9381e';
 
 export const infoWifi: InfoJogo = {
-  nome: { pt: 'Senha do Wi-Fi', en: 'Wi-Fi Password' },
+  nome: { pt: 'Senha da Net', en: 'Net Password' },
   cor: AZ,
   ico: <IcoWifi />,
   objetivo: {

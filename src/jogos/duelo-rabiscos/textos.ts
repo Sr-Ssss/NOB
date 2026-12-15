@@ -120,6 +120,8 @@ export const TXT_PT = {
   passar: 'Passar (perde este dado)',
   passarGema: 'Trocar por 1 gema',
   coringaComo: 'Usar a coringa como…',
+  semPoder: { usado: 'já usaste um poder nesta vez', gemas: 'faltam gemas', alvo: 'sem alvo agora' },
+  fechar: 'Fechar',
   lutarSemDado: 'Lutar colado (não gasta dado) ou escolhe um dado',
   confirmarJogada: 'Confirmar',
   cancelar: 'Voltar',

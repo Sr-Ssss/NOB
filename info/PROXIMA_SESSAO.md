@@ -1,5 +1,14 @@
 ﻿# Próxima sessão
 
+## 15/12/2026 — Burocracia, sons e voz (FEITO; sem commit)
+- Privacidade (`app/public/privacidade.html`): Pixabay acrescentada (PT + EN), GIPHY também no Sem Juízo, data 15/12. **Faltam os campos do utilizador**: nome do responsável e e-mail de contacto.
+- "Senha do Wi-Fi" → **"Senha da Net"** / "Net Password" (só os nomes visíveis: `core/i18n.ts`, `core/jogos.ts`, `senha-wifi/info.tsx`, `swOpcoesNome`). Id interno `wifi` e pastas ficam.
+- Créditos e licenças: Definições → `#/creditos` (fontes OFL, GIPHY, Pixabay, sons e voz próprios), em `src/ui/PaginaSons.tsx`.
+- Sons: `src/ui/sons.ts` (Web Audio, obra própria). Já tocam: toque/voltar/interruptor em todos os botões (`sonsNosBotoes` no `App`; `data-som="nenhum"` cala um botão), contagem e fim do tempo (`Temporizador`), vitória (`PodioEscada`), dados/golpe do Duelo. **Por ligar** (só no catálogo): enviado, entrou alguém, revelação, pontos, não deu.
+- Página `#/sons` (Definições → "Ouvir sons e escolher voz"): cada som com nome e onde toca; lista de vozes do aparelho (melhor primeiro, toque = ouve e escolhe, guarda em `nob.voz.<lang>`). Voz comum `src/ui/voz.ts`, usada pelo Pirata.
+- Passos do utilizador por fazer: DPA da Supabase, chave de produção da GIPHY (`info/auditoria/burocracia-playstore.md`). Anúncios: ainda não há AdMob no código; UMP + não personalizados entram quando entrarem anúncios.
+- Voz no APK: plugin `@capacitor-community/text-to-speech@8` (MIT) instalado e ligado em `src/ui/voz.ts` (`prepararVozes`, voz pelo `indice`; o manifesto do plugin já traz o `queries` TTS_SERVICE). Falta: `npx cap sync android` no próximo APK e ouvir num telemóvel.
+
 ## 11/12/2026 — Símbolos de texto (◀ ▶ ↩ ❚❚ 🗑) trocados por SVG (FEITO, prints aprovados; sem commit)
 - `iconesMenu.tsx`: `SvgTri`, `SvgPausa`, `SvgVoltar`; `icones.tsx`: `lixo`; Se Vira! `icones.tsx`: `recuar`/`avancar`. i18n: `anterior`/`seguinte` novos; `tnProximo`/`imAnterior`/`imSeguinte` sem símbolo. Comentários limpos. Prints: `prints-montra/prints-simbolos.mjs` → `todos/simb_comparar.png`. Textos das cenas dos tutoriais também em EN (`tx`, ver `info/tutoriais.md`).
 

@@ -6,6 +6,7 @@ import { IconeClasse } from './icones';
 import { Arte, type Camada } from './lapis';
 import { Mago } from './magos';
 import { Molde } from './moldes';
+import { SeloMago, estiloTema } from './temaMago';
 
 export const ICONES_STATUS = {
   tinta: [['M50 6Q84 48 84 64Q82 94 50 95Q18 94 16 64Q16 48 50 6Z', '#b9c4f5', 7]],
@@ -61,9 +62,11 @@ export function CartaMago({ roupa, children }: { roupa: RoupaMago; children?: Co
   const poderes = MAGOS_PODERES[roupa].map((p) => ({ ...TEXTO_PODER[p], p, custo: CUSTO[p] }));
   const resumo = `${NOME_MAGO[roupa]}. ${poderes.map((x) => `${x.nome}, ${x.custo} ${x.custo === 1 ? 'gema' : 'gemas'}: ${x.efeito}`).join(' ')}`;
   return (
-    <div class="dr-carta dr-carta-mago" role="img" aria-label={resumo}>
+    // tema do mago (15/12): cor + padrão (A), cena atrás do mago (B), faixa do nome + selo (C)
+    <div class="dr-carta dr-carta-mago dr-tema" style={estiloTema(roupa)} role="img" aria-label={resumo}>
       <div class="dr-carta-topo">
         <b class="dr-carta-nome">{NOME_MAGO[roupa]}</b>
+        <SeloMago roupa={roupa} />
       </div>
       <div class="dr-carta-desenho">
         <Mago roupa={roupa} tam={120}>

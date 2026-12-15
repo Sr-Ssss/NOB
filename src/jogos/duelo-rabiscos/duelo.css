@@ -66,7 +66,21 @@
 .dr-vez2 .dr-casa[aria-pressed='true'] path { animation: dr-marca 0.7s ease-in-out infinite alternate; }
 @keyframes dr-marca { to { opacity: 0.45; } }
 .dr-fantasma-peca { opacity: 0.55; pointer-events: none; animation: dr-marca 0.7s ease-in-out infinite alternate; }
-@media (prefers-reduced-motion: reduce) { .dr-fantasma-peca, .dr-vez2 .dr-casa[aria-pressed='true'] path, .dr-largar { animation: none; } }
+/* 1A: os 3 passos dado → carta → casa por cima da bandeja (o de agora maior e laranja, os feitos com visto) */
+.dr-vez-linha { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 4px 4px 0; }
+.dr-vez-linha .dr-poderes.compacto { flex-wrap: nowrap; }
+.dr-passos { display: flex; align-items: center; justify-content: center; gap: 5px; flex: none; }
+.dr-passos b { width: 12px; height: 4px; border-radius: 2px; background: #2b2a33; opacity: 0.35; }
+.dr-passo { position: relative; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; border: 3px solid #2b2a33; background: #fffdf2; transition: transform 0.2s; }
+.dr-passo.feito { opacity: 0.6; }
+.dr-passo.agora { background: #ffe3c4; box-shadow: 0 0 0 4px #ff7a2f; transform: scale(1.15); }
+.dr-passo i { position: absolute; right: -6px; bottom: -6px; width: 17px; height: 17px; border-radius: 50%; background: #5cc16f; border: 2px solid #2b2a33; }
+.dr-passo i::after { content: ''; position: absolute; left: 4px; top: 1px; width: 4px; height: 8px; border: solid #fff; border-width: 0 2.5px 2.5px 0; transform: rotate(45deg); }
+/* 2A: visto verde a pulsar por cima da casa marcada (falta o 2.º toque) */
+.dr-visto { pointer-events: none; }
+.dr-visto-in { transform-box: fill-box; transform-origin: center; animation: dr-visto 0.7s ease-in-out infinite alternate; }
+@keyframes dr-visto { to { transform: scale(1.2); } }
+@media (prefers-reduced-motion: reduce) { .dr-fantasma-peca, .dr-vez2 .dr-casa[aria-pressed='true'] path, .dr-largar, .dr-visto-in { animation: none; } }
 /* selo no dado: tocar roda-o outra vez (setinha = grátis; gema = custa 1) */
 .dr-bt-dado { position: relative; }
 .dr-selo { position: absolute; right: -6px; bottom: -6px; min-width: 22px; height: 22px; padding: 0 2px; display: grid; place-items: center; border-radius: 11px; background: #fffdf2; border: 2px solid #2b2a33; font-size: 15px; font-weight: 800; line-height: 1; color: #2b2a33; }
@@ -263,6 +277,8 @@
 .pag.jogo-duelo:not(.tv) > .cartao.dr-bloco:has(.dr-luta)::after { right: 8px; }
 .pag.jogo-duelo:not(.tv) .dr-luta { flex: 1; }
 .dr-comprar .botao { text-shadow: none; }
+/* dado que não serve a nenhuma criatura agora: apagado (ainda se pode tocar para o largar) */
+.dr-bandeja .dr-bt-dado.apagado > svg { opacity: 0.45; filter: grayscale(0.8); }
 /* dado escolhido: quadrado laranja bem grosso à volta, levantado */
 .dr-bandeja .dr-bt-dado.on { background: #ffe3c4; border-radius: 10px; box-shadow: 0 0 0 5px #ff7a2f, 0 0 0 8px #2b2a33, 0 6px 0 8px #0005; transform: translateY(-3px); z-index: 1; }
 /* coringa já decidida: a face em que se tornou, pequenina no canto */
@@ -302,3 +318,36 @@
   .pag.jogo-duelo:not(.tv) .podio { zoom: 1.45; width: calc(100% / 1.45); margin: 0 auto; }
   .pag.jogo-duelo:not(.tv) > .cartao:not(.dr-bloco) h1 { font-size: 30px; }
 }
+/* criatura tocável fora das casas acesas (ver a carta / escolher a tua) */
+.dr-cr-toca { cursor: pointer; }
+/* carta tocada no tabuleiro, em grande */
+.dr-ver-carta-caixa { width: 220px; max-width: 70vw; }
+.dr-ver-carta-caixa > * { max-width: 100%; }
+/* poder a cinzento: o custo a vermelho quando faltam gemas */
+.dr-poder.sem-gemas .dr-gemas b { color: #d0342c; }
+/* 7 (15/12): topo com todos os magos; quem joga maior e colorido, os outros pequenos e apagados; o texto só para leitores de ecrã */
+.dr-oculto { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; }
+.dr-topo-tel { position: relative; justify-content: center; }
+.dr-topo-tel .dr-todos { flex: 1; justify-content: space-evenly; align-items: center; gap: 6px; --p: 44px; }
+.dr-todos.com-vez { --p: 34px; }
+.dr-todos .dr-rival { transition: filter 0.25s, opacity 0.25s; }
+.dr-todos .dr-rival.on { --p: 54px; }
+.dr-todos.com-vez .dr-rival:not(.on) { filter: grayscale(0.75); opacity: 0.6; }
+.dr-todos.com-vez .dr-rival:not(.on) .dr-rival-dados svg { width: 14px; height: 14px; }
+.pag.jogo-duelo:not(.tv) .dr-todos .dr-perfil { width: var(--p); height: var(--p); transition: width 0.25s, height 0.25s; }
+.pag.jogo-duelo:not(.tv) .dr-todos .dr-perfil svg.dr-mago { width: calc(var(--p) * 1.34); height: auto; margin: calc(var(--p) * -0.135) 0 0 calc(var(--p) * -0.18); }
+@media (min-height: 760px) {
+  .dr-topo-tel .dr-todos { --p: 52px; }
+  .dr-todos.com-vez { --p: 38px; }
+  .dr-todos .dr-rival.on { --p: 60px; }
+  .dr-todos.com-vez .dr-rival.on .dr-rival-dados svg { width: 20px; height: 20px; }
+}
+/* 15/12: carta de cada mago (artes/temaMago.tsx): cor + padrão (A), cena atrás do mago (B), faixa do nome + selo (C) */
+.dr-tema { background: var(--mt-padrao) 0 0 / 34px, var(--mt-clara); }
+.dr-carta.dr-tema { --cor: var(--mt-cor); border-color: var(--mt-cor); }
+.dr-carta.dr-tema .dr-carta-topo { position: relative; padding: 0 4px; border-radius: 8px; background: var(--mt-cor); color: #fff; text-shadow: 0 1px 0 #2b2a33; }
+.dr-carta.dr-tema .dr-selo-mago { position: absolute; right: -12px; top: -12px; }
+.dr-carta.dr-tema .dr-carta-desenho { border: 2px solid #2b2a33; background: var(--mt-cena) center / cover; }
+.dr-tema .dr-cm-img { background: var(--mt-cena) center / cover; }
+.dr-cm-roupa { display: inline-flex; align-items: center; gap: 6px; }
+.dr-selo-mago { flex: none; filter: drop-shadow(0 2px 0 #0006); }

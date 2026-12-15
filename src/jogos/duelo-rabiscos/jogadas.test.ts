@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CUSTO, MAGOS_PODERES, exercitosProntos, type Criatura, type Exercito, type Poder, type RoupaMago } from './criaturas';
-import { TORNAR, acaoModo, modoAuto, facesLado, modos, motivoPoder, opcoesModo, passoPoder, poderCompleto, tocarPoder, total } from './jogadas';
+import { TORNAR, acaoModo, dadoALargar, dadoPara, modoAuto, modosMao, facesLado, modos, motivoPoder, opcoesModo, passoPoder, poderCompleto, tocarPoder, total } from './jogadas';
 import { cria, desenhosDuelo, novoDuelo, privadoDuelo, reduzDuelo, vistaDuelo, type AcaoDuelo, type AlvoPoder, type EstadoDuelo } from './regras';
 
 const T = 1_000;
@@ -117,5 +117,24 @@ describe('pegar num dado já escolhe a ação da carta do meio', () => {
     expect(TORNAR).toEqual(['andar', 'fazer', 'habilidade']);
     // fazer algo longe de todos: nem atirar nem lutar
     if (!modos(v, c, 'fazer').some((m) => m === 'atacar' || m === 'lutar')) expect(modoAuto(v, c, 'fazer')).toBeNull();
+  });
+});
+
+describe('ação sem dado e largar num toque', () => {
+  it('dadoPara: a face certa antes da coringa; lutar não gasta dado', () => {
+    expect(dadoPara(['coringa', 'andar'], 'andar')).toEqual({ i: 1, como: null });
+    expect(dadoPara(['coringa', 'andar'], 'atacar')).toEqual({ i: 0, como: 'fazer' });
+    expect(dadoPara(['andar'], 'especial')).toBeNull();
+    expect(dadoPara(['coringa'], 'lutar')).toBeNull();
+  });
+  it('dadoALargar: o que dá gema primeiro', () => {
+    expect(dadoALargar(['andar', 'coringa', 'habilidade'])).toBe(2);
+    expect(dadoALargar(['andar', 'coringa'])).toBe(0);
+  });
+  it('modosMao junta o que cada dado da mão permite', () => {
+    const v = vistaDuelo(vez());
+    const c = v.criaturas.find((x) => x.dono === 'j1')!;
+    expect(modosMao(v, c, ['andar'])).toEqual(modos(v, c, 'andar'));
+    expect(modosMao(v, c, [])).toEqual(modos(v, c));
   });
 });

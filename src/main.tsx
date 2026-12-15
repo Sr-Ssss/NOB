@@ -49,6 +49,8 @@ import { TutorialDuelo } from './jogos/duelo-rabiscos/tutorial';
 import { DemoRagerob } from './jogos/ragerob/demo';
 import { DemoDuelo } from './jogos/duelo-rabiscos/demo';
 import { Definicoes } from './ui/Definicoes';
+import { Creditos, PaginaSons } from './ui/PaginaSons';
+import { sonsNosBotoes } from './ui/sons';
 import { ComoJogar } from './ui/ComoJogar';
 import { Montra } from './montra/Montra';
 import { NpnTeste } from './npn/Npn';
@@ -198,6 +200,7 @@ function App() {
   const [r, setR] = useState(rota());
   useEffect(() => manterEcraLigado(), []);
   useEffect(() => comecarAPiscar(), []);
+  useEffect(() => sonsNosBotoes(), []); // som de toque em todos os botões (src/ui/sons.ts)
   const [idioma, setIdioma] = useState<Idioma>(idiomaDispositivo());
   useEffect(() => {
     const f = () => setR(rota());
@@ -230,6 +233,8 @@ function ecraDaRota(r: string, idioma: Idioma, mudar: (i: Idioma) => void) {
     return paramsHash().get('ecra') === 'tel' ? <div class="tel-jogo"><Demo /></div> : <PalcoTv><Demo /></PalcoTv>;
   }
   if (r === '/definicoes') return <Definicoes idioma={idioma} mudar={mudar} />;
+  if (r === '/sons') return <PaginaSons idioma={idioma} />;
+  if (r === '/creditos') return <Creditos />;
   if (r === '/como-jogar') return <ComoJogar idioma={idioma} />;
   if (r === '/npn') return <NpnTeste />;
   return <Inicio />;

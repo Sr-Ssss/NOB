@@ -45,7 +45,7 @@ Feito no código (ver `2026-11-17.md`): fontes dentro da app (sem Google Fonts),
 ### 6. Copyright (relatório §7) — ✅ decidido e feito a 17/11 (ver 2026-11-17.md)
 - Revolução das Máquinas: mudar os números iguais aos do Secret Hitler.
 - O Rei e o Dragão: renomear papéis tirados do Two Rooms and a Boom.
-- "Senha do Wi-Fi": "Wi-Fi" é marca registada (manter com risco ou mudar o nome).
+- "Senha do Wi-Fi": "Wi-Fi" é marca registada → ✅ renomeado para "Senha da Net" (15/12).
 
 ### Nota sobre o filtro
 - `info/jogos/meio-a-meio.md` e `respostas-rapidas.md` diziam "sem filtro". O filtro passou a estar sempre ligado por ser uma app familiar. Se quiseres, pode virar uma opção do líder.

@@ -17,6 +17,7 @@ import { SvgTri } from '../../ui/iconesMenu';
 import { Arte } from './artes/lapis';
 import { ENCAIXE, Mago } from './artes/magos';
 import { Molde } from './artes/moldes';
+import { SimboloPoder } from './artes/poderes';
 import { Palco, type PropsDuelo } from './comuns';
 import { BatalhaTel } from './batalhaTel';
 import { CRIATURAS, CUSTO, MAGOS_PODERES, MAX_CLASSES, custoExercito, exercitosProntos, motivoNaoSomar, mudarExercito, validarExercito, type Criatura, type Exercito, type RoupaMago } from './criaturas';
@@ -66,6 +67,7 @@ function EscolherMago({ sala, v, eu, enviar }: Props) {
         <div class="dr-mago-poderes" aria-live="polite">
           {MAGOS_PODERES[minha].map((p) => (
             <div key={p} class="dr-carta-poder">
+              <SimboloPoder p={p} tam={36} />
               <span class="dr-valor dr-valor-gema">
                 <Arte c={ICONES_STATUS.gema} tam={24} />
                 <b>{CUSTO[p]}</b>

@@ -110,6 +110,8 @@ export const TXT: typeof T.TXT_PT = {
   passar: 'Pass (lose this die)',
   passarGema: 'Trade for 1 gem',
   coringaComo: 'Use the wild die as…',
+  semPoder: { usado: 'you already used a power this turn', gemas: 'not enough gems', alvo: 'no target right now' },
+  fechar: 'Close',
   lutarSemDado: 'Fight next to an enemy (no die) or pick a die',
   confirmarJogada: 'Confirm',
   cancelar: 'Back',

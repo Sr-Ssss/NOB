@@ -10,6 +10,8 @@ import { Dado, DadoRola, type FaceDado } from './artes/dados';
 import { MarcaGolpe, type Marca } from './artes/icones';
 import { ICONES_STATUS } from './artes/carta';
 import { Arte } from './artes/lapis';
+import { SimboloPoder } from './artes/poderes';
+import { SeloMago, estiloTema } from './artes/temaMago';
 import { faceAcao, facesLado, total } from './jogadas';
 import { NOME_DADO, NOME_MAGO, TEXTO_CRIATURA, TEXTO_PODER, TXT } from './textos';
 import { classificacao, cria, feitosPreparacao, foraDuelo, type Batalha, type Cria, type Desenhos, type VistaDuelo } from './regras';
@@ -229,7 +231,8 @@ export function CartaMago({ sala, v, id }: Omit<PropsDuelo, 'agora'> & { id: str
   const fora = foraDuelo(v, id);
   const on = (v.fase === 'vez' && v.vez === id) || (v.fase === 'lobo' && cria(v, v.lobo ?? undefined)?.dono === id);
   return (
-    <div class={'dr-carta-mago' + (on ? ' on' : '') + (fora ? ' fora' : '')} style={{ '--cor': CORES_MAGO[indice(v, id)] }}>
+    // o contorno é a cor do jogador (a do tabuleiro); o resto é o tema do mago (padrão, cena, selo)
+    <div class={'dr-carta-mago' + (m.roupa ? ' dr-tema' : '') + (on ? ' on' : '') + (fora ? ' fora' : '')} style={{ ...(m.roupa ? estiloTema(m.roupa) : {}), '--cor': CORES_MAGO[indice(v, id)] }}>
       <div class="dr-cm-topo">
         <div class="dr-cm-img">
           {m.roupa && (
@@ -240,7 +243,11 @@ export function CartaMago({ sala, v, id }: Omit<PropsDuelo, 'agora'> & { id: str
         </div>
         <div class="dr-cm-nome">
           <NomeMago sala={sala} v={v} id={id} tam={26} />
-          {m.roupa && <small>{NOME_MAGO[m.roupa]}</small>}
+          {m.roupa && (
+            <small class="dr-cm-roupa">
+              <SeloMago roupa={m.roupa} tam={28} /> {NOME_MAGO[m.roupa]}
+            </small>
+          )}
           <span class="dr-cm-stats">
             <Gemas n={m.gemas} tam={30} />
             <span>{fora ? TXT.eliminado : TXT.nCriaturas(n)}</span>
@@ -257,6 +264,7 @@ export function CartaMago({ sala, v, id }: Omit<PropsDuelo, 'agora'> & { id: str
         <ul class="dr-cm-poderes">
           {MAGOS_PODERES[m.roupa].map((pd) => (
             <li key={pd} class={m.gemas < CUSTO[pd] ? 'caro' : ''}>
+              <SimboloPoder p={pd} tam={28} />
               <span>{TEXTO_PODER[pd].nome}</span>
               <Gemas n={CUSTO[pd]} tam={20} />
             </li>

@@ -5,7 +5,7 @@ import { ICONES_CLASSE, MARCAS } from './artes/icones';
 import { Riscos, type Camada } from './artes/lapis';
 import { MOLDES } from './artes/moldes';
 import { Barreira, ESTRUTURAS_POR_TAMANHO, Estrutura, type TipoEstrutura } from './estruturas';
-import { camadasHex, centroHex, type EstadoHex } from './artes/tabuleiro';
+import { COR_ACAO, camadasHex, centroHex, chaoAcao, corAcao, type AcaoCasa, type EstadoHex } from './artes/tabuleiro';
 import { CRIATURAS, type Classe, type Criatura } from './criaturas';
 import type { Cria, Desenhos, VistaDuelo } from './regras';
 import { distancia, ler, vizinhas, type Casa } from './tabuleiro';
@@ -176,17 +176,17 @@ function projetar(d: string, ox: number, oy: number, p: Proj): string | null {
 }
 
 /** uma camada qualquer deitada no chão da casa (ox, oy) */
-function NoChao({ c, ox, oy, p }: { c: Camada[]; ox: number; oy: number; p: Proj }) {
+function NoChao({ c, ox, oy, p, cor }: { c: Camada[]; ox: number; oy: number; p: Proj; cor?: string }) {
   const centro = p(ox, oy);
   return (
     <>
       {c.map((l, k) => {
         const d = projetar(l[0], ox, oy, p);
         return d ? (
-          <Riscos key={k} c={[[d, l[1], l[2], l[3]]]} />
+          <Riscos key={k} c={[[d, l[1], l[2], l[3]]]} cor={cor} />
         ) : (
           <g key={k} transform={`translate(${centro.x} ${centro.y}) scale(${centro.f} ${centro.f * Math.cos(INCLINA)})`}>
-            <Riscos c={[l]} />
+            <Riscos c={[l]} cor={cor} />
           </g>
         );
       })}
@@ -196,6 +196,18 @@ function NoChao({ c, ox, oy, p }: { c: Camada[]; ox: number; oy: number; p: Proj
 
 const MARCADA: Camada = ['M0 -45L39 -23L39 23L0 45L-39 23L-39 -23Z', undefined, 8, '14 7'];
 const ALVO: Camada = ['M0 -46L40 -23L40 23L0 46L-40 23L-40 -23Z', 'rgba(255, 90, 74, 0.22)', 9];
+
+/** 2A: visto verde a pulsar por cima da casa marcada (falta o 2.º toque) */
+function Visto({ x, y, f }: { x: number; y: number; f: number }) {
+  return (
+    <g class="dr-visto" transform={`translate(${x} ${y}) scale(${f * 1.15})`} aria-hidden="true">
+      <g class="dr-visto-in">
+        <circle r="22" fill="#5cc16f" stroke="#2b2a33" stroke-width="5" />
+        <path d="M-11 1L-3 9L11 -8" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+      </g>
+    </g>
+  );
+}
 
 /** quanto tempo a batalha acabada fica à vista (TV e telemóvel); depois sai fumo onde alguém caiu */
 export const MOSTRAR_BATALHA = 5_000;
@@ -240,15 +252,21 @@ interface Props {
   /** casas já escolhidas */
   marcadas?: Casa[];
   aoTocar?: (c: Casa) => void;
+  /** tocar numa criatura fora das casas acesas (a tua: escolhe a carta; inimiga: mostra a carta) */
+  tocarCriatura?: (c: Cria) => void;
   nome?: (id: string) => string;
   /** a criatura a andar, meio transparente, na casa escolhida (antes do 2.º toque) */
   fantasma?: { c: Cria; casa: Casa };
+  /** a ação das casas acesas (3B): contorno na cor do dado + símbolo; sem ela, o amarelo de sempre */
+  acao?: AcaoCasa;
+  /** a casa marcada à espera do 2.º toque (2A): visto verde a pulsar por cima */
+  confirmar?: Casa;
   /** TV: a colmeia numa placa de cartão, com árvores de papel nas margens */
   placa?: boolean;
 }
 
 /** a colmeia toda; com `aoTocar`, as casas acesas são botões */
-export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, nome = (x) => x, fantasma, placa: comPlaca = false }: Props) {
+export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, tocarCriatura, nome = (x) => x, fantasma, acao: modo, confirmar, placa: comPlaca = false }: Props) {
   const placa = comPlaca;
   const fumo = useFumo(v);
   const planos = v.tabuleiro.casas.map((c) => ({ c, ...centroHex(...ler(c)) }));
@@ -315,35 +333,43 @@ export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, nome
         // a mira por trás do desenho confunde: o alvo com criatura é só o contorno vermelho
         const estado = cr && alvo ? 'normal' : muro ? 'bloqueado' : (acesas?.get(c) ?? 'normal');
         const toca = aoTocar && acesas?.has(c);
+        const acao = toca ? () => aoTocar(c) : cr && tocarCriatura ? () => tocarCriatura(cr) : undefined;
         const peca = cr && <Peca c={cr} i={indice(v, cr.dono)} tracos={desenhos[cr.dono]?.[cr.tipo]} pe />;
         // casa ocupada: terra (obstáculo) ou da cor do dono, bem clarinha (tropa)
         const cor = estado !== 'normal' ? undefined : pedra ? CHAO_OBSTACULO_PLACA : cr ? clara(CORES_MAGO[indice(v, cr.dono)]) : CHAO_PLACA;
         const tam = cr ? TAMANHO[CRIATURAS[cr.tipo].classe] : 1;
+        // 3B: casa acesa com ação → chão clarinho na cor da ação (com tropa: a cor do dono) e contorno + símbolo na cor
+        const md = modo && acesas?.has(c) && !muro ? modo : undefined;
+        const chao = md ? (cr ? camadasHex('normal', clara(CORES_MAGO[indice(v, cr.dono)])) : chaoAcao(md)) : [...camadasHex(estado, cor), ...(alvo ? [ALVO] : [])];
+        // 2A: o visto vai por cima de tudo (acima da cabeça, se há tropa na casa)
+        if (c === confirmar) objetos.push({ y: 1e6 - 1, el: <Visto key="visto" x={x} y={y - (cr ? 118 * tam : 30) * f} f={f} /> });
         return (
           <g
             key={c}
             class={'dr-casa' + (toca ? ' toca' : '')}
             data-casa={c}
-            role={toca ? 'button' : undefined}
-            tabIndex={toca ? 0 : undefined}
-            aria-label={toca ? dica(c, cr) : undefined}
+            role={acao ? 'button' : undefined}
+            tabIndex={acao ? 0 : undefined}
+            aria-label={acao ? dica(c, cr) : undefined}
             aria-pressed={toca ? marcadas.includes(c) : undefined}
-            onClick={toca ? () => aoTocar(c) : undefined}
+            onClick={acao}
             onKeyDown={
-              toca
+              acao
                 ? (ev: KeyboardEvent) => {
                     if (ev.key !== 'Enter' && ev.key !== ' ') return;
                     ev.preventDefault();
-                    aoTocar(c);
+                    acao();
                   }
                 : undefined
             }
           >
             <>
-                <NoChao c={[...camadasHex(estado, cor), ...(marcadas.includes(c) ? [MARCADA] : []), ...(alvo ? [ALVO] : [])]} ox={ox} oy={oy} p={p} />
+                <NoChao c={chao} ox={ox} oy={oy} p={p} />
+                {md && <NoChao c={corAcao(md, !!cr)} ox={ox} oy={oy} p={p} cor={COR_ACAO[md]} />}
+                {marcadas.includes(c) && <NoChao c={[MARCADA]} ox={ox} oy={oy} p={p} />}
                 {/* o que está de pé vai numa camada por cima de todo o chão (ver `objetos`) */}
                 {(() => {
-                  const tocar = toca ? () => aoTocar(c) : undefined;
+                  const tocar = acao;
                   const e = estruturas.get(c);
                   if (e) {
                     const pontos = e.g.map((x) => {
@@ -357,7 +383,7 @@ export function ColmeiaDuelo({ v, desenhos, acesas, marcadas = [], aoTocar, nome
                     objetos.push({
                       y: y + 0.01,
                       el: (
-                        <g key={'p' + cr!.id} class={'dr-anda' + (tocar ? ' dr-casa toca' : '')} onClick={tocar} style={{ transform: `translate(${x}px, ${y + 6 * f}px) scale(${f * EM_PE * tam})` }}>
+                        <g key={'p' + cr!.id} class={'dr-anda' + (toca ? ' dr-casa toca' : tocar ? ' dr-cr-toca' : '')} onClick={tocar} style={{ transform: `translate(${x}px, ${y + 6 * f}px) scale(${f * EM_PE * tam})` }}>
                           {peca}
                         </g>
                       ),

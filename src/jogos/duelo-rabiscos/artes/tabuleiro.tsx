@@ -14,6 +14,21 @@ export const HEXAGONOS = {
 } satisfies Record<string, Camada[]>;
 export type EstadoHex = keyof typeof HEXAGONOS;
 
+/** 3B (15/12): na vez, as casas acesas levam a cor do dado da ação (contorno + símbolo): andar verde/pegadas, atacar vermelho/mira, especial roxo/redemoinho */
+export type AcaoCasa = 'andar' | 'atacar' | 'especial';
+/** as mesmas cores das faces em `artes/dados.tsx` (andar, ataque, habilidade) */
+export const COR_ACAO: Record<AcaoCasa, string> = { andar: '#62b84a', atacar: '#ef5b4c', especial: '#8f5cf0' };
+const FUNDO_ACAO: Record<AcaoCasa, string> = { andar: '#eaffdc', atacar: '#ffe4de', especial: '#f0e8ff' };
+const SIMBOLO_ACAO: Record<AcaoCasa, Camada[]> = {
+  andar: [['M-15 9a6 9 0 1 0 12 0a6 9 0 1 0 -12 0', COR_ACAO.andar, 3], ['M3 -7a6 9 0 1 0 12 0a6 9 0 1 0 -12 0', COR_ACAO.andar, 3]],
+  atacar: [['M-14 0a14 14 0 1 0 28 0a14 14 0 1 0 -28 0M0 -23L0 -8M0 8L0 23M-23 0L-8 0M8 0L23 0', undefined, 5]],
+  especial: [['M1 0Q1 -5 6 -4Q12 -2 10 5Q7 12 -2 11Q-12 9 -11 -2Q-9 -14 5 -15Q20 -14 21 2', undefined, 5]],
+};
+/** chão de uma casa acesa com ação (traço grafite) */
+export const chaoAcao = (a: AcaoCasa): Camada[] => [[FORMA, FUNDO_ACAO[a], 5]];
+/** o que vai na cor da ação por cima do chão: contorno por dentro + símbolo (sem símbolo se há criatura na casa) */
+export const corAcao = (a: AcaoCasa, ocupada: boolean): Camada[] => [[DENTRO, undefined, 7], ...(ocupada ? [] : SIMBOLO_ACAO[a])];
+
 /** as camadas do hexágono, com outra cor de fundo (`cor`: casa ocupada) */
 export const camadasHex = (estado: EstadoHex, cor?: string): Camada[] => (cor ? HEXAGONOS[estado].map((l, i) => (i ? l : ([l[0], cor, l[2], l[3]] as Camada))) : HEXAGONOS[estado]);
 

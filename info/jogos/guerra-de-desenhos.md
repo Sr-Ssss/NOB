@@ -256,3 +256,44 @@ Código: `Vez` em `batalhaTel.tsx` (estados dado/qual/modo/casa), `Baralho`, `Ca
 - **Coringa**: tocar nela abre popup (`.dr-popup`) com pegadas/raio/redemoinho (`TORNAR`; apagada a face que nenhuma carta pode usar). A escolha fica num mini-dado no canto de baixo da coringa (`.dr-coringa-vale`). Larga-se pelo lixo, como antes. Texto `TXT.coringaComo` (PT/BR/EN).
 - **Rodar com cristal**: no rodar (`.dr-rodar`) o selo (grátis/1 gema) fica ao lado do dado, não por cima; a bandeja passa a 2 linhas se faltar espaço. Bug: `.dr-bandeja .dr-bt-dado svg` (54 px nos ecrãs altos) apanhava a gema do selo.
 - Verificado no demo (390×780 e 412×915): sem sobreposição dado/selo/gemas; dado → casas acesas logo; coringa → popup → casas. Vitest do Duelo verde (+1 teste `modoAuto`), eslint 0, tsc limpo.
+- **Mais toques a menos (15/12, pedido "1, 2, 3, 5, 6")**, em `Vez` (`batalhaTel.tsx`) e `jogadas.ts`:
+  - Ação sem dado: sem dado escolhido, as ranhuras acendem com o que os dados da mão permitem (`modosMao`); tocar numa escolhe sozinha o dado (`dadoPara`: face certa antes da coringa, para a guardar).
+  - Carta certa: se o dado não serve à carta do meio, o baralho passa à 1.ª que o pode usar.
+  - Continuar: a última jogada fica num `useRef` em `BatalhaTel` (`Ultima`); na vez seguinte fica a mesma carta (se ainda puder agir) e, na mesma volta, o dado igual já escolhido (`inicioVez`). Nota: cada criatura só anda 1× por volta, por isso depois de andar costuma passar a outra carta.
+  - Nenhum dado serve: o botão de largar aparece logo, sem escolher dado (`dadoALargar`: Fazer algo/Habilidade primeiro, dão gema). Cada vez só gasta 1 dado (`dr_passar` acaba a vez).
+  - Dados sem uso para nenhuma criatura (`dadoServe`) ficam apagados (`.apagado`), mas tocáveis.
+  - Ficou por fazer (não pedido): ataque de alvo único com 1 toque (4), lembrar a escolha da coringa (7).
+  - Verificado no demo 390×780: ação → dado escolhido e casas acesas; coringa → popup → casas; dados apagados. O caso "nenhum dado serve" só nos unitários (o demo não o produziu). Vitest do Duelo 93 verdes, eslint 0, tsc limpo.
+- **Qualidade de vida (15/12, pedido "1, 2, 3, 5")**:
+  - Tocar numa criatura tua no tabuleiro (fora das casas acesas) escolhe a carta dela; tocar numa de outro mago abre a carta dela em grande (`VerCarta`, também fora da vez sem TV). `ColmeiaDuelo` tem `tocarCriatura` (classe `.dr-cr-toca`; as casas acesas continuam a ter prioridade).
+  - Vibra quando chega a tua vez e outra vez a 10 s do fim (`useVibrarVez` em `batalhaTel.tsx`, `vibrar()` de `ui/acessibilidade.ts`, respeita a opção das Configurações).
+  - Poder a cinzento diz porquê: visto (`feito`) = já usaste um, mira riscada (ícone novo `semAlvo` em `icones.tsx`) = sem alvo, custo a vermelho = faltam gemas; o `aria-label` tem o motivo (`TXT.semPoder`).
+  - Ideias por fazer: alcance ténue sem dado (4), dados sem uso apagados no rodar (7), "o mesmo exército" (8), manter desenhos (9), ataque de alvo único com 1 toque, lembrar a coringa.
+  - Verificado no demo 390×780 (vibrate espiado: padrão ao chegar a vez, 300 ms com 11 s no relógio). Vitest do Duelo 93 verdes, eslint 0, tsc limpo.
+- **Pedido seguinte (15/12, por começar; parado no limite semanal 41%)**:
+  - Design da vez, **variantes primeiro** (capturas como `prints-montra/proposta-duelo-tel.mjs`): 1 três bolinhas dado→carta→casa sempre à vista; 2 visto a pulsar na casa marcada (2.º toque); 3 casas acesas com a cor da ação (andar verde/pegadas, atacar vermelho/mira, especial roxo); 5 criaturas que já agiram apagadas no tabuleiro; 6 a peça da carta do meio a brilhar; 7 à espera: retrato grande do mago da vez + ampulheta; 8 relógio vermelho a pulsar nos últimos 10 s.
+  - Vibração de aviso passa de 10 s para **1 s** (`AVISO_FIM` em `batalhaTel.tsx`).
+  - **Poderes com símbolos (15/12, feito)** — `artes/poderes.tsx` + `artes/poderes.css`:
+    - `ARTE_PODER`: um símbolo por poder (sono/escudo/fúria/+1 ataque/cópia reutilizam `ARTE_EFEITO`; novos: empurrão = seta, retoque = penso, tempestade = nuvem com raio, muralha = tijolos, troca = 2 setas). `SimboloPoder` desenha-o.
+    - `BotaoPoder` em `Vez`: símbolo + custo/motivo, nome no `aria-label`. Usa `aria-disabled` (não `disabled`) para receber toques: tocar num poder a cinzento abre/fecha o balão com o porquê.
+    - Balão (nome + efeito, `aria-describedby`): rato por cima, foco de teclado, ou segurar o dedo 400 ms (vibra 15 ms); largar fecha e não usa o poder. Com "tocar para mostrar" não há segurar (o ecrã de usar já explica).
+    - Animação: `lancarPoder(p)` ao confirmar em `UsarPoder` (símbolo cresce no meio do ecrã + onda, 0,9 s; empurrão desliza). Montada fora da árvore (sobrevive ao ecrã mudar). Desligada com `prefers-reduced-motion` e "menos animações". O título de `UsarPoder` tem o símbolo a saltar.
+    - Mesmos símbolos em `EscolherMago` (`telemovel.tsx`) e na carta do mago da TV (`comuns.tsx`, a TV mantém o nome).
+    - Verificado no demo 390×780 (JS, sem capturas): símbolos nos 2 botões; segurar → balão, sem abrir o poder; toque → ecrã de usar; empurrão confirmado → animação `dr-pl-empurra` e removida; a cinzento → balão com motivo. Vitest do Duelo 93 verdes, eslint 0, tsc limpo.
+- **Variantes de clareza feitas (15/12)**: `node prints-montra/proposta-duelo-clareza.mjs [porta]` → `prints-montra/todos/pclar_<item>_<A|B|atual>.png`, tudo em `prints-montra/pclar.html` e `todos/pclar_todas.png`. À espera da escolha do utilizador (A/B por item) para aplicar. Vibração de aviso já passou a 1 s (`AVISO_FIM`). Poderes com símbolos: sessão `duelo-poderes`.
+- **Escolhas do utilizador (15/12) sobre `pclar_todas.png`**, por aplicar (sessão nova):
+  - 1 → **A** (3 bolinhas dado→carta→casa, a de agora maior e laranja, feitas com visto), sempre à vista na vez.
+  - 2 → **A** (visto verde a pulsar em cima da casa marcada, à espera do 2.º toque).
+  - 3 → **B** (casas acesas com contorno na cor do dado + símbolo da ação em cada casa: andar verde/pegadas, atacar vermelho/mira, especial roxo/redemoinho).
+  - 5 e 6 → **nenhum** (não fazer).
+  - 7 → **nova ideia**: nada de mensagem de espera; no topo (a caixa branca `.dr-topo-tel`, com o teu mago e os rivais) aparecem todos os jogadores, e quem está a jogar fica mais colorido e maior (os outros mais pequenos/apagados).
+  - 8 → **A** (relógio vermelho cheio a pulsar nos últimos 10 s). O `Temporizador` é comum (`src/ui/comuns.tsx`, hoje `.pouco` a ≤5 s): aplicar em **todos os jogos**.
+  - Novo: **uma carta personalizada para cada mago** (variantes primeiro).
+- **Escolhas aplicadas (15/12, sem commit)**:
+  - 1A: `Passos` em `Vez` (`batalhaTel.tsx`, `.dr-passos`): 3 bolinhas dado → carta → casa, a de agora maior e laranja, as feitas com visto. Para caber sem scroll ficam **na mesma linha que os poderes**, por cima da bandeja (`.dr-vez-linha`; os poderes passaram para cima dos dados, componente `Poderes`). A mãozinha da 1.ª volta (`dr-dica`) ficou como extra.
+  - 2A: `confirmar` em `ColmeiaDuelo`: visto verde a pulsar (`Visto`, `.dr-visto-in`) por cima da casa marcada (acima da cabeça se há tropa).
+  - 3B: `acao` em `ColmeiaDuelo` (`AcaoCasa`, `COR_ACAO`, `chaoAcao`, `corAcao` em `artes/tabuleiro.tsx`): casa acesa com chão clarinho + contorno na cor do dado + símbolo (andar verde/pegadas, atacar e lutar vermelho/mira, especial roxo/redemoinho); casa com tropa só o contorno. Poderes e lobo continuam no amarelo de sempre. `NoChao` aceita `cor`.
+  - 7: `Jogadores` no topo (`.dr-todos`): todos os magos (tu primeiro); quem joga (`aJogar`: vez, dono do lobo, os 2 da batalha) maior e com fundo amarelo, os outros pequenos e apagados; no rodar todos iguais. O texto da faixa ficou só para leitores de ecrã (`.dr-oculto`), em todas as fases.
+  - 8A: `Temporizador` (`src/ui/comuns.tsx`) com `.pouco` nos últimos 10 s (antes 5) e não em pausa; `estilo.css`: vermelho cheio a pulsar (`tempo-pulsa`), parado com `prefers-reduced-motion` e "menos animações". Vale para todos os jogos. Os sons continuam nos últimos 5 s.
+  - Verificado no demo (Playwright, texto) em 390×780 e 412×915: rodar, batalha, vez (início, dado, casa marcada), fora da vez: conteúdo acaba antes do fim do ecrã (só a margem do anúncio rola), sem sobreposições; casas coloridas, visto e passos certos. `npm test` 519 verdes, eslint 0, tsc limpo.
+- **Carta de cada mago: variantes (15/12)** — `node prints-montra/proposta-duelo-cartas-mago.mjs [porta]` → `prints-montra/todos/pcarta_<atual|A|B|C>.png`, tudo em `prints-montra/pcarta.html` e `todos/pcarta_todas.png`. A: cor do mago + padrão do tema (raios, nuvens, estrelas e luas, pelo, tijolos, brilhos); B: cena atrás do mago (trovoada, céu de lençóis, noite, montanhas, tijolos, palco); C: faixa do nome na cor do mago + selo com símbolo no canto. Por escolher; depois aplicar em `CartaMago` (`artes/carta.tsx`, escolher mago) e na carta da TV (`comuns.tsx`).

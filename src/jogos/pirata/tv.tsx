@@ -4,14 +4,12 @@ import { PodioEscada } from '../../ui/podio';
 import { Historico, Palco, Revelacao, TABUAS, Tabuleta, Vigia, narracao, type PropsPirata } from './comuns';
 import { FantasmasFim } from './fantasma';
 
-/** voz (speechSynthesis) pt-BR/en, se existir; só textos neutros (nunca papéis secretos) */
+import { falar as falarVoz } from '../../ui/voz';
+
+/** voz comum (src/ui/voz.ts: a melhor do aparelho ou a escolhida em Definições → Sons); só textos neutros (nunca papéis secretos) */
 function falar(texto: string, idioma: string) {
   try {
-    if (!texto || !('speechSynthesis' in window)) return;
-    speechSynthesis.cancel();
-    const u = new SpeechSynthesisUtterance(texto.replace(/[\u{1F300}-\u{1FAFF}☀-➿]/gu, ''));
-    u.lang = idioma;
-    speechSynthesis.speak(u);
+    falarVoz(texto, idioma);
   } catch {
     /* sem voz */
   }

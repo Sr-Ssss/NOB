@@ -12,6 +12,9 @@ const TXT = {
   vibrar: { pt: 'Vibração', en: 'Vibration' },
   anim: { pt: 'Menos animações', en: 'Fewer animations' },
   animDica: { pt: 'Para quem fica enjoado ou tem um celular lento.', en: 'For motion sensitivity or slow phones.' },
+  ouvir: { pt: 'Ouvir sons e escolher voz', en: 'Listen to sounds and pick a voice' },
+  ouvirDica: { pt: 'Cada som, o que é e onde toca.', en: 'Each sound, what it is and where it plays.' },
+  creditos: { pt: 'Créditos e licenças', en: 'Credits and licences' },
 };
 
 /** vem da `version` do package.json (vite.config.ts → define) */
@@ -82,6 +85,14 @@ export function Definicoes({ idioma, mudar }: { idioma: Idioma; mudar: (i: Idiom
       <div class="def-grupo">
         {interruptor(<SvgSom />, nomeJogo(TXT.som), som, (x) => (mudarSom(x), setSom(x)))}
         {interruptor(<SvgVibrar />, nomeJogo(TXT.vibrar), vibra, (x) => (mudarVibracao(x), setVibra(x), vibrar(40)))}
+        <a href="#/sons" class="def-linha">
+          <SvgSom />
+          <span class="def-txt">
+            {nomeJogo(TXT.ouvir)}
+            <small>{nomeJogo(TXT.ouvirDica)}</small>
+          </span>
+          <SvgSegue />
+        </a>
       </div>
       <div class="def-grupo" role="group" aria-label={t('a11yTitulo')}>
         {interruptor(<SvgToque />, t('a11yTocar'), tocar, (x) => (mudarTocarParaMostrar(x), setTocar(x)), t('a11yTocarDica'))}
@@ -92,6 +103,11 @@ export function Definicoes({ idioma, mudar }: { idioma: Idioma; mudar: (i: Idiom
         <a href="./privacidade.html" class="def-linha">
           <SvgCadeado />
           <span class="def-txt">{t('privacidade')}</span>
+          <SvgSegue />
+        </a>
+        <a href="#/creditos" class="def-linha">
+          <SvgLetra />
+          <span class="def-txt">{nomeJogo(TXT.creditos)}</span>
           <SvgSegue />
         </a>
         {dev && Capacitor.getPlatform() === 'android' && (

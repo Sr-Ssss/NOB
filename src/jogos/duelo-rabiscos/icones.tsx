@@ -133,6 +133,15 @@ const ICONES = {
       <path d="M33 12H39" stroke="#e9a98a" stroke-width="3" />
     </>
   ),
+  // poder sem alvo agora: mira riscada
+  semAlvo: (
+    <>
+      <circle cx="50" cy="50" r="38" fill="#fffdf2" />
+      <circle cx="50" cy="50" r="20" fill="#ffb3a8" />
+      <circle cx="50" cy="50" r="6" fill={K} stroke="none" />
+      <path d="M22 78L78 22" stroke="#e0453a" stroke-width="10" />
+    </>
+  ),
 } as const;
 
 export type NomeIcone = keyof typeof ICONES;

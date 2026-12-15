@@ -165,7 +165,8 @@ android/       projeto Capacitor (Fase 3)
 - Efeitos iguais em todos os jogos: entrar na sala, enviar ✅, últimos 5 s da contagem, revelação, pontos e vitória. Cada jogo pode juntar poucos efeitos seus.
 - Jogos com papéis secretos: só sons neutros. Nenhum som depende do papel de alguém; a tensão fica nas votações e nas revelações.
 - Boa prática: na TV, volume separado para música e efeitos; ficheiros OGG curtos, pré-carregados no lobby.
-- Por decidir mais tarde: de onde vêm os sons e que licenças têm.
+- ~~Por decidir mais tarde: de onde vêm os sons e que licenças têm.~~ Decidido 15/12: todos feitos na hora com Web Audio (`src/ui/sons.ts`, catálogo `SONS` com nome + onde toca), obra própria, sem ficheiros nem licenças. Mudou também: há som de toque nos botões **também no telemóvel** (pedido do utilizador), desligável em Definições → Som. Ouvir todos: Definições → "Ouvir sons e escolher voz" (`#/sons`, `src/ui/PaginaSons.tsx`).
+- Voz (15/12): `src/ui/voz.ts` escolhe a voz mais natural do aparelho (Edge "Online (Natural)", Chrome "Google…", iPhone "Melhorada") e a pessoa pode trocar em `#/sons`. Limite: o WebView do Android (APK) não tem `speechSynthesis` — no APK usa o plugin `@capacitor-community/text-to-speech` (15/12, motor de voz do telemóvel).
 - O host (estado + timers) passa a ser o telemóvel do criador. Se ele fechar a app, outro telemóvel assume (17/11, `src/core/passagem.ts`):
   - o host escolhe um **herdeiro** (o líder, se não é ele; senão o ligado mais antigo) e manda-lhe, no máximo a cada 2 s e pelo menos a cada 10 s, uma **cópia** (estado, sal dos sorteios, chaves dos telemóveis) cifrada só para ele, com **chaves novas de host** já assinadas pelas suas;
   - publica a vista pelo menos a cada 3 s; a vista leva `prox` (impressão das chaves do herdeiro, dentro da assinatura) e a `cadeia` de passagens;

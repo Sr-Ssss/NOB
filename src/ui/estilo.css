@@ -143,9 +143,12 @@ label { font-weight: 700; display: block; margin-bottom: 4px; }
 .opcao { background: #ddd8ca; color: var(--tinta); border-radius: 12px; padding: 6px 14px; font-weight: 700; }
 .opcao.on { background: var(--coral); }
 
-.tempo { font-weight: 800; font-size: 28px; background: var(--creme); color: var(--tinta); border-radius: 999px; min-width: 64px; text-align: center; padding: 2px 12px; }
+.tempo { display: inline-block; font-weight: 800; font-size: 28px; background: var(--creme); color: var(--tinta); border-radius: 999px; min-width: 64px; text-align: center; padding: 2px 12px; }
 .tv .tempo { font-size: clamp(28px, 4cqw, 56px); min-width: 2.2em; }
-.tempo.pouco { background: var(--coral); }
+/* últimos 10 s, em todos os jogos: vermelho cheio a pulsar (sem pulsar com prefers-reduced-motion / menos animações) */
+.tempo.pouco { background: #e0453a; color: #fff; box-shadow: 0 0 0 4px #e0453a66; animation: tempo-pulsa 1s ease-in-out infinite; }
+@keyframes tempo-pulsa { 50% { transform: scale(1.12); box-shadow: 0 0 0 8px #e0453a33; } }
+@media (prefers-reduced-motion: reduce) { .tempo.pouco { animation: none; } }
 
 .pergunta { font-size: 26px; font-weight: 800; text-align: center; }
 .tv .pergunta { font-size: clamp(28px, 4.5cqw, 64px); line-height: 1.15; overflow-wrap: anywhere; }
@@ -311,6 +314,14 @@ details summary { cursor: pointer; min-height: 32px; }
 .def-grupo { background: var(--noite-2); border-radius: 18px; overflow: hidden; }
 .def-linha { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 10px 16px; background: none; border: 0; border-radius: 0; box-shadow: none; color: var(--creme); font: inherit; font-weight: 700; font-size: 17px; text-align: left; text-decoration: none; cursor: pointer; }
 .def-linha + .def-linha { border-top: 2px solid #ffffff14; }
+/* Definições → Sons e Créditos (15/12) */
+.sons-dica { margin: 0 4px; color: var(--cinza); font-size: 14px; }
+.sons-sub { margin: 12px 4px 0; font-size: 18px; }
+.def-linha.on { background: #ffd25a1f; }
+.def-linha small em { color: #b35c00; font-style: normal; font-weight: 700; }
+.creditos { margin: 0; padding: 16px 16px 16px 34px; background: var(--noite-2); border-radius: 18px; line-height: 1.5; }
+.creditos li + li { margin-top: 10px; }
+.creditos a { color: #ffd25a; }
 .def-linha:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
 .def-linha > .ico { width: 24px; height: 24px; color: #ffd25a; }
 .def-linha > .ico:last-child { width: 20px; height: 20px; color: var(--cinza); }

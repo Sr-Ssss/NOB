@@ -2,6 +2,8 @@ import type { VistaSala } from '../core/sala';
 import type { Podio } from '../core/jogo';
 import { Avatar } from './comuns';
 import { Icone } from './icones';
+import { useEffect } from 'preact/hooks';
+import { tocarSom } from './sons';
 
 const MEDALHAS = ['ouro', 'prata', 'bronze'] as const;
 
@@ -11,6 +13,7 @@ const MEDALHAS = ['ouro', 'prata', 'bronze'] as const;
  */
 export function PodioEscada({ sala, podio, tv = false }: { sala: VistaSala; podio: Podio[]; tv?: boolean }) {
   const jog = (id: string) => sala.jogadores.find((j) => j.id === id);
+  useEffect(() => tocarSom('vitoria'), []); // fanfarra ao aparecer (src/ui/sons.ts)
   const topo = podio.slice(0, 3);
   const resto = podio.slice(3);
   const ordem = [topo[1], topo[0], topo[2]].filter(Boolean) as Podio[];
