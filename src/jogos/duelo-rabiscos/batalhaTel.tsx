@@ -20,9 +20,9 @@ import { Boneco18 } from '../../ui/bonecos';
 import { avatarDe } from '../5050/tv';
 
 import { Zoom } from './zoom';
-import { CUSTO, MAGOS_PODERES, type Poder } from './criaturas';
+import { CUSTO, MAGOS_PODERES, type Criatura, type Poder } from './criaturas';
 import { TORNAR, acaoModo, dadoALargar, dadoPara, faceAcao, modoAuto, modos, modosMao, motivoPoder, opcoesModo, passoPoder, poderCompleto, tocarPoder, type FaceTornar, type Modo, type Opcoes } from './jogadas';
-import { casasLobo, chegaParaComprar, cria, custoDado, dadoServe, foraDuelo, podeComprar, type AlvoPoder, type Cria, type Desenhos, type Face } from './regras';
+import { casasAndar, casasLobo, chegaParaComprar, cria, custoDado, dadoServe, foraDuelo, podeComprar, type AlvoPoder, type Cria, type Desenhos, type Face } from './regras';
 import type { Casa } from './tabuleiro';
 import { NOME_FACE, TEXTO_CRIATURA, TEXTO_PODER, TXT } from './textos';
 import { BotaoMudar } from '../../ui/mudar';
@@ -131,19 +131,44 @@ function ranhurasDe(c: Cria, podem: Modo[] = [], lutaSemDado = false): Partial<R
   return r;
 }
 
-/** as tuas criaturas como cartas (com o teu desenho), para o baralho */
-function cartaDe(c: Cria, desenhos: Desenhos, apagada = false, podem: Modo[] = [], aoTocar?: (r: Ranhura) => void, lutaSemDado = false) {
+/**
+ * As tuas criaturas como cartas (com o teu desenho), para o baralho. Com `grupo` (15/12: uma carta por tipo), a carta é do tipo todo:
+ * mostra quantas há (×N) e a ranhura só fica usada quando todas a usaram; ferimentos e efeitos são os de `c`.
+ */
+function cartaDe(c: Cria, desenhos: Desenhos, apagada = false, podem: Modo[] = [], aoTocar?: (r: Ranhura) => void, lutaSemDado = false, grupo: Cria[] = [c]) {
+  const n = grupo.length;
+  const junta = { ...c, andou: grupo.every((x) => x.andou), agiu: grupo.every((x) => x.agiu) };
+  const nome = TEXTO_CRIATURA[c.tipo].nome;
   return {
     id: c.id,
     apagada,
-    rotulo: `${TEXTO_CRIATURA[c.tipo].nome}${c.ferimentos ? ', ' + TXT.ferimentos(c.ferimentos) : ''} ${efeitosTexto(c)}`,
+    rotulo: `${n > 1 ? TXT.quantas(n, nome) : nome}${c.ferimentos ? ', ' + TXT.ferimentos(c.ferimentos) : ''} ${efeitosTexto(c)}`,
     carta: (
-      <CartaJogo criatura={c.tipo} estilo="classe" ferimentos={c.ferimentos} ranhuras={ranhurasDe(c, podem, lutaSemDado)} aoTocar={aoTocar} efeitos={<EfeitosHtml c={c} tam={16} class="cj-efeitos" />}>
-        <Retrato criatura={c.tipo} tracos={desenhos[c.dono]?.[c.tipo]} tam={150} autocolante />
-      </CartaJogo>
+      <div class="dr-carta-grupo">
+        <CartaJogo criatura={c.tipo} estilo="classe" ferimentos={c.ferimentos} ranhuras={ranhurasDe(junta, podem, lutaSemDado)} aoTocar={aoTocar} efeitos={<EfeitosHtml c={c} tam={16} class="cj-efeitos" />}>
+          <Retrato criatura={c.tipo} tracos={desenhos[c.dono]?.[c.tipo]} tam={150} autocolante />
+        </CartaJogo>
+        {n > 1 && (
+          <b class="dr-quantas" aria-hidden="true">
+            ×{n}
+          </b>
+        )}
+      </div>
     ),
   };
 }
+
+/** as tuas criaturas por tipo (15/12): a 1.ª de cada lista representa a carta (a escolhida, se for desse tipo, ou a 1.ª que `pode`) */
+function porTipo(l: Cria[], qual: number | null, pode: (x: Cria) => boolean = () => true): Cria[][] {
+  const m = new Map<Criatura, Cria[]>();
+  for (const x of l) m.set(x.tipo, [...(m.get(x.tipo) ?? []), x]);
+  return [...m.values()].map((g) => {
+    const r = g.find((x) => x.id === qual) ?? g.find(pode) ?? g[0];
+    return [r, ...g.filter((x) => x !== r)];
+  });
+}
+
+const ORDEM: Modo[] = ['lutar', 'andar', 'atacar', 'especial'];
 
 function Rodar({ v, sala, eu, agora, desenhos, enviar }: PropsBatalha) {
   const m = v.magos[eu];
@@ -312,6 +337,7 @@ function Vez(p: PropsBatalha & { ultima: { current: Ultima | null } }) {
   // dados que não servem a nenhuma criatura ficam apagados; se nenhum serve, o largar aparece logo
   const servem = m.dados.map((f) => dadoServe(v, eu, f));
   const nenhum = !servem.some(Boolean);
+  const podeDe = (x: Cria) => (face ? modos(v, x, face) : modosMao(v, x, m.dados));
   const escolher = (x: Cria, r: Ranhura) => {
     const l = face ? modos(v, x, face) : modosMao(v, x, m.dados);
     setQual(x.id);
@@ -383,9 +409,11 @@ function Vez(p: PropsBatalha & { ultima: { current: Ultima | null } }) {
         </div>
         <div class={dica === 'cartas' ? 'dr-dica' : undefined}>
         <Baralho
-          cartas={minhas.map((x) => {
-            const l = face ? modos(v, x, face) : modosMao(v, x, m.dados);
-            return cartaDe(x, desenhos, !l.length, l, (r) => escolher(x, r), !face);
+          cartas={porTipo(minhas, qual, (x) => podeDe(x).length > 0).map((g) => {
+            const l = ORDEM.filter((k) => g.some((x) => podeDe(x).includes(k)));
+            // a ranhura tocada: a unidade do tipo que a pode usar
+            const quem = (r: Ranhura) => g.find((x) => podeDe(x).includes(r)) ?? (r === 'atacar' ? g.find((x) => podeDe(x).includes('lutar')) : undefined) ?? g[0];
+            return cartaDe(g[0], desenhos, !l.length, l, (r) => escolher(quem(r), r), !face, g);
           })}
           escolhida={qual}
           escolher={(id) => {
@@ -445,6 +473,50 @@ function Vez(p: PropsBatalha & { ultima: { current: Ultima | null } }) {
   );
 }
 
+/** a meio de um dado de andar (15/12): as outras do mesmo tipo andam uma a uma, sem outro dado; tocar numa delas escolhe-a; dá para parar */
+function GrupoAndar({ v, sala, eu, desenhos, enviar }: PropsBatalha) {
+  const falta = (v.grupo?.falta ?? []).flatMap((n) => cria(v, n) ?? []);
+  const [qual, setQual] = useState<number | null>(falta[0]?.id ?? null);
+  const [casa, setCasa] = useState<Casa | null>(null);
+  const c = falta.find((x) => x.id === qual) ?? falta[0];
+  if (!c) return null;
+  const casas = casasAndar(v, c);
+  const g = v.criaturas.filter((x) => x.dono === eu && x.tipo === c.tipo);
+  return (
+    <div class="cartao dr-bloco dr-vez2">
+      <p class="dr-grupo-dica" role="status">
+        {TXT.grupoAnda(falta.length)}
+      </p>
+      <Baralho cartas={[cartaDe(c, desenhos, false, ['andar'], undefined, false, [c, ...g.filter((x) => x !== c)])]} escolhida={c.id} escolher={() => {}} />
+      <div class="dr-mesa-caixa">
+        <Mesa
+          v={v}
+          sala={sala}
+          desenhos={desenhos}
+          acesas={acender(v, { casas, alvos: [] })}
+          marcadas={[c.casa, ...(casa ? [casa] : [])]}
+          aoTocar={(k) => {
+            if (!casas.includes(k)) return;
+            if (casa !== k) return setCasa(k);
+            jogo(enviar, { tipo: 'dr_andar', i: 0, criatura: c.id, casa: k });
+          }}
+          tocarCriatura={(x) => {
+            if (!falta.includes(x)) return;
+            setQual(x.id);
+            setCasa(null);
+          }}
+          fantasma={casa ? { c, casa } : undefined}
+          acao="andar"
+          confirmar={casa ?? undefined}
+        />
+      </div>
+      <button class="botao sec" onClick={() => jogo(enviar, { tipo: 'dr_passar', i: 0 })}>
+        {TXT.pararGrupo}
+      </button>
+    </div>
+  );
+}
+
 function Lobo({ v, sala, desenhos, enviar }: PropsBatalha) {
   const lobo = cria(v, v.lobo ?? undefined)!;
   const [casa, setCasa] = useState<Casa | null>(null);
@@ -487,7 +559,7 @@ function SoVer({ v, sala, eu, desenhos }: PropsBatalha) {
         ))}
         <Gemas n={m.gemas} />
       </div>
-      <BaralhoVer cartas={v.criaturas.filter((c) => c.dono === eu).map((c) => cartaDe(c, desenhos))} />
+      <BaralhoVer cartas={porTipo(v.criaturas.filter((c) => c.dono === eu), null).map((g) => cartaDe(g[0], desenhos, false, [], undefined, false, g))} />
     </div>
   );
 }
@@ -577,6 +649,8 @@ export function BatalhaTel(p: PropsBatalha) {
         </div>
       ) : v.fase === 'rodar' ? (
         <Rodar {...p} />
+      ) : minhaVez && v.grupo ? (
+        <GrupoAndar key={v.grupo.falta.join()} {...p} />
       ) : minhaVez ? (
         <Vez key={`${v.volta}:${v.magos[eu].dados.length}:${v.ultimo?.n}`} {...p} ultima={ultima} />
       ) : v.fase === 'lobo' && cria(v, v.lobo ?? undefined)?.dono === eu ? (

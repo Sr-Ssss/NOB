@@ -56,7 +56,7 @@ export const OBSTACULOS: typeof T.OBSTACULOS_PT = [
   ['muitos', 'Lots'],
 ];
 
-export const MOTIVO: typeof T.MOTIVO_PT = { variante: 'You already have the other variant', classes: 'You already have 3 classes', tinta: 'Not enough ink' };
+export const MOTIVO: typeof T.MOTIVO_PT = { variante: 'You already have the other variant', classes: 'You already have 4 types', maximo: 'Max 3', tinta: 'Not enough ink' };
 
 export const TXT: typeof T.TXT_PT = {
   nome: 'Doodle Duel',
@@ -132,6 +132,9 @@ export const TXT: typeof T.TXT_PT = {
   ficar: 'Keep it',
   loboAnda: 'Your Wolf may move 1 space.',
   loboFica: 'Stay put',
+  pararGrupo: 'Stop here',
+  grupoAnda: (n) => (n === 1 ? '1 more can move' : `${n} more can move`),
+  quantas: (n, nome) => `${n}× ${nome}`,
   ataca: 'Attack',
   defende: 'Defence',
   resultado: (morreu, morreuQuemAtacou, atacou, defendeu) => (morreu && morreuQuemAtacou ? 'Both fall!' : morreu ? `${defendeu} falls!` : morreuQuemAtacou ? `${atacou} falls!` : 'Nobody falls!'),

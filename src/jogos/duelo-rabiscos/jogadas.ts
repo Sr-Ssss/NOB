@@ -1,6 +1,6 @@
 /** O que se pode escolher no telemóvel, passo a passo (o reducer volta a validar tudo). */
 import { CUSTO, type Poder } from './criaturas';
-import { FERE, GEMA, acertos, alvosAtaque, alvosEspecial, alvosLuta, casasAndar, casasEspecial, cria, livre, serve, temEfeito, type AlvoPoder, type Cria, type Face, type FaceFerida, type VistaDuelo } from './regras';
+import { FERE, GEMA, acertos, alvoMaisPerto, alvosAtaque, alvosEspecial, alvosLuta, casasAndar, casasEspecial, cria, irmas, livre, serve, temEfeito, type AlvoPoder, type Cria, type Face, type FaceFerida, type VistaDuelo } from './regras';
 import { alcance, vizinhas, type Casa } from './tabuleiro';
 import type { FaceDado } from './artes/dados';
 
@@ -16,7 +16,8 @@ const ids = (l: Cria[]) => l.map((c) => c.id);
 
 export function opcoesModo(v: VistaDuelo, c: Cria, modo: Modo): Opcoes {
   if (modo === 'andar') return { casas: casasAndar(v, c), alvos: [] };
-  if (modo === 'atacar') return { casas: [], alvos: ids(alvosAtaque(v, c)) };
+  // tiro do grupo (15/12): acendem os alvos de todas as unidades do tipo (cada uma atira ao mais perto)
+  if (modo === 'atacar') return { casas: [], alvos: alvosAtaque(v, c).length ? [...new Set([c, ...irmas(v, c)].flatMap((x) => alvoMaisPerto(v, x)?.id ?? []))] : [] };
   if (modo === 'lutar') return { casas: [], alvos: ids(alvosLuta(v, c)) };
   return { casas: casasEspecial(v, c), alvos: ids(alvosEspecial(v, c)) };
 }

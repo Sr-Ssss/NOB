@@ -362,3 +362,7 @@ body:has(.pag.jogo-duelo) { background: url("data:image/svg+xml,%3Csvg%20xmlns%3
 .tv.jogo-duelo .dr-cm-poderes li { background: #ffffff1a; }
 /* 15/12: a carta de cada mago na TV fica na cor do mago (escurecida para o texto claro se ler bem) */
 .tv.jogo-duelo .dr-carta-mago.dr-tema:not(.dr-carta) { background: linear-gradient(160deg, #00000033, #00000073), var(--mt-cor); }
+/* 15/12: uma carta por tipo na vez; o ×N fica no canto (a carta vai encolhida no baralho, por isso a bolinha é grande) */
+.dr-carta-grupo { position: relative; }
+.dr-carta-grupo > .dr-quantas { right: 8px; top: 8px; min-width: 64px; font-size: 36px; border-width: 4px; }
+.dr-grupo-dica { margin: 0; text-align: center; font-weight: 800; }

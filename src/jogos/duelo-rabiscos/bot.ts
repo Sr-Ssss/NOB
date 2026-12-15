@@ -5,7 +5,7 @@
  */
 import { CRIATURAS, CUSTO, MAGOS_PODERES, exercitosProntos, type Criatura, type Poder, type RoupaMago } from './criaturas';
 import { passoPoder, poderCompleto, tocarPoder } from './jogadas';
-import { alvoAoChegar, alvosAtaque, alvosEspecial, alvosLuta, casasAndar, casasEspecial, casasLobo, colados, cria, chegaParaComprar, custoDado, dadosAtaque, dadosDefesa, fogoSopro, podeComprar, serve, type AcaoDuelo, type AlvoPoder, type Cria, type Face, type VistaDuelo } from './regras';
+import { alvoAoChegar, alvoMaisPerto, alvosAtaque, alvosEspecial, alvosLuta, casasAndar, casasEspecial, casasLobo, colados, cria, chegaParaComprar, custoDado, dadosAtaque, dadosDefesa, fogoSopro, irmas, podeComprar, serve, type AcaoDuelo, type AlvoPoder, type Cria, type Face, type VistaDuelo } from './regras';
 import { distancia, vizinhas, type Casa } from './tabuleiro';
 
 type Sorte = () => number;
@@ -99,6 +99,27 @@ interface Opcao {
   valor: number;
 }
 
+/** valor de andar `c` até `casa` */
+function valorAndar(v: VistaDuelo, c: Cria, casa: Casa, mapaI: Map<Casa, number>, coragem: number): number {
+  const ganho = longe(mapaI, c, c.casa) - longe(mapaI, c, casa);
+  // chegar colado a um inimigo luta logo (26/11); senão, quão perto fica de atacar depois
+  const [vd, nc] = com(v, c, { casa, andou: true });
+  const luta = alvoAoChegar(vd, nc);
+  const depois = luta ? valorAtaque(vd, nc, luta) + coragem : Math.max(0, melhorAtaque(vd, nc)[0] + coragem) * 0.3;
+  return ganho * 0.4 + depois;
+}
+
+/** a meio do grupo a andar (15/12): a melhor das que faltam, ou parar se nenhuma ganha nada */
+function andarGrupo(v: VistaDuelo, id: string): Jogada {
+  const mapaI = mapa(v, id);
+  const coragem = 0.3 * v.volta;
+  const l: Opcao[] = [];
+  for (const c of v.grupo!.falta.map((n) => cria(v, n)!).filter(Boolean))
+    for (const casa of casasAndar(v, c)) l.push({ a: { tipo: 'dr_andar', id, i: 0, criatura: c.id, casa }, valor: valorAndar(v, c, casa, mapaI, coragem) });
+  const melhor = porValor(l, (o) => o.valor);
+  return melhor && melhor.valor > 0 ? melhor.a : { tipo: 'dr_passar', id, i: 0 };
+}
+
 /** todas as jogadas de dado com o seu valor */
 function opcoesDado(v: VistaDuelo, id: string): Opcao[] {
   const m = v.magos[id];
@@ -106,6 +127,8 @@ function opcoesDado(v: VistaDuelo, id: string): Opcao[] {
   const mapaI = mapa(v, id);
   // a cada volta arrisca mais (para não ficar parado para sempre)
   const coragem = 0.3 * v.volta;
+  // tiro do grupo (15/12): uma opção por tipo; todas as unidades com alvo atiram ao mais perto
+  const tiros = new Set<string>();
   // lutar colado não gasta dado
   for (const c of minhas(v, id)) for (const o of alvosLuta(v, c)) l.push({ a: { tipo: 'dr_lutar', id, criatura: c.id, alvo: o.id }, valor: valorAtaque(v, c, o) + coragem });
   const vistas = new Set<Face>();
@@ -115,16 +138,14 @@ function opcoesDado(v: VistaDuelo, id: string): Opcao[] {
     const custo = face === 'coringa' ? 0.15 : 0;
     for (const c of minhas(v, id)) {
       if (serve(face, 'andar'))
-        for (const casa of casasAndar(v, c)) {
-          const ganho = longe(mapaI, c, c.casa) - longe(mapaI, c, casa);
-          // chegar colado a um inimigo luta logo (26/11); senão, quão perto fica de atacar depois
-          const [vd, nc] = com(v, c, { casa, andou: true });
-          const luta = alvoAoChegar(vd, nc);
-          const depois = luta ? valorAtaque(vd, nc, luta) + coragem : Math.max(0, melhorAtaque(vd, nc)[0] + coragem) * 0.3;
-          l.push({ a: { tipo: 'dr_andar', id, i, criatura: c.id, casa }, valor: ganho * 0.4 + depois - custo });
-        }
-      if (serve(face, 'atacar'))
-        for (const o of alvosAtaque(v, c)) l.push({ a: { tipo: 'dr_atacar', id, i, criatura: c.id, alvo: o.id }, valor: valorAtaque(v, c, o) + coragem - custo });
+        for (const casa of casasAndar(v, c)) l.push({ a: { tipo: 'dr_andar', id, i, criatura: c.id, casa }, valor: valorAndar(v, c, casa, mapaI, coragem) - custo });
+      const o = serve(face, 'atacar') && !tiros.has(face + c.tipo) ? alvoMaisPerto(v, c) : undefined;
+      if (o) {
+        tiros.add(face + c.tipo);
+        const grupo = [c, ...irmas(v, c)].map((x) => [x, alvoMaisPerto(v, x)] as const).filter(([, a]) => a);
+        const x = grupo.reduce((t, [u, a]) => t + valorAtaque(v, u, a!) + coragem, 0);
+        l.push({ a: { tipo: 'dr_atacar', id, i, criatura: c.id, alvo: o.id }, valor: x - custo });
+      }
       if (!serve(face, 'especial')) continue;
       for (const o of alvosEspecial(v, c)) {
         if (c.tipo === 'mumia') l.push({ a: { tipo: 'dr_especial', id, i, criatura: c.id, alvo: o.id }, valor: 0.4 * valor(o) - 0.1 - custo });
@@ -345,6 +366,7 @@ export function jogadaBot(v: VistaDuelo, id: string, r: Sorte = Math.random): Jo
     }
     case 'vez': {
       if (v.vez !== id) return null;
+      if (v.grupo) return andarGrupo(v, id);
       const p = poder(v, id, r);
       if (p) return p;
       const melhor = porValor(opcoesDado(v, id), (o) => o.valor);
@@ -358,5 +380,5 @@ export function jogadaBot(v: VistaDuelo, id: string, r: Sorte = Math.random): Jo
 /** o que conta como "já joguei aqui" (poder e relançar não mudam o relógio) */
 export const chaveBot = (v: VistaDuelo, id: string): string => {
   const m = v.magos[id];
-  return `${v.fase}:${v.terminaEm}:${v.volta}:${v.vez}:${v.ultimo?.n}:${m?.dados.length}:${m?.poderUsado}:${m?.relancou}:${m?.gemas}:${m?.gratis}:${m?.pronto}:${v.batalha?.nA}:${v.batalha?.nD}`;
+  return `${v.fase}:${v.terminaEm}:${v.volta}:${v.vez}:${v.ultimo?.n}:${m?.dados.length}:${m?.poderUsado}:${m?.relancou}:${m?.gemas}:${m?.gratis}:${m?.pronto}:${v.batalha?.nA}:${v.batalha?.nD}:${v.grupo?.falta.length}`;
 };

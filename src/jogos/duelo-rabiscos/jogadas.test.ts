@@ -48,7 +48,7 @@ describe('desenhos uma só vez', () => {
 describe('passos da vez', () => {
   it('o dado manda nos modos e tudo o que fica aceso é aceite', () => {
     // linha da frente encostada, para haver ataques e especiais
-    const e = vez('trovoada', [{ velhoPescador: 1, carvalho: 1, elfo: 1 }, { duende: 6 }]);
+    const e = vez('trovoada', [{ velhoPescador: 1, carvalho: 1, elfo: 1 }, { duende: 3 }]);
     const [a, b, c] = e.criaturas.filter((x) => x.dono === 'j1');
     const ini = e.criaturas.filter((x) => x.dono === 'j2');
     const livres = e.tabuleiro.casas.filter((x) => !e.tabuleiro.obstaculos.includes(x));

@@ -44,7 +44,7 @@ function preparar(exercitos: Exercito[], roupas: RoupaMago[] = ['trovoada', 'pij
 /** partida na vez do j1, com as criaturas postas à mão: [dono, tipo, casa] */
 function cena(postas: [string, Criatura, string][], mais: { gemas?: number; dados?: Face[]; roupas?: RoupaMago[] } = {}): EstadoDuelo {
   const jogadores = Math.max(...postas.map(([d]) => Number(d.slice(1))));
-  let e = preparar(Array.from({ length: jogadores }, () => ({ duende: 6 })), mais.roupas);
+  let e = preparar(Array.from({ length: jogadores }, () => ({ duende: 3 })), mais.roupas);
   // as regras das criaturas não dependem da forma da colmeia: um retângulo 10×10 deixa usar casas fixas
   e.tabuleiro = { casas: Array.from({ length: 100 }, (_, k) => `${k % 10},${Math.floor(k / 10)}`), cantos: e.tabuleiro.cantos, obstaculos: [] };
   const modelo = e.criaturas[0];
@@ -101,10 +101,13 @@ describe('preparação', () => {
     expect(new Set(Object.values(CRIATURAS).map((f) => f.classe)).size).toBe(7);
     expect(Object.keys(MAGOS_PODERES)).toHaveLength(6);
   });
-  it('exércitos: até 3 classes, 1 variante por classe, dentro da tinta', () => {
+  it('exércitos: até 4 tipos, 3 de cada, 1 variante por classe, dentro da tinta', () => {
     expect(validarExercito({ ogre: 1, elfo: 1, duende: 1 }, 12)).toEqual({ ogre: 1, elfo: 1, duende: 1 });
     expect(validarExercito({ duende: 1, sapinho: 1 }, 12)).toBeNull();
-    expect(validarExercito({ duende: 1, lobo: 1, velhoPescador: 1, golem: 1 }, 12)).toBeNull();
+    expect(validarExercito({ duende: 1, lobo: 1, velhoPescador: 1, golem: 1 }, 12)).not.toBeNull();
+    expect(validarExercito({ duende: 1, lobo: 1, velhoPescador: 1, golem: 1, elfo: 1 }, 30)).toBeNull();
+    expect(validarExercito({ duende: 3 }, 12)).not.toBeNull();
+    expect(validarExercito({ duende: 4 }, 12)).toBeNull();
     expect(validarExercito({ ogre: 3 }, 12)).toBeNull();
     for (const mau of [{}, null, { toString: 1 }, { duende: -1 }, { duende: 1.5 }]) expect(validarExercito(mau, 12)).toBeNull();
   });
@@ -166,7 +169,7 @@ describe('preparação', () => {
 
 describe('volta e vez', () => {
   it('relançar dados de ação: o 1.º é grátis, os outros custam 1 gema', () => {
-    const e = preparar([{ duende: 6 }, { duende: 6 }]);
+    const e = preparar([{ duende: 3 }, { duende: 3 }]);
     e.magos.j1.gemas = 0;
     const f = ap(e, { tipo: 'dr_rodar', id: 'j1', i: 0 }, () => 5);
     expect(f.magos.j1.dados[0]).toBe('coringa');
@@ -202,8 +205,36 @@ describe('volta e vez', () => {
   it('nas voltas seguintes começa quem tem menos criaturas', () => {
     let e = cena([['j1', 'ogre', '0,0'], ['j1', 'ogre', '2,0'], ['j2', 'ogre', '7,7']], { dados: ['andar'] });
     e = ap(e, { tipo: 'dr_andar', id: 'j1', i: 0, criatura: 1, casa: '1,0' });
+    // o outro Ogre podia andar com o mesmo dado: fica parado
+    e = ap(e, { tipo: 'dr_passar', id: 'j1', i: 0 });
     e = ap(e, { tipo: 'dr_andar', id: 'j2', i: 0, criatura: 3, casa: '6,7' });
     expect([e.volta, e.comecou]).toEqual([2, 'j2']);
+  });
+  it('um dado de andar mexe o tipo todo, uma a uma, sem outro dado; dá para parar', () => {
+    const e = cena([['j1', 'duende', '0,0'], ['j1', 'duende', '0,2'], ['j1', 'duende', '0,4'], ['j1', 'elfo', '0,6'], ['j2', 'ogre', '9,9']], { dados: ['andar', 'fazer', 'fazer', 'fazer'] });
+    let f = ap(e, { tipo: 'dr_andar', id: 'j1', i: 0, criatura: 1, casa: '1,0' });
+    expect([f.fase, f.vez, f.magos.j1.dados.length, f.grupo?.falta]).toEqual(['vez', 'j1', 3, [2, 3]]);
+    // a meio do grupo: só as que faltam, e nada de outras ações
+    expect(ap(f, { tipo: 'dr_andar', id: 'j1', i: 0, criatura: 1, casa: '2,0' })).toBe(f);
+    expect(ap(f, { tipo: 'dr_andar', id: 'j1', i: 0, criatura: 4, casa: '1,6' })).toBe(f);
+    expect(ap(f, { tipo: 'dr_poder', id: 'j1', poder: 'empurrao', alvo: { criatura: 1, casa: '2,0' } })).toBe(f);
+    f = ap(f, { tipo: 'dr_andar', id: 'j1', i: 0, criatura: 3, casa: '1,4' });
+    expect([c(f, 3).casa, f.magos.j1.dados.length, f.vez]).toEqual(['1,4', 3, 'j1']);
+    const g = ap(f, { tipo: 'dr_passar', id: 'j1', i: 0 });
+    expect([g.vez, g.grupo, g.magos.j1.dados.length, c(g, 2).casa]).toEqual(['j2', null, 3, '0,2']);
+    // com o tempo a acabar, só acaba o grupo (não perde outro dado)
+    const t = reduzDuelo(f, { tipo: 'tick' }, f.terminaEm);
+    expect([t.vez, t.grupo, t.magos.j1.dados.length]).toEqual(['j2', null, 3]);
+    // a última do grupo a andar acaba a vez
+    const h = ap(f, { tipo: 'dr_andar', id: 'j1', i: 0, criatura: 2, casa: '1,2' });
+    expect([h.vez, h.grupo]).toEqual(['j2', null]);
+  });
+  it('um dado de tiro faz atirar o tipo todo, cada uma ao inimigo mais perto', () => {
+    const e = cena([['j1', 'elfo', '0,0'], ['j1', 'elfo', '0,5'], ['j1', 'elfo', '9,0'], ['j2', 'ogre', '2,0'], ['j2', 'ogre', '2,5'], ['j2', 'ogre', '9,9']], { dados: ['fazer', 'fazer', 'fazer', 'fazer'] });
+    // `alvo` não conta: cada uma escolhe o mais perto; a do canto não tem alvo e fica
+    const f = ap(e, { tipo: 'dr_atacar', id: 'j1', i: 0, criatura: 1, alvo: 6 }, () => 5);
+    expect(f.criaturas.filter((x) => x.dono === 'j2').map((x) => x.id)).toEqual([6]);
+    expect([f.vez, f.grupo, f.magos.j1.dados.length, c(f, 3).agiu]).toEqual(['j2', null, 3, false]);
   });
   it('pausa com menos de 2 ligados e retoma', () => {
     const e = cena([['j1', 'ogre', '0,0'], ['j2', 'ogre', '7,7']]);
@@ -213,7 +244,7 @@ describe('volta e vez', () => {
     expect(ap(p, { tipo: 'ligados', ids: ['j1', 'j2'] }).pausaRestante).toBeNull();
   });
   it('a vista não leva a semente dos dados', () => {
-    expect('semente' in vistaDuelo(preparar([{ duende: 6 }, { duende: 6 }]))).toBe(false);
+    expect('semente' in vistaDuelo(preparar([{ duende: 3 }, { duende: 3 }]))).toBe(false);
   });
 });
 
@@ -531,11 +562,13 @@ describe('partidas inteiras', () => {
 });
 
 describe('preparação no telemóvel', () => {
-  it('+ e −: uma variante por classe, 3 classes, tinta', () => {
+  it('+ e −: uma variante por classe, 4 tipos, 3 de cada, tinta', () => {
     let x = mudarExercito({}, 'duende', 1);
     expect(motivoNaoSomar(x, 'sapinho', 12)).toBe('variante');
     x = mudarExercito(mudarExercito(x, 'corvo', 1), 'golem', 1);
-    expect(motivoNaoSomar(x, 'elfo', 30)).toBe('classes');
+    expect(motivoNaoSomar(x, 'elfo', 30)).toBeNull();
+    expect(motivoNaoSomar(mudarExercito(x, 'elfo', 1), 'ogre', 30)).toBe('classes');
+    expect(motivoNaoSomar({ duende: 3 }, 'duende', 30)).toBe('maximo');
     expect(motivoNaoSomar(x, 'golem', custoExercito(x) + CRIATURAS.golem.tinta - 1)).toBe('tinta');
     expect(motivoNaoSomar(x, 'corvo', 12)).toBeNull();
     expect(mudarExercito(x, 'golem', -1)).toEqual({ duende: 1, corvo: 1 });

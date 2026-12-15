@@ -23,6 +23,63 @@ import java.nio.ByteOrder
 class SonsPlugin : Plugin() {
     private val faixas = HashMap<String, AudioTrack>()
 
+    /**
+     * Saída sempre acordada (15/12): o Android põe a saída em espera ~3 s depois do último som e o
+     * seguinte espera que ela reabra (centenas de ms em muitos telemóveis). Uma faixa de silêncio em
+     * loop, com os mesmos atributos de baixa latência, mantém-na ativa enquanto a app está à frente.
+     */
+    private var acordado: AudioTrack? = null
+
+    private fun atributos(): AudioAttributes = AudioAttributes.Builder()
+        .setUsage(AudioAttributes.USAGE_GAME)
+        .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+        .build()
+
+    private fun faixa(amostras: ShortArray, taxa: Int): AudioTrack {
+        val formato = AudioFormat.Builder()
+            .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
+            .setSampleRate(taxa)
+            .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
+            .build()
+        val b = AudioTrack.Builder()
+            .setAudioAttributes(atributos())
+            .setAudioFormat(formato)
+            .setTransferMode(AudioTrack.MODE_STATIC)
+            .setBufferSizeInBytes(amostras.size * 2)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) b.setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
+        val t = b.build()
+        t.write(amostras, 0, amostras.size)
+        return t
+    }
+
+    private fun acordar() {
+        try {
+            val t = acordado ?: run {
+                val taxa = AudioTrack.getNativeOutputSampleRate(AudioManager.STREAM_MUSIC)
+                val n = taxa / 10 // 100 ms de silêncio, repetido sem fim
+                faixa(ShortArray(n), taxa).also {
+                    it.setLoopPoints(0, n, -1)
+                    acordado = it
+                }
+            }
+            if (t.playState != AudioTrack.PLAYSTATE_PLAYING) t.play()
+        } catch (_: Exception) {
+            acordado?.release()
+            acordado = null
+        }
+    }
+
+    override fun load() = acordar()
+
+    override fun handleOnResume() = acordar()
+
+    override fun handleOnPause() {
+        try {
+            acordado?.pause()
+        } catch (_: Exception) {
+        }
+    }
+
     @PluginMethod
     fun taxa(call: PluginCall) {
         val r = JSObject()
@@ -39,23 +96,7 @@ class SonsPlugin : Plugin() {
             val bytes = Base64.decode(pcm, Base64.DEFAULT)
             val amostras = ShortArray(bytes.size / 2)
             ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asShortBuffer().get(amostras)
-            val formato = AudioFormat.Builder()
-                .setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                .setSampleRate(taxa)
-                .setChannelMask(AudioFormat.CHANNEL_OUT_MONO)
-                .build()
-            val atributos = AudioAttributes.Builder()
-                .setUsage(AudioAttributes.USAGE_GAME)
-                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-                .build()
-            val b = AudioTrack.Builder()
-                .setAudioAttributes(atributos)
-                .setAudioFormat(formato)
-                .setTransferMode(AudioTrack.MODE_STATIC)
-                .setBufferSizeInBytes(amostras.size * 2)
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) b.setPerformanceMode(AudioTrack.PERFORMANCE_MODE_LOW_LATENCY)
-            val t = b.build()
-            t.write(amostras, 0, amostras.size)
+            val t = faixa(amostras, taxa)
             synchronized(faixas) { faixas.put(id, t)?.release() }
             call.resolve()
         } catch (e: Exception) {
@@ -78,6 +119,8 @@ class SonsPlugin : Plugin() {
     }
 
     override fun handleOnDestroy() {
+        acordado?.release()
+        acordado = null
         synchronized(faixas) {
             faixas.values.forEach { it.release() }
             faixas.clear()

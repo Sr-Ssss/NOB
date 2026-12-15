@@ -12,7 +12,7 @@ import { GaleriaEstruturas } from './galeria';
 import { vizinhas, type Obstaculos } from './tabuleiro';
 
 /**
- * Só em dev: `#/demo-duelo?fase=mago|exercito|desenhar|rodar|vez|batalha|lobo|fim&ecra=tv|tel[&n=2..4][&avatar=0..17][&semtv=1][&opcoes=1][&obst=nenhum|poucos|muitos]`.
+ * Só em dev: `#/demo-duelo?fase=mago|exercito|desenhar|rodar|vez|batalha|lobo|fim&ecra=tv|tel[&n=2..4][&avatar=0..17][&semtv=1][&opcoes=1][&obst=nenhum|poucos|muitos][&tinta=6..30]`.
  * `roupa=trovoada|lencol|…` escolhe o teu mago; `gemas=7` dá gemas; `ritmo=ms` muda a espera entre jogadas dos outros.
  * No telemóvel joga-se mesmo (j1); os outros jogam sozinhos. Na TV, da batalha em diante, jogam todos sozinhos.
  */
@@ -62,7 +62,7 @@ const RABISCO = [
 
 function inicio(fase: string, n: number, roupa: RoupaMago, gemas: number): EstadoDuelo {
   const agora = Date.now();
-  let e = novoDuelo(NOMES.slice(0, n).map((_, i) => `j${i + 1}`), { obstaculos: (paramsHash().get('obst') ?? undefined) as Obstaculos | undefined }, agora);
+  let e = novoDuelo(NOMES.slice(0, n).map((_, i) => `j${i + 1}`), { obstaculos: (paramsHash().get('obst') ?? undefined) as Obstaculos | undefined, tinta: Number(paramsHash().get('tinta')) || undefined }, agora);
   if (fase === 'mago') return outros(e, agora);
   e = reduzDuelo(e, { tipo: 'dr_mago', id: 'j1', roupa }, agora);
   e = outros(e, agora);

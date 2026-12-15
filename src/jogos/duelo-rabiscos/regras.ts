@@ -144,6 +144,11 @@ export interface EstadoDuelo {
   lobo: number | null;
   /** a ação em curso foi uma luta colada (não gasta dado): no fim, a vez fica com o mesmo mago */
   semDado: boolean;
+  /**
+   * Um dado mexe o tipo todo (15/12): andar = as outras unidades do mesmo tipo andam uma a uma, sem outro dado (o jogador escolhe a casa;
+   * pode parar com `dr_passar`); tiro = as outras com alvo atiram sozinhas ao inimigo mais perto. `falta`: as que ainda faltam.
+   */
+  grupo: { modo: 'andar' | 'atacar'; falta: number[] } | null;
   ultimo: UltimaBatalha | null;
   /** por ordem de eliminação (quem cai ao mesmo tempo fica no mesmo grupo) */
   eliminados: string[][];
@@ -217,6 +222,7 @@ export function novoDuelo(ids: string[], def: Partial<DefDuelo>, agora: number, 
     batalha: null,
     lobo: null,
     semDado: false,
+    grupo: null,
     ultimo: null,
     eliminados: [],
     semente: semente >>> 0,
@@ -346,6 +352,15 @@ export function podeComprar(e: VistaDuelo, id: string): boolean {
 
 /** dá para pagar mais um dado agora? (a 1.ª compra é grátis depois do 1.º poder da volta) */
 export const chegaParaComprar = (e: VistaDuelo, id: string): boolean => podeComprar(e, id) && (e.magos[id].gratis > 0 || e.magos[id].gemas >= custoDado(e, id));
+
+/** as outras unidades do mesmo tipo e do mesmo mago (o grupo que o dado mexe) */
+export const irmas = (e: VistaDuelo, c: Cria): Cria[] => e.criaturas.filter((o) => o.id !== c.id && o.dono === c.dono && o.tipo === c.tipo);
+
+/** tiro do grupo (15/12): o alvo é o inimigo mais perto (empate: o que tem menos defesa por gastar, depois o mais antigo) */
+export function alvoMaisPerto(e: VistaDuelo, c: Cria): Cria | undefined {
+  const resta = (o: Cria) => CRIATURAS[o.tipo].defesa - o.ferimentos;
+  return alvosAtaque(e, c).sort((a, b) => distancia(c.casa, a.casa) - distancia(c.casa, b.casa) || resta(a) - resta(b) || a.id - b.id)[0];
+}
 
 /** casas para o passo extra do Lobo */
 export const casasLobo = (e: VistaDuelo, c: Cria): Casa[] => vizinhas(c.casa).filter((v) => livre(e, v));
@@ -480,6 +495,7 @@ function novaVolta(s: EstadoDuelo, agora: number, rnd?: Rodar): void {
     }
   }
   s.muralhas = s.muralhas.filter((m) => m.ate >= s.volta);
+  s.grupo = null;
   for (const c of s.criaturas) Object.assign(c, { andou: false, agiu: false, sono: false, escudo: false });
   for (const id of s.participantes) {
     const m = s.magos[id];
@@ -515,6 +531,7 @@ function verFim(s: EstadoDuelo, agora: number): boolean {
   if (ids.length > 1) return false;
   s.batalha = null;
   s.lobo = null;
+  s.grupo = null;
   mudarFase(s, 'fim', 0, agora);
   return true;
 }
@@ -530,10 +547,36 @@ function depoisDaAcao(s: EstadoDuelo, agora: number, rnd?: Rodar): void {
   acabarVez(s, agora, rnd);
 }
 
+/** o grupo continua com a próxima unidade que ainda pode (false = acabou) */
+function continuarGrupo(s: EstadoDuelo, agora: number, rnd?: Rodar): boolean {
+  const g = s.grupo;
+  if (!g) return false;
+  const pode = (c: Cria) => (g.modo === 'andar' ? casasAndar(s, c).length > 0 : alvosAtaque(s, c).length > 0);
+  g.falta = g.falta.filter((id) => {
+    const c = cria(s, id);
+    return c !== undefined && pode(c);
+  });
+  if (!g.falta.length || !vivos(s).includes(s.vez)) {
+    s.grupo = null;
+    return false;
+  }
+  // andar: o jogador escolhe a casa da próxima (dr_andar sem dado)
+  if (g.modo === 'andar') {
+    mudarFase(s, 'vez', T_VEZ, agora);
+    return true;
+  }
+  const c = cria(s, g.falta.shift())!;
+  const alvo = alvoMaisPerto(s, c)!;
+  c.agiu = true;
+  atacar(s, c, alvo, agora, rnd);
+  return true;
+}
+
 function acabarVez(s: EstadoDuelo, agora: number, rnd?: Rodar): void {
   s.batalha = null;
   s.lobo = null;
   if (verFim(s, agora)) return;
+  if (continuarGrupo(s, agora, rnd)) return;
   darVez(s, s.participantes[(s.participantes.indexOf(s.vez) + 1) % s.participantes.length], agora, rnd);
 }
 
@@ -705,7 +748,9 @@ function tempoEsgotado(s: EstadoDuelo, agora: number, rnd?: Rodar): void {
     case 'rodar':
       return darVez(s, s.comecou, agora, rnd);
     case 'vez':
-      largarDado(s.magos[s.vez], 0);
+      // a meio do grupo, o tempo só acaba o grupo (o dado já foi gasto)
+      if (s.grupo) s.grupo = null;
+      else largarDado(s.magos[s.vez], 0);
       return acabarVez(s, agora, rnd);
     case 'batalha':
       return rolarEResolver(s, agora, rnd);
@@ -717,6 +762,7 @@ function tempoEsgotado(s: EstadoDuelo, agora: number, rnd?: Rodar): void {
 /** dados sem uso possível perdem-se, um por vez (a não ser que ainda dê para pagar um poder) */
 function saltarVezesSemUso(s: EstadoDuelo, agora: number, rnd?: Rodar): void {
   while (s.fase === 'vez') {
+    if (s.grupo) return;
     const m = s.magos[s.vez];
     if (m.dados.some((f) => dadoServe(s, s.vez, f))) return;
     if (s.criaturas.some((c) => c.dono === s.vez && alvosLuta(s, c).length)) return;
@@ -785,9 +831,17 @@ function agir(s: EstadoDuelo, a: AcaoJogador, agora: number, rnd?: Rodar): boole
       return true;
     case 'dr_andar': {
       const c = cria(s, a.criatura);
-      const face = m.dados[a.i];
-      if (!minhaVez || !c || c.dono !== a.id || !face || !serve(face, 'andar') || !casasAndar(s, c).includes(a.casa)) return false;
-      m.dados.splice(a.i, 1);
+      if (!minhaVez || !c || c.dono !== a.id || !casasAndar(s, c).includes(a.casa)) return false;
+      if (s.grupo) {
+        // a próxima unidade do grupo: sem dado
+        if (s.grupo.modo !== 'andar' || !s.grupo.falta.includes(c.id)) return false;
+        s.grupo.falta = s.grupo.falta.filter((x) => x !== c.id);
+      } else {
+        const face = m.dados[a.i];
+        if (!face || !serve(face, 'andar')) return false;
+        m.dados.splice(a.i, 1);
+        s.grupo = { modo: 'andar', falta: irmas(s, c).map((o) => o.id) };
+      }
       c.casa = a.casa;
       c.andou = true;
       const alvo = alvoAoChegar(s, c);
@@ -802,7 +856,17 @@ function agir(s: EstadoDuelo, a: AcaoJogador, agora: number, rnd?: Rodar): boole
       const c = cria(s, a.criatura);
       const alvo = cria(s, a.alvo);
       const face = m.dados[a.i];
-      if (!minhaVez || !c || c.dono !== a.id || !face || !serve(face, a.tipo === 'dr_atacar' ? 'atacar' : 'especial')) return false;
+      if (!minhaVez || s.grupo || !c || c.dono !== a.id || !face || !serve(face, a.tipo === 'dr_atacar' ? 'atacar' : 'especial')) return false;
+      if (a.tipo === 'dr_atacar') {
+        // tiro do grupo (15/12): todas as unidades do tipo com alvo atiram, cada uma ao inimigo mais perto; `alvo` não conta
+        const perto = alvoMaisPerto(s, c);
+        if (!perto) return false;
+        m.dados.splice(a.i, 1);
+        s.grupo = { modo: 'atacar', falta: irmas(s, c).map((o) => o.id) };
+        c.agiu = true;
+        atacar(s, c, perto, agora, rnd);
+        return true;
+      }
       if (a.tipo === 'dr_especial' && c.tipo === 'dragaozinho') {
         if (!a.casa || !casasEspecial(s, c).includes(a.casa)) return false;
         m.dados.splice(a.i, 1);
@@ -821,13 +885,9 @@ function agir(s: EstadoDuelo, a: AcaoJogador, agora: number, rnd?: Rodar): boole
         acabarVez(s, agora, rnd);
         return true;
       }
-      if (!alvo || !(a.tipo === 'dr_atacar' ? alvosAtaque(s, c) : alvosEspecial(s, c)).includes(alvo)) return false;
+      if (!alvo || !alvosEspecial(s, c).includes(alvo)) return false;
       m.dados.splice(a.i, 1);
       c.agiu = true;
-      if (a.tipo === 'dr_atacar') {
-        atacar(s, c, alvo, agora, rnd);
-        return true;
-      }
       if (c.tipo === 'mumia') alvo.ferimentos--;
       else if (c.tipo === 'cavaleiro') Object.assign(c, { escudo: true, maisAtaque: true });
       else {
@@ -843,7 +903,7 @@ function agir(s: EstadoDuelo, a: AcaoJogador, agora: number, rnd?: Rodar): boole
       return true;
     }
     case 'dr_poder': {
-      if (!minhaVez || m.poderUsado) return false;
+      if (!minhaVez || s.grupo || m.poderUsado) return false;
       const par = MAGOS_PODERES[m.roupa!];
       if (!par.includes(a.poder) || m.gemas < CUSTO[a.poder] || !aplicarPoder(s, a.id, a.poder, a.alvo ?? {})) return false;
       m.gemas -= CUSTO[a.poder];
@@ -865,6 +925,12 @@ function agir(s: EstadoDuelo, a: AcaoJogador, agora: number, rnd?: Rodar): boole
       return true;
     }
     case 'dr_passar':
+      // a meio do grupo a andar: as que faltam ficam paradas (não larga outro dado)
+      if (minhaVez && s.grupo) {
+        s.grupo = null;
+        acabarVez(s, agora, rnd);
+        return true;
+      }
       if (!minhaVez || !m.dados[a.i]) return false;
       largarDado(m, a.i);
       acabarVez(s, agora, rnd);
@@ -882,7 +948,7 @@ function agir(s: EstadoDuelo, a: AcaoJogador, agora: number, rnd?: Rodar): boole
     case 'dr_lutar': {
       const c = cria(s, a.criatura);
       const alvo = cria(s, a.alvo);
-      if (!minhaVez || !c || c.dono !== a.id || !alvo || !alvosLuta(s, c).includes(alvo)) return false;
+      if (!minhaVez || s.grupo || !c || c.dono !== a.id || !alvo || !alvosLuta(s, c).includes(alvo)) return false;
       c.agiu = true;
       s.semDado = true;
       atacar(s, c, alvo, agora, rnd);

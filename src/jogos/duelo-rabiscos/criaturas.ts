@@ -64,7 +64,9 @@ export const MAGOS_PODERES: Record<RoupaMago, [Poder, Poder]> = {
 };
 
 export type Exercito = Partial<Record<Criatura, number>>;
-export const MAX_CLASSES = 3;
+/** até 4 tipos e 3 unidades de cada (15/12): um dado mexe o tipo todo */
+export const MAX_CLASSES = 4;
+export const MAX_POR_TIPO = 3;
 
 export const custoExercito = (x: Exercito): number =>
   (Object.entries(x) as [Criatura, number][]).reduce((s, [c, n]) => s + CRIATURAS[c].tinta * n, 0);
@@ -78,7 +80,7 @@ export function validarExercito(x: unknown, tinta: number): Exercito | null {
   const classes: Classe[] = [];
   for (const [c, n] of Object.entries(x) as [string, unknown][]) {
     if (n === 0) continue;
-    if (!tem(CRIATURAS, c) || typeof n !== 'number' || !Number.isInteger(n) || n < 0) return null;
+    if (!tem(CRIATURAS, c) || typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > MAX_POR_TIPO) return null;
     const { classe } = CRIATURAS[c as Criatura];
     if (classes.includes(classe)) return null; // uma variante por classe
     classes.push(classe);
@@ -88,13 +90,14 @@ export function validarExercito(x: unknown, tinta: number): Exercito | null {
 }
 
 /** porque é que não dá para juntar mais uma cópia de `c` (null = dá) */
-export function motivoNaoSomar(x: Exercito, c: Criatura, tinta: number): 'variante' | 'classes' | 'tinta' | null {
+export function motivoNaoSomar(x: Exercito, c: Criatura, tinta: number): 'variante' | 'classes' | 'maximo' | 'tinta' | null {
   const postas = (Object.keys(x) as Criatura[]).filter((k) => x[k]);
   const { classe } = CRIATURAS[c];
   if (!x[c]) {
     if (postas.some((k) => CRIATURAS[k].classe === classe)) return 'variante';
     if (postas.length >= MAX_CLASSES) return 'classes';
   }
+  if ((x[c] ?? 0) >= MAX_POR_TIPO) return 'maximo';
   return custoExercito(x) + CRIATURAS[c].tinta > tinta ? 'tinta' : null;
 }
 
@@ -106,12 +109,12 @@ export function mudarExercito(x: Exercito, c: Criatura, d: 1 | -1): Exercito {
   return out;
 }
 
-/** as 3 sugestões do botão "exército pronto": compra à roda até a tinta não dar */
+/** as 3 sugestões do botão "exército pronto": compra à roda até a tinta (ou o máximo por tipo) não dar */
 export function exercitosProntos(tinta: number): Exercito[] {
   const listas: Criatura[][] = [
-    ['ogre', 'elfo', 'duende'],
-    ['cavaleiro', 'golem', 'corvo'],
-    ['lobo', 'velhoPescador', 'sapinho'],
+    ['ogre', 'elfo', 'duende', 'golem'],
+    ['cavaleiro', 'golem', 'corvo', 'mumia'],
+    ['lobo', 'velhoPescador', 'sapinho', 'raposa'],
   ];
   return listas.map((l) => {
     const x: Exercito = {};
@@ -119,7 +122,7 @@ export function exercitosProntos(tinta: number): Exercito[] {
     for (let comprou = true; comprou; ) {
       comprou = false;
       for (const c of l)
-        if (CRIATURAS[c].tinta <= resta) {
+        if (CRIATURAS[c].tinta <= resta && (x[c] ?? 0) < MAX_POR_TIPO) {
           x[c] = (x[c] ?? 0) + 1;
           resta -= CRIATURAS[c].tinta;
           comprou = true;

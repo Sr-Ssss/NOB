@@ -63,7 +63,7 @@ export const OBSTACULOS_PT: [Obstaculos, string][] = [
 ];
 
 /** porque é que o + está apagado */
-export const MOTIVO_PT = { variante: 'Já tens a outra variante', classes: 'Já tens 3 classes', tinta: 'Falta tinta' };
+export const MOTIVO_PT = { variante: 'Já tens a outra variante', classes: 'Já tens 4 tipos', maximo: 'Máximo 3', tinta: 'Falta tinta' };
 
 /** ecrãs da preparação */
 export const TXT_PT = {
@@ -143,6 +143,9 @@ export const TXT_PT = {
   ficar: 'Ficar assim',
   loboAnda: 'O teu Lobo pode andar 1 casa.',
   loboFica: 'Fica onde está',
+  pararGrupo: 'Parar aqui',
+  grupoAnda: (n: number) => (n === 1 ? 'Mais 1 pode andar' : `Mais ${n} podem andar`),
+  quantas: (n: number, nome: string) => `${n}× ${nome}`,
   ataca: 'Ataque',
   defende: 'Defesa',
   resultado: (morreu: boolean, morreuQuemAtacou: boolean, atacou: string, defendeu: string) =>
