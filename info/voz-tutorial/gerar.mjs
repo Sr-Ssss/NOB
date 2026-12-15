@@ -23,8 +23,9 @@ function idVoz(t) {
 
 // frases: o 1.º `voz: '…'` de cada passo que não esteja dentro de `en: { … }`
 const frases = new Map();
+// os jogos e o tutorial da app (src/tutorial/app/tutorial.tsx)
 const dir = join(raiz, 'src/jogos');
-for (const j of readdirSync(dir)) {
+for (const j of [...readdirSync(dir), '../tutorial/app']) {
   const f = join(dir, j, 'tutorial.tsx');
   if (!existsSync(f)) continue;
   const src = readFileSync(f, 'utf8');

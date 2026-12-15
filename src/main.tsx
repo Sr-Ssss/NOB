@@ -42,6 +42,7 @@ import { TutorialSemJuizo } from './jogos/semjuizo/tutorial';
 import { TutorialPensaDores } from './jogos/pensa-dores/tutorial';
 import { Tutorial5050 } from './jogos/5050/tutorial';
 import { TutorialSeVira } from './jogos/se-vira/tutorial';
+import { TutorialApp } from './tutorial/app/tutorial';
 import { TutorialMona } from './jogos/mona-lixa/tutorial';
 import { TutorialIdeias } from './jogos/ideias-mirabolantes/tutorial';
 import { TutorialRagerob } from './jogos/ragerob/tutorial';
@@ -185,6 +186,7 @@ const DEMOS: Record<string, () => JSX.Element> = {
   '/demo-tutorial-ideias': () => <TutorialIdeias />,
   '/demo-tutorial-ragerob': () => <TutorialRagerob />,
   '/demo-tutorial-duelo': () => <TutorialDuelo />,
+  '/demo-tutorial-app': () => <TutorialApp />,
   '/demo-sevira': DemoSevira,
   '/demo-mona': DemoMona,
   '/demo-ideias': DemoIdeias,

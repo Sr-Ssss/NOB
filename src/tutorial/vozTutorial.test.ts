@@ -7,10 +7,10 @@ const raiz = join(__dirname, '../..');
 
 /** frases `voz` em pt-BR (fora do `en: { … }`), como o script que gera os áudios as lê */
 function frasesPt(): string[] {
-  const dir = join(raiz, 'src/jogos');
+  // os jogos e o tutorial da app (src/tutorial/app/tutorial.tsx)
+  const ficheiros = [...readdirSync(join(raiz, 'src/jogos')).map((j) => join(raiz, 'src/jogos', j, 'tutorial.tsx')), join(raiz, 'src/tutorial/app/tutorial.tsx')];
   const out: string[] = [];
-  for (const j of readdirSync(dir)) {
-    const f = join(dir, j, 'tutorial.tsx');
+  for (const f of ficheiros) {
     if (!existsSync(f)) continue;
     const src = readFileSync(f, 'utf8');
     for (const m of src.matchAll(/voz: '((?:[^'\\]|\\.)*)'/g)) {

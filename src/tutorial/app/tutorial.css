@@ -1,0 +1,110 @@
+/* tutorial da app ("Como jogar"): cenas grandes e simples sobre o fundo da app; desenhos da app (coroa, robô, ícones dos jogos) */
+@keyframes tap-surge { from { transform: scale(0); opacity: 0; } }
+@keyframes tap-salta-entra { from { transform: translateY(14cqmin); opacity: 0; } 60% { transform: translateY(-2cqmin); } }
+@keyframes tap-carrega { 0%, 70% { transform: none; box-shadow: 0 0.6cqmin 0 #000; } 80% { transform: translateY(0.5cqmin); box-shadow: 0 0.1cqmin 0 #000; } 100% { transform: none; box-shadow: 0 0.6cqmin 0 #000; filter: brightness(1.15); } }
+@keyframes tap-sai { to { opacity: 0; transform: scale(0.85); } }
+@keyframes tap-aparece { from { opacity: 0; transform: scale(0.6); } }
+
+.tap-fila { display: flex; align-items: flex-end; justify-content: center; gap: 4cqmin; }
+.tap-lado { display: flex; align-items: center; justify-content: center; gap: 5cqmin; }
+.tap-c2, .tap-c4 { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4cqmin; }
+.tap-entra { animation: tap-salta-entra 0.6s cubic-bezier(0.3, 1.5, 0.6, 1) both; }
+.tap-com-cel { display: flex; flex-direction: column; align-items: center; gap: 2cqmin; }
+
+/* desenho na frase */
+.tap-ic { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; vertical-align: -0.25em; }
+.tap-ic svg { display: block; width: 100%; height: 100%; }
+
+/* botão da app (pílula branca/creme com sombra, como na app) */
+.tap-bt { display: inline-block; padding: 0.15em 0.6em; border: 0.12em solid #000; border-radius: 0.6em; background: #ffd25a; color: #1b1747; font-weight: 900; white-space: nowrap; box-shadow: 0 0.12em 0 #000; }
+.tut-frase .tap-bt { font-size: 0.85em; }
+.tap-cel .tap-bt, .tap-tv .tap-bt { font-size: 5cqmin; box-shadow: 0 0.6cqmin 0 #000; }
+.tap-bt.apagado { background: #e8e6f5; color: #8a86a8; border-color: #8a86a8; box-shadow: none; }
+.tap-carrega { animation: tap-carrega 2.2s 0.4s both; }
+.tap-carrega2 { animation: tap-carrega 1.2s 2.4s both; }
+
+/* celular desenhado */
+.tap-cel { flex: none; width: 46cqmin; height: 76cqmin; padding: 2cqmin 1.4cqmin; box-sizing: border-box; background: #22252e; border: 0.8cqmin solid #000; border-radius: 4cqmin; }
+.tap-cel-ecra { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5cqmin; width: 100%; height: 100%; border-radius: 2cqmin; background: #2b2660; overflow: hidden; }
+.tap-cel.mini { width: 14cqmin; height: 22cqmin; padding: 1cqmin 0.8cqmin; border-radius: 2cqmin; }
+.tap-brilho { width: 60%; height: 40%; border-radius: 1cqmin; border: 0.5cqmin solid #000; animation: tut-respira 1.6s ease-in-out infinite; }
+
+/* TV desenhada */
+.tap-tv { flex: none; display: flex; flex-direction: column; align-items: center; width: 78cqmin; }
+.tap-tv-ecra { position: relative; width: 100%; box-sizing: border-box; aspect-ratio: 16 / 9; display: grid; place-items: center; border: 1.6cqmin solid #1b1b22; outline: 0.6cqmin solid #000; border-radius: 1.4cqmin; background: #2b2660; overflow: hidden; }
+.tap-tv-pe { width: 30%; height: 3cqmin; background: #1b1b22; border: 0.6cqmin solid #000; border-top: 0; border-radius: 0 0 1.4cqmin 1.4cqmin; }
+
+/* duas fases na mesma cena: a de antes sai e a de depois entra em --t */
+.tap-fases { display: grid; place-items: center; }
+.tap-antes, .tap-depois { grid-area: 1 / 1; }
+.tap-antes { animation: tap-sai 0.3s var(--t, 3s) both; }
+.tap-depois { animation: tap-aparece 0.5s var(--t, 3s) cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+
+.tap-botoes { display: flex; flex-direction: column; align-items: center; gap: 3cqmin; }
+.tap-tv .tap-botoes { flex-direction: row; }
+.tap-sala { display: flex; align-items: center; gap: 4cqmin; }
+.tap-codigo { display: inline-flex; gap: 0.4cqmin; font-size: 8cqmin; font-weight: 900; letter-spacing: 0.06em; color: #fff; -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+.tap-codigo b { display: inline-block; }
+.tap-letra { animation: tap-surge 0.3s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tap-qr { width: 22cqmin; height: 22cqmin; display: block; }
+.tap-tv .tap-qr { width: 18cqmin; height: 18cqmin; }
+.tap-campo { display: grid; place-items: center; width: 86%; min-height: 12cqmin; border: 0.6cqmin solid #000; border-radius: 2cqmin; background: #fff; }
+.tap-campo .tap-codigo { font-size: 6.4cqmin; color: #1b1747; -webkit-text-stroke: 0; }
+.tap-ou { font-size: 6cqmin; font-weight: 900; color: #fff; -webkit-text-stroke: 0.16em #000; paint-order: stroke fill; }
+
+/* pessoa com marca por cima (coroa do líder, visto de pronto) */
+.tap-pessoa { position: relative; display: flex; flex-direction: column; align-items: center; }
+.tap-marca { position: absolute; bottom: 100%; left: 50%; margin-left: -21%; margin-bottom: -2cqmin; z-index: 2; animation: tap-surge 0.45s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+.tap-marca svg { display: block; width: 100%; height: 100%; }
+
+/* robô: tracejado (por chamar) → cheio com olhos acesos */
+.tap-robo { position: relative; display: grid; place-items: center; box-sizing: border-box; border-radius: 50%; border: 0.8cqmin dashed #fff; animation: tap-robo-borda 0.3s 2.4s both; }
+.tap-robo span { grid-area: 1 / 1; width: 78%; height: 78%; }
+.tap-robo svg, .tap-marca svg.ico, .tap-bola-coroa svg.ico { display: block; width: 100%; height: 100%; }
+.tap-robo-off { opacity: 0.55; animation: tap-sai 0.3s 2.4s both; }
+.tap-robo-on { animation: tap-aparece 0.5s 2.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
+@keyframes tap-robo-borda { to { border-color: transparent; } }
+
+.tap-pronto { font-size: 7cqmin; background: #3ec46d; color: #fff; -webkit-text-stroke: 0.14em #000; paint-order: stroke fill; box-shadow: 0 0.8cqmin 0 #000; animation: tut-pulsa 1s ease-in-out infinite; }
+
+/* grelha de jogos no celular do líder; um acende */
+.tap-grelha { display: grid; grid-template-columns: repeat(2, 1fr); gap: 3cqmin; padding: 3cqmin; }
+.tap-grelha span { display: grid; place-items: center; width: 16cqmin; height: 16cqmin; border-radius: 2.4cqmin; background: #fff; border: 0.5cqmin solid #000; }
+.tap-grelha img { width: 80%; height: 80%; }
+.tap-escolhido { animation: tap-escolhe 0.5s 2.4s both; }
+@keyframes tap-escolhe { to { outline: 1.2cqmin solid #ffd25a; transform: scale(1.12); } }
+
+/* lobby no celular: bolinhas dos jogadores; tocar num abre "Tornar TV" */
+.tap-lobby { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4cqmin; }
+.tap-bola { position: relative; display: block; width: 13cqmin; height: 13cqmin; border-radius: 50%; border: 0.6cqmin solid #000; }
+.tap-bola.grande { width: 22cqmin; height: 22cqmin; }
+.tap-bola-coroa { position: absolute; top: -5cqmin; left: 50%; width: 7cqmin; height: 7cqmin; margin-left: -3.5cqmin; }
+.tap-bola-coroa svg { display: block; width: 100%; height: 100%; }
+.tap-tocado { animation: tap-toca 0.5s 1.4s both; }
+@keyframes tap-toca { 50% { transform: scale(0.85); } to { outline: 1cqmin solid #ffd25a; } }
+.tap-menu { animation: tap-aparece 0.45s 2s cubic-bezier(0.3, 1.6, 0.6, 1) both, tut-pulsa 1s 2.6s ease-in-out infinite; }
+
+/* o celular vira TV; placar */
+.tap-placar { display: flex; align-items: flex-end; justify-content: center; gap: 4cqmin; width: 70%; height: 70%; }
+.tap-placar i { width: 12cqmin; border: 0.6cqmin solid #000; border-radius: 1cqmin 1cqmin 0 0; transform-origin: bottom; animation: tap-cresce 0.8s 2.1s cubic-bezier(0.3, 1.4, 0.6, 1) both; }
+@keyframes tap-cresce { from { transform: scaleY(0); } }
+.tap-vira .tap-cel { height: 50cqmin; width: 32cqmin; }
+
+/* TV (deitado): lado a lado e maiores */
+@container (min-aspect-ratio: 4/3) {
+  .tap-cel { width: 40cqmin; height: 72cqmin; }
+  .tap-c4 { flex-direction: row; gap: 8cqmin; }
+  .tap-c4:has(.tap-pronto) { flex-direction: column; gap: 4cqmin; }
+  .tap-tv { width: 100cqmin; }
+  .tap-c4 .tap-tv { width: 80cqmin; }
+  .tap-cel.mini { width: 14cqmin; height: 22cqmin; }
+}
+
+/* ecrã "Como jogar" (src/ui/ComoJogar.tsx): cartão com o tutorial já a rodar em pequeno + nome; tocar abre em grande */
+.menu-tel .item-tel.como-tut { flex-direction: column; align-items: stretch; gap: 8px; padding: 8px; }
+.como-tut .video { display: block; width: 100%; max-height: none; aspect-ratio: 16 / 9; border-radius: 14px; }
+.como-tut-nome { display: flex; align-items: center; justify-content: center; gap: 8px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tap-antes { opacity: 0; }
+}
