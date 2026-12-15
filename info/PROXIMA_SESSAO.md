@@ -464,3 +464,5 @@ Falta:
 - Lobby da TV: a lista de jogos é um menu, pode rolar (1 coluna, letra grande; `e2e/medir.ts` ignora `.lista-jogos ol`). Cada jogo só com ícone + nome. À esquerda: vídeo (lugar do futuro vídeo) e por baixo a `.caixa-jogo` com nome, resumo, 👥/⏱ e o ⚠ motivo. Rodapé sem as letras pequenas ("Esperando jogadores…", "O líder escolhe…").
 - Regra do utilizador: menus e listas de escolha podem dar scroll; os ecrãs de jogo não.
 - 50/50 tem demo: `#/demo-5050?fase=escrever|mostrar|votar|revelar|placar|fim&ecra=tv|tel[&n=3..16][&eu=j1][&semtv=1]`; está em `tv-scroll` e `tel-scroll`.
+
+- 15/12: entrar por código falhava em alguns telemóveis (QR ok). Causa provável: o campo reescrevia o valor (maiúsculas) a meio da escrita → Gboard/iPhone duplicavam letras. Corrigido em `src/main.tsx` (input guarda o texto bruto; autoCorrect off). Por confirmar em iPhone real. Se persistir: separadores antigos do Safari (sem aviso de versão) e 6 s até "sala não encontrada" com rede fraca.

@@ -73,7 +73,10 @@ function tirarAviso(): string {
 
 /** Ecrã inicial do telemóvel (B, "código em destaque"); 20/11: engrenagem no canto, "Criar party" cria logo (a TV escolhe-se no lobby) */
 function Inicio() {
-  const [codigo, setCodigo] = useState('');
+  // o input guarda o que o teclado escreveu, sem o reescrever: mudar o valor a meio da composição
+  // (Gboard, correção do iPhone) duplica ou troca letras. O código limpo deriva-se daqui.
+  const [bruto, setBruto] = useState('');
+  const codigo = bruto.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   const [aviso, setAviso] = useState(() => (tirarAviso() === 'avisoOutraTv' ? t('avisoOutraTv') : ''));
   const ok = CODIGO_VALIDO.test(codigo);
   const entrar = () => {
@@ -109,12 +112,15 @@ function Inicio() {
           <input
             id="codigo"
             class="codigo-oculto"
-            value={codigo}
-            maxLength={6}
+            value={bruto}
+            maxLength={12}
             autoCapitalize="characters"
             autoComplete="off"
+            autoCorrect="off"
+            spellcheck={false}
             inputMode="text"
-            onInput={(e) => setCodigo(e.currentTarget.value.toUpperCase().replace(/[^A-Z0-9]/g, ''))}
+            enterKeyHint="go"
+            onInput={(e) => setBruto(e.currentTarget.value)}
           />
           {Array.from({ length: Math.max(5, codigo.length) }, (_, i) => (
             <span key={i} class={'caixa-letra' + (i === codigo.length ? ' atual' : '')} aria-hidden="true">
