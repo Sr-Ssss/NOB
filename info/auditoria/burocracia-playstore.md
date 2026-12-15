@@ -26,9 +26,9 @@ Feito no código (ver `2026-11-17.md`): fontes dentro da app (sem Google Fonts),
 - **Público-alvo e conteúdo**: o do ponto 1.
 
 ### 4. Serviços
-- **GIPHY**: pedir a **chave de produção** (grátis) em developers.giphy.com e trocá-la no `.env` e no `.github/workflows/pages.yml`. A atual é de teste (100 pedidos/hora).
-- **Supabase**: aceitar o acordo de tratamento de dados (DPA) da Supabase, para o RGPD.
-- **Supabase keep-alive**: o projeto grátis pausa ao fim de 7 dias sem uso. O workflow `.github/workflows/keepalive.yml` lê uma tabela pequena 2× por semana. Falta (1 minuto, uma vez): no painel da Supabase → SQL Editor → correr:
+- **GIPHY**: ✅ visto 15/12 — já não há chave de produção grátis (só beta 100 pedidos/hora ou "Enterprise" paga). Fica a beta "NOB Party Games"; a Pixabay reveza as pesquisas.
+- **Supabase DPA**: ✅ visto 15/12 — o DPA já faz parte dos termos da Supabase para todas as organizações; não há nada a assinar.
+- **Supabase keep-alive**: ✅ tabela criada 15/12 (leitura anónima confirmada: `[{"id":1}]`). o projeto grátis pausa ao fim de 7 dias sem uso. O workflow `.github/workflows/keepalive.yml` lê uma tabela pequena 2× por semana. Falta (1 minuto, uma vez): no painel da Supabase → SQL Editor → correr:
   ```sql
   create table if not exists public.keepalive (id int primary key);
   insert into public.keepalive (id) values (1) on conflict do nothing;

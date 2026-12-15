@@ -343,11 +343,20 @@
   .dr-todos.com-vez .dr-rival.on .dr-rival-dados svg { width: 20px; height: 20px; }
 }
 /* 15/12: carta de cada mago (artes/temaMago.tsx): cor + padrão (A), cena atrás do mago (B), faixa do nome + selo (C) */
-.dr-tema { background: var(--mt-padrao) 0 0 / 34px, var(--mt-clara); }
+/* padrão discreto (pedido 15/12: o fundo dos textos não pode atrapalhar): véu claro por cima do padrão */
+.dr-tema { background: linear-gradient(#fffdf2b8, #fffdf2b8), var(--mt-padrao) 0 0 / 34px, var(--mt-clara); }
 .dr-carta.dr-tema { --cor: var(--mt-cor); border-color: var(--mt-cor); }
 .dr-carta.dr-tema .dr-carta-topo { position: relative; padding: 0 4px; border-radius: 8px; background: var(--mt-cor); color: #fff; text-shadow: 0 1px 0 #2b2a33; }
 .dr-carta.dr-tema .dr-selo-mago { position: absolute; right: -12px; top: -12px; }
 .dr-carta.dr-tema .dr-carta-desenho { border: 2px solid #2b2a33; background: var(--mt-cena) center / cover; }
 .dr-tema .dr-cm-img { background: var(--mt-cena) center / cover; }
+/* TV: muitos textos (nome, gemas, criaturas, poderes): creme quase liso, o padrão mal se nota; o tema fica na cena e no selo */
+.dr-carta-mago.dr-tema:not(.dr-carta) { background: linear-gradient(#fbf3dcec, #fbf3dcec), var(--mt-padrao) 0 0 / 44px, var(--mt-clara); }
 .dr-cm-roupa { display: inline-flex; align-items: center; gap: 6px; }
 .dr-selo-mago { flex: none; filter: drop-shadow(0 2px 0 #0006); }
+/* 15/12: fundo do Duelo (escolha D, mais escuro e sem lua): noite roxa com estrelas e runas; só com o Duelo aberto */
+body:has(.pag.jogo-duelo) { background: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%20200%20200'%3E%3Cg%20stroke-linejoin%3D'round'%20stroke-linecap%3D'round'%20opacity%3D'.75'%3E%3Cpath%20d%3D'M30%2024l1.7999999999999998%204.199999999999999%204.199999999999999%201.7999999999999998-4.199999999999999%201.7999999999999998-1.7999999999999998%204.199999999999999-1.7999999999999998-4.199999999999999-4.199999999999999-1.7999999999999998%204.199999999999999-1.7999999999999998Z'%20fill%3D'%23fff6c2'%2F%3E%3Cpath%20d%3D'M150%2066l1.2%202.8%202.8%201.2-2.8%201.2-1.2%202.8-1.2-2.8-2.8-1.2%202.8-1.2Z'%20fill%3D'%23ffd84a'%2F%3E%3Cpath%20d%3D'M90%20155l1.5%203.5%203.5%201.5-3.5%201.5-1.5%203.5-1.5-3.5-3.5-1.5%203.5-1.5Z'%20fill%3D'%23fff6c2'%2F%3E%3Cg%20fill%3D'none'%20stroke%3D'%23b9a3ff'%20stroke-width%3D'3'%20opacity%3D'.4'%3E%3Cpath%20d%3D'M120%20130V160M120%20140L132%20130M120%20150L108%20140'%2F%3E%3Cpath%20d%3D'M40%20100L52%2088L64%20100L52%20112Z'%2F%3E%3Cpath%20d%3D'M160%20170Q170%20150%20180%20170'%2F%3E%3C%2Fg%3E%3C%2Fg%3E%3C%2Fsvg%3E") 0 0 / 200px, radial-gradient(circle at 80% 10%, #3a2870, #1a1340 55%, #0d0a24); background-attachment: fixed; }
+/* 15/12: caixas do Duelo, escolha C: painel escuro mágico (roxo, contorno dourado, texto claro); as cartas do mago na TV mantêm o contorno na cor do jogador */
+.pag.jogo-duelo:not(.tv) .cartao, .pag.jogo-duelo .dr-topo-tel, .dr-mago-poderes, .tv.jogo-duelo .dr-carta-mago, .tv.jogo-duelo .dr-carta-mago.dr-tema:not(.dr-carta), .dr-historico, .tv.jogo-duelo .dr-faixa { background: linear-gradient(160deg, #3b2c78ee, #241a52ee); color: #fbf3dc; }
+.pag.jogo-duelo:not(.tv) .cartao, .pag.jogo-duelo .dr-topo-tel, .dr-mago-poderes, .dr-historico, .tv.jogo-duelo .dr-faixa { border-color: #e8c25a; }
+.tv.jogo-duelo .dr-cm-poderes li { background: #ffffff1a; }

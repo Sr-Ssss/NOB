@@ -56,7 +56,7 @@ function Mesa({
   return (
     <div class={'dr-mesa-tel' + (sala.semTv ? ' cima' : '')}>
       <Zoom>
-        <ColmeiaDuelo v={v} desenhos={desenhos} nome={(id) => nomeDe(sala, id)} acesas={acesas} marcadas={marcadas} aoTocar={aoTocar} tocarCriatura={tocarCriatura} fantasma={fantasma} acao={acao} confirmar={confirmar} />
+        <ColmeiaDuelo v={v} desenhos={desenhos} placa nome={(id) => nomeDe(sala, id)} acesas={acesas} marcadas={marcadas} aoTocar={aoTocar} tocarCriatura={tocarCriatura} fantasma={fantasma} acao={acao} confirmar={confirmar} />
       </Zoom>
     </div>
   );

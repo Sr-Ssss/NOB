@@ -96,8 +96,35 @@ export function PaginaSons({ idioma }: { idioma: Idioma }) {
           ))}
         </div>
       )}
+      {/* teste 15/12: vozes de IA Kokoro (Apache 2.0) geradas no PC, para o utilizador escolher; só pt-BR */}
+      <h3 class="sons-sub">Vozes de IA (amostras)</h3>
+      <p class="sons-dica">Kokoro, gravadas no PC. Toque para ouvir.</p>
+      <div class="def-grupo">
+        {AMOSTRAS.map(([arq, nome]) => (
+          <button key={arq} class="def-linha" data-som="nenhum" onClick={() => tocarAmostra(arq)}>
+            <SvgSom />
+            <span class="def-txt">{nome}</span>
+          </button>
+        ))}
+      </div>
     </div>
   );
+}
+
+const AMOSTRAS: [string, string][] = [
+  ['pf_dora-festa', 'Dora (feminina) · boas-vindas'],
+  ['pf_dora-tutorial', 'Dora (feminina) · tutorial'],
+  ['pm_alex-festa', 'Alex (masculina) · boas-vindas'],
+  ['pm_alex-tutorial', 'Alex (masculina) · tutorial'],
+  ['pm_santa-festa', 'Santa (masculina) · boas-vindas'],
+  ['pm_santa-tutorial', 'Santa (masculina) · tutorial'],
+];
+
+let amostra: HTMLAudioElement | null = null;
+function tocarAmostra(arq: string) {
+  amostra?.pause();
+  amostra = new Audio(`./amostras-voz/${arq}.wav`);
+  void amostra.play().catch(() => {});
 }
 
 const Item = ({ nome, children }: { nome: string; children: ComponentChildren }) => (

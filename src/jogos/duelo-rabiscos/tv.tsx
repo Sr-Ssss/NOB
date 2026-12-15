@@ -15,17 +15,18 @@ export function TvDuelo({ sala, v, agora, desenhos, selFim = 0, onOutraVez, onMe
   // cada mago do lado do seu canto na colmeia (de cima para baixo), com 2, 3 ou 4
   const sitio = v.participantes.map((id, i) => ({ id, ...centroHex(...ler(v.tabuleiro.cantos[i] ?? '0,0')) }));
   const meio = sitio.reduce((s, x) => s + x.x, 0) / Math.max(1, sitio.length);
-  const doLado = (k: number) => sitio.filter((x, i) => (sitio.length === 2 ? i === k : x.x > meio === (k === 1))).sort((a, b) => a.y - b.y);
-  // o histórico vai para a coluna com menos magos (com empate, a da direita)
+  // com 4: um em cada canto (os 2 mais à esquerda num lado, os outros 2 no outro), nunca 3 de um lado e 1 do outro
+  const porX = [...sitio].sort((a, b) => a.x - b.x);
+  const doLado = (k: number) =>
+    (sitio.length === 4 ? porX.slice(k * 2, k * 2 + 2) : sitio.filter((x, i) => (sitio.length === 2 ? i === k : x.x > meio === (k === 1)))).sort((a, b) => a.y - b.y);
+  // o histórico vai para a coluna com menos magos (com empate, a da direita), entre as cartas (elas ficam nos cantos)
   const ladoHist = doLado(0).length < doLado(1).length ? 0 : 1;
-  const lado = (k: number) => (
-    <>
-      {doLado(k).map(({ id }) => (
-        <CartaMago key={id} sala={sala} v={v} id={id} />
-      ))}
-      {k === ladoHist && <Historico sala={sala} v={v} lista={historico} />}
-    </>
-  );
+  const lado = (k: number) => {
+    const cartas = doLado(k).map(({ id }) => <CartaMago key={id} sala={sala} v={v} id={id} />);
+    if (k !== ladoHist) return cartas;
+    const hist = <Historico key="hist" sala={sala} v={v} lista={historico} />;
+    return cartas.length > 1 ? [cartas[0], hist, ...cartas.slice(1)] : [...cartas, hist];
+  };
   return (
     <div class="pag tv jogo-duelo">
       <div class="topo">
