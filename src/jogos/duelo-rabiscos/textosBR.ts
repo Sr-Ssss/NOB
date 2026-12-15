@@ -109,6 +109,7 @@ export const TXT: typeof T.TXT_PT = {
   semJogada: 'Este dado não serve para nenhuma criatura agora.',
   passar: 'Passar (perde este dado)',
   passarGema: 'Trocar por 1 gema',
+  coringaComo: 'Usar o coringa como…',
   lutarSemDado: 'Lutar colado (não gasta dado) ou escolha um dado',
   confirmarJogada: 'Confirmar',
   cancelar: 'Voltar',

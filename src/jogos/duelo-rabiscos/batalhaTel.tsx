@@ -16,8 +16,8 @@ import { avatarDe } from '../5050/tv';
 
 import { Zoom } from './zoom';
 import { CUSTO, MAGOS_PODERES, type Poder } from './criaturas';
-import { acaoModo, faceAcao, modos, motivoPoder, opcoesModo, passoPoder, poderCompleto, tocarPoder, type Modo, type Opcoes } from './jogadas';
-import { casasLobo, chegaParaComprar, cria, custoDado, foraDuelo, podeComprar, type AlvoPoder, type Cria, type Desenhos } from './regras';
+import { TORNAR, acaoModo, faceAcao, modoAuto, modos, motivoPoder, opcoesModo, passoPoder, poderCompleto, tocarPoder, type FaceTornar, type Modo, type Opcoes } from './jogadas';
+import { casasLobo, chegaParaComprar, cria, custoDado, foraDuelo, podeComprar, type AlvoPoder, type Cria, type Desenhos, type Face } from './regras';
 import type { Casa } from './tabuleiro';
 import { NOME_FACE, TEXTO_CRIATURA, TEXTO_PODER, TXT } from './textos';
 import { BotaoMudar } from '../../ui/mudar';
@@ -106,7 +106,7 @@ function Rodar({ v, sala, eu, agora, desenhos, enviar }: PropsBatalha) {
   return (
     <div class="cartao dr-bloco">
       {sala.semTv && <Mesa v={v} sala={sala} desenhos={desenhos} />}
-      <div class="dr-bandeja">
+      <div class="dr-bandeja dr-rodar">
         {m.dados.map((f, i) => (
           <button
             key={i}
@@ -173,8 +173,9 @@ function UsarPoder({ poder, fechar, ...p }: PropsBatalha & { poder: Poder; fecha
 
 /**
  * A tua vez (26/11): 2 toques e sem texto.
- * Dado → as ranhuras onde encaixa acendem → tocar numa → as casas acendem → tocar numa casa marca-a (fantasma a pulsar)
- * → tocar outra vez na mesma faz a jogada. Lutar colado: espadas cruzadas na carta, sem dado.
+ * A carta do meio está sempre escolhida. Dado (moldura laranja) → as casas da ação dessa carta acendem logo
+ * (coringa: popup com pegadas/raio/redemoinho primeiro) → tocar numa casa marca-a (fantasma a pulsar)
+ * → tocar outra vez na mesma faz a jogada. Tocar noutra ranhura acesa muda a ação. Lutar colado: espadas cruzadas na carta, sem dado.
  * Trocar o dado: bolinha de gema (Habilidade/Fazer algo) ou caixote (Andar/Coringa) ao lado dos dados.
  */
 function Vez(p: PropsBatalha) {
@@ -182,12 +183,17 @@ function Vez(p: PropsBatalha) {
   const m = v.magos[eu];
   const minhas = v.criaturas.filter((c) => c.dono === eu);
   const [dado, setDado] = useState<number | null>(null);
-  const [qual, setQual] = useState<number | null>(null);
+  // a carta do meio do baralho está sempre escolhida (a 1.ª que pode fazer algo)
+  const [qual, setQual] = useState<number | null>(() => (minhas.find((x) => modos(v, x).length) ?? minhas[0])?.id ?? null);
   const [modo, setModo] = useState<Modo | null>(null);
   const [casa, setCasa] = useState<Casa | null>(null);
   const [poder, setPoder] = useState<Poder | null>(null);
+  // coringa: o que vale (escolhido no popup) e o dado com o popup aberto
+  const [como, setComo] = useState<FaceTornar | null>(null);
+  const [coringa, setCoringa] = useState<number | null>(null);
   if (poder) return <UsarPoder {...p} poder={poder} fechar={() => setPoder(null)} />;
-  const face = dado === null ? undefined : m.dados[dado];
+  const real = dado === null ? undefined : m.dados[dado];
+  const face = real === 'coringa' && como ? como : real;
   const c = qual === null ? undefined : cria(v, qual);
   const o = c && modo ? opcoesModo(v, c, modo) : { casas: [], alvos: [] };
   const acesas = acender(v, o);
@@ -197,6 +203,14 @@ function Vez(p: PropsBatalha) {
     setModo(r === 'atacar' && l.includes('lutar') && (!face || !l.includes('atacar')) ? 'lutar' : r);
     setCasa(null);
   };
+  // pegar num dado já mostra o que a carta do meio pode fazer com ele (sem tocar na ranhura)
+  const pegar = (i: number | null, f?: Face, tornar: FaceTornar | null = null) => {
+    setDado(i);
+    setComo(tornar);
+    setCoringa(null);
+    setModo(c ? modoAuto(v, c, f) : null);
+    setCasa(null);
+  };
   const tocar = (k: Casa) => {
     if (!c || !modo || !acesas.has(k)) return;
     // 1.º toque marca (fantasma); 2.º toque na mesma casa joga
@@ -204,9 +218,9 @@ function Vez(p: PropsBatalha) {
     const alvo = v.criaturas.find((x) => x.casa === k && o.alvos.includes(x.id))?.id;
     jogo(enviar, acaoModo(modo, dado ?? 0, c.id, k, alvo));
   };
-  const largaGema = face === 'habilidade' || face === 'fazer';
+  const largaGema = real === 'habilidade' || real === 'fazer';
   // na 1.ª volta, uma mãozinha aponta para o próximo toque (dado → carta → tabuleiro)
-  const dica = v.volta === 1 ? (!face && !qual ? 'dados' : !modo ? 'cartas' : 'mesa') : '';
+  const dica = v.volta === 1 ? (!face ? 'dados' : !modo ? 'cartas' : 'mesa') : '';
   return (
     <>
       <div class="cartao dr-bloco dr-vez2">
@@ -216,15 +230,16 @@ function Vez(p: PropsBatalha) {
               key={i}
               class={'dr-bt-dado' + (i === dado ? ' on' : '')}
               aria-pressed={i === dado}
-              aria-label={NOME_FACE[f]}
-              onClick={() => {
-                setDado(i === dado ? null : i);
-                setQual(null);
-                setModo(null);
-                setCasa(null);
-              }}
+              aria-haspopup={f === 'coringa' ? 'dialog' : undefined}
+              aria-label={NOME_FACE[f] + (i === dado && f === 'coringa' && como ? ': ' + NOME_FACE[como] : '')}
+              onClick={() => (i === dado ? pegar(null) : f === 'coringa' ? setCoringa(i) : pegar(i, f))}
             >
               <Dado face={faceAcao(f)} tam={52} />
+              {i === dado && f === 'coringa' && como && (
+                <span class="dr-coringa-vale" aria-hidden="true">
+                  <Dado face={faceAcao(como)} tam={22} />
+                </span>
+              )}
             </button>
           ))}
           {face && (
@@ -250,8 +265,9 @@ function Vez(p: PropsBatalha) {
           })}
           escolhida={qual}
           escolher={(id) => {
+            const x = cria(v, id);
             setQual(id);
-            setModo(null);
+            setModo(x ? modoAuto(v, x, face) : null);
             setCasa(null);
           }}
         />
@@ -268,6 +284,29 @@ function Vez(p: PropsBatalha) {
         />
         </div>
       </div>
+      {coringa !== null && (
+        <div class="dr-popup-fundo" onClick={() => setCoringa(null)}>
+          <div class="dr-popup" role="dialog" aria-modal="true" aria-label={TXT.coringaComo} onClick={(ev) => ev.stopPropagation()}>
+            <p>{TXT.coringaComo}</p>
+            <div class="dr-popup-opcoes">
+              {TORNAR.map((f) => (
+                <button
+                  key={f}
+                  class="dr-bt-dado"
+                  aria-label={NOME_FACE[f]}
+                  disabled={!minhas.some((x) => modos(v, x, f).some((k) => k !== 'lutar'))}
+                  onClick={() => pegar(coringa, f, f)}
+                >
+                  <Dado face={faceAcao(f)} tam={56} />
+                </button>
+              ))}
+            </div>
+            <button class="botao sec" onClick={() => setCoringa(null)}>
+              {TXT.cancelar}
+            </button>
+          </div>
+        </div>
+      )}
     </>
   );
 }

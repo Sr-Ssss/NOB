@@ -29,6 +29,40 @@ export function modos(v: VistaDuelo, c: Cria, face?: Face): Modo[] {
   return l.filter((m) => !vazias(opcoesModo(v, c, m)));
 }
 
+/** no que a coringa se pode tornar (popup ao tocar nela): pegadas, raio, redemoinho */
+export type FaceTornar = Exclude<Face, 'coringa'>;
+export const TORNAR: FaceTornar[] = ['andar', 'fazer', 'habilidade'];
+const PREFERE: Record<FaceTornar, Modo> = { andar: 'andar', fazer: 'atacar', habilidade: 'especial' };
+
+/** ao pegar num dado: a ação que a carta escolhida faz com ele (null = não serve; a coringa precisa do popup) */
+export function modoAuto(v: VistaDuelo, c: Cria, face?: Face): Modo | null {
+  if (!face || face === 'coringa') return null;
+  const l = modos(v, c, face);
+  const k = PREFERE[face];
+  if (l.includes(k)) return k;
+  return k === 'atacar' && l.includes('lutar') ? 'lutar' : null;
+}
+
+/** o que a criatura pode fazer com algum dos dados da mão (e lutar colado) */
+export function modosMao(v: VistaDuelo, c: Cria, dados: Face[]): Modo[] {
+  const l = new Set<Modo>(modos(v, c));
+  for (const f of new Set(dados)) for (const m of modos(v, c, f)) l.add(m);
+  return (['lutar', 'andar', 'atacar', 'especial'] as Modo[]).filter((m) => l.has(m));
+}
+
+/** tocar numa ação sem dado escolhido: o dado que a paga (a face certa antes da coringa, para a guardar) */
+export function dadoPara(dados: Face[], modo: Modo): { i: number; como: FaceTornar | null } | null {
+  if (modo === 'lutar') return null;
+  const f = (Object.keys(PREFERE) as FaceTornar[]).find((k) => PREFERE[k] === modo)!;
+  const i = dados.indexOf(f);
+  if (i >= 0) return { i, como: null };
+  const j = dados.indexOf('coringa');
+  return j >= 0 ? { i: j, como: f } : null;
+}
+
+/** nenhum dado serve: o que se larga num toque (Fazer algo/Habilidade dão 1 gema) */
+export const dadoALargar = (dados: Face[]): number => Math.max(0, dados.findIndex((f) => f === 'fazer' || f === 'habilidade'));
+
 /** a ação depois de confirmar (casa ou alvo tocado) */
 export function acaoModo(modo: Modo, i: number, criatura: number, casa: Casa, alvo: number | undefined): Record<string, unknown> {
   if (modo === 'andar') return { tipo: 'dr_andar', i, criatura, casa };

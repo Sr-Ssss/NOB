@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CUSTO, MAGOS_PODERES, exercitosProntos, type Criatura, type Exercito, type Poder, type RoupaMago } from './criaturas';
-import { acaoModo, facesLado, modos, motivoPoder, opcoesModo, passoPoder, poderCompleto, tocarPoder, total } from './jogadas';
+import { TORNAR, acaoModo, modoAuto, facesLado, modos, motivoPoder, opcoesModo, passoPoder, poderCompleto, tocarPoder, total } from './jogadas';
 import { cria, desenhosDuelo, novoDuelo, privadoDuelo, reduzDuelo, vistaDuelo, type AcaoDuelo, type AlvoPoder, type EstadoDuelo } from './regras';
 
 const T = 1_000;
@@ -104,5 +104,18 @@ describe('poderes passo a passo', () => {
     expect(motivoPoder(e, 'j1', 'sono')).toBe('gemas');
     e.magos.j1.poderUsado = true;
     expect(motivoPoder(e, 'j1', 'sono')).toBe('usado');
+  });
+});
+
+describe('pegar num dado já escolhe a ação da carta do meio', () => {
+  it('andar → andar; coringa sem popup → nada; a coringa torna-se só em pegadas, raio ou redemoinho', () => {
+    const v = vistaDuelo(vez());
+    const c = v.criaturas.find((x) => x.dono === 'j1')!;
+    expect(modoAuto(v, c, 'andar')).toBe('andar');
+    expect(modoAuto(v, c, 'coringa')).toBeNull();
+    expect(modoAuto(v, c)).toBeNull();
+    expect(TORNAR).toEqual(['andar', 'fazer', 'habilidade']);
+    // fazer algo longe de todos: nem atirar nem lutar
+    if (!modos(v, c, 'fazer').some((m) => m === 'atacar' || m === 'lutar')) expect(modoAuto(v, c, 'fazer')).toBeNull();
   });
 });

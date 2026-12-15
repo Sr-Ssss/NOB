@@ -109,6 +109,7 @@ export const TXT: typeof T.TXT_PT = {
   semJogada: 'This die is no use to any creature right now.',
   passar: 'Pass (lose this die)',
   passarGema: 'Trade for 1 gem',
+  coringaComo: 'Use the wild die as…',
   lutarSemDado: 'Fight next to an enemy (no die) or pick a die',
   confirmarJogada: 'Confirm',
   cancelar: 'Back',
