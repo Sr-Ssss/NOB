@@ -52,13 +52,16 @@ test('criar party, 2.º jogador, prontos e abertura em todos', async ({ browser 
   // Fase 9: "Acabar partida" só para o líder; Não fecha, Sim volta todos ao lobby
   await expect(b.locator('.acabar-partida')).toHaveCount(0);
   await a.click('.acabar-partida');
+  await a.click('.menu-partida >> text=Acabar partida');
   await expect(a.locator('.popup')).toContainText('O progresso será perdido');
   await a.click('.popup >> text=Não');
   await expect(a.locator('.popup')).toHaveCount(0);
   await a.click('.acabar-partida');
+  await a.click('.menu-partida >> text=Acabar partida');
   await a.click('.popup >> text=Sim');
   await expect(a.locator('text=Escolher jogo')).toBeVisible({ timeout: 10_000 });
-  await expect(b.locator('text=Esperando Ana começar')).toBeVisible({ timeout: 10_000 });
+  // de volta ao lobby, ninguém está pronto: o 2.º jogador volta a ter o "Pronto"
+  await expect(b.getByRole('button', { name: 'Pronto' })).toBeVisible({ timeout: 10_000 });
 });
 
 test('bot: "IA jogável" ligada por defeito; desligada, o líder joga por ele (sem a aba "Jogando como")', async ({ browser }) => {
@@ -87,10 +90,11 @@ test('bot: "IA jogável" ligada por defeito; desligada, o líder joga por ele (s
   await expect(a.locator('.recarregar-bots')).toContainText('Bots recarregados');
 });
 
-test('início: "Como jogar" no canto superior esquerdo', async ({ page }) => {
+test('início: "Como jogar" no rodapé, ao lado de Configurações e Histórico', async ({ browser }) => {
+  const page = await (await browser.newContext(TEL)).newPage();
   await page.goto('/');
-  await expect(page.locator('.inicio > .topo .livro')).toBeVisible();
-  await expect(page.locator('.rodape-inicio .livro')).toHaveCount(0);
+  await expect(page.locator('.rodape-inicio').getByRole('link', { name: 'Como jogar' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Como jogar' })).toHaveCount(1);
 });
 
 test('"Tornar TV": o 2.º aparelho passa a TV e o ecrã cabe sem scroll', async ({ browser }) => {
@@ -101,7 +105,7 @@ test('"Tornar TV": o 2.º aparelho passa a TV e o ecrã cabe sem scroll', async 
   await a.click('text=Tornar TV');
   await a.click('.popup >> text=Confirmar');
   await expect(tv.locator('.tv-lobby')).toBeVisible({ timeout: 15_000 });
-  await expect(a.locator('text=TV ligada')).toBeVisible();
+  await expect(a.getByLabel('TV ligada')).toBeVisible(); // ícone (sem texto), com aria-label
   await expect(a.locator('text=Tela')).toHaveCount(0);
   expect(await transbordos(tv)).toEqual([]);
 

@@ -40,7 +40,7 @@
 .im-lapis { width: 70%; height: 14px; background: linear-gradient(90deg, #e88 0 12%, #f3c64a 12% 88%, #f4dcb0 88%); border: 2px solid #000; transform: rotate(25deg); margin-top: 8px; }
 
 /* investir */
-.im-inv-col { display: flex; flex-direction: column; align-items: center; gap: 2cqh; width: 16cqw; }
+.im-inv-col { display: flex; flex-direction: column; align-items: center; gap: 2cqh; width: min(16cqw, calc(92cqw / var(--por-linha, 5) - 1.8cqw)); }
 .im-inv-col > .planta { width: 100%; box-sizing: border-box; }
 .im-inv { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; box-sizing: border-box; text-align: center; font-size: clamp(16px, 2cqw, 40px); }
 .im-inv .im-mini-nome { font-size: clamp(20px, 2.6cqw, 52px); }

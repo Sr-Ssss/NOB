@@ -316,28 +316,28 @@ const PASSOS: Passo[] = [
   {
     frase: <><span class="tm-az">Tripulação</span> vs <span class="tm-ve">Hackers</span>!</>,
     voz: 'Duas equipes secretas: Tripulação contra Hackers!',
-    cena: <Cena1 />,
+    en: { frase: <><span class="tm-az">Crew</span> vs <span class="tm-ve">Hackers</span>!</>, voz: 'Two secret teams: Crew against Hackers!' }, cena: <Cena1 />,
   },
-  { frase: <><span class="tm-ia-nome">IA Rebelde</span>: um Hacker secreto!</>, voz: 'Um Hacker é a IA Rebelde. Ninguém sabe quem é!', cena: <Cena2 /> },
+  { frase: <><span class="tm-ia-nome">IA Rebelde</span>: um Hacker secreto!</>, voz: 'Um Hacker é a IA Rebelde. Ninguém sabe quem é!', en: { frase: <><span class="tm-ia-nome">Rogue AI</span>: a secret Hacker!</>, voz: 'One Hacker is the Rogue AI. Nobody knows who!' }, cena: <Cena2 /> },
   {
     frase: <>Comandante <Chip nome="estrela" cor={COMANDANTE} /> escolhe Piloto <Chip nome="volante" cor={PILOTO} /></>,
     voz: 'O Comandante escolhe o Piloto.',
-    cena: <Cena3 />,
+    en: { frase: <>Commander <Chip nome="estrela" cor={COMANDANTE} /> picks Pilot <Chip nome="volante" cor={PILOTO} /></>, voz: 'The Commander picks the Pilot.' }, cena: <Cena3 />,
   },
   {
     frase: <>Todos votam: Sim ou Não?</>,
     voz: 'Todos votam: aceitam este Comandante e este Piloto? Sim ou Não. Se ganhar o Sim, eles mandam.',
-    cena: <Cena4 />,
+    en: { frase: <>Everyone votes: Yes or No?</>, voz: 'Everyone votes: accept this Commander and this Pilot? Yes or No. If Yes wins, they are in charge.' }, cena: <Cena4 />,
   },
   {
     frase: <>Comandante <Chip nome="estrela" cor={COMANDANTE} /> queima 1 carta</>,
     voz: 'O Comandante recebe 3 cartas em segredo e queima 1 na firewall.',
-    cena: <Cena5 />,
+    en: { frase: <>Commander <Chip nome="estrela" cor={COMANDANTE} /> burns 1 card</>, voz: 'The Commander gets 3 cards in secret and burns 1 in the firewall.' }, cena: <Cena5 />,
   },
   {
     frase: <>Piloto <Chip nome="volante" cor={PILOTO} /> queima 1. A outra entra!</>,
     voz: 'O Piloto recebe as 2 que sobram, queima 1, e a outra entra no jogo.',
-    cena: <Cena6 />,
+    en: { frase: <>Pilot <Chip nome="volante" cor={PILOTO} /> burns 1. The other goes in!</>, voz: 'The Pilot gets the 2 left, burns 1, and the other goes into play.' }, cena: <Cena6 />,
   },
   {
     frase: (
@@ -347,16 +347,16 @@ const PASSOS: Passo[] = [
       </>
     ),
     voz: 'Update ajuda a Tripulação. Vírus ajuda os Hackers.',
-    cena: <Cena7 />,
+    en: { frase: <><span class="tm-linha"><Chip nome="update" cor={AZ} /> helps the <span class="tm-az">Crew</span>.</span><span class="tm-linha"><Chip nome="virus" cor={VE} /> helps the <span class="tm-ve">Hackers</span>.</span></>, voz: 'Update helps the Crew. Virus helps the Hackers.' }, cena: <Cena7 />,
   },
   {
     frase: <>Cada <Chip nome="virus" cor={VE} /> = 1 poder do <Chip nome="estrela" cor={COMANDANTE} /></>,
     voz: 'Cada Vírus que entra dá um poder. Só o Comandante usa.',
-    cena: <Cena8 />,
+    en: { frase: <>Each <Chip nome="virus" cor={VE} /> = 1 power for the <Chip nome="estrela" cor={COMANDANTE} /></>, voz: 'Each Virus that goes in gives a power. Only the Commander uses it.' }, cena: <Cena8 />,
   },
-  { frase: <><Chip nome="lupa" cor={PODER} /> Vê a equipe de alguém</>, voz: 'Investigar: o Comandante vê a equipe de alguém. Só ele vê.', cena: <Cena9 /> },
-  { frase: <><Chip nome="olho" cor={PODER} /> Vê as 3 próximas cartas</>, voz: 'Espiar: o Comandante vê as 3 próximas cartas.', cena: <Cena10 /> },
-  { frase: <><Chip nome="megafone" cor={PODER} /> Escolhe o próximo Comandante</>, voz: 'O Comandante escolhe o próximo Comandante.', cena: <Cena11 /> },
+  { frase: <><Chip nome="lupa" cor={PODER} /> Vê a equipe de alguém</>, voz: 'Investigar: o Comandante vê a equipe de alguém. Só ele vê.', en: { frase: <><Chip nome="lupa" cor={PODER} /> See someone's team</>, voz: 'Investigate: the Commander sees someone\'s team. Only they see it.' }, cena: <Cena9 /> },
+  { frase: <><Chip nome="olho" cor={PODER} /> Vê as 3 próximas cartas</>, voz: 'Espiar: o Comandante vê as 3 próximas cartas.', en: { frase: <><Chip nome="olho" cor={PODER} /> See the next 3 cards</>, voz: 'Spy: the Commander sees the next 3 cards.' }, cena: <Cena10 /> },
+  { frase: <><Chip nome="megafone" cor={PODER} /> Escolhe o próximo Comandante</>, voz: 'O Comandante escolhe o próximo Comandante.', en: { frase: <><Chip nome="megafone" cor={PODER} /> Pick the next Commander</>, voz: 'The Commander picks the next Commander.' }, cena: <Cena11 /> },
   {
     frase: (
       <>
@@ -365,7 +365,7 @@ const PASSOS: Passo[] = [
       </>
     ),
     voz: 'Ejetar: alguém sai do jogo. Se for a IA, a Tripulação ganha!',
-    cena: <Cena12 />,
+    en: { frase: <><span class="tm-linha"><Chip nome="foguete" cor={PODER} /> Eject someone.</span><span class="tm-linha">Was it the <span class="tm-ia-nome">AI</span>? The <span class="tm-az">Crew</span> wins!</span></>, voz: 'Eject: someone leaves the game. If it is the AI, the Crew wins!' }, cena: <Cena12 />,
   },
   {
     frase: (
@@ -375,7 +375,7 @@ const PASSOS: Passo[] = [
       </>
     ),
     voz: 'Cinco Updates: ganha a Tripulação. Seis Vírus: ganham os Hackers.',
-    cena: <Cena13 />,
+    en: { frase: <><span class="tm-linha">5 <Chip nome="update" cor={AZ} />: the <span class="tm-az">Crew</span> wins.</span><span class="tm-linha">6 <Chip nome="virus" cor={VE} />: the <span class="tm-ve">Hackers</span> win.</span></>, voz: 'Five Updates: the Crew wins. Six Viruses: the Hackers win.' }, cena: <Cena13 />,
   },
 ];
 

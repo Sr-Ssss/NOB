@@ -414,13 +414,13 @@ const M = (
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.ragerob (src/core/sala.ts) */
 const PASSOS: Passo[] = [
-  { frase: <>Os robôs lutam sozinhos!</>, voz: 'Os robôs lutam sozinhos! Cada robô tem um corpo, rodas e uma cabeça que diz como luta. Todos começam com 500 moedas.', cena: <Cena1 /> },
-  { frase: <>Leilão: dê lances nos módulos!</>, voz: 'Leilão: dê lances nos módulos! Ganha quem der mais quando o martelo bater. O módulo fica com você.', cena: <Cena2 /> },
-  { frase: <>Aposte num robô!</>, voz: 'Aposte num robô! Não custa nada. Dá para mudar até o tempo acabar.', cena: <Cena3 /> },
-  { frase: <>Instale no seu robô!</>, voz: 'Instale os módulos no seu robô! Só no robô em que apostou.', cena: <Cena4 /> },
-  { frase: <>Controle por <span class="trr-nw">15 s!</span></>, voz: 'Controle o seu robô por 15 segundos! Custa 100 moedas. A cabeça e os módulos atuam sozinhos.', cena: <Cena5 /> },
-  { frase: <>Lugar do <span class="trr-nw">robô = {M}!</span></>, voz: 'O lugar do robô dá moedas a quem apostou nele: 250, 150, 100 e 50. Os 2 primeiros passam. Na final: 400 e 150.', cena: <Cena6 /> },
-  { frase: <>Ganha quem tiver mais {M}!</>, voz: 'Ganha quem tiver mais moedas! No modo Pilotos, cada um monta e conduz o seu robô e ganha por pontos.', cena: <Cena7 /> },
+  { frase: <>Os robôs lutam sozinhos!</>, voz: 'Os robôs lutam sozinhos! Cada robô tem um corpo, rodas e uma cabeça que diz como luta. Todos começam com 500 moedas.', en: { frase: <>The robots fight on their own!</>, voz: 'The robots fight on their own! Each robot has a body, wheels and a head that says how it fights. Everyone starts with 500 coins.' }, cena: <Cena1 /> },
+  { frase: <>Leilão: dê lances nos módulos!</>, voz: 'Leilão: dê lances nos módulos! Ganha quem der mais quando o martelo bater. O módulo fica com você.', en: { frase: <>Auction: bid on the modules!</>, voz: 'Auction: bid on the modules! The highest bid when the hammer falls wins. The module is yours.' }, cena: <Cena2 /> },
+  { frase: <>Aposte num robô!</>, voz: 'Aposte num robô! Não custa nada. Dá para mudar até o tempo acabar.', en: { frase: <>Bet on a robot!</>, voz: 'Bet on a robot! It\'s free. You can change it until time runs out.' }, cena: <Cena3 /> },
+  { frase: <>Instale no seu robô!</>, voz: 'Instale os módulos no seu robô! Só no robô em que apostou.', en: { frase: <>Install it on your robot!</>, voz: 'Install the modules on your robot! Only on the robot you bet on.' }, cena: <Cena4 /> },
+  { frase: <>Controle por <span class="trr-nw">15 s!</span></>, voz: 'Controle o seu robô por 15 segundos! Custa 100 moedas. A cabeça e os módulos atuam sozinhos.', en: { frase: <>Drive it for <span class="trr-nw">15 s!</span></>, voz: 'Drive your robot for 15 seconds! It costs 100 coins. The head and the modules work on their own.' }, cena: <Cena5 /> },
+  { frase: <>Lugar do <span class="trr-nw">robô = {M}!</span></>, voz: 'O lugar do robô dá moedas a quem apostou nele: 250, 150, 100 e 50. Os 2 primeiros passam. Na final: 400 e 150.', en: { frase: <>Robot's place <span class="trr-nw">= {M}!</span></>, voz: 'The robot\'s place gives coins to whoever bet on it: 250, 150, 100 and 50. The top 2 go through. In the final: 400 and 150.' }, cena: <Cena6 /> },
+  { frase: <>Ganha quem tiver mais {M}!</>, voz: 'Ganha quem tiver mais moedas! No modo Pilotos, cada um monta e conduz o seu robô e ganha por pontos.', en: { frase: <>Most {M} wins!</>, voz: 'Whoever has the most coins wins! In Pilots mode, each player builds and drives their own robot and wins by points.' }, cena: <Cena7 /> },
 ];
 
 export function TutorialRagerob(p: PropsTutorial) {

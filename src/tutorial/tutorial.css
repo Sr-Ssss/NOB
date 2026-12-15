@@ -58,6 +58,8 @@
 
 /* tutorial antes do jogo (src/ui/abertura.tsx): ocupa o ecrã todo; "Pular" pequeno no canto */
 .abertura-tut { position: fixed; inset: 0; z-index: 5; container-type: size; background: var(--noite, #2a2466); background-image: var(--fundo); }
+/* pré-carregado durante a barra de 5 s (src/ui/abertura.tsx): já desenhado, mas invisível e sem toques */
+.abertura-tut.pre { visibility: hidden; }
 .abertura-saltar.botao { position: absolute; right: 8px; bottom: 30px; z-index: 6; width: auto; min-height: 44px; padding: 8px 14px; font-size: 15px; }
 .abertura-tut.tv .abertura-saltar.botao { right: 24px; bottom: 24px; font-size: 22px; }
 .tut.sem-nav { padding-bottom: 24px; }

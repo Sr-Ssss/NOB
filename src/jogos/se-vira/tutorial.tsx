@@ -311,13 +311,13 @@ function Cena7() {
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.sevira (src/core/sala.ts) */
 const PASSOS: Passo[] = [
-  { frase: <>Monte slides para outra pessoa!</>, voz: 'Monte slides para outra pessoa! Você recebe um tema. Pode mudar o título e pôr até 3 imagens. O resto o jogo completa.', cena: <Cena1 /> },
-  { frase: <>Os slides trocam de dono.</>, voz: 'Os slides trocam de dono. Ninguém apresenta os seus slides, nem sabe de quem são.', cena: <Cena2 /> },
-  { frase: <>Sua vez: slides que você nunca viu!</>, voz: 'Na sua vez, apresente na TV slides que você nunca viu!', cena: <Cena3 /> },
-  { frase: <>Passe com <Ic><Setas /></Ic> e invente!</>, voz: 'Passe os slides com as setas e invente a apresentação! No último slide pode terminar antes do tempo.', cena: <Cena4 /> },
-  { frase: <>Os outros reagem!</>, voz: 'Quem assiste manda reações que voam na tela.', cena: <Cena5 /> },
-  { frase: <>Depois, nota de 1 a 5 <Ic><Estrela /></Ic></>, voz: 'Depois, todos dão uma nota de 1 a 5 estrelas. Ninguém dá nota a si mesmo.', cena: <Cena6 /> },
-  { frase: <>Mais <Ic><Estrela /></Ic>, mais pontos!</>, voz: 'Só quem apresenta pontua: média das estrelas vezes 200, mais 5 por reação. Ganha quem tiver mais pontos.', cena: <Cena7 /> },
+  { frase: <>Monte slides para outra pessoa!</>, voz: 'Monte slides para outra pessoa! Você recebe um tema. Pode mudar o título e pôr até 3 imagens. O resto o jogo completa.', en: { frase: <>Make slides for someone else!</>, voz: 'Make slides for someone else! You get a topic. You can change the title and add up to 3 pictures. The game fills in the rest.' }, cena: <Cena1 /> },
+  { frase: <>Os slides trocam de dono.</>, voz: 'Os slides trocam de dono. Ninguém apresenta os seus slides, nem sabe de quem são.', en: { frase: <>The slides swap owners.</>, voz: 'The slides swap owners. Nobody presents their own slides, or knows whose they are.' }, cena: <Cena2 /> },
+  { frase: <>Sua vez: slides que você nunca viu!</>, voz: 'Na sua vez, apresente na TV slides que você nunca viu!', en: { frase: <>Your turn: slides you've never seen!</>, voz: 'On your turn, present slides you have never seen on the TV!' }, cena: <Cena3 /> },
+  { frase: <>Passe com <Ic><Setas /></Ic> e invente!</>, voz: 'Passe os slides com as setas e invente a apresentação! No último slide pode terminar antes do tempo.', en: { frase: <>Flip with <Ic><Setas /></Ic> and make it up!</>, voz: 'Flip the slides with the arrows and make up the talk! On the last slide you can finish early.' }, cena: <Cena4 /> },
+  { frase: <>Os outros reagem!</>, voz: 'Quem assiste manda reações que voam na tela.', en: { frase: <>The others react!</>, voz: 'The audience sends reactions that fly across the screen.' }, cena: <Cena5 /> },
+  { frase: <>Depois, nota de 1 a 5 <Ic><Estrela /></Ic></>, voz: 'Depois, todos dão uma nota de 1 a 5 estrelas. Ninguém dá nota a si mesmo.', en: { frase: <>Then, rate 1 to 5 <Ic><Estrela /></Ic></>, voz: 'Then everyone gives a rating from 1 to 5 stars. Nobody rates themselves.' }, cena: <Cena6 /> },
+  { frase: <>Mais <Ic><Estrela /></Ic>, mais pontos!</>, voz: 'Só quem apresenta pontua: média das estrelas vezes 200, mais 5 por reação. Ganha quem tiver mais pontos.', en: { frase: <>More <Ic><Estrela /></Ic>, more points!</>, voz: 'Only the presenter scores: average stars times 200, plus 5 per reaction. Whoever has the most points wins.' }, cena: <Cena7 /> },
 ];
 
 export function TutorialSeVira(p: PropsTutorial) {

@@ -309,11 +309,11 @@ const Ve = ({ children }: { children: ComponentChildren }) => <span class="trd-v
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.rei (src/core/sala.ts) */
 const PASSOS: Passo[] = [
-  { frase: <>Equipe <Do>Dourada</Do> contra equipe <Ve>Verde</Ve>!</>, voz: 'Equipe Dourada contra equipe Verde!', cena: <Cena1 /> },
-  { frase: <>Seu celular diz sua sala. Vá para lá!</>, voz: 'Seu celular diz qual é a sua sala. Vá para lá!', cena: <Cena3 /> },
-  { frase: <>Veja sua carta escondido! Ela diz sua equipe.</>, voz: 'Veja sua carta escondido. Ela diz a sua equipe.', cena: <Cena4 /> },
-  { frase: <>Alguns têm uma missão extra. Está na carta!</>, voz: 'Alguns jogadores têm uma missão extra. Ela está na carta.', cena: <Cena5 /> },
-  { frase: <>Na sala, conversem: quem é de qual equipe?</>, voz: 'Na sala, conversem: quem é de qual equipe?', cena: <Cena6 /> },
+  { frase: <>Equipe <Do>Dourada</Do> contra equipe <Ve>Verde</Ve>!</>, voz: 'Equipe Dourada contra equipe Verde!', en: { frase: <><Do>Gold</Do> team vs <Ve>Green</Ve> team!</>, voz: 'Gold team against Green team!' }, cena: <Cena1 /> },
+  { frase: <>Seu celular diz sua sala. Vá para lá!</>, voz: 'Seu celular diz qual é a sua sala. Vá para lá!', en: { frase: <>Your phone shows your room. Go there!</>, voz: 'Your phone says which room is yours. Go there!' }, cena: <Cena3 /> },
+  { frase: <>Veja sua carta escondido! Ela diz sua equipe.</>, voz: 'Veja sua carta escondido. Ela diz a sua equipe.', en: { frase: <>Look at your card in secret! It shows your team.</>, voz: 'Look at your card in secret. It shows your team.' }, cena: <Cena4 /> },
+  { frase: <>Alguns têm uma missão extra. Está na carta!</>, voz: 'Alguns jogadores têm uma missão extra. Ela está na carta.', en: { frase: <>Some have an extra mission. It's on the card!</>, voz: 'Some players have an extra mission. It\'s on the card.' }, cena: <Cena5 /> },
+  { frase: <>Na sala, conversem: quem é de qual equipe?</>, voz: 'Na sala, conversem: quem é de qual equipe?', en: { frase: <>In the room, talk: who is on which team?</>, voz: 'In the room, talk: who is on which team?' }, cena: <Cena6 /> },
   {
     frase: (
       <>
@@ -322,20 +322,20 @@ const PASSOS: Passo[] = [
       </>
     ),
     voz: 'Você pode mostrar a sua cor ou a sua carta a alguém. Ninguém é obrigado a mostrar nada.',
-    cena: <Cena7 />,
+    en: { frase: <><span class="trd-linha">You can show your color or your card to someone.</span><span class="trd-linha">Nobody has to!</span></>, voz: 'You can show your color or your card to someone. Nobody has to show anything.' }, cena: <Cena7 />,
   },
   {
     frase: <>Cada sala tem um líder <CoroaT />. Não gostou? Votem em outro!</>,
     voz: 'Cada sala tem um líder. Se não gostarem dele, podem votar em outro.',
-    cena: <Cena8 />,
+    en: { frase: <>Each room has a leader <CoroaT />. Don't like them? Vote for another!</>, voz: 'Each room has a leader. If you don\'t like them, you can vote for another.' }, cena: <Cena8 />,
   },
-  { frase: <>No fim da rodada, o líder escolhe quem muda de sala</>, voz: 'No fim da rodada, o líder escolhe quem muda de sala.', cena: <Cena9 /> },
+  { frase: <>No fim da rodada, o líder escolhe quem muda de sala</>, voz: 'No fim da rodada, o líder escolhe quem muda de sala.', en: { frase: <>At the end of the round, the leader picks who changes rooms</>, voz: 'At the end of the round, the leader picks who changes rooms.' }, cena: <Cena9 /> },
   {
     frase: <>Foi escolhido? Vá para a outra sala!</>,
     voz: 'Foi escolhido? Vá para a outra sala! Isso se repete algumas rodadas. Só os líderes falam com a outra sala.',
-    cena: <Cena10 />,
+    en: { frase: <>Picked? Go to the other room!</>, voz: 'Picked? Go to the other room! This repeats for a few rounds. Only the leaders talk to the other room.' }, cena: <Cena10 />,
   },
-  { frase: <>À meia-noite, o <Simb papel="dragao" cor={VE} /> Dragão queima a sala dele!</>, voz: 'À meia-noite, o Dragão queima a sala onde está.', cena: <Cena11 /> },
+  { frase: <>À meia-noite, o <Simb papel="dragao" cor={VE} /> Dragão queima a sala dele!</>, voz: 'À meia-noite, o Dragão queima a sala onde está.', en: { frase: <>At midnight, the <Simb papel="dragao" cor={VE} /> Dragon burns its room!</>, voz: 'At midnight, the Dragon burns the room it is in.' }, cena: <Cena11 /> },
   {
     frase: (
       <>
@@ -344,7 +344,7 @@ const PASSOS: Passo[] = [
       </>
     ),
     voz: 'Se o Rei acabar longe do Dragão, ganha a Dourada. Se acabar com o Dragão, ganha a Verde.',
-    cena: <Cena12 />,
+    en: { frase: <><span class="trd-linha">King away from the Dragon: <Do>Gold</Do> wins!</span><span class="trd-linha">King with the Dragon: <Ve>Green</Ve> wins!</span></>, voz: 'If the King ends up away from the Dragon, Gold wins. If he ends up with the Dragon, Green wins.' }, cena: <Cena12 />,
   },
 ];
 

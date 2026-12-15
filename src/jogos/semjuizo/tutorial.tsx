@@ -310,10 +310,10 @@ const Re = ({ children }: { children: ComponentChildren }) => <span class="tsj-r
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.semjuizo (src/core/sala.ts) */
 const PASSOS: Passo[] = [
-  { frase: <><Ac>Acusador</Ac> vs <Re>Réu</Re>!</>, voz: 'O Acusador contra o Réu!', cena: <Cena1 /> },
-  { frase: <>Um é o <Ic><Peruca /></Ic> Juiz. O resto é júri.</>, voz: 'Um é o Juiz. Os outros são o júri.', cena: <Cena2 /> },
-  { frase: <>O juiz escolhe o crime.</>, voz: 'O juiz escolhe o crime: aprova, troca por outro ou escreve o seu.', cena: <Cena3 /> },
-  { frase: <>Cada lado: 6 <Ic><IcoSaco /></Ic> provas.</>, voz: 'Cada lado recebe 6 provas no celular. Antes, pode juntar até 3 fotos suas.', cena: <Cena4 /> },
+  { frase: <><Ac>Acusador</Ac> vs <Re>Réu</Re>!</>, voz: 'O Acusador contra o Réu!', en: { frase: <><Ac>Prosecutor</Ac> vs <Re>Defendant</Re>!</>, voz: 'The Prosecutor against the Defendant!' }, cena: <Cena1 /> },
+  { frase: <>Um é o <Ic><Peruca /></Ic> Juiz. O resto é júri.</>, voz: 'Um é o Juiz. Os outros são o júri.', en: { frase: <>One is the <Ic><Peruca /></Ic> Judge. The rest are the jury.</>, voz: 'One is the Judge. The others are the jury.' }, cena: <Cena2 /> },
+  { frase: <>O juiz escolhe o crime.</>, voz: 'O juiz escolhe o crime: aprova, troca por outro ou escreve o seu.', en: { frase: <>The judge picks the crime.</>, voz: 'The judge picks the crime: approves it, swaps it for another or writes their own.' }, cena: <Cena3 /> },
+  { frase: <>Cada lado: 6 <Ic><IcoSaco /></Ic> provas.</>, voz: 'Cada lado recebe 6 provas no celular. Antes, pode juntar até 3 fotos suas.', en: { frase: <>Each side: 6 <Ic><IcoSaco /></Ic> pieces of evidence.</>, voz: 'Each side gets 6 pieces of evidence on their phone. Before that, you can add up to 3 of your own photos.' }, cena: <Cena4 /> },
   {
     frase: (
       <>
@@ -321,10 +321,10 @@ const PASSOS: Passo[] = [
       </>
     ),
     voz: 'Na sua vez, mostre 1 prova na TV e explique em voz alta. Você tem 25 segundos.',
-    cena: <Cena5 />,
+    en: { frase: <><span class="tsj-linha">Show 1 piece of evidence and explain!</span></>, voz: 'On your turn, show 1 piece of evidence on the TV and explain it out loud. You have 25 seconds.' }, cena: <Cena5 />,
   },
-  { frase: <>3 rodadas: <Ac>acusador</Ac>, depois <Re>réu</Re>.</>, voz: 'São 3 rodadas: primeiro o acusador, depois o réu.', cena: <Cena6 /> },
-  { frase: <>Ligue a prova nova a uma da mesa.</>, voz: 'Ligue cada prova nova a uma que já está na mesa.', cena: <Cena7 /> },
+  { frase: <>3 rodadas: <Ac>acusador</Ac>, depois <Re>réu</Re>.</>, voz: 'São 3 rodadas: primeiro o acusador, depois o réu.', en: { frase: <>3 rounds: <Ac>prosecutor</Ac>, then <Re>defendant</Re>.</>, voz: 'There are 3 rounds: first the prosecutor, then the defendant.' }, cena: <Cena6 /> },
+  { frase: <>Ligue a prova nova a uma da mesa.</>, voz: 'Ligue cada prova nova a uma que já está na mesa.', en: { frase: <>Link the new evidence to one on the table.</>, voz: 'Link each new piece of evidence to one already on the table.' }, cena: <Cena7 /> },
   {
     frase: (
       <>
@@ -332,11 +332,11 @@ const PASSOS: Passo[] = [
       </>
     ),
     voz: 'Cada lado tem 2 objeções contra as provas do outro. O juiz decide: se aceitar, a prova não conta; se recusar, o outro ganha mais 10 segundos.',
-    cena: <Cena8 />,
+    en: { frase: <><span class="tsj-linha"><Ic><Mao /></Ic> Objection! The judge decides.</span></>, voz: 'Each side has 2 objections against the other side\'s evidence. The judge decides: if accepted, the evidence doesn\'t count; if refused, the other side gets 10 more seconds.' }, cena: <Cena8 />,
   },
-  { frase: <><Ic><Galinha /></Ic> Testemunha: um jurado fala por você!</>, voz: 'Cada lado tem 1 testemunha: alguém do júri, à sorte, fala 15 segundos a seu favor.', cena: <Cena9 /> },
-  { frase: <>O júri vota em segredo.</>, voz: 'O júri reage às provas e vota em segredo: culpado ou inocente.', cena: <Cena10 /> },
-  { frase: <>O <Ic><Peruca /></Ic> juiz vota por último.</>, voz: 'O juiz vê os votos do júri e vota por último.', cena: <Cena11 /> },
+  { frase: <><Ic><Galinha /></Ic> Testemunha: um jurado fala por você!</>, voz: 'Cada lado tem 1 testemunha: alguém do júri, à sorte, fala 15 segundos a seu favor.', en: { frase: <><Ic><Galinha /></Ic> Witness: a juror speaks for you!</>, voz: 'Each side has 1 witness: a random juror speaks for 15 seconds in their favor.' }, cena: <Cena9 /> },
+  { frase: <>O júri vota em segredo.</>, voz: 'O júri reage às provas e vota em segredo: culpado ou inocente.', en: { frase: <>The jury votes in secret.</>, voz: 'The jury reacts to the evidence and votes in secret: guilty or innocent.' }, cena: <Cena10 /> },
+  { frase: <>O <Ic><Peruca /></Ic> juiz vota por último.</>, voz: 'O juiz vê os votos do júri e vota por último.', en: { frase: <>The <Ic><Peruca /></Ic> judge votes last.</>, voz: 'The judge sees the jury\'s votes and votes last.' }, cena: <Cena11 /> },
   {
     frase: (
       <>
@@ -345,7 +345,7 @@ const PASSOS: Passo[] = [
       </>
     ),
     voz: 'Mais votos culpado: ganha o Acusador. Mais votos inocente: ganha o Réu. Os 100 pontos dividem-se pelos votos, e quem ganha leva mais 50.',
-    cena: <Cena12 />,
+    en: { frase: <><span class="tsj-linha">More guilty: the <Ac>Prosecutor</Ac> wins!</span><span class="tsj-linha">More innocent: the <Re>Defendant</Re> wins!</span></>, voz: 'More guilty votes: the Prosecutor wins. More innocent votes: the Defendant wins. The 100 points are split by the votes, and the winner gets 50 more.' }, cena: <Cena12 />,
   },
 ];
 

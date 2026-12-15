@@ -201,14 +201,14 @@ function Cena8() {
 }
 
 const PASSOS: Passo[] = [
-  { frase: <><span class="tw-az">Azuis</span> vs <span class="tw-la">Laranjas</span>!</>, voz: 'Duas equipes: Azuis contra Laranjas!', cena: <Cena1 /> },
-  { frase: '4 palavras secretas', voz: 'Cada equipe tem 4 palavras secretas.', cena: <Cena2 /> },
-  { frase: 'Só o Criptógrafo vê o código!', voz: 'Só o Criptógrafo vê o código secreto!', cena: <Cena3 /> },
-  { frase: 'Uma pista por número', voz: 'Ele dá uma pista para cada número.', cena: <Cena4 /> },
-  { frase: 'A equipe tenta acertar', voz: 'A equipe dele tenta acertar o código.', cena: <Cena5 /> },
-  { frase: 'E descobrir o dos outros!', voz: 'E cada equipe tenta descobrir o código da outra!', cena: <Cena6 /> },
-  { frase: <><span class="tw-linha">Errou? <Ficha erro /></span><span class="tw-linha">Descobriu? <Ficha /></span></>, voz: 'Errou o seu código? Ganha um X. Descobriu o dos outros? Ganha um alvo.', cena: <Cena7 /> },
-  { frase: <><span class="tw-linha">2 <Ficha /> ganha.</span> <span class="tw-linha">2 <Ficha erro /> perde.</span></>, voz: 'Dois alvos ganha. Dois X perde.', cena: <Cena8 /> },
+  { frase: <><span class="tw-az">Azuis</span> vs <span class="tw-la">Laranjas</span>!</>, voz: 'Duas equipes: Azuis contra Laranjas!', en: { frase: <><span class="tw-az">Blues</span> vs <span class="tw-la">Oranges</span>!</>, voz: 'Two teams: Blues against Oranges!' }, cena: <Cena1 /> },
+  { frase: '4 palavras secretas', voz: 'Cada equipe tem 4 palavras secretas.', en: { frase: '4 secret words', voz: 'Each team has 4 secret words.' }, cena: <Cena2 /> },
+  { frase: 'Só o Criptógrafo vê o código!', voz: 'Só o Criptógrafo vê o código secreto!', en: { frase: 'Only the Cryptographer sees the code!', voz: 'Only the Cryptographer sees the secret code!' }, cena: <Cena3 /> },
+  { frase: 'Uma pista por número', voz: 'Ele dá uma pista para cada número.', en: { frase: 'One clue per number', voz: 'They give a clue for each number.' }, cena: <Cena4 /> },
+  { frase: 'A equipe tenta acertar', voz: 'A equipe dele tenta acertar o código.', en: { frase: 'The team tries to guess', voz: 'Their team tries to guess the code.' }, cena: <Cena5 /> },
+  { frase: 'E descobrir o dos outros!', voz: 'E cada equipe tenta descobrir o código da outra!', en: { frase: 'And crack the other one!', voz: 'And each team tries to crack the other team\'s code!' }, cena: <Cena6 /> },
+  { frase: <><span class="tw-linha">Errou? <Ficha erro /></span><span class="tw-linha">Descobriu? <Ficha /></span></>, voz: 'Errou o seu código? Ganha um X. Descobriu o dos outros? Ganha um alvo.', en: { frase: <><span class="tw-linha">Missed? <Ficha erro /></span><span class="tw-linha">Cracked it? <Ficha /></span></>, voz: 'Missed your own code? You get an X. Cracked the other one? You get a target.' }, cena: <Cena7 /> },
+  { frase: <><span class="tw-linha">2 <Ficha /> ganha.</span> <span class="tw-linha">2 <Ficha erro /> perde.</span></>, voz: 'Dois alvos ganha. Dois X perde.', en: { frase: <><span class="tw-linha">2 <Ficha /> wins.</span> <span class="tw-linha">2 <Ficha erro /> loses.</span></>, voz: 'Two targets wins. Two X loses.' }, cena: <Cena8 /> },
 ];
 
 export function TutorialWifi(p: PropsTutorial) {

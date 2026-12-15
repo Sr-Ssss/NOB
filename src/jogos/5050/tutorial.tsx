@@ -266,15 +266,17 @@ function Cena8() {
 
 const SIM = <b style={{ color: AZ }}>Sim</b>;
 const NAO = <b style={{ color: VM }}>Não</b>;
+const YES = <b style={{ color: AZ }}>Yes</b>;
+const NO = <b style={{ color: VM }}>No</b>;
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL['5050'] (src/core/sala.ts) */
 const PASSOS: Passo[] = [
-  { frase: <>Escreva uma pergunta! <Ic><Lapis /></Ic></>, voz: 'Escreva uma pergunta com 2 respostas: Sim ou Não.', cena: <Cena1 /> },
-  { frase: <>Complete ou escreva a sua.</>, voz: 'Complete uma frase pronta ou escreva a sua. Pode trocar de frase até 2 vezes.', cena: <Cena2 /> },
-  { frase: <>Os outros votam: {SIM} ou {NAO}.</>, voz: 'Os outros votam: Sim ou Não. Votar não dá pontos.', cena: <Cena3 /> },
-  { frase: <>Meio a meio? Muitos <Ic><Estrela /></Ic>!</>, voz: 'Metade de cada lado? Muitos pontos!', cena: <Cena5 /> },
-  { frase: <>Tudo de um lado? Zero!</>, voz: 'Todos do mesmo lado? Zero pontos!', cena: <Cena6 /> },
-  { frase: <>Quase meio a meio? +500!</>, voz: 'Diferença de 1 voto ou menos: mais 500 pontos de bônus!', cena: <Cena7 /> },
+  { frase: <>Escreva uma pergunta! <Ic><Lapis /></Ic></>, voz: 'Escreva uma pergunta com 2 respostas: Sim ou Não.', en: { frase: <>Write a question! <Ic><Lapis /></Ic></>, voz: 'Write a question with 2 answers: Yes or No.' }, cena: <Cena1 /> },
+  { frase: <>Complete ou escreva a sua.</>, voz: 'Complete uma frase pronta ou escreva a sua. Pode trocar de frase até 2 vezes.', en: { frase: <>Finish one or write your own.</>, voz: 'Finish a ready-made sentence or write your own. You can swap the sentence up to 2 times.' }, cena: <Cena2 /> },
+  { frase: <>Os outros votam: {SIM} ou {NAO}.</>, voz: 'Os outros votam: Sim ou Não. Votar não dá pontos.', en: { frase: <>The others vote: {YES} or {NO}.</>, voz: 'The others vote: Yes or No. Voting gives no points.' }, cena: <Cena3 /> },
+  { frase: <>Meio a meio? Muitos <Ic><Estrela /></Ic>!</>, voz: 'Metade de cada lado? Muitos pontos!', en: { frase: <>Half and half? Lots of <Ic><Estrela /></Ic>!</>, voz: 'Half on each side? Lots of points!' }, cena: <Cena5 /> },
+  { frase: <>Tudo de um lado? Zero!</>, voz: 'Todos do mesmo lado? Zero pontos!', en: { frase: <>All on one side? Zero!</>, voz: 'Everyone on the same side? Zero points!' }, cena: <Cena6 /> },
+  { frase: <>Quase meio a meio? +500!</>, voz: 'Diferença de 1 voto ou menos: mais 500 pontos de bônus!', en: { frase: <>Almost half and half? +500!</>, voz: 'A difference of 1 vote or less: 500 bonus points!' }, cena: <Cena7 /> },
   {
     frase: (
       <>
@@ -282,7 +284,7 @@ const PASSOS: Passo[] = [
       </>
     ),
     voz: 'A última rodada vale o dobro! Ganha quem tiver mais pontos.',
-    cena: <Cena8 />,
+    en: { frase: <>Last round: <Ic><Dobro /></Ic></>, voz: 'The last round is worth double! Whoever has the most points wins.' }, cena: <Cena8 />,
   },
 ];
 

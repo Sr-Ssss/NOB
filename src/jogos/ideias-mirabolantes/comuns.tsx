@@ -165,7 +165,8 @@ export function Palco({ sala, v, compacto = false }: Omit<PropsIdeias, 'agora'> 
   if (v.fase === 'investir') {
     return (
       <>
-        <div class={'im-jogadores im-invs' + (compacto ? ' compacto' : '')}>
+        {/* na TV, todas as invenções numa fila (até 6) ou em duas (até 16), com as colunas a encolher para caber sem scroll */}
+        <div class={'im-jogadores im-invs' + (compacto ? ' compacto' : '')} style={{ '--por-linha': v.cartoes.length <= 6 ? Math.max(1, v.cartoes.length) : Math.ceil(v.cartoes.length / 2) }}>
           {v.cartoes.map((c, i) => (
             <div key={c.inventor} class="im-inv-col">
               <Ficha class="im-inv" estilo={rot(i)}>

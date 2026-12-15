@@ -7,8 +7,14 @@ import { IcoPausa, IcoSeta, Pessoa, type Rosto } from './icones';
 /** tamanho do palco do tutorial (o telemóvel e a TV desenhados encolhem a partir dele) */
 export const Tam = createContext({ w: 375, h: 812 });
 
-/** um passo do tutorial: frase grande + cena desenhada; `voz` fica para mais tarde (texto lido ou áudio) */
-export type Passo = { frase: ComponentChildren; voz?: string; cena: ComponentChildren };
+/**
+ * um passo do tutorial: frase grande + cena desenhada; `voz` fica para mais tarde (texto lido ou áudio).
+ * `frase`/`voz` em pt-BR; `en` = os mesmos em inglês (escolhidos pelo idioma da app, src/core/i18n.ts)
+ */
+export type Passo = { frase: ComponentChildren; voz?: string; en?: { frase: ComponentChildren; voz?: string }; cena: ComponentChildren };
+
+/** frase e voz do passo no idioma da app (sem tradução: pt-BR) */
+export const textoPasso = (p: Passo): { frase: ComponentChildren; voz?: string } => (idiomaAtual() === 'en' && p.en ? p.en : p);
 /** texto escrito dentro das cenas: PT ou EN pelo idioma da app */
 export const tx = (pt: string, en: string): string => (idiomaAtual() === 'en' ? en : pt);
 
@@ -72,7 +78,7 @@ export function Tutorial({ passos, cenario, dur = 7000, aoAcabar, ctl }: { passo
       </div>
       <div class="tut-passo">
         <h2 class="tut-frase" key={i}>
-          {p.frase}
+          {textoPasso(p).frase}
         </h2>
         {/* a cena fica sempre montada (é ela que se mede); só o conteúdo muda a cada passo */}
         <div ref={raiz} class="tut-cena">

@@ -266,28 +266,28 @@ function Cena11() {
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.pirata (src/core/sala.ts) */
 const PASSOS: Passo[] = [
-  { frase: <><span class="tp-pi">Piratas</span> vs <span class="tp-az">Tripulação</span>!</>, voz: 'Piratas contra Tripulação!', cena: <Cena1 /> },
+  { frase: <><span class="tp-pi">Piratas</span> vs <span class="tp-az">Tripulação</span>!</>, voz: 'Piratas contra Tripulação!', en: { frase: <><span class="tp-pi">Pirates</span> vs <span class="tp-az">Crew</span>!</>, voz: 'Pirates against the Crew!' }, cena: <Cena1 /> },
   {
     frase: <>Quem é pirata? É segredo!</>,
     voz: 'Quem é pirata? É segredo! Segure o botão 3 segundos para ver quem você é.',
-    cena: <Cena2 />,
+    en: { frase: <>Who is a pirate? It's a secret!</>, voz: 'Who is a pirate? It\'s a secret! Hold the button for 3 seconds to see who you are.' }, cena: <Cena2 />,
   },
-  { frase: <>De noite, os <span class="tp-pi">Piratas</span> jogam alguém no mar</>, voz: 'De noite, os Piratas jogam alguém no mar.', cena: <Cena3 /> },
-  { frase: <><Selo nome="luneta" /> <span class="tp-az">Vigia</span>: descobre se alguém é pirata</>, voz: 'O Vigia descobre se alguém é pirata. Só ele vê.', cena: <Cena4 /> },
-  { frase: <><Selo nome="boia" /> <span class="tp-az">Salva-vidas</span>: quem tem a boia volta ao barco!</>, voz: 'O Salva-vidas dá uma boia a alguém. Se essa pessoa cair no mar, flutua e volta ao barco.', cena: <Cena5 /> },
-  { frase: <><Selo nome="cana" /> <span class="tp-az">Pescador</span>: se cair no mar, leva alguém junto!</>, voz: 'O Pescador: se ele cair no mar, leva alguém junto.', cena: <Cena6 /> },
+  { frase: <>De noite, os <span class="tp-pi">Piratas</span> jogam alguém no mar</>, voz: 'De noite, os Piratas jogam alguém no mar.', en: { frase: <>At night, the <span class="tp-pi">Pirates</span> throw someone overboard</>, voz: 'At night, the Pirates throw someone overboard.' }, cena: <Cena3 /> },
+  { frase: <><Selo nome="luneta" /> <span class="tp-az">Vigia</span>: descobre se alguém é pirata</>, voz: 'O Vigia descobre se alguém é pirata. Só ele vê.', en: { frase: <><Selo nome="luneta" /> <span class="tp-az">Lookout</span>: finds out if someone is a pirate</>, voz: 'The Lookout finds out if someone is a pirate. Only they see it.' }, cena: <Cena4 /> },
+  { frase: <><Selo nome="boia" /> <span class="tp-az">Salva-vidas</span>: quem tem a boia volta ao barco!</>, voz: 'O Salva-vidas dá uma boia a alguém. Se essa pessoa cair no mar, flutua e volta ao barco.', en: { frase: <><Selo nome="boia" /> <span class="tp-az">Lifeguard</span>: whoever has the buoy comes back aboard!</>, voz: 'The Lifeguard gives someone a buoy. If that person falls overboard, they float and come back aboard.' }, cena: <Cena5 /> },
+  { frase: <><Selo nome="cana" /> <span class="tp-az">Pescador</span>: se cair no mar, leva alguém junto!</>, voz: 'O Pescador: se ele cair no mar, leva alguém junto.', en: { frase: <><Selo nome="cana" /> <span class="tp-az">Fisher</span>: if they fall overboard, they take someone along!</>, voz: 'The Fisher: if they fall overboard, they take someone along.' }, cena: <Cena6 /> },
   {
     frase: <><Selo nome="ancora" /> <span class="tp-az">Marinheiros</span> juntos: veem se alguém saiu de noite</>,
     voz: 'Os Marinheiros escolhem a mesma pessoa e descobrem se ela saiu da cabine de noite.',
-    cena: <Cena7 />,
+    en: { frase: <><Selo nome="ancora" /> <span class="tp-az">Sailors</span> together: see if someone went out at night</>, voz: 'The Sailors pick the same person and find out if they left their cabin at night.' }, cena: <Cena7 />,
   },
-  { frase: <>De dia, conversem: quem é o pirata?</>, voz: 'De dia, todos conversam: quem é o pirata?', cena: <Cena8 /> },
+  { frase: <>De dia, conversem: quem é o pirata?</>, voz: 'De dia, todos conversam: quem é o pirata?', en: { frase: <>By day, talk it over: who is the pirate?</>, voz: 'By day, everyone talks: who is the pirate?' }, cena: <Cena8 /> },
   {
     frase: <>O mais votado sai pela prancha!</>,
     voz: 'Todos votam. O mais votado sai pela prancha.',
-    cena: <Cena9 />,
+    en: { frase: <>The most voted walks the plank!</>, voz: 'Everyone votes. The most voted walks the plank.' }, cena: <Cena9 />,
   },
-  { frase: <>Quem cai no mar <Selo nome="onda" /> não fala mais!</>, voz: 'Quem cai no mar não fala mais.', cena: <Cena10 /> },
+  { frase: <>Quem cai no mar <Selo nome="onda" /> não fala mais!</>, voz: 'Quem cai no mar não fala mais.', en: { frase: <>Whoever falls overboard <Selo nome="onda" /> can't talk anymore!</>, voz: 'Whoever falls overboard can\'t talk anymore.' }, cena: <Cena10 /> },
   {
     frase: (
       <>
@@ -296,7 +296,7 @@ const PASSOS: Passo[] = [
       </>
     ),
     voz: 'Se não sobrar nenhum pirata, ganha a Tripulação. Se houver tantos piratas como os outros, ganham os Piratas.',
-    cena: <Cena11 />,
+    en: { frase: <><span class="tp-linha">No pirates left: the <span class="tp-az">Crew</span> wins!</span><span class="tp-linha">Half pirates: the <span class="tp-pi">Pirates</span> win!</span></>, voz: 'If no pirates are left, the Crew wins. If there are as many pirates as everyone else, the Pirates win.' }, cena: <Cena11 />,
   },
 ];
 

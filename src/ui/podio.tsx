@@ -33,7 +33,8 @@ export function PodioEscada({ sala, podio, tv = false }: { sala: VistaSala; podi
         ))}
       </div>
       {resto.length > 0 && (
-        <ol class="podio-resto">
+        // muitos jogadores (até 16): no telemóvel a lista passa a 2 colunas, para caber sem scroll
+        <ol class={'podio-resto' + (resto.length > 5 ? ' muitos' : '')}>
           {resto.map((p) => (
             <li key={p.id}>
               <span class="lugar">{p.lugar}º</span>

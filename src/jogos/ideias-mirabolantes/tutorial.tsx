@@ -317,9 +317,9 @@ const M = (
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.ideias (src/core/sala.ts) */
 const PASSOS: Passo[] = [
-  { frase: <>Escreva um problema bobo!</>, voz: 'Escreva um problema bobo! Ou fique com o sorteado.', cena: <Cena1 /> },
-  { frase: <>Os problemas trocam de dono.</>, voz: 'Os problemas trocam de dono. Você recebe o problema de outra pessoa, nunca o seu.', cena: <Cena2 /> },
-  { frase: <>Desenhe a solução!</>, voz: 'Desenhe a solução! Dê um nome e um slogan. Quem não entregar não apresenta.', cena: <Cena3 /> },
+  { frase: <>Escreva um problema bobo!</>, voz: 'Escreva um problema bobo! Ou fique com o sorteado.', en: { frase: <>Write a silly problem!</>, voz: 'Write a silly problem! Or keep the one you got.' }, cena: <Cena1 /> },
+  { frase: <>Os problemas trocam de dono.</>, voz: 'Os problemas trocam de dono. Você recebe o problema de outra pessoa, nunca o seu.', en: { frase: <>The problems swap owners.</>, voz: 'The problems swap owners. You get someone else\'s problem, never your own.' }, cena: <Cena2 /> },
+  { frase: <>Desenhe a solução!</>, voz: 'Desenhe a solução! Dê um nome e um slogan. Quem não entregar não apresenta.', en: { frase: <>Draw the solution!</>, voz: 'Draw the solution! Give it a name and a slogan. If you don\'t hand it in, you don\'t present.' }, cena: <Cena3 /> },
   {
     frase: (
       <>
@@ -330,11 +330,11 @@ const PASSOS: Passo[] = [
       </>
     ),
     voz: 'Sua vez: apresente a invenção! Passe as etapas no celular: problema, desenho, nome e slogan.',
-    cena: <Cena4 />,
+    en: { frase: <><Ic><Megafone /></Ic>{' '}Your turn: pitch it!</>, voz: 'Your turn: pitch your invention! Go through the steps on your phone: problem, drawing, name and slogan.' }, cena: <Cena4 />,
   },
-  { frase: <>Invista 3 {M}!</>, voz: 'Invista as suas 3 moedas de 100 euros! Pode pôr todas na mesma. Na sua, não.', cena: <Cena5 /> },
-  { frase: <>Mais {M}, mais pontos!</>, voz: 'Mais moedas, mais pontos! Cada moeda que a sua invenção recebe vale 100 pontos.', cena: <Cena6 /> },
-  { frase: <>Ganha quem tiver mais pontos!</>, voz: 'Ganha quem tiver mais pontos! A invenção mais financiada leva o carimbo de patenteada.', cena: <Cena7 /> },
+  { frase: <>Invista 3 {M}!</>, voz: 'Invista as suas 3 moedas de 100 euros! Pode pôr todas na mesma. Na sua, não.', en: { frase: <>Invest 3 {M}!</>, voz: 'Invest your 3 coins of 100 euros! You can put them all on the same one. Not on your own.' }, cena: <Cena5 /> },
+  { frase: <>Mais {M}, mais pontos!</>, voz: 'Mais moedas, mais pontos! Cada moeda que a sua invenção recebe vale 100 pontos.', en: { frase: <>More {M}, more points!</>, voz: 'More coins, more points! Each coin your invention gets is worth 100 points.' }, cena: <Cena6 /> },
+  { frase: <>Ganha quem tiver mais pontos!</>, voz: 'Ganha quem tiver mais pontos! A invenção mais financiada leva o carimbo de patenteada.', en: { frase: <>Most points wins!</>, voz: 'Whoever has the most points wins! The most funded invention gets the patented stamp.' }, cena: <Cena7 /> },
 ];
 
 export function TutorialIdeias(p: PropsTutorial) {

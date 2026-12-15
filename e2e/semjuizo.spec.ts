@@ -13,7 +13,7 @@ test.describe('Sem Juízo telemóvel', () => {
       ['explicar', 'juri', '.sj-reagir'],
       ['objecao', 'juiz', '.sj-acao'],
       ['juri', 'juri', '.sj-acao.culpado'],
-      ['desempate', 'juiz', '.sj-votos-juri'],
+      ['desempate', 'juiz', '.sj-acoes-cima'],
       ['revelar', 'juri', '.sj-carimbo'],
       ['fim', 'juri', '.tel-semjuizo'],
     ])

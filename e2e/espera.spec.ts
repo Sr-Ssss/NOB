@@ -12,7 +12,8 @@ const abrir = async (page: import('@playwright/test').Page, q: string) => {
 test('à espera: balão com 3 pontinhos em vez de ❌ (e parado com movimento reduzido)', async ({ page }) => {
   // o Windows pode ter "movimento reduzido" ligado: fixar o ponto de partida
   await page.emulateMedia({ reducedMotion: 'no-preference' });
-  await abrir(page, 'maquinas?fase=votar&ecra=tel');
+  // o voto das Máquinas passou a "Votaram n/m": o balão aparece na TV do 50/50 (quem ainda não escreveu)
+  await abrir(page, '5050?fase=escrever&ecra=tv');
   const balao = page.locator('.pensando').first();
   await expect(balao).toBeVisible();
   await expect(balao.locator('i')).toHaveCount(3);

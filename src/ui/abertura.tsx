@@ -69,35 +69,52 @@ export function EcraAbertura({ ab, idioma, agora, saltar, soNaTv, tv, controlar 
   const falta = Math.max(0, ab.ate - agora());
   const carregar = ab.fase === 'carregar';
   const titulo = <h1 class="abertura-nome">{j ? nome(j, idioma) : ''}</h1>;
-  if (carregar) {
-    const feito = Math.min(100, Math.max(0, 100 - (falta / T_CARREGAR) * 100));
-    return (
-      <div class={'pag centro abertura' + (tv ? ' tv' : '')}>
-        {titulo}
-        <div class="barra-abertura" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(feito)} aria-label={t('abCarregar')}>
-          <div style={{ transform: `scaleX(${feito / 100})` }} />
-        </div>
-        <p class="mini">{ab.ver ? t('abDepoisTutorial') : t('abCarregar')}</p>
-        {saltar && ab.ver && (
-          <button class="botao sec" onClick={saltar}>
-            {t('abSaltarTutorial')}
-          </button>
-        )}
-      </div>
-    );
-  }
   const Tut = TUTORIAIS[ab.jogo];
   const n = PASSOS_TUTORIAL[ab.jogo];
+  // tutorial desenhado que vai passar neste ecrã: já montado (escondido) durante a barra, para o 1.º slide abrir logo
+  const comTut = !!Tut && !!n && !soNaTv && (!carregar || !!ab.ver);
+  const ir = controlar ? (k: number) => controlar({ passo: k }) : undefined;
+  const pausar = controlar ? (p: boolean) => controlar({ pausa: p }) : undefined;
+  const botaoSaltar = saltar && (
+    <button class="botao sec abertura-saltar" onClick={saltar}>
+      {t('saltar')}
+      {tv ? ' · OK' : ''}
+    </button>
+  );
+  /** sempre no mesmo sítio da árvore (2.º filho), para o Preact não o voltar a montar quando a sala passa da barra ao tutorial */
+  const slides = (sl: { i: number; passou: number; pausa: boolean }, escondido: boolean) =>
+    Tut && (
+      <div class={'abertura-tut' + (tv ? ' tv' : '') + (escondido ? ' pre' : '')} aria-hidden={escondido || undefined}>
+        <Tut ctl={{ ...sl, ir: tv ? undefined : ir, pausar: tv ? undefined : pausar }} aoAcabar={saltar ?? undefined} />
+        {botaoSaltar}
+      </div>
+    );
+  if (carregar) {
+    const feito = Math.min(100, Math.max(0, 100 - (falta / T_CARREGAR) * 100));
+    // a barra já acabou neste relógio, mas a mudança da sala para o tutorial ainda vem a caminho (rede): mostra já o 1.º slide
+    const jaAcabou = comTut && falta <= 0;
+    return (
+      <>
+        {jaAcabou ? null : (
+          <div class={'pag centro abertura' + (tv ? ' tv' : '')}>
+            {titulo}
+            <div class="barra-abertura" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(feito)} aria-label={t('abCarregar')}>
+              <div style={{ transform: `scaleX(${feito / 100})` }} />
+            </div>
+            <p class="mini">{ab.ver ? t('abDepoisTutorial') : t('abCarregar')}</p>
+            {saltar && ab.ver && (
+              <button class="botao sec" onClick={saltar}>
+                {t('abSaltarTutorial')}
+              </button>
+            )}
+          </div>
+        )}
+        {comTut ? slides({ i: 0, passou: 0, pausa: false }, !jaAcabou) : null}
+      </>
+    );
+  }
   if (Tut && n) {
     const sl = slideAtual(ab, n, agora());
-    const ir = controlar ? (k: number) => controlar({ passo: k }) : undefined;
-    const pausar = controlar ? (p: boolean) => controlar({ pausa: p }) : undefined;
-    const botaoSaltar = saltar && (
-      <button class="botao sec abertura-saltar" onClick={saltar}>
-        {t('saltar')}
-        {tv ? ' · OK' : ''}
-      </button>
-    );
     // com TV, os telemóveis não mostram os slides: só o do líder tem os botões
     if (soNaTv)
       return (
@@ -109,10 +126,10 @@ export function EcraAbertura({ ab, idioma, agora, saltar, soNaTv, tv, controlar 
         </div>
       );
     return (
-      <div class={'abertura-tut' + (tv ? ' tv' : '')}>
-        <Tut ctl={{ ...sl, ir: tv ? undefined : ir, pausar: tv ? undefined : pausar }} aoAcabar={saltar ?? undefined} />
-        {botaoSaltar}
-      </div>
+      <>
+        {null}
+        {slides(sl, false)}
+      </>
     );
   }
   const seg = Math.ceil(falta / 1000);

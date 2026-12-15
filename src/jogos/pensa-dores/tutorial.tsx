@@ -273,14 +273,14 @@ function Cena9() {
 
 /** o nº de passos tem de bater com PASSOS_TUTORIAL.pensa (src/core/sala.ts) */
 const PASSOS: Passo[] = [
-  { frase: <>Todos vs todos!</>, voz: 'Todos contra todos! Cada um por si.', cena: <Cena1 /> },
-  { frase: <>3 <Ic><Balao /></Ic> perguntas, iguais para todos!</>, voz: 'Cada rodada tem 3 perguntas, iguais para todos!', cena: <Cena2 /> },
-  { frase: <>Escreva a resposta mais engraçada!</>, voz: 'Escreva no celular a resposta mais engraçada! Responda no seu ritmo: há um tempo só para as 3.', cena: <Cena3 /> },
-  { frase: <>Vote na mais engraçada! <Ic><Voto /></Ic></>, voz: 'Vote na resposta mais engraçada! 1 voto por pergunta, e na sua não dá.', cena: <Cena4 /> },
-  { frase: <>Ninguém sabe quem escreveu!</>, voz: 'Ninguém sabe quem escreveu, até o fim!', cena: <Cena6 /> },
-  { frase: <>Na TV: quem escreveu e os votos.</>, voz: 'Na TV aparece quem escreveu e quantos votos levou. Sem TV, aparece no celular.', cena: <Cena7 /> },
-  { frase: <>Mais votos, mais <Ic><Estrela /></Ic> pontos!</>, voz: 'Mais votos, mais pontos! Quem leva todos os votos ganha bônus.', cena: <Cena8 /> },
-  { frase: <>A última rodada vale o dobro!</>, voz: 'A última rodada vale o dobro! Ganha quem tiver mais pontos.', cena: <Cena9 /> },
+  { frase: <>Todos vs todos!</>, voz: 'Todos contra todos! Cada um por si.', en: { frase: <>Everyone vs everyone!</>, voz: 'Everyone against everyone! Each one for themselves.' }, cena: <Cena1 /> },
+  { frase: <>3 <Ic><Balao /></Ic> perguntas, iguais para todos!</>, voz: 'Cada rodada tem 3 perguntas, iguais para todos!', en: { frase: <>3 <Ic><Balao /></Ic> questions, the same for all!</>, voz: 'Each round has 3 questions, the same for everyone!' }, cena: <Cena2 /> },
+  { frase: <>Escreva a resposta mais engraçada!</>, voz: 'Escreva no celular a resposta mais engraçada! Responda no seu ritmo: há um tempo só para as 3.', en: { frase: <>Write the funniest answer!</>, voz: 'Write the funniest answer on your phone! Answer at your own pace: there is one timer for all 3.' }, cena: <Cena3 /> },
+  { frase: <>Vote na mais engraçada! <Ic><Voto /></Ic></>, voz: 'Vote na resposta mais engraçada! 1 voto por pergunta, e na sua não dá.', en: { frase: <>Vote for the funniest! <Ic><Voto /></Ic></>, voz: 'Vote for the funniest answer! 1 vote per question, and not for your own.' }, cena: <Cena4 /> },
+  { frase: <>Ninguém sabe quem escreveu!</>, voz: 'Ninguém sabe quem escreveu, até o fim!', en: { frase: <>Nobody knows who wrote it!</>, voz: 'Nobody knows who wrote it, until the end!' }, cena: <Cena6 /> },
+  { frase: <>Na TV: quem escreveu e os votos.</>, voz: 'Na TV aparece quem escreveu e quantos votos levou. Sem TV, aparece no celular.', en: { frase: <>On the TV: who wrote it and the votes.</>, voz: 'The TV shows who wrote it and how many votes it got. Without a TV, it shows on the phone.' }, cena: <Cena7 /> },
+  { frase: <>Mais votos, mais <Ic><Estrela /></Ic> pontos!</>, voz: 'Mais votos, mais pontos! Quem leva todos os votos ganha bônus.', en: { frase: <>More votes, more <Ic><Estrela /></Ic> points!</>, voz: 'More votes, more points! Getting all the votes gives a bonus.' }, cena: <Cena8 /> },
+  { frase: <>A última rodada vale o dobro!</>, voz: 'A última rodada vale o dobro! Ganha quem tiver mais pontos.', en: { frase: <>The last round is worth double!</>, voz: 'The last round is worth double! Whoever has the most points wins.' }, cena: <Cena9 /> },
 ];
 
 export function TutorialPensaDores(p: PropsTutorial) {
