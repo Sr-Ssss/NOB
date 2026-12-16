@@ -167,6 +167,9 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
   const cfg = useRef({ invX, invY });
   cfg.current = { invX, invY };
   const canal = useRef<Canal | null>(null);
+  /** cópia do próprio desenho no ecrã do telemóvel */
+  const espelho = useRef<HTMLCanvasElement>(null);
+  const cursor = useRef<HTMLDivElement>(null);
   const eu = meuId();
   const cor = corDe(eu);
 
@@ -198,7 +201,9 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
       // rotação à volta da vertical = virar para os lados; à volta do eixo X do ecrã = inclinar para cima/baixo
       const lado = (r.beta * gx + r.gamma * gy + r.alpha * gz) / gn;
       const cima = r.beta;
-      pos.current = mover(pos.current, cfg.current.invX ? -lado : lado, cfg.current.invY ? -cima : cima, dt);
+      const antiga = pos.current;
+      pos.current = mover(antiga, cfg.current.invX ? -lado : lado, cfg.current.invY ? -cima : cima, dt);
+      desenharEspelho(antiga, pos.current, caneta.current);
       pk.juntar(pos.current, caneta.current);
       const p = pk.tirar(agora);
       if (p) canal.current?.enviar('acao', { t: 'tr', id: eu, cor, p } satisfies Msg);
@@ -211,10 +216,43 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
     };
   }, [ativo]);
 
+  /** o traço e o cursor no ecrã do telemóvel (sem re-render: mexe no canvas e no estilo do cursor) */
+  const desenharEspelho = (de: Pos, para: Pos, baixo: boolean) => {
+    const c = espelho.current;
+    if (cursor.current) {
+      cursor.current.style.left = `${para.x * 100}%`;
+      cursor.current.style.top = `${para.y * 100}%`;
+      cursor.current.classList.toggle('baixo', baixo);
+    }
+    if (!c || !baixo) return;
+    const ctx = c.getContext('2d')!;
+    ctx.strokeStyle = cor;
+    ctx.lineWidth = 4 * devicePixelRatio;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(de.x * c.width, de.y * c.height);
+    ctx.lineTo(para.x * c.width + 0.1, para.y * c.height);
+    ctx.stroke();
+  };
+
+  // o canvas do espelho com a resolução do ecrã
+  useEffect(() => {
+    const c = espelho.current;
+    if (!ativo || !c) return;
+    c.width = c.clientWidth * devicePixelRatio;
+    c.height = c.clientHeight * devicePixelRatio;
+  }, [ativo]);
+
+  const limpar = () => {
+    const c = espelho.current;
+    c?.getContext('2d')!.clearRect(0, 0, c.width, c.height);
+    canal.current?.enviar('acao', { t: 'limpar', id: eu } satisfies Msg);
+  };
+
   const ativar = async () => {
     try {
       const pedir = (DeviceMotionEvent as unknown as DME['constructor']).requestPermission;
-      if (pedir && (await pedir()) !== 'granted') return setErro(IOS ? 'Movimento recusado. Nos ajustes do Safari, permita "Movimento e orientação".' : 'Movimento recusado (ou este aparelho não tem giroscópio).');
+      if (pedir && (await pedir()) !== 'granted') return setErro(IOS ? 'Movimento recusado. Nos ajustes do Safari, permita "Movimento e orientação".' : 'Movimento recusado. No Brave: permita "Sensores de movimento" nas configurações do site.');
       setAtivo(true);
     } catch {
       setErro('Este navegador não deu acesso ao movimento.');
@@ -240,7 +278,11 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
 
   return (
     <div class="ar-tel" style={{ '--cor': cor }}>
-      {semSinal && <p class="ar-erro">Sem leituras do giroscópio neste navegador.</p>}
+      {semSinal && <p class="ar-erro">Sem leituras do giroscópio. No Brave: permita "Sensores de movimento" nas configurações do site.</p>}
+      <div class="ar-espelho">
+        <canvas ref={espelho} />
+        <div ref={cursor} class="ar-cursor" />
+      </div>
       <div
         class="ar-caneta"
         onPointerDown={segurar(true)}
@@ -256,7 +298,7 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
         <button class="ar-btn" onClick={() => (pos.current = CENTRO)}>
           Centro
         </button>
-        <button class="ar-btn" onClick={() => canal.current?.enviar('acao', { t: 'limpar', id: eu } satisfies Msg)}>
+        <button class="ar-btn" onClick={limpar}>
           Limpar
         </button>
       </div>

@@ -14,6 +14,8 @@ Criado a 16/12/2026. Só teste: sem party, sem pontos. Quando virar jogo: batalh
 - Segurar o dedo na área grande = caneta em baixo. "Centro" volta o ponteiro ao meio. "Limpar" apaga só os traços desse jogador.
 - Pacotes de pontos a cada 100 ms pelo canal `sala:ar-CODIGO`, evento `acao` (~10 mensagens/s por jogador, cabe no Supabase grátis).
 - TV: traço com brilho (LED) na cor do jogador + círculo do cursor.
+- Celular (16/12, escolha do utilizador: "só cópia no ecrã", sem câmara): quadro preto 16:9 em cima com o próprio traço e o cursor (cheio com a caneta em baixo). "Limpar" apaga também a cópia.
+- Brave bloqueia os sensores de movimento por defeito: as mensagens de erro dizem para permitir "Sensores de movimento" nas configurações do site.
 - Interruptores "inverter ←→ / ↑↓" no telemóvel: para afinar se algum modelo mexer ao contrário.
 
 ## Ficheiros
