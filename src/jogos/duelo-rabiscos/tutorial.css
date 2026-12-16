@@ -40,9 +40,6 @@
 .tdr-fundo i { display: block; height: 100%; width: var(--fim); background: #b9c4f5; animation: tdr-esvazia 3.6s 0.8s steps(3, jump-start) both; }
 @keyframes tdr-esvazia { from { width: 100%; } }
 .tdr-num { min-width: 1.4em; }
-.tdr-vagas { display: flex; gap: 0.8cqmin; }
-.tdr-vaga { display: grid; place-items: center; width: 7cqmin; height: 7cqmin; border-radius: 50%; border: 0.4cqmin solid rgba(38, 33, 92, 0.3); box-sizing: border-box; }
-.tdr-vaga svg { display: block; width: 5.6cqmin; height: 5.6cqmin; }
 .tdr-surge { display: block; animation: tdr-surge 0.4s cubic-bezier(0.3, 1.6, 0.6, 1) both; }
 .tdr-ok { display: grid; place-items: center; width: 11cqmin; height: 9cqmin; border-radius: 2cqmin; background: #f3c9b7; color: #fff; }
 .tdr-ok.on { background: var(--coral, #f0997b); }

@@ -6,7 +6,6 @@ import { Arte, Riscos, type Camada } from './artes/lapis';
 import { ENCAIXE, MAGOS, type RoupaMago } from './artes/magos';
 import { MOLDES, Molde, type Criatura } from './artes/moldes';
 import { ICONES_STATUS } from './artes/carta';
-import { IconeClasse } from './artes/icones';
 import { CartaJogo, type EstadoRanhura, type Ranhura } from './artes/cartaJogo';
 import { Dado, DadoRola, type FaceDado } from './artes/dados';
 import { CORES_MAGO, ColmeiaDuelo, Retrato } from './colmeia';
@@ -135,7 +134,7 @@ function Cena1() {
   );
 }
 
-/* 2. exército como no jogo: barra de tinta, 3 vagas de classe e as cartas a entrar; a tinta esvazia */
+/* 2. exército como no jogo: barra de tinta e as cartas a entrar; a tinta esvazia (16/12: sem as vagas de classe, já não há limite de tipos) */
 const EXERCITO: [Criatura, number][] = [
   ['duende', 2],
   ['elfo', 1],
@@ -158,15 +157,6 @@ function Cena2() {
             <i style={{ '--fim': (restos[3] / 15) * 100 + '%' }} />
           </span>
           <Seq class="tdr-num" itens={restos.map((r) => r)} t={[0, ...T_CARTA]} />
-          <span class="tdr-vagas">
-            {EXERCITO.map(([c], k) => (
-              <span key={c} class="tdr-vaga">
-                <span class="tdr-surge" style={{ animationDelay: T_CARTA[k] + 's' }}>
-                  <IconeClasse classe={CRIATURAS[c].classe} tam={100} />
-                </span>
-              </span>
-            ))}
-          </span>
           <Muda t={3.8} antes={<span class="tdr-ok" />} depois={<span class="tdr-ok on"><Visto /></span>} />
         </div>
         <div class="tdr-cartas">
