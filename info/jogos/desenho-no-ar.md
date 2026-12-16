@@ -15,6 +15,9 @@ Criado a 16/12/2026. Só teste: sem party, sem pontos. Quando virar jogo: batalh
 - Pacotes de pontos a cada 100 ms pelo canal `sala:ar-CODIGO`, evento `acao` (~10 mensagens/s por jogador, cabe no Supabase grátis).
 - TV: traço com brilho (LED) na cor do jogador + círculo do cursor.
 - Celular (16/12, escolha do utilizador: "só cópia no ecrã", sem câmara): quadro preto 16:9 em cima com o próprio traço e o cursor (cheio com a caneta em baixo). "Limpar" apaga também a cópia.
+- **Modo câmera (16/12, o principal, escolha do utilizador: "2D preso à sala para todos")**: o giroscópio não funcionou no Brave do utilizador. A câmera traseira vira "rato óptico" (`src/ar/fluxo.ts`): imagem ~128 px a cinza, procura do deslize entre imagens (±8 px, diferença média com brilho igualado, sub-pixel), sem textura (parede lisa/escuro) não mexe e avisa. Ecrã inteiro = vídeo; segurar o dedo em qualquer lado desenha; o próprio traço e a moldura da TV ficam presos à sala por cima do vídeo (só rotação, não 3D). "Trocar" volta à escolha câmera/movimento.
+- Escala: largura da TV = 50° (`GRAUS_ECRA`), altura = 50° × 9/16 (`ALTURA_TV`), nos dois modos, para um círculo não sair achatado.
+- 3D a sério (andar à volta do desenho) só com WebXR + ARCore no Chrome Android: ficou para depois, se o utilizador quiser.
 - Brave bloqueia os sensores de movimento por defeito: as mensagens de erro dizem para permitir "Sensores de movimento" nas configurações do site.
 - Interruptores "inverter ←→ / ↑↓" no telemóvel: para afinar se algum modelo mexer ao contrário.
 

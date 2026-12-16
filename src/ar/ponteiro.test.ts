@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { CENTRO, CORES, GRAUS_ECRA, Pacotes, corDe, mover } from './ponteiro';
+import { ALTURA_TV, CENTRO, CORES, GRAUS_ECRA, Pacotes, corDe, mover } from './ponteiro';
 
 describe('mover', () => {
   it('virar para a esquerda leva o ponteiro para a esquerda; inclinar para cima leva-o para cima', () => {
     const p = mover(CENTRO, 100, 100, 0.1);
     expect(p.x).toBeCloseTo(0.5 - 10 / GRAUS_ECRA);
-    expect(p.y).toBeCloseTo(0.5 - 10 / GRAUS_ECRA);
+    expect(p.y).toBeCloseTo(0.5 - 10 / (GRAUS_ECRA * ALTURA_TV));
   });
   it('não sai do ecrã', () => {
     expect(mover(CENTRO, -1000, 1000, 0.4)).toEqual({ x: 1, y: 0 });

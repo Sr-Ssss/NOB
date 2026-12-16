@@ -13,8 +13,10 @@ export interface Pos {
 /** um ponto enviado à TV: x, y (0..1, 3 casas) e caneta em baixo (1) ou levantada (0) */
 export type Ponto = [number, number, 0 | 1];
 
-/** graus de rotação que levam o ponteiro de uma ponta à outra do ecrã */
+/** graus de rotação que levam o ponteiro de uma ponta à outra do ecrã (na largura) */
 export const GRAUS_ECRA = 50;
+/** o ecrã da TV é 16:9: na altura cabem menos graus, para um círculo não sair achatado */
+export const ALTURA_TV = 9 / 16;
 
 export const CENTRO: Pos = { x: 0.5, y: 0.5 };
 
@@ -27,7 +29,7 @@ const limitar = (v: number) => Math.min(1, Math.max(0, v));
  */
 export function mover(p: Pos, lado: number, cima: number, dt: number, graus = GRAUS_ECRA): Pos {
   if (!Number.isFinite(lado) || !Number.isFinite(cima) || !(dt > 0) || dt > 0.5) return p;
-  return { x: limitar(p.x - (lado * dt) / graus), y: limitar(p.y - (cima * dt) / graus) };
+  return { x: limitar(p.x - (lado * dt) / graus), y: limitar(p.y - (cima * dt) / (graus * ALTURA_TV)) };
 }
 
 const r3 = (v: number) => Math.round(v * 1000) / 1000;
