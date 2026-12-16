@@ -1,5 +1,6 @@
-// Gera o ícone NOB (15/12): o N vermelho (src/ui/logo.tsx → LetraNOB) sobre azul-noite.
-// O desenho vem da própria app (abre-a num servidor vite e copia o N do logo), por isso só há uma fonte.
+// Gera o ícone NOB (16/12): a TV (ecrã plano) com os telemóveis N e B atrás (src/ui/logo.tsx), sobre azul-noite.
+// O desenho vem da própria app (abre-a num servidor vite e copia as peças do logo), por isso só há uma fonte.
+// Desenha dentro da página da app para a letra Baloo 2 dos telemóveis estar carregada.
 // Uso: node info/loja/gerar-icones.mjs            → escreve os ficheiros
 //      node info/loja/gerar-icones.mjs --previa DIR → só PNGs de prévia em DIR
 // Saída: info/loja/icone.svg, info/loja/icone-512.png, mipmaps do Android, app/public/favicon.svg
@@ -14,21 +15,37 @@ await vite.listen();
 const browser = await chromium.launch().catch(() => chromium.launch({ channel: 'msedge' }));
 const page = await browser.newPage();
 await page.goto(vite.resolvedUrls.local[0]);
-await page.waitForSelector('.logo-v3 svg');
-const letra = (await page.evaluate(() => document.querySelector('.logo-v3 svg').outerHTML))
-  .replace(/<svg[^>]*viewBox="([^"]+)"[^>]*>/, (_, vb) => `<svg viewBox="${vb}" X>`)
-  .replace(' class="logo-o"', '');
-const pos = (x, y, w, h) => letra.replace(' X>', ` x="${x}" y="${y}" width="${w}" height="${h}">`);
+await page.waitForSelector('.logo-v4 svg');
+await page.evaluate(() => document.fonts.ready);
+const pecas = await page.evaluate(() => [...document.querySelectorAll('.logo-v4 svg')].map((s) => s.outerHTML));
+const peca = (i, x, y, w, h, rot = 0) =>
+  `<g transform="rotate(${rot} ${x + w / 2} ${y + h / 2})">` +
+  pecas[i].replace(/<svg[^>]*viewBox="([^"]+)"[^>]*>/, (_, vb) => `<svg viewBox="${vb}" x="${x}" y="${y}" width="${w}" height="${h}">`) +
+  '</g>';
+/** a cena num quadrado 0–100: telemóveis atrás, inclinados, e a TV à frente */
+const cena = peca(0, -4, 30, 42, 50, -12) + peca(2, 62, 30, 42, 50, 12) + peca(1, 19, 4, 62, 62);
 const svg = (dentro, vb = '0 0 100 100') => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${vb}">${dentro}</svg>`;
 
-const icone = svg(`<rect width="100" height="100" rx="22" fill="${NOITE}"/>` + pos(8, 6, 84, 92));
-const redondo = svg(`<circle cx="50" cy="50" r="50" fill="${NOITE}"/>` + pos(16, 12, 68, 78));
+const icone = svg(`<rect width="100" height="100" rx="22" fill="${NOITE}"/><g transform="translate(4 4) scale(0.92)">${cena}</g>`);
+const redondo = svg(`<circle cx="50" cy="50" r="50" fill="${NOITE}"/><g transform="translate(12 12) scale(0.76)">${cena}</g>`);
 // ícone adaptativo: 108 unidades, a zona segura é o círculo de 66 ao centro
-const frente = svg(pos(25, 21, 58, 68), '0 0 108 108');
+const frente = svg(`<g transform="translate(19 18) scale(0.7)">${cena}</g>`, '0 0 108 108');
 
+// desenha por cima da app (que já tem a letra carregada), com o fundo transparente
 const png = async (s, tam, ficheiro) => {
   await page.setViewportSize({ width: tam, height: tam });
-  await page.setContent(`<style>*{margin:0}svg{display:block;width:${tam}px;height:${tam}px}</style>${s}`);
+  await page.evaluate(
+    ([s, tam]) => {
+      document.documentElement.style.background = document.body.style.background = 'transparent';
+      document.body.style.backgroundImage = 'none';
+      for (const e of document.body.children) if (e.id !== 'icone') e.style.display = 'none';
+      let d = document.getElementById('icone');
+      if (!d) document.body.append((d = Object.assign(document.createElement('div'), { id: 'icone' })));
+      d.style.cssText = `position:fixed;inset:0;width:${tam}px;height:${tam}px`;
+      d.innerHTML = s.replace('<svg ', `<svg width="${tam}" height="${tam}" `);
+    },
+    [s, tam],
+  );
   await page.screenshot({ path: ficheiro, omitBackground: true });
 };
 
@@ -37,7 +54,7 @@ if (i > 0) {
   const dir = process.argv[i + 1];
   await png(icone, 512, `${dir}/icone.png`);
   await png(icone, 48, `${dir}/icone48.png`);
-  await png(svg(`<rect width="108" height="108" fill="${NOITE}"/><circle cx="54" cy="54" r="33" fill="none" stroke="#fff6" stroke-width="0.5"/>` + pos(25, 21, 58, 68), '0 0 108 108'), 432, `${dir}/frente.png`);
+  await png(svg(`<rect width="108" height="108" fill="${NOITE}"/><circle cx="54" cy="54" r="33" fill="none" stroke="#fff6" stroke-width="0.5"/><g transform="translate(19 18) scale(0.7)">${cena}</g>`, '0 0 108 108'), 432, `${dir}/frente.png`);
 } else {
   writeFileSync('info/loja/icone.svg', icone);
   writeFileSync('app/public/favicon.svg', icone);
