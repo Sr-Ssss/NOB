@@ -90,6 +90,7 @@ describe('IA dos bots', () => {
     rei: { 'ronda/rd_refens': 1, 'troca/rd_cheguei': 1 },
     semjuizo: { 'escolher/sj_jogar': 6 },
     ragerob: { 'loja/rr_lance': 3, 'aposta/rr_apostar': 3 },
+    ar: {},
     duelo: { 'mago/dr_mago': 3, 'exercito/dr_exercito': 3, 'desenhar/dr_desenho': 3, 'rodar/dr_pronto': 3, 'vez/dr_andar': 3, 'vez/dr_atacar': 2 },
   };
   for (const j of LISTA) {

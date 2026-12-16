@@ -97,3 +97,23 @@
   gap: 12px;
   justify-content: center;
 }
+.ar-fim {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 20px;
+}
+.ar-btn.foco {
+  background: color-mix(in srgb, currentColor 25%, transparent);
+}
+.ar-acabar {
+  position: fixed;
+  top: 10px;
+  right: 10px;
+  min-width: 0;
+  padding: 6px 12px;
+  font-size: 15px;
+  color: #3cff7a;
+  z-index: 2;
+}

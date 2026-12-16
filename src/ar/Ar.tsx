@@ -1,3 +1,4 @@
+import type { ComponentChildren } from 'preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { abrirCanal, type Canal } from '../core/canal';
 import { CODIGO_VALIDO, codigoSala, meuId, paramsHash } from '../core/ids';
@@ -21,7 +22,7 @@ export function ArTeste() {
   const [modo, setModo] = useState<'tv' | 'tel' | null>(q.get('ecra') === 'tv' ? 'tv' : q.get('c') ? 'tel' : null);
   const [codigo, setCodigo] = useState((q.get('c') ?? '').toUpperCase());
   if (modo === 'tv') return <ArTv />;
-  if (modo === 'tel' && CODIGO_VALIDO.test(codigo)) return <ArTel codigo={codigo} />;
+  if (modo === 'tel' && CODIGO_VALIDO.test(codigo)) return <VarinhaAr codigo={codigo} />;
   return (
     <div class="ar-inicio">
       <h1>Desenho no ar (teste)</h1>
@@ -41,6 +42,11 @@ export function ArTeste() {
 
 function ArTv() {
   const [codigo] = useState(codigoSala);
+  return <QuadroAr codigo={codigo} comQr />;
+}
+
+/** o quadro da TV: os traços de todos os telemóveis da sala `codigo` (também usado pelo jogo, src/jogos/desenho-ar) */
+export function QuadroAr({ codigo, comQr = false, children }: { codigo: string; comQr?: boolean; children?: ComponentChildren }) {
   const tinta = useRef<HTMLCanvasElement>(null);
   const cursores = useRef<HTMLCanvasElement>(null);
   const [n, setN] = useState(0);
@@ -131,12 +137,13 @@ function ArTv() {
       <canvas ref={tinta} class="ar-tela" />
       <canvas ref={cursores} class="ar-tela" />
       <div class="ar-info">
-        <Qr texto={link} tam={110} />
+        {comQr && <Qr texto={link} tam={110} />}
         <div>
-          <div class="ar-cod">{codigo}</div>
-          <div>{n} telemóve{n === 1 ? 'l' : 'is'}</div>
+          {comQr && <div class="ar-cod">{codigo}</div>}
+          <div>{n} celular{n === 1 ? '' : 'es'}</div>
         </div>
       </div>
+      {children}
     </div>
   );
 }
@@ -148,7 +155,8 @@ type DME = DeviceMotionEvent & { constructor: { requestPermission?: () => Promis
 /** o iOS dá a gravidade com o sinal trocado em relação ao Android */
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
-function ArTel({ codigo }: { codigo: string }) {
+/** o telemóvel-varinha da sala `codigo` (também usado pelo jogo, src/jogos/desenho-ar) */
+export function VarinhaAr({ codigo }: { codigo: string }) {
   const [ativo, setAtivo] = useState(false);
   const [erro, setErro] = useState('');
   const [semSinal, setSemSinal] = useState(false);

@@ -96,6 +96,7 @@ import {
   sairDuelo,
   vistaDuelo,
 } from '../jogos/duelo-rabiscos/regras';
+import { DEF_PADRAO_AR, MAX_JOGADORES as MAX_AR, MIN_JOGADORES as MIN_AR, SO_LIDER_AR, TIPOS_AR, novoAr, reduzAr, vistaAr } from '../jogos/desenho-ar/regras';
 import { BOT_5050, BOT_DUELO, BOT_IDEIAS, BOT_MAQUINAS, BOT_MONA, BOT_PENSA, BOT_PIRATA, BOT_RAGEROB, BOT_REI, BOT_SEMJUIZO, BOT_SEVIRA, BOT_WIFI, type BotJogo } from './ia';
 
 /** o que todos os estados de jogo têm (a sala e as saídas a meio contam com isto) */
@@ -343,6 +344,21 @@ export const JOGOS = [
     ganchos: { importante: importanteDuelo, fora: foraDuelo, seguirSem: (g, id, agora) => sairDuelo(g, id, agora) },
     bot: BOT_DUELO,
     resultado: resultadoDuelo,
+  }),
+  // teste (16/12): desenhar no ar com o giroscópio; os traços vão direto à TV (src/ar/Ar.tsx), a sala só tem o tempo
+  jogo({
+    id: 'ar',
+    chave: 'ar',
+    chaveDef: 'defAr',
+    definir: 'definir_ar',
+    padrao: DEF_PADRAO_AR,
+    min: MIN_AR,
+    max: MAX_AR,
+    novo: (ids, def, agora, usadas) => novoAr(ids, def, agora, usadas),
+    reduz: reduzAr,
+    aceita: de(TIPOS_AR),
+    soLider: SO_LIDER_AR,
+    vista: (g) => vistaAr(g),
   }),
 ] as const;
 

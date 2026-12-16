@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { CATALOGO, motivo, ordenarMenu } from './jogos';
 
 const j = (id: string) => CATALOGO.find((x) => x.id === id)!;
+/** sem o jogo de teste "Desenho no Ar" (5 min, ficaria à frente de todos) */
+const REAIS = CATALOGO.filter((x) => x.id !== 'ar');
 
 describe('menu de jogos', () => {
   it('compatibilidade: o porquê de cada jogo esbatido', () => {
@@ -18,8 +20,8 @@ describe('menu de jogos', () => {
   });
 
   it('ordem do menu: os que dão primeiro, por duração; os que não dão no fim', () => {
-    const l = ordenarMenu(CATALOGO, 4, true);
-    expect(l).toHaveLength(CATALOGO.length);
+    const l = ordenarMenu(REAIS, 4, true);
+    expect(l).toHaveLength(REAIS.length);
     const da = l.filter((x) => !motivo(x, 4, true));
     // nenhum indisponível antes de um disponível
     expect(l.slice(0, da.length)).toEqual(da);
@@ -28,6 +30,6 @@ describe('menu de jogos', () => {
     // com 4, os de 5+ vão para o fim; sem TV, o Se Vira! e o Ragerob dão (Fase 10)
     expect(l.slice(da.length).map((x) => x.id)).toEqual(expect.arrayContaining(['pirata', 'rei', 'maquinas']));
     expect(da.map((x) => x.id)).toEqual(expect.arrayContaining(['sevira', 'ragerob']));
-    expect(ordenarMenu(CATALOGO, 4).slice(0, 6).map((x) => x.id)).toContain('ragerob');
+    expect(ordenarMenu(REAIS, 4).slice(0, 6).map((x) => x.id)).toContain('ragerob');
   });
 });

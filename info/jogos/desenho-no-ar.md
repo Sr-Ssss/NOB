@@ -3,7 +3,8 @@
 Criado a 16/12/2026. Só teste: sem party, sem pontos. Quando virar jogo: batalha de magos (feitiços desenhados no ar).
 
 ## Como abrir
-- Definições → tocar 7× na versão (modo dev) → "Desenho no ar (teste)". Ou direto: `#/ar`.
+- **Na lista de jogos** (16/12): "Desenho no Ar (teste)", 1–8 jogadores, duração 2 / 5 min / ∞; o líder tem "Acabar". Id `ar` (`src/jogos/desenho-ar/`: regras só com tempo e fim; ecrãs usam `QuadroAr` / `VarinhaAr`). Mínimo 1 jogador: por isso a sala já deixa escolher jogo com 1.
+- Fora da party: Definições → tocar 7× na versão (modo dev) → "Desenho no ar (teste)". Ou direto: `#/ar`.
 - TV: "Ser a TV" (`#/ar?ecra=tv`) mostra código + QR. Telemóvel: lê o QR (`#/ar?c=CODIGO`) ou escreve o código.
 - iPhone e Android, pelo browser (HTTPS). Botão "Ativar movimento" pede a licença (iOS e Chrome novo pedem).
 

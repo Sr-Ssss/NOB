@@ -51,6 +51,7 @@ import { TelemovelDuelo } from './duelo-rabiscos/telemovel';
 import { DefinicoesDuelo } from './duelo-rabiscos/definicoes';
 import { PREPARACAO, desenhosDuelo, type Desenhos } from './duelo-rabiscos/regras';
 import { TXT as TXT_DUELO } from './duelo-rabiscos/textos';
+import { DefinicoesAr, TelemovelAr, TvAr } from './desenho-ar/ecras';
 
 /** `g`: o estado do jogo (só a TV, que é o host, o tem) */
 export type PropsTv<G, V> = {
@@ -165,6 +166,12 @@ export const ECRAS: { [J in Registado as J['id']]: Ecras<EstadoDe<J>, VistaDe<J>
     // só a vez de quem joga, não cada dado
     vibrar: (v) => `dr:${v.fase}:${v.volta}:${v.fase === 'vez' ? v.vez : ''}`,
     versaoPrivado: (v) => String(PREPARACAO.includes(v.fase)),
+  },
+  ar: {
+    tv: (p) => <TvAr v={p.v} sala={p.sala} selFim={p.selFim} onOutraVez={p.onOutraVez} onMenu={p.onMenu} />,
+    telemovel: (p) => <TelemovelAr v={p.v} sala={p.sala} eu={p.eu} enviar={p.enviar} />,
+    opcoes: { nome: () => 'Desenho no Ar', render: (p) => <DefinicoesAr def={p.def} mudar={p.mudar} /> },
+    vibrar: (v) => `ar:${v.fase}`,
   },
 };
 

@@ -42,6 +42,8 @@ export const CATALOGO: InfoJogo[] = [
   { id: 'ragerob', pt: 'Ragerob', en: 'Ragerob', descPt: 'Aposte, compre peças e pilote robôs de luta.', descEn: 'Bet, buy parts and pilot battle robots.', min: 2, max: 10, minutos: 20, precisaTv: false, feito: true, tipos: ['estrategia'] },
   { id: 'semjuizo', pt: 'Sem Juízo', en: 'Out of Order', descPt: 'Um julgamento absurdo com provas sem pé nem cabeça.', descEn: 'An absurd trial with nonsense exhibits.', min: 3, max: 10, minutos: 20, precisaTv: false, feito: true, tipos: ['falar', 'escrever'] },
   { id: 'duelo', pt: 'Duelo de Rabiscos', en: 'Doodle Duel', descPt: 'Desenhe suas criaturas e lute com elas numa colmeia.', descEn: 'Draw your creatures and battle them on a hive.', min: 2, max: 4, minutos: 30, precisaTv: false, feito: true, tipos: ['desenhar', 'estrategia'] },
+  // teste (16/12): base da futura batalha de magos (info/jogos/desenho-no-ar.md)
+  { id: 'ar', pt: 'Desenho no Ar (teste)', en: 'Air Drawing (test)', descPt: 'Aponte o celular para a TV como uma varinha e desenhe no ar.', descEn: 'Point your phone at the TV like a wand and draw in the air.', min: 1, max: 8, minutos: 5, precisaTv: false, feito: true, tipos: ['desenhar'] },
 ];
 
 export function nome(j: InfoJogo, i: Idioma): string {
