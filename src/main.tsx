@@ -14,6 +14,7 @@ import { Logo } from './ui/logo';
 import { idiomaDispositivo, t, usarIdioma } from './core/i18n';
 import type { Idioma } from './core/sala';
 import { CODIGO_VALIDO, paramsHash } from './core/ids';
+import { largarParty, lerParty, rotaVoltar } from './core/partyAtual';
 import { PalcoTv } from './ui/palco';
 import { manterEcraLigado } from './ui/ecraLigado';
 import { BotaoEcraCheio } from './ui/ecraCheio';
@@ -58,6 +59,7 @@ import { Montra } from './montra/Montra';
 import { NpnTeste } from './npn/Npn';
 import { ArTeste } from './ar/Ar';
 import { CHAVE_AVISO } from './core/ligacao';
+import { rotaCom } from './core/passagem';
 import { ligarCentralizar } from './ui/centralizar';
 import { SvgEngrenagem, SvgHistorico, SvgLivro } from './ui/iconesMenu';
 
@@ -85,6 +87,8 @@ function Inicio() {
   const codigo = bruto.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6);
   const [aviso, setAviso] = useState(() => (tirarAviso() === 'avisoOutraTv' ? t('avisoOutraTv') : ''));
   const ok = CODIGO_VALIDO.test(codigo);
+  const eu = paramsHash().get('eu');
+  const [party] = useState(() => lerParty(localStorage, eu));
   const entrar = () => {
     if (ok) location.hash = `#/jogar?sala=${codigo}`;
   };
@@ -136,9 +140,22 @@ function Inicio() {
 
       <div class="ou">{t('ou')}</div>
 
-      <a href="#/criar" class="botao criar-party centro" style={{ textDecoration: 'none' }}>
-        {t('criarParty')}
-      </a>
+      {/* a party em que se estava (src/core/partyAtual.ts): o líder volta a ser o anfitrião; os outros entram pelo código */}
+      {/* lado a lado com "Criar party" (pedido de 16/12) */}
+      <div class="botoes-party">
+        {/* "Criar party" larga sempre a anterior (antes retomava-a: o código fica no separador) */}
+        <a href={rotaCom('/criar', {}, eu)} class="botao criar-party centro" style={{ textDecoration: 'none' }} onClick={() => largarParty(localStorage, sessionStorage, eu)}>
+          {t('criarParty')}
+        </a>
+
+        {/* "Reconectar" à direita, com o código por baixo */}
+        {party && (
+          <a href={rotaVoltar(party, sessionStorage, eu)} class="botao voltar-party centro" style={{ textDecoration: 'none' }}>
+            {t('voltarParty')}
+            <span class="codigo-voltar">{party.codigo}</span>
+          </a>
+        )}
+      </div>
 
       {aviso && (
         <div class="aviso" role="status">

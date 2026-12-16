@@ -176,6 +176,7 @@ android/       projeto Capacitor (Fase 3)
   - o criador passa a ser um jogador qualquer: sai pela regra de saídas a meio (tolerância, pausa se faz falta) e volta pelo `#/jogar` com o mesmo papel; se reabrir o `#/criar` no mesmo separador, vê que foi substituído e passa a jogador.
   - Limite: o herdeiro tem o estado todo no aparelho (papéis de todos). É o preço de não depender de servidor; só um herdeiro de cada vez.
 - **Recarregar o host não apaga a party** (TV e sem TV, 17/11): o host grava o estado e o sal no separador (`sessionStorage`, `nob.tv.estado`) a cada 2 s, ao sair da página e ao sair do ecrã, e recupera-o ao arrancar (mesmo código, < 1 h). O relógio retoma da hora da gravação e o `seq` continua a subir. Fechar o separador apaga a gravação; aí vale a passagem ao herdeiro.
+- **Criar party / Voltar à party** (16/12, `src/core/partyAtual.ts`): a party em que o aparelho está fica em `localStorage` (`nob.party`, 12 h). Fica guardada quando se está dentro dela (em `Criar` e em `Jogar`). É esquecida quando não é encontrada ou quando se é expulso. "Voltar à party" só aparece se houver uma. Se o separador ainda tiver o anfitrião sem TV dessa party, vai para `#/criar` e o líder retoma. Senão, entra como jogador pelo código. "Criar party" chama `largarParty`, que apaga o registo e as chaves do anfitrião no separador. Antes, `#/criar` reaproveitava `nob.tv.codigo` e ficava preso na party antiga.
 
 | Jogo | Sem TV? |
 |---|---|

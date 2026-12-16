@@ -289,7 +289,12 @@ details summary { cursor: pointer; min-height: 32px; }
 .inicio-b { min-height: 100dvh; padding-bottom: 44px; } /* 44px: espaço do botão "Ecrã cheio" (canto de baixo à esquerda) */
 .inicio-b > .logo-nob { margin-top: auto; }
 .inicio-b > .rodape-inicio { margin-top: auto; padding-bottom: 10px; }
-.inicio-b > .rodape-inicio, .inicio-b > .criar-party { width: 100%; }
+.inicio-b > .rodape-inicio, .inicio-b > .botoes-party { width: 100%; }
+/* "Voltar à party" (só se houver uma) ao lado de "Criar party": dividem a linha */
+.botoes-party { display: flex; gap: 10px; align-items: stretch; }
+.botoes-party > .botao { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; text-align: center; line-height: 1.15; }
+.voltar-party { background: #7ed6a0; box-shadow: 0 4px 0 #3f9a63; gap: 2px; }
+.codigo-voltar { font-size: 0.8em; font-weight: 800; letter-spacing: 2px; }
 .inicio-b form.cartao { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .codigo-caixas { position: relative; display: flex; gap: 8px; justify-content: center; }
 .codigo-oculto { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; text-transform: uppercase; cursor: text; }

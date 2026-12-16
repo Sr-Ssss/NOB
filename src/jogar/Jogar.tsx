@@ -18,6 +18,7 @@ import { PlacarTorneio, Roleta, textosDoModo } from '../ui/modos';
 import { nomeBoneco } from '../ui/bonecos';
 import { vibrar } from '../ui/acessibilidade';
 import { tx } from '../ui/ligacaoTextos';
+import { esquecerParty, marcarParty } from '../core/partyAtual';
 
 /** tags dos bots que este aparelho criou (o líder precisa delas para "és tu o autor") */
 function tagsBots(): Record<string, string> {
@@ -413,6 +414,15 @@ export function Jogar() {
     guardar(e);
     setEntrada(e);
   };
+
+  // "Voltar à party" no ecrã inicial (src/core/partyAtual.ts): guarda-se ao estar dentro; esquece-se se a party não existe ou se me expulsaram
+  const expulso = !!vista && (vista.expulsos ?? []).some((x) => x === dispositivo || x === eu);
+  const naoExiste = esgotou || (!vista && estado === 'sem_sala');
+  useEffect(() => {
+    const id = paramsHash().get('eu');
+    if (expulso || naoExiste) esquecerParty(localStorage, id, codigo);
+    else if (dentro) marcarParty(localStorage, id, codigo);
+  }, [!!dentro, expulso, naoExiste, codigo]);
 
   if (!CODIGO_VALIDO.test(codigo)) {
     location.hash = '#/';

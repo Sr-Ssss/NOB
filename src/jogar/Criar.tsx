@@ -1,7 +1,8 @@
-import { useState } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { useHost, type Entrada } from '../core/ligacao';
 import { idiomaDispositivo, t, usarIdioma } from '../core/i18n';
-import { meuId } from '../core/ids';
+import { meuId, paramsHash } from '../core/ids';
+import { marcarParty } from '../core/partyAtual';
 import { vistaSala, type AcaoSala } from '../core/sala';
 import { EcraJogador, EscolherBoneco, guardar } from './Jogar';
 import { emCurso } from '../jogos/ecras';
@@ -22,6 +23,11 @@ export function Criar() {
   usarIdioma(estado.idioma);
   const vista = vistaSala(estado);
   const enviar = (a: AcaoSala) => acaoDe(eu, a);
+  const naParty = !!entrada && vista.jogadores.some((j) => j.id === real);
+  // "Voltar à party" no ecrã inicial (src/core/partyAtual.ts)
+  useEffect(() => {
+    if (naParty) marcarParty(localStorage, paramsHash().get('eu'), estado.codigo);
+  }, [naParty, estado.codigo]);
 
   const entrar = (e: Entrada) => {
     guardar(e);
@@ -30,7 +36,7 @@ export function Criar() {
   };
 
   if (ligado === false) return <div class="pag centro">{t('semLigacao')}</div>;
-  if (!entrada || !vista.jogadores.some((j) => j.id === real)) return <EscolherBoneco vista={vista} eu={real} aoEntrar={entrar} />;
+  if (!entrada || !naParty) return <EscolherBoneco vista={vista} eu={real} aoEntrar={entrar} />;
   // o que a TV faria como host (ex.: a física do Ragerob) corre aqui, sem se ver
   const ativo = vista.tutorial ? null : emCurso(estado);
   const motor = ativo?.j.e.motor?.({ g: ativo.g, v: emCurso(vista)!.g, sala: vista, agora, acao }) ?? null;
