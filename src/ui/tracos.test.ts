@@ -42,6 +42,35 @@ describe('balde (encher)', () => {
     d.set([230, 230, 230, 255], 4);
     expect(encher(d, 3, 1, 0, 0, [0, 0, 0])).toBe(3);
   });
+  it('brecha minúscula no contorno: com fecho não foge, enche o interior todo (cantos incluídos)', () => {
+    const w = 40;
+    const furado = () => {
+      const d = folha(w, w, [5, 34]);
+      d.set([255, 255, 255, 255], (5 * w + 20) * 4); // brecha de 1 px no lado de cima
+      return d;
+    };
+    const sem = furado();
+    encher(sem, w, w, 20, 20, [255, 0, 0]);
+    expect(px(sem, w, 1, 1)).toEqual([255, 0, 0]); // sem fecho foge para fora
+    const com = furado();
+    encher(com, w, w, 20, 20, [255, 0, 0], 48, 2);
+    expect(px(com, w, 1, 1)).toEqual([255, 255, 255]);
+    expect(px(com, w, 20, 2)).toEqual([255, 255, 255]);
+    expect(px(com, w, 6, 6)).toEqual([255, 0, 0]);
+    expect(px(com, w, 33, 33)).toEqual([255, 0, 0]);
+    expect(px(com, w, 6, 20)).toEqual([255, 0, 0]);
+  });
+  it('borracha (e: 1) passa na limpeza do host; lixo no e não', () => {
+    expect(limparTracos([{ c: 3, g: 1, p: [1, 1, 5, 5], e: 1 }])[0].e).toBe(1);
+    expect(limparTracos([{ c: 3, g: 1, p: [1, 1, 5, 5], e: 7 }])[0].e).toBeUndefined();
+  });
+  it('com fecho, zona mais estreita que a brecha enche como o Paint', () => {
+    const w = 10;
+    const d = folha(w, w, [3, 6]); // interior 2×2
+    encher(d, w, w, 4, 4, [0, 255, 0], 48, 3);
+    expect(px(d, w, 5, 5)).toEqual([0, 255, 0]);
+    expect(px(d, w, 0, 0)).toEqual([255, 255, 255]);
+  });
 });
 
 describe('traços com balde', () => {

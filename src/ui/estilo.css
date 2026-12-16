@@ -86,6 +86,11 @@ button { font: inherit; cursor: pointer; border: 0; }
 .chip { background: var(--noite-2); color: var(--creme); border-radius: 999px; padding: 6px 14px; font-weight: 700; }
 .chip.on { background: var(--coral); color: var(--tinta); }
 .cartao .chip { background: #ddd8ca; color: var(--tinta); }
+/* tipos do jogo (Criar, Falar, Blefe, Estratégia) no popup do jogo */
+.tipos-jogo { gap: 8px; margin: 6px 0 0; justify-content: center; }
+.tipos-jogo .chip { padding: 3px 12px; font-size: .85em; }
+/* tipo principal no cartão da lista de jogos do telemóvel */
+.menu-tel .item-tel .tipo-tel { font-size: .75em; padding: 1px 10px; margin: 2px 0; }
 .cartao .chip.on { background: var(--coral); }
 
 input, textarea, select {

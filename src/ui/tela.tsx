@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { t } from '../core/i18n';
-import { Icone } from './icones';
 import './tela.css';
 import { ALTURA, CORES, GROSSURAS, LARGURA, MAX_BYTES, bytesTracos, encher, rgb, simplificar, totalPontos, type Traco } from './tracos';
 
@@ -31,20 +30,57 @@ function papel(ctx: CanvasRenderingContext2D, cv: HTMLCanvasElement, planta: boo
   }
 }
 
-/** desenha os primeiros `n` pontos de um traço (balde: enche a zona fechada, como o Paint) */
-function traco(ctx: CanvasRenderingContext2D, cv: HTMLCanvasElement, tr: Traco, n: number, planta: boolean) {
+/** a borracha é mais grossa que o lápis (× grossura escolhida) */
+const BORRACHA = 2;
+let borrachaTmp: HTMLCanvasElement | null = null;
+const papeis = new Map<string, HTMLCanvasElement>();
+/** papel limpo já pintado, do tamanho do canvas (para a borracha) */
+function papelPronto(w: number, h: number, planta: boolean): HTMLCanvasElement {
+  const chave = `${w}x${h}:${planta}`;
+  let cv = papeis.get(chave);
+  if (!cv) {
+    cv = document.createElement('canvas');
+    cv.width = w;
+    cv.height = h;
+    const ctx = cv.getContext('2d');
+    if (ctx) papel(ctx, cv, planta);
+    papeis.set(chave, cv);
+  }
+  return cv;
+}
+
+/** desenha os primeiros `n` pontos de um traço (balde: enche a zona fechada, como o Paint; borracha: volta ao papel) */
+function traco(ctx: CanvasRenderingContext2D, cv: HTMLCanvasElement, tr: Traco, n: number, planta: boolean, largura?: number) {
   const k = cv.width / LARGURA;
   const cor = corDe(tr.c, planta);
   if (tr.b) {
     const img = ctx.getImageData(0, 0, cv.width, cv.height);
-    if (encher(img.data, cv.width, cv.height, tr.p[0] * k, tr.p[1] * k, rgb(cor))) ctx.putImageData(img, 0, 0);
+    // brechas até ~6 unidades da tela (1,5× o traço fino) contam como fechadas
+    if (encher(img.data, cv.width, cv.height, tr.p[0] * k, tr.p[1] * k, rgb(cor), 48, Math.max(1, Math.round(3 * k)))) ctx.putImageData(img, 0, 0);
+    return;
+  }
+  if (tr.e) {
+    // borracha: risca numa tela à parte e põe lá o papel por dentro do risco (a planta volta com a grelha)
+    const tmp = (borrachaTmp ??= document.createElement('canvas'));
+    if (tmp.width !== cv.width || tmp.height !== cv.height) {
+      tmp.width = cv.width;
+      tmp.height = cv.height;
+    }
+    const tc = tmp.getContext('2d');
+    if (!tc) return;
+    tc.clearRect(0, 0, tmp.width, tmp.height);
+    traco(tc, tmp, { c: 0, g: tr.g, p: tr.p }, n, planta, (GROSSURAS[tr.g] ?? GROSSURAS[0]) * BORRACHA * k);
+    tc.globalCompositeOperation = 'source-in';
+    tc.drawImage(papelPronto(cv.width, cv.height, planta), 0, 0);
+    tc.globalCompositeOperation = 'source-over';
+    ctx.drawImage(tmp, 0, 0);
     return;
   }
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = cor;
   ctx.fillStyle = cor;
-  const w = (GROSSURAS[tr.g] ?? GROSSURAS[0]) * k;
+  const w = largura ?? (GROSSURAS[tr.g] ?? GROSSURAS[0]) * k;
   ctx.lineWidth = w;
   ctx.beginPath();
   if (n === 1) {
@@ -117,14 +153,26 @@ const LUPA_ZOOM = 2;
 const LUPA_DIST = 46;
 function lerLupa(): boolean {
   try {
-    return localStorage.getItem(CHAVE_LUPA) === '1';
+    return localStorage.getItem(CHAVE_LUPA) !== '0'; // começa ligada
   } catch {
-    return false;
+    return true;
   }
 }
 
 const textoLupa = () => (document.documentElement.lang === 'en' ? 'Magnifier' : 'Lupa');
+const textoBorracha = () => (document.documentElement.lang === 'en' ? 'Eraser' : 'Borracha');
 const textoBalde = () => (document.documentElement.lang === 'en' ? 'Paint bucket' : 'Balde de tinta');
+
+/** ícone da borracha (rosa e azul, de lado) */
+function IconeBorracha() {
+  return (
+    <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+      <path d="M3 15 L12 6 L20 14 L11 23 Z" fill="#f78fc8" stroke="#26215c" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M12 6 L15 3 L23 11 L20 14 Z" fill="#4363d8" stroke="#26215c" stroke-width="1.8" stroke-linejoin="round" />
+      <path d="M7 23 L22 23" stroke="#26215c" stroke-width="1.6" stroke-linecap="round" />
+    </svg>
+  );
+}
 
 /** ícone do balde de tinta (como o do Paint), na cor escolhida */
 function IconeBalde({ cor }: { cor: string }) {
@@ -138,12 +186,13 @@ function IconeBalde({ cor }: { cor: string }) {
   );
 }
 
-/** editor do telemóvel: tela branca 4:3, 12 cores, 2 grossuras, balde, desfazer e limpar */
+/** editor do telemóvel: tela branca 4:3, 12 cores, 2 grossuras, balde, borracha, desfazer e lupa */
 export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar: (t: Traco[]) => void; planta?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [cor, setCor] = useState(0);
   const [g, setG] = useState(0);
   const [balde, setBalde] = useState(false);
+  const [borracha, setBorracha] = useState(false);
   const atual = useRef<Traco | null>(null);
   const lista = useRef(tracos);
   lista.current = tracos;
@@ -238,7 +287,7 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
       return;
     }
     ref.current!.setPointerCapture?.(e.pointerId);
-    atual.current = { c: cor, g, p: ponto(e) };
+    atual.current = borracha ? { c: 0, g, p: ponto(e), e: 1 } : { c: cor, g, p: ponto(e) };
     ultimo.current = ponto(e);
     mostrar(atual.current);
   };
@@ -281,7 +330,7 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
         />
         <div class="cores ed-cores">
           {CORES.map((c, i) => (
-            <button key={c} class={'cor' + (cor === i ? ' on' : '')} style={{ background: corDe(i, planta) }} aria-label={t('telaCor', { n: i + 1 })} aria-pressed={cor === i} onClick={() => setCor(i)} />
+            <button key={c} class={'cor' + (cor === i ? ' on' : '')} style={{ background: corDe(i, planta) }} aria-label={t('telaCor', { n: i + 1 })} aria-pressed={cor === i} onClick={() => (setCor(i), setBorracha(false))} />
           ))}
         </div>
         <div class="acoes ed-acoes">
@@ -290,14 +339,14 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
               <span class="ponta" style={{ width: `${6 + i * 12}px`, height: `${6 + i * 12}px`, background: corDe(cor, planta) }} />
             </button>
           ))}
-          <button class={'ferr' + (balde ? ' on' : '')} aria-label={textoBalde()} aria-pressed={balde} onClick={() => setBalde(true)}>
+          <button class={'ferr' + (balde ? ' on' : '')} aria-label={textoBalde()} aria-pressed={balde} onClick={() => (setBalde(true), setBorracha(false))}>
             <IconeBalde cor={corDe(cor, planta)} />
           </button>
           <button class="ferr" aria-label={t('telaDesfazer')} disabled={!tracos.length} onClick={() => mudar(tracos.slice(0, -1))}>
             ↶
           </button>
-          <button class="ferr" aria-label={t('telaLimpar')} disabled={!tracos.length} onClick={() => mudar([])}>
-            <Icone n="lixo" tam="1em" />
+          <button class={'ferr' + (borracha ? ' on' : '')} aria-label={textoBorracha()} aria-pressed={borracha} onClick={() => (setBorracha(!borracha), setBalde(false))}>
+            <IconeBorracha />
           </button>
           <button class={'ferr ed-btn-lupa' + (lupa ? ' on' : '')} aria-label={textoLupa()} aria-pressed={lupa} onClick={trocarLupa}>
             <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">

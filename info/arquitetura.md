@@ -30,7 +30,7 @@ android/       projeto Capacitor (Fase 3)
 - `Tela` = editor do telemóvel; `Quadro` = só mostra (TV/replay, `animar`); `pintar` serve os dois. Duelo de Rabiscos desenha os traços em SVG à parte (`colmeia.tsx`).
 - **Paleta**: 12 cores bem distintas, sem tons da mesma cor (0–7 antigas, 8 branco, 9 rosa, 10 ciano, 11 cinzento). Só se acrescenta no fim: os traços guardam o índice. Na planta azul troca 0↔8 (preto↔branco). Bolinhas ao lado da tela, umas em cima das outras (2 colunas de 6; cabe em 360×640).
 - **Layout** (`src/ui/tela.css`): de pé = tela + cores, ferramentas por baixo. Telemóvel deitado (`landscape` e altura ≤ 520px) = ferramentas em coluna à esquerda, tela limitada a `100svh − 170px`, tudo centrado. O resto de cada ecrã de jogo (cabeçalho, botão Enviar) ainda não está pensado para deitado.
-- **Balde** (como o Paint): traço `{ c, g: 0, p: [x, y], b: 1 }` (~25 bytes). Ao pintar, faz flood fill (`encher`, tolerância 48/canal + 1 px de orla) sobre o que já está no canvas, pela ordem dos traços → a TV fica igual ao telemóvel. Desfazer tira-o como a um traço.
+- **Balde** (como o Paint): traço `{ c, g: 0, p: [x, y], b: 1 }` (~25 bytes). Ao pintar, faz flood fill (`encher`, tolerância 48/canal + 1 px de orla; brechas até ~6 unidades da tela contam como fechadas, `fecho` = 3×escala, 16/12) sobre o que já está no canvas, pela ordem dos traços → a TV fica igual ao telemóvel. Desfazer tira-o como a um traço.
 - Desempenho: `Tela` guarda um canvas "base" com os traços feitos (o balde não se repete a cada movimento); `Quadro` anima de forma incremental (cada balde corre 1 vez).
 
 ## Sala

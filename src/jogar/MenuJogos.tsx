@@ -3,7 +3,7 @@ import { Miniatura } from '../tutorial/Tutorial';
 import { TUTORIAIS } from '../tutorial/registo';
 import { t } from '../core/i18n';
 import { Icone } from '../ui/icones';
-import { CATALOGO, descricao, motivo, nome, ordenarMenu, type InfoJogo } from '../core/jogos';
+import { CATALOGO, descricao, motivo, nome, nomeTipo, ordenarMenu, type InfoJogo } from '../core/jogos';
 import type { AcaoSala, VistaSala } from '../core/sala';
 import { textoMotivo } from '../tv/Tv';
 import { COM_ECRAS, acaoDefinir, opcoesNaVista } from '../jogos/ecras';
@@ -50,6 +50,7 @@ export function MenuJogos({ vista, enviar, fechar }: { vista: VistaSala; enviar:
               <button class={'cartao item-tel' + (m ? ' esbatido' : '')} onClick={() => setAberto(j.id)} title={m ? textoMotivo(j, n, vista.semTv) : undefined}>
                 <IconeJogo id={j.id} />
                 <b>{nome(j, vista.idioma)}</b>
+                <small class="chip tipo-tel">{nomeTipo(j.tipos[0], vista.idioma)}</small>
                 {m ? (
                   <small class="meta">{curto(m)}</small>
                 ) : (
@@ -122,6 +123,13 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vist
             </div>
           )}
           <h2 style={{ margin: '10px 0 0' }}>{nome(j, vista.idioma)}</h2>
+          <p class="linha tipos-jogo">
+            {j.tipos.map((tp) => (
+              <span key={tp} class="chip">
+                {nomeTipo(tp, vista.idioma)}
+              </span>
+            ))}
+          </p>
           <p class="desc">{descricao(j, vista.idioma)}</p>
           <p class="mini">
             <Icone n="relogio" /> {t('minutosN', { m: j.minutos })} · <Icone n="pessoas" /> {t('jogadoresN', { a: j.min, b: j.max })}

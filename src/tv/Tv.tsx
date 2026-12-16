@@ -3,7 +3,7 @@ import { useSomAoSubir, useSomFase } from '../ui/sons';
 import { useHost } from '../core/ligacao';
 import { t, usarIdioma } from '../core/i18n';
 import { Icone } from '../ui/icones';
-import { CATALOGO, descricao, motivo, nome, ordenarMenu, type InfoJogo } from '../core/jogos';
+import { CATALOGO, descricao, motivo, nome, nomeTipo, ordenarMenu, type InfoJogo } from '../core/jogos';
 import { jogoAtivo, ligados, podeComecar, vistaSala, type Idioma, type Tecla } from '../core/sala';
 import { Boneco } from '../ui/comuns';
 import { IconeJogo } from '../ui/IconeJogo';
@@ -172,6 +172,11 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
                 <SvgPlay /> {t('videoEmBreve')}
               </span>
               <div class="linha trailer-chips">
+                {atual.tipos.map((tp) => (
+                  <span key={tp} class="chip">
+                    {nomeTipo(tp, s.idioma)}
+                  </span>
+                ))}
                 <span class="chip">
                   <SvgPessoas /> {atual.min}–{atual.max}
                 </span>
