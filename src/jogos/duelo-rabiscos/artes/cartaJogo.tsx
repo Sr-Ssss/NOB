@@ -154,7 +154,7 @@ export function CartaJogo({
   const t = TEXTO_CRIATURA[criatura];
   const lista: Ranhura[] = t.habilidade ? ['andar', 'atacar', 'especial'] : ['andar', 'atacar'];
   return (
-    <div class={`cj cj-e-${estilo} cj-c-${f.classe}`} style={{ '--cj-cor': COR_CLASSE[f.classe] }}>
+    <div class={`cj cj-e-${estilo} cj-c-${f.classe} cj-t-${criatura}`} style={{ '--cj-cor': COR_CLASSE[f.classe] }}>
       {/* o desenho ocupa a carta toda; tudo o resto fica por cima dele */}
       <div class="cj-imagem">
         <div class="cj-desenho">{children ?? <Retrato criatura={criatura} tam={150} autocolante />}</div>

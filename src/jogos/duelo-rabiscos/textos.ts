@@ -63,7 +63,7 @@ export const OBSTACULOS_PT: [Obstaculos, string][] = [
 ];
 
 /** porque é que o + está apagado */
-export const MOTIVO_PT = { variante: 'Já tens a outra variante', classes: 'Já tens 4 tipos', maximo: 'Máximo 3', tinta: 'Falta tinta' };
+export const MOTIVO_PT = { maximo: 'Máximo 3', tinta: 'Falta tinta' };
 
 /** ecrãs da preparação */
 export const TXT_PT = {

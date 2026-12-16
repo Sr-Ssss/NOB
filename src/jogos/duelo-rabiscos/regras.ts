@@ -1,6 +1,6 @@
 import { irPara, pausaPorFalta, podio, quantosLigados, type Podio } from '../../core/jogo';
 import { bytesTracos, limparTracos, type Traco } from '../../ui/tracos';
-import { CRIATURAS, CUSTO, MAGOS_PODERES, custoExercito, exercitosProntos, validarExercito, type Criatura, type Exercito, type Marca, type Poder, type RoupaMago } from './criaturas';
+import { CRIATURAS, CUSTO, MAGOS_PODERES, completarExercito, custoExercito, exercitosProntos, validarExercito, type Criatura, type Exercito, type Marca, type Poder, type RoupaMago } from './criaturas';
 import { N_OBSTACULOS, alcance, distancia, linhaLivre, novoTabuleiro, seguinte, vizinhas, type Casa, type Obstaculos, type Tabuleiro } from './tabuleiro';
 
 /** Duelo de Rabiscos: regras em info/jogos/guerra-de-desenhos.md */
@@ -480,7 +480,11 @@ function novaVolta(s: EstadoDuelo, agora: number, rnd?: Rodar): void {
   const ids = vivos(s);
   const quantas = (id: string) => s.criaturas.filter((c) => c.dono === id).length;
   s.volta++;
-  if (s.volta === 1) s.comecou = s.acabaram[0] ?? ids[0];
+  // 1.ª volta (16/12): quem tem menos criaturas (empate: quem acabou os desenhos primeiro)
+  if (s.volta === 1) {
+    const menos = Math.min(...ids.map(quantas));
+    s.comecou = [...s.acabaram, ...ids].find((id) => ids.includes(id) && quantas(id) === menos) ?? ids[0];
+  }
   else {
     const menos = Math.min(...ids.map(quantas));
     const n = s.participantes.length;
@@ -802,7 +806,8 @@ function agir(s: EstadoDuelo, a: AcaoJogador, agora: number, rnd?: Rodar): boole
     case 'dr_exercito': {
       const x = s.fase === 'exercito' ? validarExercito(a.exercito, s.def.tinta) : null;
       if (!x) return false;
-      m.exercito = x;
+      // 16/12: a tinta que sobra é preenchida pelo jogo
+      m.exercito = completarExercito(x, s.def.tinta);
       if (todos((y) => y.exercito !== null)) irDesenhar(s, agora);
       return true;
     }

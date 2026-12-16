@@ -54,7 +54,8 @@ export function PaginaSons({ idioma }: { idioma: Idioma }) {
         {(Object.keys(SONS) as IdSom[]).map((id) => {
           const s = SONS[id];
           return (
-            <button key={id} class="def-linha" data-som="nenhum" onClick={() => tocarSom(id, { extra: true, forcar: true })}>
+            // no toque (pointerdown), como os botões da app; o click só vem quando o dedo levanta
+            <button key={id} class="def-linha" data-som="nenhum" onPointerDown={() => tocarSom(id, { extra: true, forcar: true })}>
               <SvgSom />
               <span class="def-txt">
                 {en ? s.nome.en : s.nome.pt}

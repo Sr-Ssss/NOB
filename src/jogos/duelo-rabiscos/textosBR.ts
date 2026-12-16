@@ -56,7 +56,7 @@ export const OBSTACULOS: typeof T.OBSTACULOS_PT = [
   ['muitos', 'Muitos'],
 ];
 
-export const MOTIVO: typeof T.MOTIVO_PT = { variante: 'Você já tem a outra variante', classes: 'Você já tem 4 tipos', maximo: 'Máximo 3', tinta: 'Falta tinta' };
+export const MOTIVO: typeof T.MOTIVO_PT = { maximo: 'Máximo 3', tinta: 'Falta tinta' };
 
 export const TXT: typeof T.TXT_PT = {
   nome: 'Duelo de Rabiscos',

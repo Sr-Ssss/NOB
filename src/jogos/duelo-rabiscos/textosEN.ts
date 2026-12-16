@@ -56,7 +56,7 @@ export const OBSTACULOS: typeof T.OBSTACULOS_PT = [
   ['muitos', 'Lots'],
 ];
 
-export const MOTIVO: typeof T.MOTIVO_PT = { variante: 'You already have the other variant', classes: 'You already have 4 types', maximo: 'Max 3', tinta: 'Not enough ink' };
+export const MOTIVO: typeof T.MOTIVO_PT = { maximo: 'Max 3', tinta: 'Not enough ink' };
 
 export const TXT: typeof T.TXT_PT = {
   nome: 'Doodle Duel',

@@ -64,8 +64,7 @@ export const MAGOS_PODERES: Record<RoupaMago, [Poder, Poder]> = {
 };
 
 export type Exercito = Partial<Record<Criatura, number>>;
-/** até 4 tipos e 3 unidades de cada (15/12): um dado mexe o tipo todo */
-export const MAX_CLASSES = 4;
+/** 16/12: tipos à vontade (as duas variantes também); só a tinta e até 3 unidades de cada (um dado mexe o tipo todo) */
 export const MAX_POR_TIPO = 3;
 
 export const custoExercito = (x: Exercito): number =>
@@ -77,26 +76,41 @@ const tem = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k)
 export function validarExercito(x: unknown, tinta: number): Exercito | null {
   if (!x || typeof x !== 'object') return null;
   const out: Exercito = {};
-  const classes: Classe[] = [];
   for (const [c, n] of Object.entries(x) as [string, unknown][]) {
     if (n === 0) continue;
     if (!tem(CRIATURAS, c) || typeof n !== 'number' || !Number.isInteger(n) || n < 0 || n > MAX_POR_TIPO) return null;
-    const { classe } = CRIATURAS[c as Criatura];
-    if (classes.includes(classe)) return null; // uma variante por classe
-    classes.push(classe);
     out[c as Criatura] = n;
   }
-  return classes.length > 0 && classes.length <= MAX_CLASSES && custoExercito(out) <= tinta ? out : null;
+  // vazio também serve: ao confirmar, o jogo completa (`completarExercito`)
+  return custoExercito(out) <= tinta ? out : null;
+}
+
+/** a ordem em que o jogo junta tipos novos ao completar (os baratos e úteis primeiro) */
+const ORDEM_COMPLETAR: Criatura[] = ['duende', 'elfo', 'golem', 'corvo', 'ogre', 'velhoPescador', 'cavaleiro', 'lobo', 'mumia', 'sapinho', 'raposa', 'dragaozinho', 'carvalho', 'minotauro'];
+
+/** 16/12: ao confirmar, enche até a tinta acabar: primeiro mais dos tipos escolhidos (à roda), depois tipos novos (até 3 de cada) */
+export function completarExercito(x: Exercito, tinta: number): Exercito {
+  const out: Exercito = { ...x };
+  let resta = tinta - custoExercito(out);
+  const cabe = (c: Criatura) => CRIATURAS[c].tinta <= resta && (out[c] ?? 0) < MAX_POR_TIPO;
+  const por = (c: Criatura) => {
+    out[c] = (out[c] ?? 0) + 1;
+    resta -= CRIATURAS[c].tinta;
+  };
+  for (let comprou = true; comprou; ) {
+    comprou = false;
+    for (const c of Object.keys(x) as Criatura[])
+      if (cabe(c)) {
+        por(c);
+        comprou = true;
+      }
+  }
+  for (const c of ORDEM_COMPLETAR) while (cabe(c)) por(c);
+  return out;
 }
 
 /** porque é que não dá para juntar mais uma cópia de `c` (null = dá) */
-export function motivoNaoSomar(x: Exercito, c: Criatura, tinta: number): 'variante' | 'classes' | 'maximo' | 'tinta' | null {
-  const postas = (Object.keys(x) as Criatura[]).filter((k) => x[k]);
-  const { classe } = CRIATURAS[c];
-  if (!x[c]) {
-    if (postas.some((k) => CRIATURAS[k].classe === classe)) return 'variante';
-    if (postas.length >= MAX_CLASSES) return 'classes';
-  }
+export function motivoNaoSomar(x: Exercito, c: Criatura, tinta: number): 'maximo' | 'tinta' | null {
   if ((x[c] ?? 0) >= MAX_POR_TIPO) return 'maximo';
   return custoExercito(x) + CRIATURAS[c].tinta > tinta ? 'tinta' : null;
 }

@@ -366,3 +366,17 @@ body:has(.pag.jogo-duelo) { background: url("data:image/svg+xml,%3Csvg%20xmlns%3
 .dr-carta-grupo { position: relative; }
 .dr-carta-grupo > .dr-quantas { right: 8px; top: 8px; min-width: 64px; font-size: 36px; border-width: 4px; }
 .dr-grupo-dica { margin: 0; text-align: center; font-weight: 800; }
+/* 16/12: escolher o exército em grelha de 2 (a carta escala com --esc, medida no componente); escolhidas em baixo como cartinhas + ✓ */
+.dr-ex-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding-bottom: 8px; }
+.dr-ex-grade > .dr-escolha { padding: 4px; gap: 4px; align-items: center; }
+.dr-ex-grade .dr-mini-carta { width: calc(220px * var(--esc)); height: calc(330px * var(--esc)); max-height: none; padding: 0; border: 0; background: none; cursor: pointer; }
+.dr-ex-grade .dr-mini-carta > .cj { transform: scale(var(--esc)); }
+.dr-ex-grade .dr-contador { gap: 8px; font-size: 20px; }
+.dr-ex-grade .dr-contador .opcao { min-width: 44px; min-height: 44px; }
+.dr-ex-grade .dr-motivo { font-size: 13px; }
+.dr-ex-fundo { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 6px 8px 6px 44px; border-radius: 14px; background: #fbf3dc; border: 3px solid #2b2a33; box-shadow: 0 -4px 0 #0003; color: var(--tinta); }
+.dr-ex-escolhidas { flex: 1; min-width: 0; min-height: 72px; display: flex; gap: 6px; overflow-x: auto; align-items: center; }
+.dr-cartinha { position: relative; flex: 0 0 auto; width: 48px; height: 72px; padding: 0; border: 0; background: none; cursor: pointer; }
+.dr-cartinha > .cj { position: absolute; left: 0; top: 0; transform: scale(0.218); transform-origin: 0 0; }
+.dr-cartinha > .dr-quantas { right: -4px; top: -4px; min-width: 24px; font-size: 13px; padding: 0 4px; border-width: 2px; }
+.dr-ex-fundo .dr-ok { flex: 0 0 auto; min-width: 64px; min-height: 56px; font-size: 28px; }

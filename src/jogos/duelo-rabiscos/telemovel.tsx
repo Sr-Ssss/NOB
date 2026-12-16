@@ -12,7 +12,6 @@ import { bytesTracos, type Traco } from '../../ui/tracos';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { CartaMago, ICONES_STATUS } from './artes/carta';
 import { CartaJogo } from './artes/cartaJogo';
-import { IconeClasse } from './artes/icones';
 import { SvgTri } from '../../ui/iconesMenu';
 import { Arte } from './artes/lapis';
 import { ENCAIXE, Mago } from './artes/magos';
@@ -20,7 +19,7 @@ import { Molde } from './artes/moldes';
 import { SimboloPoder } from './artes/poderes';
 import { Palco, type PropsDuelo } from './comuns';
 import { BatalhaTel } from './batalhaTel';
-import { CRIATURAS, CUSTO, MAGOS_PODERES, MAX_CLASSES, custoExercito, exercitosProntos, motivoNaoSomar, mudarExercito, validarExercito, type Criatura, type Exercito, type RoupaMago } from './criaturas';
+import { CRIATURAS, CUSTO, MAGOS_PODERES, custoExercito, exercitosProntos, motivoNaoSomar, mudarExercito, validarExercito, type Criatura, type Exercito, type RoupaMago } from './criaturas';
 import { MAX_BYTES_DESENHO, PREPARACAO, feitosPreparacao, type Desenhos } from './regras';
 import { MOTIVO, NOME_MAGO, TEXTO_CRIATURA, TEXTO_PODER, TXT } from './textos';
 import '../mona-lixa/mona.css';
@@ -91,7 +90,16 @@ function EscolherExercito({ v, sala, agora, enviar }: Props) {
   const valido = validarExercito(x, tinta) !== null;
   const ultimo = useRef(x);
   ultimo.current = x;
-  // o tempo acabou sem confirmar: vale o que estiver escolhido
+  // escala das cartas da grelha (2 por linha): a carta tem 220 px de largura natural
+  const grade = useRef<HTMLDivElement>(null);
+  const [escala, setEscala] = useState(0.7);
+  useEffect(() => {
+    const medir = () => grade.current && setEscala(Math.min(1.2, (grade.current.clientWidth - 30) / 2 / 220));
+    medir();
+    addEventListener('resize', medir);
+    return () => removeEventListener('resize', medir);
+  }, []);
+  // o tempo acabou sem confirmar: vale o que estiver escolhido (mesmo nada) e o jogo enche o resto
   useEffect(() => {
     if (v.pausaRestante !== null) return;
     if (infinito(v.terminaEm - agora())) return;
@@ -100,7 +108,7 @@ function EscolherExercito({ v, sala, agora, enviar }: Props) {
   }, [v.terminaEm, v.pausaRestante]);
   return (
     <>
-      {/* tinta que resta (barra que esvazia), as classes escolhidas (até 3) e ✓ */}
+      {/* 16/12: tinta que resta (barra que esvazia) e o exército pronto; as cartas em grelha de 2; as escolhidas em baixo com o ✓ */}
       <div class="dr-barra">
         <span class="dr-tinta-barra" role="img" aria-label={TXT.resta(resta, tinta)}>
           <Arte c={ICONES_STATUS.tinta} tam={26} />
@@ -109,19 +117,10 @@ function EscolherExercito({ v, sala, agora, enviar }: Props) {
           </span>
           <b>{resta}</b>
         </span>
-        <span class="dr-classes" role="img" aria-label={TXT.classes(Object.keys(x).length, MAX_CLASSES)}>
-          {Array.from({ length: MAX_CLASSES }, (_, i) => {
-            const k = (Object.keys(x) as Criatura[])[i];
-            return <span key={i} class="dr-classe-vaga">{k && <IconeClasse classe={CRIATURAS[k].classe} tam={22} />}</span>;
-          })}
-        </span>
-        <button class="botao dr-ok" aria-label={TXT.confirmar} disabled={!valido} onClick={() => jogo(enviar, { tipo: 'dr_exercito', exercito: x })}>
-          ✓
+        <button class="chip" aria-expanded={sugerir} onClick={() => setSugerir(!sugerir)}>
+          {TXT.exercitoPronto}
         </button>
       </div>
-      <button class="chip" aria-expanded={sugerir} onClick={() => setSugerir(!sugerir)}>
-        {TXT.exercitoPronto}
-      </button>
       {sugerir &&
         exercitosProntos(tinta).map((s, i) => (
           <button
@@ -135,17 +134,18 @@ function EscolherExercito({ v, sala, agora, enviar }: Props) {
             {(Object.entries(s) as [Criatura, number][]).map(([c, n]) => `${n}× ${TEXTO_CRIATURA[c].nome}`).join(' · ')}
           </button>
         ))}
-      <div class="dr-cartas dr-ex-tel">
+      <div class="dr-ex-grade" ref={grade} style={{ '--esc': escala }}>
         {(Object.keys(CRIATURAS) as Criatura[]).map((c) => {
           const n = x[c] ?? 0;
           const motivo = motivoNaoSomar(x, c, tinta);
           const { nome } = TEXTO_CRIATURA[c];
           return (
             <div key={c} class={'dr-escolha' + (n ? ' on' : motivo ? ' apagada' : '')}>
-              <div class="dr-mini-carta">
+              {/* tocar na carta junta mais uma */}
+              <button class="dr-mini-carta" aria-label={TXT.mais(nome)} disabled={motivo !== null} onClick={() => setX(mudarExercito(x, c, 1))}>
                 <CartaJogo criatura={c} estilo="classe" />
                 {n > 0 && <b class="dr-quantas">×{n}</b>}
-              </div>
+              </button>
               <div class="dr-contador">
                 <button class="opcao" aria-label={TXT.menos(nome)} disabled={!n} onClick={() => setX(mudarExercito(x, c, -1))}>
                   −
@@ -159,6 +159,20 @@ function EscolherExercito({ v, sala, agora, enviar }: Props) {
             </div>
           );
         })}
+      </div>
+      {/* as escolhidas como cartinhas (tocar tira uma); ✓ confirma e o jogo enche o resto da tinta */}
+      <div class="dr-ex-fundo">
+        <div class="dr-ex-escolhidas" role="group" aria-label={TXT.meuExercito}>
+          {(Object.entries(x) as [Criatura, number][]).map(([c, n]) => (
+            <button key={c} class="dr-cartinha" aria-label={TXT.menos(TEXTO_CRIATURA[c].nome)} onClick={() => setX(mudarExercito(x, c, -1))}>
+              <CartaJogo criatura={c} estilo="classe" />
+              {n > 1 && <b class="dr-quantas">×{n}</b>}
+            </button>
+          ))}
+        </div>
+        <button class="botao dr-ok" aria-label={TXT.confirmar} disabled={!valido} onClick={() => jogo(enviar, { tipo: 'dr_exercito', exercito: x })}>
+          ✓
+        </button>
       </div>
     </>
   );

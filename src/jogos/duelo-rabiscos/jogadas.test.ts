@@ -49,8 +49,10 @@ describe('passos da vez', () => {
   it('o dado manda nos modos e tudo o que fica aceso é aceite', () => {
     // linha da frente encostada, para haver ataques e especiais
     const e = vez('trovoada', [{ velhoPescador: 1, carvalho: 1, elfo: 1 }, { duende: 3 }]);
-    const [a, b, c] = e.criaturas.filter((x) => x.dono === 'j1');
-    const ini = e.criaturas.filter((x) => x.dono === 'j2');
+    // o jogo completa os exércitos: fica 1 de cada tipo meu e só 3 inimigos
+    const [a, b, c] = (['velhoPescador', 'carvalho', 'elfo'] as const).map((t) => e.criaturas.find((x) => x.dono === 'j1' && x.tipo === t)!);
+    const ini = e.criaturas.filter((x) => x.dono === 'j2').slice(0, 3);
+    e.criaturas = [a, b, c, ...ini];
     const livres = e.tabuleiro.casas.filter((x) => !e.tabuleiro.obstaculos.includes(x));
     [a.casa, b.casa, c.casa] = livres.slice(0, 3);
     ini.forEach((x, i) => (x.casa = livres[8 + i * 2]));
