@@ -18,7 +18,7 @@ Ficheiro para continuar o planeamento numa sessão nova. A implementação do MV
 | `jogos/motim-em-orbita.md` | Revolução das Máquinas / Machine Uprising (todos são robôs; nomes de papéis como antes) | ✅ |
 | `jogos/encriptado.md` | Senha do Wi-Fi / Wi-Fi Password | ✅ |
 | `jogos/rinha-de-robos.md` | Ragerob | ✅ |
-| `jogos/npn.md` | Operação N.P.N. | 🟡 regras quase fechadas (ver abaixo) |
+| `jogos/npn.md` | Operação N.P.N. | ✅ |
 
 ## Preferências do utilizador (aprendidas)
 - Quer ver propostas curtas e escolher; muitas vezes pede "decide tu". Perguntas por formulário (AskUserQuestion) com ⭐ na recomendada.
@@ -32,7 +32,7 @@ Ficheiro para continuar o planeamento numa sessão nova. A implementação do MV
 ## Para a próxima sessão (16/11/2026)
 - Fechados: pontos 1, 2, 3 (visual dos 10 jogos), 5, 6, 10 (`PLANO_NOB.md` v3). A mãe do jogo foi avisada do PLANO_NOB v3 e das 2 frases corrigidas em `arquitetura.md` (tabelas da party; VIP → líder).
 - Decisões de 16/11: Revolução das Máquinas = "sala de controlo", a nave fica (decisão do utilizador) e não aparecem humanos; Senha do Wi-Fi = "router da sala com post-its"; Ragerob = "sucata no quintal" (estilo próprio, foge às cores da app de propósito).
-- Próximos: 4 (logo e ícone), rever o Pensa-Dores, 8 (conteúdo: confirmar a aprovação da amostra do 50/50), 9 (Play Store). O 7 (N.P.N.) fica parado.
+- Próximos: 4 (logo e ícone), rever o Pensa-Dores, 8 (conteúdo: confirmar a aprovação da amostra do 50/50), 9 (Play Store). O 7 (N.P.N.) tem as regras fechadas (16/12); falta implementar.
 - Ritmo: o utilizador quer rapidez — 1 proposta visual + 1 pergunta por item, sem animações.
 
 ## O que falta planear (por ordem sugerida)
@@ -42,10 +42,10 @@ Ficheiro para continuar o planeamento numa sessão nova. A implementação do MV
 4. ✅ **Logo e ícone da NOB** (18/11): O coral com cara em baixo, em `arquitetura.md` → "Logo e ícone".
 5. ✅ **Som** — em `arquitetura.md` → "Som (TV)". Falta a origem e a licença dos sons (adiado).
 6. ✅ **Ragerob — modo Pilotos** — liga + fórmula mista, em `jogos/rinha-de-robos.md`.
-7. 🟡 **Operação N.P.N.** — o jogo fica parado. Ecrã de teste BLE decidido (`jogos/npn.md` → "Agora"). O resto fica para depois:
+7. ✅ **Operação N.P.N.** — regras fechadas (16/12). Ecrã de teste BLE decidido (`jogos/npn.md` → "Agora"). O resto fica para depois:
    - já decidido: Android only; ação = 2 cliques no volume com o ecrã desligado; vitória individual por pontos; sem facção vencedora;
    - Gambler/Apoiantes passam a: Gambler aposta se o Assassino vai ser intercetado (+50); Apoiante N.P.N. +20 se o Assassino for intercetado; Apoiante L.P.E. +20 se nunca for (✅ aprovado);
-   - falta: design, Batata Quente com BLE, calibração do Bluetooth, duração/definições finais. Atualizar `jogos/npn.md` (ainda tem a secção "Contacto" rejeitada e a proposta antiga de facção vencedora).
+   - ✅ 16/12: regras fechadas em `jogos/npn.md` (design LED verde de espionagem antigo, Batata sozinha por perto, ritual de calibração + 3 alcances, definições duração/alcance/Batata, papéis e pontuação do docx). Falta só implementar.
 8. 🟡 **Conteúdo** — em curso na sessão "conteudo-nob" (`conteudo/`): milhares de frases/perguntas/palavras em PT-BR + EN. Proposta: Claude gera, o utilizador revê.
 9. **Play Store** (pode bloquear a publicação):
    - conteúdo gerado pelos jogadores → a Google exige uma forma de denunciar/ocultar (ex.: "🚩 ocultar" no ecrã do criador);

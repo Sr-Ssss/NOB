@@ -117,6 +117,13 @@ export function Definicoes({ idioma, mudar }: { idioma: Idioma; mudar: (i: Idiom
             <SvgSegue />
           </a>
         )}
+        {dev && (
+          <a href="#/ar" class="def-linha">
+            <SvgAntena />
+            <span class="def-txt">Desenho no ar (teste)</span>
+            <SvgSegue />
+          </a>
+        )}
       </div>
       <p class="def-versao" onClick={tocarVersao}>
         NOB {VERSAO}

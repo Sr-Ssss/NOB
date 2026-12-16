@@ -56,6 +56,7 @@ import { abrirComoTvSeFor } from './core/aparelhoTv';
 import { ComoJogar } from './ui/ComoJogar';
 import { Montra } from './montra/Montra';
 import { NpnTeste } from './npn/Npn';
+import { ArTeste } from './ar/Ar';
 import { CHAVE_AVISO } from './core/ligacao';
 import { ligarCentralizar } from './ui/centralizar';
 import { SvgEngrenagem, SvgHistorico, SvgLivro } from './ui/iconesMenu';
@@ -235,6 +236,7 @@ function ecraDaRota(r: string, idioma: Idioma, mudar: (i: Idioma) => void) {
   if (r === '/creditos') return <Creditos />;
   if (r === '/como-jogar') return <ComoJogar idioma={idioma} />;
   if (r === '/npn') return <NpnTeste />;
+  if (r === '/ar') return <ArTeste />; // teste "Desenho no ar" (link no modo dev das Definições)
   return <Inicio />;
 }
 

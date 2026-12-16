@@ -6,7 +6,7 @@ Objetivo: saber se dois telemóveis estão a ~1 m, no bolso, sem gesto e sem som
 | Técnica | Porquê |
 |---|---|
 | Web Bluetooth (PWA) | Não existe no iOS; no Android não faz scan de RSSI. |
-| Ultrassons | Testado e falhou. O iOS corta o microfone em segundo plano. |
+| Ultrassons | Testado e falhou: **o tom ouvia-se** (motivo principal, dito pelo utilizador a 16/12). Além disso o iOS corta o microfone em segundo plano. |
 | GPS | Erro de 5–50 m, pior em interiores. |
 | Wi-Fi Aware / RTT | Só existe no Android. |
 | UWB (Nearby Interaction) | Só modelos topo de gama; iPhone↔Android não funciona. |
