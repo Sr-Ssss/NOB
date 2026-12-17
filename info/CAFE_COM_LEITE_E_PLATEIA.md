@@ -91,3 +91,10 @@ Resumo: **CL** aplica-se a 10 jogos (mudar conteúdo/papel/tempo); **PL** só en
 - 50/50 café com leite: Sim/Não fixos (sem "toque para editar").
 - Sem Juízo: os martelos do veredito incluem a plateia (`Votos` em `comuns.tsx`). Senha da Net: plateia sem TV vê "só assiste" (`plateiaSoVe`).
 - Visto no browser (telemóvel 375 px): menu, ciclo de toques, selos no lobby, opções do jogo com linhas, 50/50 café com leite a enviar. Sem erros na consola.
+
+## Menu da coroa em grelha 2×2 (17/12, substitui a grelha de bonecos que rodava)
+- Botões: "Passar a coroa", "Tornar TV", "Café com leite", "Plateia" (estes 2 só fora de jogo); por baixo, o interruptor "Quem entrar agora vai para a plateia".
+- "Café com leite" / "Plateia" abrem a lista de bonecos: toca para marcar/desmarcar; marcar um tira o outro.
+- Nome "tv": ao carregar em Entrar numa party sem TV aparece um aviso ("Sim, virar TV" / "Mudar o nome").
+- TV: "Deixar de ser TV" passou a pílula com contorno, ícone e texto maior (escala com a TV).
+- Visto no browser: grelha, listas, exclusão plateia/café, aviso do nome tv, passagem para TV.

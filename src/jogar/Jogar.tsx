@@ -4,7 +4,7 @@ import { useCliente, type Entrada } from '../core/ligacao';
 import { CODIGO_VALIDO, idAleatorio, meuId, paramsHash } from '../core/ids';
 import { t, usarIdioma } from '../core/i18n';
 import { Icone } from '../ui/icones';
-import { MAX_NOME, N_AVATARES, PREFIXO_BOT, minhaMarca, type AcaoSala, type Tecla, type VistaSala } from '../core/sala';
+import { MAX_NOME, N_AVATARES, PREFIXO_BOT, ehNomeTv, minhaMarca, type AcaoSala, type Tecla, type VistaSala } from '../core/sala';
 import { Avatar, Boneco } from '../ui/comuns';
 import { emCurso } from '../jogos/ecras';
 import { MenuJogos, Preparar } from './MenuJogos';
@@ -19,6 +19,7 @@ import { nomeBoneco } from '../ui/bonecos';
 import { vibrar } from '../ui/acessibilidade';
 import { tx } from '../ui/ligacaoTextos';
 import { esquecerParty, marcarParty } from '../core/partyAtual';
+import { Confirmar } from '../ui/confirmar';
 
 /** tags dos bots que este aparelho criou (o líder precisa delas para "és tu o autor") */
 function tagsBots(): Record<string, string> {
@@ -112,8 +113,13 @@ export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: 
   const nPags = Math.ceil(N_AVATARES / POR_PAG);
   const [pag, setPag] = useState(() => Math.floor(avatar / POR_PAG));
   const ok = nome.trim().length > 0;
-  const entrar = () => ok && aoEntrar({ nome: nome.trim(), avatar, tag: idAleatorio() });
+  const [avisoTv, setAvisoTv] = useState(false);
+  const entrarJa = () => aoEntrar({ nome: nome.trim(), avatar, tag: idAleatorio() });
+  // (17/12) o nome "tv" numa party sem TV transforma este aparelho na TV: avisa antes
+  const entrar = () => ok && (vista.semTv && ehNomeTv(nome) && !vista.jogadores.some((j) => j.id === eu) ? setAvisoTv(true) : entrarJa());
   return (
+    <>
+    {avisoTv && <Confirmar texto={t('nomeTvAviso')} sim={t('nomeTvSim')} nao={t('nomeTvNao')} aoSim={entrarJa} fechar={() => setAvisoTv(false)} />}
     <form
       class="pag lobby-b boneco-b"
       onSubmit={(e) => {
@@ -190,6 +196,7 @@ export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: 
         {t('entrar')}
       </button>
     </form>
+    </>
   );
 }
 

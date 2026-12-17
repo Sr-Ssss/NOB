@@ -118,12 +118,12 @@ export function CadeadoParty({ vista, lider, enviar }: { vista: VistaSala; lider
 }
 
 /**
- * Botão da coroa no topo (só o líder, 15/12): duas opções, "Passar a coroa" e "Tornar TV";
+ * Botão da coroa no topo (só o líder): grelha 2×2 "Passar a coroa", "Tornar TV", "Café com leite" e "Plateia" (17/12);
  * cada uma abre a lista dos jogadores. Na TV o líder pode escolher-se a si próprio (esta tela vira a TV),
  * desde que fique pelo menos outra pessoa a jogar.
  */
 export function MenuCoroa({ vista, eu, enviar, fechar }: { vista: VistaSala; eu: string; enviar: (a: AcaoSala) => void; fechar: () => void }) {
-  const [modo, setModo] = useState<'menu' | 'lider' | 'tv'>('menu');
+  const [modo, setModo] = useState<'menu' | 'lider' | 'tv' | 'cafe' | 'plateia'>('menu');
   const [tvPara, setTvPara] = useState<J | null>(null);
   const humanos = vista.jogadores.filter((j) => j.ligado && !j.bot && !(vista.expulsos ?? []).includes(j.id));
   if (tvPara) {
@@ -131,53 +131,65 @@ export function MenuCoroa({ vista, eu, enviar, fechar }: { vista: VistaSala; eu:
     return <Confirmar texto={texto} sim={t('confirmar')} aoSim={() => enviar({ tipo: 'tornar_tv', id: '', alvo: tvPara.id })} fechar={fechar} />;
   }
   const lista = modo === 'lider' ? humanos.filter((j) => j.id !== eu) : humanos;
-  const titulo = modo === 'lider' ? t('lbEscolherLider') : modo === 'tv' ? t('lbQuemTv') : t('lbCoroa');
+  const titulo = modo === 'lider' ? t('lbEscolherLider') : modo === 'tv' ? t('lbQuemTv') : modo === 'cafe' ? t('lbCafe') : modo === 'plateia' ? t('lbPlateia') : t('lbCoroa');
+  const foraDeJogo = !jogoAtivo(vista);
+  // plateia / café com leite (17/12): lista dos que estão na party (bots incluídos, para testar); um exclui o outro
+  const marcaveis = vista.jogadores.filter((j) => j.ligado && !(vista.expulsos ?? []).includes(j.id));
+  const alternar = (j: J, m: 'plateia' | 'cafe') => {
+    const outra = m === 'plateia' ? 'cafe' : 'plateia';
+    if (!j[m] && j[outra]) enviar({ tipo: 'marcar', id: '', alvo: j.id, marca: outra, valor: false });
+    enviar({ tipo: 'marcar', id: '', alvo: j.id, marca: m, valor: !j[m] });
+  };
   return (
     <div class="popup" onClick={fechar}>
       <div class="cartao centro" role="dialog" aria-modal="true" aria-label={titulo} onClick={(e) => e.stopPropagation()}>
         <h3 style={{ marginTop: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}>
-          {modo === 'tv' ? <Icone n="tv" /> : <SvgCoroa />} {titulo}
+          {modo === 'tv' ? <Icone n="tv" /> : modo === 'cafe' ? <SvgCafe /> : modo === 'plateia' ? <SvgOlho /> : <SvgCoroa />} {titulo}
         </h3>
         {modo === 'menu' ? (
           <>
-            <button class="botao" style={{ width: '100%' }} onClick={() => setModo('lider')}>
-              <SvgCoroa /> {t('lbPassarCoroa')}
-            </button>
-            {!vista.novaTv && (
-              <button class="botao" style={{ width: '100%', marginTop: 8 }} onClick={() => setModo('tv')}>
-                <Icone n="tv" /> {t('lbTornarTv')}
+            {/* 2×2 (17/12): coroa, TV, café com leite, plateia; cada um abre a lista dos bonecos */}
+            <div class="coroa-grelha">
+              <button class="botao" onClick={() => setModo('lider')}>
+                <SvgCoroa />
+                <span>{t('lbPassarCoroa')}</span>
+              </button>
+              {!vista.novaTv && (
+                <button class="botao" onClick={() => setModo('tv')}>
+                  <Icone n="tv" />
+                  <span>{t('lbTornarTv')}</span>
+                </button>
+              )}
+              {foraDeJogo && (
+                <button class="botao" onClick={() => setModo('cafe')}>
+                  <SvgCafe />
+                  <span>{t('lbCafe')}</span>
+                </button>
+              )}
+              {foraDeJogo && (
+                <button class="botao" onClick={() => setModo('plateia')}>
+                  <SvgOlho />
+                  <span>{t('lbPlateia')}</span>
+                </button>
+              )}
+            </div>
+            {foraDeJogo && (
+              <button class="def-linha" role="switch" aria-checked={!!vista.plateiaNovos} onClick={() => enviar({ tipo: 'plateia_novos', id: '', valor: !vista.plateiaNovos })}>
+                <span class="def-txt">{t('lbPlateiaNovos')}</span>
+                <span class={'def-int' + (vista.plateiaNovos ? ' on' : '')} aria-hidden="true" />
               </button>
             )}
-            {!jogoAtivo(vista) && (
-              <>
-                {/* quem é quem (17/12): toca no boneco e roda normal → plateia → café com leite; o selo vê-se também no lobby e na TV */}
-                <p class="mini" style={{ margin: '12px 0 6px' }}>{t('lbPlateiaDica')}</p>
-                <div class="fila-bonecos marcar-bonecos">
-                  {vista.jogadores.filter((j) => j.ligado && !(vista.expulsos ?? []).includes(j.id)).map((j) => (
-                    <button
-                      key={j.id}
-                      class={'escolha-boneco' + (j.plateia || j.cafe ? ' on' : '')}
-                      aria-label={`${j.nome}: ${j.plateia ? t('lbPlateia') : j.cafe ? t('lbCafe') : t('lbNormal')}`}
-                      onClick={() => {
-                        const marca = j.plateia ? 'plateia' : j.cafe ? 'cafe' : null;
-                        // normal → plateia → café com leite → normal
-                        if (marca === 'plateia') {
-                          enviar({ tipo: 'marcar', id: '', alvo: j.id, marca: 'plateia', valor: false });
-                          enviar({ tipo: 'marcar', id: '', alvo: j.id, marca: 'cafe', valor: true });
-                        } else if (marca === 'cafe') enviar({ tipo: 'marcar', id: '', alvo: j.id, marca: 'cafe', valor: false });
-                        else enviar({ tipo: 'marcar', id: '', alvo: j.id, marca: 'plateia', valor: true });
-                      }}
-                    >
-                      <Boneco j={j} tam={56} marca={j.plateia ? <SvgOlho /> : j.cafe ? <SvgCafe /> : undefined} />
-                    </button>
-                  ))}
-                </div>
-                <button class="def-linha" role="switch" aria-checked={!!vista.plateiaNovos} onClick={() => enviar({ tipo: 'plateia_novos', id: '', valor: !vista.plateiaNovos })}>
-                  <span class="def-txt">{t('lbPlateiaNovos')}</span>
-                  <span class={'def-int' + (vista.plateiaNovos ? ' on' : '')} aria-hidden="true" />
+          </>
+        ) : modo === 'cafe' || modo === 'plateia' ? (
+          <>
+            <p class="mini" style={{ margin: '0 0 8px' }}>{t(modo === 'cafe' ? 'lbCafeDica' : 'lbPlateiaDica')}</p>
+            <div class="fila-bonecos marcar-bonecos">
+              {marcaveis.map((j) => (
+                <button key={j.id} class={'escolha-boneco' + (j[modo] ? ' on' : '')} aria-pressed={!!j[modo]} aria-label={j.nome} onClick={() => alternar(j, modo)}>
+                  <Boneco j={j} tam={56} marca={j.plateia ? <SvgOlho /> : j.cafe ? <SvgCafe /> : undefined} />
                 </button>
-              </>
-            )}
+              ))}
+            </div>
           </>
         ) : lista.length ? (
           <div class="fila-bonecos">

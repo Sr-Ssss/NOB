@@ -163,7 +163,7 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
       {/* (17/12) pequeno e discreto: para quem virou TV sem querer */}
       {!jogoAtivo(s) && (
         <button class="tv-deixar" onClick={() => confirm(t('tvDeixarConfirma')) && deixarTv()} title={t('tvDeixar')} aria-label={t('tvDeixar')}>
-          {t('tvDeixar')}
+          <SvgTv /> {t('tvDeixar')}
         </button>
       )}
       <section class="destaque">

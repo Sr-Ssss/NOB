@@ -273,8 +273,9 @@ details summary { cursor: pointer; min-height: 32px; }
 .selo-eu svg.ico { width: 30px; height: 30px; }
 .selo-txt { margin: 0; opacity: 0.8; }
 .tv-lobby { position: relative; }
-.tv-deixar { position: absolute; top: 8px; right: 12px; z-index: 5; background: none; border: 0; box-shadow: none; color: inherit; opacity: 0.3; font: inherit; font-size: 14px; padding: 6px 10px; cursor: pointer; }
-.tv-deixar:hover, .tv-deixar:focus-visible { opacity: 0.9; }
+.tv-deixar { position: absolute; top: 10px; right: 14px; z-index: 5; display: inline-flex; align-items: center; gap: 8px; background: #ffffff1f; border: 2px solid #ffffff55; border-radius: 999px; box-shadow: none; color: inherit; opacity: 0.8; font: inherit; font-weight: 700; font-size: clamp(16px, 1.7cqw, 30px); padding: 0.45em 1em; cursor: pointer; }
+.tv-deixar svg { width: 1.3em; height: 1.3em; }
+.tv-deixar:hover, .tv-deixar:focus-visible { opacity: 1; background: #ffffff33; }
 .opcoes-jogo > div > * + * { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); padding-top: 10px; }
 .pag:not(.tv).lobby-b .meu-boneco > svg { width: clamp(96px, 17dvh, 150px); height: clamp(96px, 17dvh, 150px); }
 .coroa-eu { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font-size: 40px; line-height: 0; }
@@ -826,6 +827,10 @@ html.texto-grande { zoom: 1.2; }
 .menu-tel .item-tel.como-funciona b { font-size: 18px; }
 /* Configurações → Menos animações (classe no <html>, src/ui/acessibilidade.ts): tudo salta logo para o estado final */
 html.menos-animacoes *, html.menos-animacoes *::before, html.menos-animacoes *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; animation-delay: 0s !important; transition-duration: 0.001ms !important; transition-delay: 0s !important; scroll-behavior: auto !important; }
+/* menu da coroa (17/12): grelha 2×2 de botões (ícone por cima do texto) */
+.coroa-grelha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 4px; }
+.coroa-grelha .botao { width: 100%; margin: 0; min-height: 84px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; padding: 10px 6px; font-size: 15px; line-height: 1.15; }
+.coroa-grelha .botao svg { width: 30px; height: 30px; flex: none; }
 /* menu da coroa (17/12): quem é plateia / café com leite; bonecos maiores e selo num círculo */
 .pag:not(.tv) .marcar-bonecos { gap: 6px; margin-bottom: 6px; }
 .pag:not(.tv) .marcar-bonecos .escolha-boneco .boneco { width: 72px; font-size: 13px; }
