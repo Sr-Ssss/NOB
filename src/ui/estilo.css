@@ -621,6 +621,32 @@ html.texto-grande { zoom: 1.2; }
 .pag:not(.tv) .placar ol:has(li:nth-child(7)) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
 .pag:not(.tv) .placar ol:has(li:nth-child(7)) li { gap: 4px; font-size: 15px; min-width: 0; }
 .pag:not(.tv) .placar ol:has(li:nth-child(7)) li .cresce { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+/* votação de jogos (17/12, src/ui/modos.tsx → Votacao): cartões como os do menu; o meu voto com borda coral */
+.modos-abas .chip { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.votacao { display: flex; flex-direction: column; gap: 10px; }
+/* 17/12: votação e vencedor centrados no ecrã */
+.votacao:not(.tv) { min-height: 100dvh; justify-content: center; box-sizing: border-box; padding-top: 16px; padding-bottom: 16px; }
+.votacao h1 { margin: 0; text-align: center; }
+/* quadrados grandes, 2 por linha (o que sobra numa linha fica ao meio) */
+.vt-lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 10px; }
+.vt-lista > li { width: calc(50% - 5px); display: flex; flex-direction: column; gap: 4px; }
+.vt-op { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px; border: 4px solid transparent; border-radius: 20px; background: var(--creme); color: var(--tinta); box-shadow: 0 4px 0 #bdb8a8; font: inherit; text-align: center; cursor: pointer; }
+.vt-op.on { border-color: var(--coral); }
+.vt-op .icone-jogo { width: min(100%, 11dvh); height: auto; aspect-ratio: 1; }
+.vt-op b { display: block; font-size: 16px; line-height: 1.1; }
+/* plaquinha por baixo: só os bichos de quem votou */
+.vt-placa { min-height: 30px; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 12px; background: var(--noite-2); }
+.vt-vencedor { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.vt-vencedor .icone-jogo { width: 160px; height: 160px; }
+.vt-vencedor b { font-size: 28px; }
+.vt-botoes { display: grid; gap: 8px; }
+.votacao.tv { font-size: 2vw; padding: 3vw 12vw; height: 100vh; box-sizing: border-box; overflow: hidden; justify-content: center; max-width: none; }
+.votacao.tv .vt-lista > li { width: calc(33.3% - 10px); }
+.votacao.tv .vt-op .icone-jogo { width: 12vw; }
+.votacao.tv .vt-op b { font-size: 2.2vw; }
+.votacao.tv .vt-placa { min-height: 60px; }
+.votacao.tv .vt-vencedor .icone-jogo { width: 22vw; height: 22vw; }
+.votacao.tv .vt-vencedor b { font-size: 4vw; }
 /* lobby no telemóvel: o meu boneco ao lado do nome, bonecos da sala mais pequenos */
 .pag:not(.tv) .centro:has(> .meu-boneco) { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .pag:not(.tv) .meu-boneco > svg { width: 84px; height: 84px; }
@@ -644,20 +670,17 @@ html.texto-grande { zoom: 1.2; }
 .menu-tel-modos .botao { min-height: 0; padding: 8px; font-size: 18px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; }
 .menu-tel-modos .botao .ico { width: 22px; height: 22px; }
 .menu-tel-modos .modo-aleatorio { background: #ffd25a; box-shadow: 0 4px 0 #b8902a; }
-.menu-tel .lista-tel { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+/* 17/12: lista larga (1 coluna): arte grande à esquerda, tempo e jogadores no canto de cima à direita, todos os tipos em baixo */
+.menu-tel .lista-tel { display: flex; flex-direction: column; gap: 8px; }
 .menu-tel .lista-tel li { display: flex; }
-.menu-tel .item-tel, .menu-tel .item-tel:has(> .icone-jogo) { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 1px; padding: 6px; background: var(--noite-2); color: var(--creme); border-radius: 18px; cursor: pointer; }
-/* o ícone encolhe com a altura do ecrã: as 6 filas cabem sem rolar */
-.menu-tel .item-tel > .icone-jogo { width: clamp(32px, 5.4dvh, 56px); height: clamp(32px, 5.4dvh, 56px); margin-bottom: 2px; }
-.menu-tel .item-tel b { font-size: 16px; line-height: 1.05; }
-.menu-tel .item-tel .meta { font-size: 13px; color: var(--cinza); display: inline-flex; align-items: center; gap: 4px; }
-.menu-tel .item-tel .meta .ico:last-of-type { margin-left: 6px; }
+.menu-tel .item-tel, .menu-tel .item-tel:has(> .icone-jogo) { position: relative; display: flex; flex-direction: row; align-items: center; text-align: left; gap: 12px; padding: 6px 10px 6px 6px; border-radius: 18px; cursor: pointer; }
+.menu-tel .item-tel > .icone-jogo { width: clamp(60px, 10dvh, 84px); height: clamp(60px, 10dvh, 84px); margin: 0; }
+.menu-tel .item-tel-texto { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.menu-tel .item-tel b { font-size: 18px; line-height: 1.1; padding-right: 86px; }
+.menu-tel .tipos-tel { display: flex; flex-wrap: wrap; gap: 4px; }
+.menu-tel .item-tel .meta { font-size: 13px; display: inline-flex; align-items: center; gap: 4px; }
 .menu-tel .item-tel.esbatido { opacity: 0.45; }
-/* 17/12: tempo no canto de cima à esquerda, jogadores à direita */
-.menu-tel .lista-tel .item-tel:has(> .canto-tel) { position: relative; padding-top: 20px; }
-.menu-tel .item-tel .canto-tel { position: absolute; top: 5px; display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: var(--cinza); line-height: 1; }
-.menu-tel .item-tel .canto-tel.esq { left: 9px; }
-.menu-tel .item-tel .canto-tel.dir { right: 9px; }
+.menu-tel .item-tel .canto-tel { position: absolute; top: 7px; right: 10px; display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #5c5880; line-height: 1; }
 .menu-tel .item-tel .canto-tel .ico { width: 13px; height: 13px; }
 /* info completa do jogo dentro do popup do menu (17/12): mesma letra e cores do popup "i" */
 .info-no-popup { margin-top: 12px; padding: 12px 14px 14px; border-radius: 16px; background: #f1efe8; color: #1b1747; font-family: 'Baloo 2', system-ui, sans-serif; font-size: 17px; line-height: 1.4; text-align: left; }
@@ -667,6 +690,7 @@ html.texto-grande { zoom: 1.2; }
 .menu-tel .item-tel:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
 /* telemóveis baixos (360×640): cartões mais curtos para caber sem rolar */
 @media (max-height: 700px) {
+.menu-tel .item-tel .canto-tel .ico:last-of-type { margin-left: 6px; }
   .menu-tel { gap: 6px; padding-bottom: 30px; }
   .menu-tel-modos .botao { padding: 6px; }
   .menu-tel .lista-tel { gap: 6px; }

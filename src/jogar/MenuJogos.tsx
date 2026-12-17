@@ -8,7 +8,7 @@ import type { AcaoSala, VistaSala } from '../core/sala';
 import { textoMotivo } from '../tv/Tv';
 import { COM_ECRAS, acaoDefinir, opcoesNaVista } from '../jogos/ecras';
 import { Boneco, Pensando } from '../ui/comuns';
-import { PopupModos } from '../ui/modos';
+import { PopupIndecisos, PopupTorneio } from '../ui/modos';
 import { IconeJogo } from '../ui/IconeJogo';
 import { SvgDado, SvgPessoas, SvgPlay, SvgRelogio, SvgTaca } from '../ui/iconesMenu';
 import { CorpoInfo } from '../ui/infoJogo';
@@ -21,7 +21,7 @@ import { infoDe } from '../ui/ComoJogar';
  */
 export function MenuJogos({ vista, enviar, fechar, lider = true }: { vista: VistaSala; enviar: (a: AcaoSala) => void; fechar: () => void; lider?: boolean }) {
   const [aberto, setAberto] = useState<string | null>(null);
-  const [modos, setModos] = useState(false);
+  const [modos, setModos] = useState<'indecisos' | 'torneio' | null>(null);
   const n = vista.jogadores.filter((j) => j.ligado).length;
   const lista = ordenarMenu(CATALOGO, n, vista.semTv);
   const jogo = lista.find((j) => j.id === aberto);
@@ -36,13 +36,13 @@ export function MenuJogos({ vista, enviar, fechar, lider = true }: { vista: Vist
           ✕
         </button>
       </div>
-      {/* modos (Fase 5): Aleatório e Torneio abrem o mesmo popup (src/ui/modos.tsx) */}
+      {/* modos: "Indecisos" (sortear ou votar) e "Torneio" abrem cada um o seu popup (src/ui/modos.tsx) */}
       {lider && (
         <div class="menu-tel-modos">
-          <button class="botao modo-aleatorio" onClick={() => setModos(true)}>
-            <SvgDado /> {t('mjAleatorio')}
+          <button class="botao modo-aleatorio" onClick={() => setModos('indecisos')}>
+            <SvgDado /> {t('mjIndecisos')}
           </button>
-          <button class="botao modo-torneio" onClick={() => setModos(true)}>
+          <button class="botao modo-torneio" onClick={() => setModos('torneio')}>
             <SvgTaca /> {t('mjTorneio')}
           </button>
         </div>
@@ -53,23 +53,28 @@ export function MenuJogos({ vista, enviar, fechar, lider = true }: { vista: Vist
           return (
             <li key={j.id}>
               <button class={'cartao item-tel' + (m ? ' esbatido' : '')} onClick={() => setAberto(j.id)} title={m ? textoMotivo(j, n, vista.semTv) : undefined}>
-                {/* 17/12: tempo no canto de cima à esquerda, jogadores à direita */}
-                <small class="canto-tel esq">
-                  <SvgRelogio /> {j.minutos}
-                </small>
-                <small class="canto-tel dir">
-                  <SvgPessoas /> {j.min}–{j.max}
-                </small>
+                {/* 17/12: lista larga — arte à esquerda; tempo e jogadores no canto de cima à direita; todos os tipos em baixo */}
                 <IconeJogo id={j.id} />
-                <b>{nome(j, vista.idioma)}</b>
-                <small class="chip tipo-tel">{nomeTipo(j.tipos[0], vista.idioma)}</small>
-                {m && <small class="meta">{curto(m)}</small>}
+                <span class="item-tel-texto">
+                  <small class="canto-tel">
+                    <SvgRelogio /> {j.minutos}
+                    <SvgPessoas /> {j.min}–{j.max}
+                  </small>
+                  <b>{nome(j, vista.idioma)}</b>
+                  <span class="tipos-tel">
+                    {j.tipos.map((tp) => (
+                      <small key={tp} class="chip tipo-tel">{nomeTipo(tp, vista.idioma)}</small>
+                    ))}
+                  </span>
+                  {m && <small class="meta">{curto(m)}</small>}
+                </span>
               </button>
             </li>
           );
         })}
       </ol>
-      {modos && <PopupModos vista={vista} n={n} enviar={enviar} fechar={() => setModos(false)} aoJogar={fechar} />}
+      {modos === 'indecisos' && <PopupIndecisos vista={vista} n={n} enviar={enviar} fechar={() => setModos(null)} aoJogar={fechar} />}
+      {modos === 'torneio' && <PopupTorneio vista={vista} n={n} enviar={enviar} fechar={() => setModos(null)} aoJogar={fechar} />}
       {jogo && <PopupJogo j={jogo} vista={vista} n={n} enviar={enviar} fechar={() => setAberto(null)} aoJogar={fechar} lider={lider} />}
     </div>
   );

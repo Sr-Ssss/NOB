@@ -14,7 +14,7 @@ import { CadeadoParty, CtxGerir, MenuCoroa, PopupBot, PopupCodigo, PopupJogador,
 import { linkJogar } from '../ui/qr';
 import { SvgComando, SvgCoroa, SvgLapis, SvgPlay, SvgRobo, SvgSeta, SvgTri, SvgTv, SvgVoltar, marcaJogador } from '../ui/iconesMenu';
 import { EcraAbertura } from '../ui/abertura';
-import { PlacarTorneio, Roleta, textosDoModo } from '../ui/modos';
+import { PlacarTorneio, Roleta, Votacao, textosDoModo } from '../ui/modos';
 import { nomeBoneco } from '../ui/bonecos';
 import { vibrar } from '../ui/acessibilidade';
 import { tx } from '../ui/ligacaoTextos';
@@ -599,7 +599,7 @@ function Ecra({ vista, eu, entrada, mudar, enviar, agora, privadoDe, impressao }
     );
   return (
     <>
-      <Lobby vista={vista} eu={eu} entrada={entrada} mudar={mudar} enviar={enviar} impressao={impressao} />
+      {vista.votacao ? <Votacao vista={vista} eu={eu} enviar={enviar} /> : <Lobby vista={vista} eu={eu} entrada={entrada} mudar={mudar} enviar={enviar} impressao={impressao} />}
       {roleta}
     </>
   );

@@ -100,4 +100,46 @@ describe('modos', () => {
     if (feito === 'ragerob') expect(s.torneio?.fase).toBe('fim');
     else expect(s.roleta?.jogo).toBe('ragerob');
   });
+
+  it('votação: só o líder abre (até 6 jogos que dão); só humanos votam; com todos os votos sai o mais votado; "Jogar" fecha', () => {
+    let s = r(sala(), { tipo: 'entrar', id: 'tu', nome: 'Tu', avatar: 1, tag: 'tt' });
+    expect(r(s, { tipo: 'votacao', id: 'tu', jogos: ['pensa'] }).votacao).toBeFalsy();
+    s = r(s, { tipo: 'votacao', id: 'eu', jogos: ['pensa', 'mona', 'nada', '5050', 'sevira', 'ideias', 'wifi', 'pirata'] });
+    expect(s.votacao?.opcoes).toHaveLength(6);
+    expect(s.votacao?.opcoes).not.toContain('nada');
+    expect(r(s, { tipo: 'votar', id: 'bot-1', jogo: 'mona' }).votacao?.votos).toEqual({});
+    s = r(s, { tipo: 'votar', id: 'eu', jogo: 'mona' });
+    s = r(s, { tipo: 'votar', id: 'eu', jogo: 'pensa' });
+    expect(s.votacao?.jogo).toBeUndefined();
+    s = r(s, { tipo: 'votar', id: 'tu', jogo: 'pensa' });
+    expect(s.votacao?.jogo).toBe('pensa');
+    expect(r(s, { tipo: 'votar', id: 'tu', jogo: 'mona' }).votacao?.votos.tu).toBe('pensa');
+    s = r(s, { tipo: 'jogar', id: 'eu', jogo: 'pensa', tutorial: true });
+    expect(s.votacao).toBeNull();
+    expect(s.preparar ?? s.tutorial).toMatchObject({ jogo: 'pensa' });
+  });
+
+  it('votação: o líder fecha antes (empate → um dos empatados) ou cancela', () => {
+    let s = r(sala(), { tipo: 'entrar', id: 'tu', nome: 'Tu', avatar: 1, tag: 'tt' });
+    s = r(s, { tipo: 'votacao', id: 'eu', jogos: ['pensa', 'mona', '5050'] });
+    s = r(s, { tipo: 'votar', id: 'tu', jogo: 'mona' });
+    expect(r(s, { tipo: 'votacao_fechar', id: 'tu' }).votacao?.jogo).toBeUndefined();
+    expect(r(s, { tipo: 'votacao_fechar', id: 'eu' }).votacao?.jogo).toBe('mona');
+    // 1 voto cada (todos votaram): empate entre os 2, nunca o sem votos
+    expect(['pensa', 'mona']).toContain(r(s, { tipo: 'votar', id: 'eu', jogo: 'pensa' }).votacao?.jogo);
+    expect(r(s, { tipo: 'votacao', id: 'eu', jogos: [] }).votacao).toBeNull();
+  });
+
+  it('placar da sala: cada jogo acabado dá pontos por lugar, fora e dentro do torneio', () => {
+    let s = r(sala(), { tipo: 'aleatorio', id: 'eu', jogos: ['pensa'] });
+    ({ s } = ateAoJogo(s, 100));
+    s = acabar(s, { eu: 9, 'bot-1': 5, 'bot-2': 5, 'bot-3': 0 });
+    s = r(s, { tipo: 'menu', id: 'eu' });
+    expect(s.placarSala).toEqual({ eu: 4, 'bot-1': 3, 'bot-2': 3, 'bot-3': 1 });
+    s = r(s, { tipo: 'pronto', id: 'eu', pronto: true });
+    s = r(s, { tipo: 'torneio', id: 'eu', jogos: ['pensa'], n: 3 });
+    ({ s } = ateAoJogo(s, 200));
+    s = r(acabar(s, { 'bot-3': 9 }), { tipo: 'outra_vez', id: 'eu' });
+    expect(s.placarSala?.['bot-3']).toBe(1 + 4);
+  });
 });

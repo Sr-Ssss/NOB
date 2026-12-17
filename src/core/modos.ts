@@ -8,6 +8,31 @@ import { podio } from './jogo';
 export const T_ROLETA = 3000;
 export const N_TORNEIO = [3, 5] as const;
 
+/** votação: o líder escolhe até `MAX_VOTACAO` jogos */
+export const MAX_VOTACAO = 6;
+
+/** votação (17/12): cada pessoa vota num dos `opcoes`; `jogo` = o vencedor (com ele, a votação acabou) */
+export interface Votacao {
+  opcoes: string[];
+  votos: Record<string, string>;
+  jogo?: string;
+}
+
+/** o mais votado; empate (ou sem votos) → sorteado entre os empatados com `aleatorio` (0 ≤ x < 1) */
+export function vencedorVotacao(v: Votacao, aleatorio: () => number): string | undefined {
+  const conta = new Map(v.opcoes.map((o) => [o, 0]));
+  for (const o of Object.values(v.votos)) if (conta.has(o)) conta.set(o, conta.get(o)! + 1);
+  const max = Math.max(0, ...conta.values());
+  return sortear(v.opcoes.filter((o) => conta.get(o) === max), aleatorio) ?? undefined;
+}
+
+/** soma pontos (placar da sala ou do torneio) */
+export function somarPontos(placar: Record<string, number>, ganhos: Record<string, number>): Record<string, number> {
+  const r = { ...placar };
+  for (const [id, p] of Object.entries(ganhos)) r[id] = (r[id] ?? 0) + p;
+  return r;
+}
+
 /** a roleta a girar: cai em `jogo` (de entre `opcoes`) em `ate` */
 export interface Roleta {
   jogo: string;

@@ -13,7 +13,7 @@ import { AvisoSaidasTv } from '../ui/saidas';
 import { VeuPausa } from '../ui/acabarPartida';
 import { Qr, linkJogar } from '../ui/qr';
 import { EcraAbertura } from '../ui/abertura';
-import { PlacarTorneio, Roleta, textosDoModo } from '../ui/modos';
+import { PlacarTorneio, Roleta, Votacao, textosDoModo } from '../ui/modos';
 import { PalcoTv } from '../ui/palco';
 
 export function textoMotivo(j: InfoJogo, n: number, semTv = false): string {
@@ -138,8 +138,15 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
   }
 
   // modos (src/ui/modos.tsx): placar do torneio entre jogos e roleta por cima
-  const vistaM = s.roleta || s.torneio ? vistaSala(s) : null;
+  const vistaM = s.roleta || s.torneio || s.votacao ? vistaSala(s) : null;
   const roleta = vistaM?.roleta ? <Roleta vista={vistaM} agora={agora} tv /> : null;
+  if (vistaM?.votacao)
+    return (
+      <>
+        <Votacao vista={vistaM} enviar={acao} tv />
+        <div class="rodape-codigo tv">{s.codigo}</div>
+      </>
+    );
   if (vistaM?.torneio && vistaM.torneio.fase !== 'jogo')
     return (
       <>

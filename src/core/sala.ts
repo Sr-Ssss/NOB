@@ -6,7 +6,7 @@ import { idAleatorio } from './ids';
 import { baralharR, hashTexto, sorteDe } from './ia';
 import { TOLERANCIA, calcularAusentes, espectadores, jogoDe, seguirSem, trocarJogador, type Ausente } from './saidas';
 import { barrar, expulsar, expulso, fecharParty, porta } from './membros';
-import { N_TORNEIO, T_ROLETA, pontosPorLugar, registarJogo, sortear, type Roleta, type Torneio } from './modos';
+import { MAX_VOTACAO, N_TORNEIO, T_ROLETA, pontosPorLugar, registarJogo, somarPontos, sortear, vencedorVotacao, type Roleta, type Torneio, type Votacao } from './modos';
 
 export const ID_TV = 'tv';
 export const MAX_NOME = 12;
@@ -89,6 +89,10 @@ export interface EstadoSala extends EstadosJogos, DefsJogos {
   /** modos (src/core/modos.ts): a roleta a girar e o torneio em curso */
   roleta?: Roleta | null;
   torneio?: Torneio | null;
+  /** votação de jogos em curso (src/core/modos.ts) */
+  votacao?: Votacao | null;
+  /** placar da sala (17/12): cada jogo acabado dá pontos por lugar (1.º = nº de jogadores…); só vive nesta sala */
+  placarSala?: Record<string, number>;
 }
 
 export type AcaoSala =
@@ -106,6 +110,10 @@ export type AcaoSala =
   | { tipo: 'aleatorio'; id: string; jogos: string[]; tutorial?: boolean }
   | { tipo: 'torneio'; id: string; jogos: string[]; n: number }
   | { tipo: 'torneio_prox'; id: string }
+  /** votação: o líder abre com até 6 `jogos` (vazio = cancelar); cada pessoa vota; o líder pode fechar antes de todos votarem */
+  | { tipo: 'votacao'; id: string; jogos: string[] }
+  | { tipo: 'votar'; id: string; jogo: string }
+  | { tipo: 'votacao_fechar'; id: string }
   | { tipo: 'preparar_cancelar'; id: string }
   | { tipo: 'forcar'; id: string }
   /** o líder escolhe quem passa a ser a TV (null = desistir) */
@@ -329,11 +337,33 @@ function girar(s: EstadoSala, jogos: string[], tutorial: boolean, agora: number)
 function fecharJogoTorneio(s: EstadoSala, contar = true): EstadoSala {
   const ativo = jogoEmCurso(s);
   if (!ativo || !s.torneio) return s;
+  // jogo acabado a meio (botão parar): conta como jogado, sem pontos para ninguém
+  const ganhos = contar ? ganhosDoJogo(s) : {};
+  const torneio = registarJogo(s.torneio, ativo.j.id, ganhos);
+  return limparSaidas({ ...s, [ativo.j.chave]: null, torneio, placarSala: somarPontos(s.placarSala ?? {}, ganhos) });
+}
+
+/** pontos por lugar do jogo em curso (1.º = nº de participantes…) */
+function ganhosDoJogo(s: EstadoSala): Record<string, number> {
+  const ativo = jogoEmCurso(s);
+  if (!ativo) return {};
   const { j, g } = ativo;
   const pontos = (j.resultado as ((x: JogoComum) => Record<string, number>) | undefined)?.(g) ?? (g as JogoComum & { pontos?: Record<string, number> }).pontos ?? {};
-  // jogo acabado a meio (botão parar): conta como jogado, sem pontos para ninguém
-  const torneio = registarJogo(s.torneio, j.id, contar ? pontosPorLugar(g.participantes, pontos) : {});
-  return limparSaidas({ ...s, [j.chave]: null, torneio });
+  return pontosPorLugar(g.participantes, pontos);
+}
+
+/** fora do torneio: o jogo acabado soma ao placar da sala */
+const somarSala = (s: EstadoSala): EstadoSala => (jogoAtivo(s)?.fase === 'fim' ? { ...s, placarSala: somarPontos(s.placarSala ?? {}, ganhosDoJogo(s)) } : s);
+
+/** votação: os humanos ligados que votam (os bots não votam) */
+const votantes = (s: EstadoSala) => s.jogadores.filter((j) => j.ligado && !j.bot).map((j) => j.id);
+
+/** fecha a votação: o mais votado (empate → sorteio) */
+function fecharVotacao(s: EstadoSala, agora: number): EstadoSala {
+  const v = s.votacao;
+  if (!v || v.jogo) return s;
+  const jogo = vencedorVotacao(v, sorteDe(hashTexto(s.codigo) ^ agora));
+  return jogo ? { ...s, votacao: { ...v, jogo } } : s;
 }
 
 /**
@@ -454,7 +484,25 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       return limparSaidas(comecarJogo(s, a.jogo, agora));
     case 'jogar':
       if (!manda(s, a.id) || jogoAtivo(s) || s.tutorial || s.novaTv || s.roleta || s.torneio || !podeJogar(s, a.jogo)) return s;
+      // "Jogar" (ou "Mostrar tutorial") no resultado da votação também fecha a votação
+      s = s.votacao ? { ...s, votacao: null } : s;
       return todosProntos(s) ? abrir(s, a.jogo, !!a.tutorial, agora) : { ...s, preparar: { jogo: a.jogo, tutorial: !!a.tutorial } };
+    case 'votacao': {
+      if (!manda(s, a.id)) return s;
+      if (!a.jogos.length) return s.votacao ? { ...s, votacao: null } : s;
+      if (jogoAtivo(s) || s.tutorial || s.novaTv || s.roleta || s.torneio || s.preparar) return s;
+      const opcoes = [...new Set(a.jogos)].filter((id) => daAgora(s, id)).slice(0, MAX_VOTACAO);
+      return opcoes.length ? { ...s, votacao: { opcoes, votos: {} } } : s;
+    }
+    case 'votar': {
+      const v = s.votacao;
+      if (!v || v.jogo || !v.opcoes.includes(a.jogo) || !votantes(s).includes(a.id)) return s;
+      const r = { ...s, votacao: { ...v, votos: { ...v.votos, [a.id]: a.jogo } } };
+      // todos votaram: fecha logo
+      return votantes(r).every((id) => r.votacao.votos[id]) ? fecharVotacao(r, agora) : r;
+    }
+    case 'votacao_fechar':
+      return manda(s, a.id) ? fecharVotacao(s, agora) : s;
     case 'aleatorio':
       if (!manda(s, a.id) || jogoAtivo(s) || s.tutorial || s.novaTv || s.roleta || s.torneio) return s;
       return girar(s, a.jogos, !!a.tutorial, agora) ?? s;
@@ -493,7 +541,7 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       // no torneio, o botão do fim do jogo segue para o placar do torneio (texto trocado: src/ui/modos.tsx)
       if (s.torneio) return fecharJogoTorneio(s);
       if (!podeComecar(s)) return s;
-      s = limparSaidas(s);
+      s = limparSaidas(somarSala(s));
       return comecar(s, jogoEmCurso(s)!.j, agora, j.usadas);
     }
     case 'menu':
@@ -510,7 +558,7 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
         if (tn.feitos.length) return limparSaidas({ ...r, ...semJogo, preparar: null, roleta: null, torneio: { ...tn, fase } });
       }
       // sair para o menu (do pódio, ou sem nenhum jogo feito) acaba o torneio
-      return limparSaidas({ ...s, ...semJogo, preparar: null, roleta: null, torneio: null, jogadores: s.jogadores.map((j) => ({ ...j, pronto: false })) });
+      return limparSaidas({ ...somarSala(s), ...semJogo, preparar: null, roleta: null, torneio: null, votacao: null, jogadores: s.jogadores.map((j) => ({ ...j, pronto: false })) });
     }
     case 'pausar':
       return manda(s, a.id) ? pausarLider(s, !!a.pausa, agora) : s;
@@ -633,6 +681,8 @@ export interface VistaSala extends VistasJogos {
   novaTv?: string | null;
   roleta?: Roleta | null;
   torneio?: Torneio | null;
+  votacao?: Votacao | null;
+  placarSala?: Record<string, number>;
   aliases: Record<string, string>;
   /** saídas a meio: quem saiu, quem pode entrar no lugar (espectadores) e se o jogo está à espera */
   ausentes?: Ausente[];
@@ -687,6 +737,8 @@ export function vistaSala(s: EstadoSala): VistaSala {
     novaTv: s.novaTv ?? null,
     roleta: s.roleta ?? null,
     torneio: s.torneio ?? null,
+    votacao: s.votacao ?? null,
+    placarSala: s.placarSala ?? {},
     aliases: s.aliases,
     ausentes: s.ausentes ?? [],
     espectadores: espectadores(s),

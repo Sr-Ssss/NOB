@@ -25,6 +25,13 @@ Commits: `e457362` (menus jogos/TV), `17f9563` (lobby B, inicial, robô). Tudo p
 - Ideias de configurações por fazer: boneco/nome padrão, cores para daltónicos, apagar os meus dados, enviar opinião, manter ecrã ligado.
 - Feito 11/12: placar do torneio com SVG (`Icone` taça); o fim do torneio usa o `PodioEscada` comum (escadinha + lista), com a medalha ao peito do boneco como em todos os jogos.
 
+## 17/12 — feito (sem commit)
+- Menu de jogos do telemóvel em lista de 1 coluna (proposta C): arte 60–84px à esquerda, tempo+jogadores no canto sup. dir., todos os tipos em baixo; cartões continuam creme.
+- "Aleatório" passou a **Indecisos** (`PopupIndecisos`): abas Sortear (roleta) / Votar (líder marca até 6, `MAX_VOTACAO`). "Torneio" tem popup próprio (`PopupTorneio`) com "Ver placar".
+- **Votação** (`sala.ts`: `votacao`, `votar`, `votacao_fechar`; ecrã `Votacao` no telemóvel e na TV): só humanos ligados votam; todos votaram → fecha; empate → sorteio entre empatados. Resultado: líder tem "Jogar", "Mostrar tutorial" (`jogar` com `tutorial`) e "Cancelar".
+- **Placar da sala** (`placarSala`): cada jogo acabado (fora e dentro do torneio) soma pontos por lugar (1.º = nº de participantes … último = 1). Só vive na sala (não vai para o histórico). Testes em `modos.test.ts`.
+- Por fazer: e2e `e2e/modos.spec.ts` ainda espera o popup antigo.
+
 ## Pedido (10/12) — feito
 - Escolher boneco: `form.pag.lobby-b.boneco-b` (← · código; boneco 140px + nome com lápis; grelha 6×3; Entrar). e2e espera `.boneco-b` (já não há o texto "Escolha seu boneco").
 - Configurações: `.definicoes-b` (grupos `.def-grupo` de `.def-linha`: idioma PT/EN, 2 interruptores `role=switch`, privacidade/NPN com seta). Ícones novos em `iconesMenu.tsx`: Globo, Toque, Letra, Cadeado, Antena, Segue.
