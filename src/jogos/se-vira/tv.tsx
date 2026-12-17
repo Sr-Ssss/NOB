@@ -4,6 +4,7 @@ import { nomeDe } from '../5050/tv';
 import { Circulo, PlacarSevira, Relogio, SlideBranco, fraseSevira } from './comuns';
 import type { Reacao, VistaSevira } from './regras';
 import { Icone, eIcone } from './icones';
+import { dimGrelhaTV, tamGrelhaTV } from '../../ui/grelhaTV';
 
 export interface PropsSevira {
   sala: VistaSala;
@@ -37,6 +38,9 @@ export function TvSevira({
   const a = v.apresentador;
   const nome = a ? nomeDe(sala, a) : '';
   const ligados = (ids: string[]) => ids.filter((id) => sala.jogadores.some((j) => j.id === id && j.ligado));
+  const grade = dimGrelhaTV(v.participantes.length);
+  const votantes = ligados([...v.participantes, ...v.audiencia].filter((id) => id !== a));
+  const tamVotante = tamGrelhaTV(votantes.length, { alt: 330, max: 124 });
   return (
     <div class="pag tv jogo-sevira sv-proj">
       <Relogio v={v} agora={agora} />
@@ -46,7 +50,7 @@ export function TvSevira({
       {v.fase === 'preparar' && (
         <div class="sv-ecra">
           <h1 class="sv-letra">{t('svPreparar')}</h1>
-          <div class="sv-decks">
+          <div class="sv-decks" style={{ gridTemplateColumns: `repeat(${grade.colunas}, 1fr)`, '--lin': grade.linhas }}>
             {v.participantes.map((id) => {
               const ok = v.enviaram.includes(id);
               return (
@@ -108,9 +112,9 @@ export function TvSevira({
           <p class="sv-estrelas-tv" aria-hidden="true">
             ★★★★★
           </p>
-          <div class="sv-votantes">
-            {ligados([...v.participantes, ...v.audiencia].filter((id) => id !== a)).map((id) => (
-              <Circulo key={id} sala={sala} id={id} tam={124} ok={v.deram.includes(id)} />
+          <div class="sv-votantes grelha-tv">
+            {votantes.map((id) => (
+              <Circulo key={id} sala={sala} id={id} tam={tamVotante} ok={v.deram.includes(id)} />
             ))}
           </div>
         </div>

@@ -82,9 +82,10 @@
 @keyframes placa-entra { from { transform: translateY(-12px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* TV desenhar: uma moldura pequena por jogador */
-.ml-atelies { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(14px, 2.4cqw, 40px); margin-top: 2cqh; }
-.ml-atelie { display: flex; flex-direction: column; align-items: center; gap: 10px; width: clamp(120px, 14cqw, 260px); color: var(--ouro-c); font-size: clamp(20px, 2.2cqw, 40px); }
-.ml-atelie .ml-medalha svg { width: clamp(60px, 6.5cqw, 120px); height: auto; }
+.ml-atelies { --lin: 1; display: grid; justify-items: center; gap: clamp(6px, calc(2.4cqh / var(--lin)), 40px) clamp(10px, 2cqw, 40px); margin-top: 2cqh; max-height: 72cqh; overflow: hidden; }
+.ml-atelie { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: clamp(120px, 14cqw, 260px); min-width: 0; color: var(--ouro-c); font-size: clamp(14px, calc(2.2cqw - 0.2cqw * var(--lin)), 40px); }
+.ml-atelie b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ml-atelie .ml-medalha svg { width: clamp(30px, calc(6.5cqw - 0.6cqw * var(--lin)), 120px); height: auto; }
 .ml-atelies { margin-top: 6cqh !important; }
 .ml-mini { width: 100%; height: auto; filter: drop-shadow(6px 8px 0 rgba(0, 0, 0, 0.35)); }
 

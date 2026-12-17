@@ -739,6 +739,28 @@ html.texto-grande { zoom: 1.2; }
 .podio-escada { display: flex; align-items: flex-end; justify-content: center; gap: 8px; width: 100%; }
 .degrau { flex: 1; max-width: 140px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: subir 0.5s ease-out both; }
 /* medalha ao peito do boneco (todos os jogos); seletor forte p/ ganhar aos `.degrau svg` dos jogos */
+/* confeti único do placar (Confeti em podio.tsx): cai uma vez e fica invisível; sem loop */
+.confeti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+.confeti i { position: absolute; top: -4vh; width: 10px; height: 16px; border-radius: 2px; opacity: 0; animation: confeti-cai 2.8s cubic-bezier(0.3, 0.6, 0.5, 1) both; animation-delay: var(--d); left: var(--x); background: var(--c); }
+.tv .confeti i, .confeti.tv i { width: 16px; height: 26px; }
+@keyframes confeti-cai {
+  0% { opacity: 1; transform: translate(0, 0) rotate(0); }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translate(var(--dx), 108vh) rotate(var(--r)); }
+}
+.sem-anim .confeti, .sem-anim .confeti i { display: none; }
+@media (prefers-reduced-motion: reduce) { .confeti { display: none; } }
+/* pontos totais do jogador num canto do telemóvel (PontosCanto em pontosCanto.tsx) */
+.pontos-canto { position: fixed; top: 8px; right: 8px; z-index: 20; display: inline-flex; align-items: baseline; gap: 4px; background: #fff; color: #26215c; border: 3px solid #000; border-radius: 999px; padding: 2px 12px; font-weight: 800; font-size: 16px; line-height: 1.2; box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35); pointer-events: none; }
+.pontos-canto b { font-size: 20px; }
+.pontos-canto.sobe { animation: pontos-sobe 0.6s ease-out; }
+@keyframes pontos-sobe { 40% { transform: scale(1.25); background: #ffd23f; } }
+/* grelha de bonecos na TV que escala com o nº de jogadores (tamGrelhaTV em grelhaTV.ts): nada fora do ecrã, sem scroll */
+.grelha-tv { display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 24px; overflow: hidden; max-height: 100%; max-width: 100%; }
+.grelha-tv > * { min-width: 0; }
+/* fundo da TV com a textura padrão dos menus (a mesma de `--fundo`) */
+.fundo-menu-tv { background: var(--fundo); }
+
 .podio-av { position: relative; display: inline-flex; line-height: 0; }
 .podio .degrau .podio-av svg.podio-medalha { position: absolute; width: 56%; height: auto; left: 50%; bottom: -14%; transform: translateX(-50%); max-width: none; max-height: none; }
 .degrau .podio-nome { font-weight: 800; font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

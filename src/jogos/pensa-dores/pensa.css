@@ -54,7 +54,7 @@ button.pd-nuvem:disabled { cursor: default; }
 .pd-bonecos { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, 1.6cqw, 30px); }
 
 /* TV: fundo escuro com brilho roxo, nada em volta */
-.pag.tv.jogo-pensa { min-height: 100cqh; box-sizing: border-box; padding: clamp(10px, 2cqh, 28px) clamp(14px, 3cqw, 48px); background: radial-gradient(ellipse at center, #4a43a0 0%, #1d1850 60%, #0e0b24 100%); position: relative; display: flex; flex-direction: column; overflow: hidden; }
+.pag.tv.jogo-pensa { min-height: 100cqh; box-sizing: border-box; padding: clamp(10px, 2cqh, 28px) clamp(14px, 3cqw, 48px); background: var(--fundo); position: relative; display: flex; flex-direction: column; overflow: hidden; }
 .pd-relogio { position: absolute; top: clamp(8px, 1.6cqh, 20px); right: clamp(8px, 1.4cqw, 24px); z-index: 3; background: #fbf7ea; color: #b23a2a; border: 4px solid #000; border-radius: 50%; width: clamp(52px, 4.6cqw, 92px); aspect-ratio: 1; display: grid; place-items: center; font-weight: 800; font-size: clamp(20px, 2cqw, 40px); }
 .pd-relogio > * { background: none !important; color: inherit !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; min-width: 0 !important; font-size: inherit !important; }
 .pd-ecra { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 3cqh, 40px); }
@@ -63,10 +63,10 @@ button.pd-nuvem:disabled { cursor: default; }
 .pd-sub { margin: 0; color: #fff; font-weight: 800; font-size: clamp(18px, 2cqw, 36px); }
 
 /* escrever: cada boneco com o seu balãozinho */
-.pd-pensadores { display: grid; grid-template-columns: repeat(auto-fit, minmax(clamp(200px, 22cqw, 380px), 1fr)); gap: clamp(16px, 4cqh, 48px) clamp(16px, 3cqw, 60px); width: min(100%, 1500px); }
+.pd-pensadores { --lin: 1; display: grid; gap: clamp(6px, calc(4cqh / var(--lin)), 48px) clamp(10px, 2cqw, 60px); width: min(100%, 1500px); max-height: 70cqh; overflow: hidden; }
 .pd-pensador { display: grid; grid-template-columns: auto 1fr; align-items: center; column-gap: clamp(8px, 1cqw, 18px); }
 .pd-pensador .pd-nuvem { grid-column: 1 / 3; justify-self: start; margin: 0 0 calc(var(--pd-cauda) * 1.3) 18%; }
-.pd-pensador .pd-nome { font-size: clamp(22px, 3cqw, 56px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pd-pensador .pd-nome { font-size: clamp(18px, calc(3cqw - 0.25cqw * var(--lin)), 56px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pd-nuvem.mini { width: clamp(100px, 13cqw, 240px); aspect-ratio: 100 / 60; font-size: clamp(28px, 3.6cqw, 66px); padding: 0; --pd-traco: 7px; --pd-cauda: 18px; }
 
 /* votar / revelar: um balão gigante por resposta, a sair de uma cabeça */

@@ -2,8 +2,35 @@ import type { VistaSala } from '../core/sala';
 import type { Podio } from '../core/jogo';
 import { Avatar } from './comuns';
 import { Icone } from './icones';
-import { useEffect } from 'preact/hooks';
+import { useEffect, useState } from 'preact/hooks';
 import { tocarSom } from './sons';
+
+const CORES_CONFETI = ['#f5c542', '#e5484d', '#3e63dd', '#30a46c', '#ff7faf', '#00c2a8'];
+/** peças fixas (sem aleatório a cada render): posição, atraso, deriva e rotação */
+const PECAS = Array.from({ length: 48 }, (_, i) => ({
+  x: ((i * 37) % 100) + '%',
+  d: ((i * 53) % 90) / 100 + 's',
+  dx: ((i * 29) % 21) - 10 + 'vw',
+  r: (i % 2 ? 1 : -1) * (360 + ((i * 41) % 540)) + 'deg',
+  c: CORES_CONFETI[i % CORES_CONFETI.length],
+}));
+
+/** confeti uma só vez ao aparecer o placar (cai e desaparece; sem loop; desligado com animações reduzidas) */
+export function Confeti({ tv = false }: { tv?: boolean }) {
+  const [ativo, setAtivo] = useState(true);
+  useEffect(() => {
+    const id = setTimeout(() => setAtivo(false), 4200);
+    return () => clearTimeout(id);
+  }, []);
+  if (!ativo) return null;
+  return (
+    <div class={'confeti' + (tv ? ' tv' : '')} aria-hidden="true">
+      {PECAS.map((p, i) => (
+        <i key={i} style={{ '--x': p.x, '--d': p.d, '--dx': p.dx, '--r': p.r, '--c': p.c }} />
+      ))}
+    </div>
+  );
+}
 
 const MEDALHAS = ['ouro', 'prata', 'bronze'] as const;
 
@@ -20,6 +47,7 @@ export function PodioEscada({ sala, podio, tv = false }: { sala: VistaSala; podi
   const tam = tv ? 120 : 52;
   return (
     <div class={'podio' + (tv ? ' tv' : '')}>
+      <Confeti tv={tv} />
       <div class="podio-escada">
         {ordem.map((p) => (
           <div key={p.id} class={'degrau d' + Math.min(3, p.lugar)}>

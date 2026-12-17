@@ -5,6 +5,7 @@ import { t } from '../../core/i18n';
 import { Avatar, Temporizador } from '../../ui/comuns';
 import { Quadro } from '../../ui/tela';
 import { PodioEscada } from '../../ui/podio';
+import { dimGrelhaTV } from '../../ui/grelhaTV';
 import { avatarDe, nomeDe, Estado } from '../5050/tv';
 import { T_REVELAR, type OpcaoRevelada, type VistaMona } from './regras';
 import { Icone } from './icones';
@@ -152,16 +153,17 @@ export function fraseMona(sala: VistaSala, v: VistaMona): string {
 export function Palco({ sala, v, compacto = false }: Omit<PropsMona, 'agora'> & { compacto?: boolean }) {
   const n = v.revelacao.length;
   const vistas = useReveladas(n, `${v.ronda}:${v.atual}:${v.fase}`);
+  const grade = dimGrelhaTV(v.espera.length);
   if (v.fase === 'desenhar') {
     if (compacto) return <Estado sala={sala} ids={v.espera} feitos={v.enviaram} tam={44} />;
     return (
-      <div class="ml-atelies">
+      <div class="ml-atelies" style={{ gridTemplateColumns: `repeat(${grade.colunas}, 1fr)`, '--lin': grade.linhas }}>
         {v.espera.map((id) => {
           const ok = v.enviaram.includes(id);
           return (
             <div key={id} class="ml-atelie">
               <MolduraMini tapada={ok} />
-              <Medalha n={avatarDe(sala, id)} tam={64} ok={ok} />
+              <Medalha n={avatarDe(sala, id)} tam={Math.max(30, Math.min(64, Math.floor(400 / grade.linhas) - 70))} ok={ok} />
               <b>{nomeDe(sala, id)}</b>
             </div>
           );

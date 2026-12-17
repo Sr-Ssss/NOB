@@ -3,6 +3,7 @@ import { t } from '../../core/i18n';
 import { nomeDe } from '../5050/tv';
 import { Autor, Circulo, Numero, Nuvem, PlacarPensa, Relogio, Votos, frasePensa, textoP } from './comuns';
 import { POR_RONDA, type VistaPensa } from './regras';
+import { dimGrelhaTV } from '../../ui/grelhaTV';
 
 export interface PropsPensa {
   sala: VistaSala;
@@ -30,9 +31,11 @@ function Perguntas({ sala, v }: Pick<PropsPensa, 'sala' | 'v'>) {
 
 /** cada boneco com o seu balãozinho: "…", "2/3" ou ✓ */
 function Pensadores({ sala, ids, feitos, feitas }: { sala: VistaSala; ids: string[]; feitos: string[]; feitas: Record<string, number[]> }) {
-  const tam = ids.length > 8 ? 84 : 118;
+  // grelha que escala até 16+ jogadores sem sair do ecrã (src/ui/grelhaTV.ts): colunas pelo nº, boneco pela altura da linha
+  const { colunas, linhas } = dimGrelhaTV(ids.length);
+  const tam = Math.max(36, Math.min(118, Math.floor(540 / linhas) - 66, Math.floor(1500 / colunas) * 0.42));
   return (
-    <div class="pd-pensadores">
+    <div class="pd-pensadores" style={{ gridTemplateColumns: `repeat(${colunas}, 1fr)`, '--lin': linhas }}>
       {ids.map((id) => {
         const ok = feitos.includes(id);
         const n = feitas[id]?.length ?? 0;

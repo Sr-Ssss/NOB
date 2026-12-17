@@ -1,0 +1,134 @@
+# Pedidos do utilizador (17/12/2026) por jogo
+
+Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utilizador antes (fazer numa sessão por jogo). `[M]` = mostrar propostas (design) antes de implementar. `[V]` = verificar/investigar primeiro. Ligar ao `info/auditoria/2026-12-17-menos-texto.md`.
+
+## Transversal (todos os jogos; fazer uma vez, em `src/ui/`)
+- T1 Placar só **uma vez, no fim** (não no fim de cada ronda); em todo o sítio onde aparece o placar, **confeti** (uma vez, sem loop).
+- T2 Mostrar sempre os **pontos totais do jogador** num canto do ecrã (componente comum, reaproveitar nos jogos).
+- **Feito (sessão transversal, componentes em `src/ui/`):**
+  - T1 confeti: `Confeti` em `podio.tsx` (dentro de `PodioEscada`, uma vez, 48 peças, some aos 4 s). **Falta por jogo**: mostrar o placar só no fim (lógica de cada jogo; retirar a fase `placar` entre rondas).
+  - T2: `PontosCanto` em `pontosCanto.tsx` (`<PontosCanto pontos={n} />`, canto sup. direito, pulinho ao subir). **Falta ligar em cada jogo.**
+  - T5: `dimGrelhaTV(n)` / `tamGrelhaTV(n,…)` em `grelhaTV.ts` + `.grelha-tv`; ligado em Se Vira (preparar, nota), Pensa-Dores (escrever), Mona Lixa (desenhar). Verificado só com 6 jogadores (a demo ignora `n`); testar com 16 em cada jogo.
+  - T6: Se Vira e Pensa-Dores TV usam `var(--fundo)` (textura dos menus); classe `.fundo-menu-tv` disponível. Outros jogos por avaliar.
+  - T7: `Pensando` (`src/ui/comuns.tsx`) já é comum; falta usá-lo nos jogos onde falta alguém (ex.: 50/50 escrever).
+- T3 Cabeçalho do telemóvel/TV: tirar contagem de rondas e nome do jogo (ver auditoria C1/C2).
+- T4 Jogos com 2+ rondas: [V] listar quais e porquê; ficar **1 ronda por defeito** + opção nas config para nº de rondas.
+- T5 Muitos jogadores na TV: nada fora do ecrã nem scroll (Pensa-Dores, Se Vira, Mona Lixa, Pirata...). Solução comum de grelha que escala.
+- T6 Fundo da TV com a **textura padrão dos menus** (Se Vira + Pensa-Dores; avaliar nos outros).
+- T7 Pontinhos "a escrever" que ondulam (já existem noutro jogo; reaproveitar) onde falta alguém.
+- T8 Ferramenta de ecrãs (`ecras`): faltam ecrãs no Rei; confirmar cobertura nos outros.
+
+## Pirata
+- Amanhecer (tel) e "vivos": texto maior + espaço entre o nome da pessoa e o texto.
+- TV: faixa do papel de quem foi ao mar (texto + símbolo) um pouco maior.
+- "mar" sempre em MAIÚSCULAS, em todo o lado.
+- "Escolha alguém" → "Em segredo, escolha alguém".
+- Sem TV, resultado: quem está no mar vê a **mesma grelha** dos vivos; só muda fundo + plaquinha de fantasma (sem texto "você é um fantasma").
+- Mar: bonecos normais (não fantasmagóricos); colisão **só com as bordas do ecrã** (não com o cenário); raios de luz saem de **um ponto só** como a lua (mais feixes que de noite) — **[M] mostrar a luz antes de implementar**; peixes ao fundo a andar em frente, loop infinito, devagar, com pausa longa entre passagens.
+- Nota: há uma sessão a trabalhar no Pirata (`pirata-semtv`); não mexer em paralelo.
+
+## 50/50
+- Escrever: em vez de "Enviado! Esperando os outros…" → ecrã com todos os jogadores: visto nos que enviaram, pontinhos animados nos que faltam. [V] confirmar que a ronda 2 de escrever acaba sem votação (bug ou só falta na ferramenta?).
+- Votar/revelar/mostrar: bonecos na balança **maiores** (se faltar espaço, em pirâmide por cima/mais apertados).
+- Opções (Sim/Não ou escritas) e pergunta **maiores e mais destacadas**: **[M] 3 propostas de design** (tamanho, posição, tipo de letra; balança igual). **[M] mostrar também o sem-TV** (pergunta, opções, nº que votaram) ao lado da TV.
+- Tirar a pausa "Prepare-se para votar": ir direto à votação.
+- Tirar "Voto registrado"/"Vote!" de baixo; deixar só o "Confere" + x/x um pouco maior.
+- Revelar: em vez de "Pergunta de X +1500…" → **boneco do autor (nome por baixo) + pontos** + cartaz em baixo ("Divisão perfeita!" etc.) com cartazes de cores diferentes e frases (**[M] mostrar opções**).
+- Revelar: em vez de outra balança dentro da balança → boneco do dono da pergunta.
+- T1/T2 (placar uma vez, pontos no canto).
+
+## Pensa-Dores
+- TV com muitos jogadores: tudo visível sem scroll (T5).
+- Todos os balões/nuvens: **animação das lombas exteriores a rodar devagar + leve sobe/desce**; sem mexer em tamanho/letras. Bonecos **fora do círculo, maiores**, ocupando o espaço do círculo.
+- Textura de fundo padrão (T6).
+- Votos/pontos/quem votou em quê: **muito pequeno** em tel e TV → aumentar.
+- T1/T2.
+
+## Senha da Net
+- Ronda 0 (tel): palavras secretas maiores, uma por linha/em cima uma da outra. TV: palavras um pouco maiores (frase longa vai por baixo, menor).
+- [V] Na ferramenta, azuis intercetaram o código dos laranja 1 vez e ganharam: eram 2 intercetações? bug ou regra?
+- Ao carregar "Pronto": **sem "Voltar e mudar"** (não se muda palavras). Ficam só as 4 palavras + "A sua frase secreta" + "Confere x/x" da equipa; nada mais.
+- **[P] "Qual é o código"**: dicas pequenas e o "meu código" em cima confuso. Proposta do utilizador: um jogador vê só a lista de dicas e vota; outro vê os códigos + "vá até X (boneco + nome) e decidam o código"; os outros veem "junte-se a X"; quem escreveu as dicas vê "fique longe do grupo, não ajude" + boca com fecho. Equipa de 2 = como agora (com sugestão clara). Equipa 3+ = papéis separados. Atualizar tutorial.
+- Revelar: não mostrar os códigos do grupo no telemóvel (com e sem TV).
+- Fase de pistas: antes, ecrã "afaste-se do grupo e esconda o ecrã" + "Pronto"; começa quando os 2 estão prontos; palavras do grupo **por cima** das caixinhas e destacadas; **lápis** no canto das caixinhas. Quem não escreve: "Espere as pistas, os criptógrafos estão a escrever", sem códigos; em vez de "???" → boneco do criptógrafo + nome; "..." → pontinhos em onda.
+- **[P] Lógica**: hoje enquanto um tenta roubar, o outro tenta o próprio código? Proposta: primeiro todos descobrem o próprio código, depois roubam. Confirmar com o utilizador e ajustar regras.
+- Roubar: no telemóvel igual (só um vota; sem TV só um vê a lista da outra equipa).
+- Sem TV: tirar "laranjas e azuis" em baixo nos ecrãs (pistas ronda 1 e quase todos).
+
+## Se Vira
+- Preparar slides com muitos jogadores: sem scroll (T5); fundo TV com textura + foco de luz (T6).
+- Apresentar: às vezes aparece emoji/desenho antes do gif → **pré-carregar** o gif.
+- **[P] Mais variedade** de slides (hoje sempre imagem + texto). Pesquisar o jogo original e fazer proposta ao utilizador.
+
+## Mona Lixa
+- Desenhar (TV, muitos jogadores): sem scroll (T5). Quem não escreveu: pontinhos a pular (T7).
+- Votação (TV): todos em linha **em baixo (parte escura)**; bonecos, nomes e caixas de "…"/confere um pouco maiores.
+- Revelar: sem sair do ecrã com muitos; bonecos e pontos ganhos maiores. **Pontos por voto: 1000 → 500** [P] confirmar.
+- Retirar "enquanto falta alguém, ainda dá para mudar".
+- Sem TV: quadros/obras **maiores**; com TV: ao aparecer o quadro, também maior.
+- T1/T2.
+
+## Ideias Mirabolantes
+- TV: o lápis está muito grande. Slogan na TV desapareceu: repor ("cadê o slogan").
+- Problema: tirar texto a mais; placeholder "Fale um problema bizarro"; deve vir já um problema escrito (sugestão); manter só "Confere x/x" e enviar + contador de caracteres.
+- Sem contagem de rondas no cabeçalho (T3).
+- Área de desenho **ocupar o máximo possível** (sem mudar o enquadramento).
+- Entregar: botão "Entregar" (não "entregar pedido") com **voltar e editar** para quem já enviou.
+- Votação: **votar em cada apresentação** (como o Se Vira), com **moedas em vez de estrelas** (sem limite de moedas por pessoa; escolhe quantas merece). [P] confirmar regras e pontuação.
+- Sem TV, apresentação: imagem em cima, texto em baixo; slogan visível. Revelar: nome + boneco à esquerda, moedas deitadas ao lado, um por linha.
+
+## Revolução das Máquinas
+- TV: cena de fundo um pouco mais escura (só o fundo).
+- Contador de vírus a **vermelho** (hoje azul).
+- Ao mostrar nome de alguém: **rosto da pessoa** na zona livre de cima (comandante atual; piloto quando aplicável).
+- Mensagem "entrou um vírus" no "braço" do telemóvel: vermelha.
+- "Escolha 1" → "**Bloqueie uma**" + animação da **firewall a queimar a carta** ao selecionar. [V] ver se a animação já existe.
+- Sem TV: contadores update/vírus (rodinhas) **quase o dobro**.
+- Tirar "Mudou de ideia? Toque em…" (texto desnecessário).
+- Bug: no ecrã comandante/piloto os ícones de vírus/updates/falhas mudam; devem manter-se.
+
+## Rei e Dragão
+- Ferramenta de ecrãs: **faltam muitos ecrãs** (T8; o utilizador está à espera para avaliar o resto).
+- Troca: no lugar de cada pessoa que vai trocar fica um **círculo esbatido a tracejado** até confirmar "já estou na outra sala"; só então sai da rodinha do meio e aparece no lugar do círculo.
+- **Chave** com círculo dourado/amarelo à volta.
+- Textos "Você foi escolhido" / "Você fica na sala": fonte de aspeto **antigo (legível)**, maior e a negrito.
+- Sem TV, "Líderes sorteados": não mostrar o ecrã central com as bandeiras; mostrar só o que a TV mostraria (equivalente).
+- Utilizador ainda a escrever os restantes pedidos deste jogo.
+
+## Plano de execução (para poupar tokens)
+1. Primeiro T-comuns em `src/ui/` (T1, T2, T5, T6, T7), 1 sessão.
+2. Depois **1 sessão por jogo** (máx. 2 em simultâneo), por esta ordem de impacto: 50/50, Pensa-Dores, Mona Lixa, Senha da Net, Ideias, Se Vira, Máquinas, Pirata (após a sessão atual), Rei (aguarda mais pedidos).
+3. Cada sessão: fazer perguntas `[P]`, mostrar `[M]` por demo/mockup, implementar, `npm test` + `npm run lint`.
+4. Parar a cada 10% de limite semanal (ver CLAUDE.md).
+
+---
+## Resto dos pedidos (2.ª leva)
+
+### Sem Juízo
+- TV: não mostrar o **caso** antes de o juiz o escrever/confirmar; caso com **muito mais destaque** (frase longa, texto maior); menos texto.
+- Caixa branca à volta dos personagens/provas/personagem **escurece** quando o fundo desse lado escurece.
+- **[P] Repensar a pontuação** (afeta o total no torneio; o júri não faz nada nem ganha pontos): planear com o utilizador.
+- Telemóvel com TV: não mostrar o caso aos outros antes de o juiz aprovar; acusador/acusado idem; tirar "opcional, enquanto o juiz escolhe…"; **a prova não aparece no telemóvel** (só na TV) — sem TV, a prova aparece no telemóvel de todos durante a explicação.
+- Montra: faltam as fases `provas`, `objecao`, `objecao_res`, `testemunha`, `juri` (bots não chegam lá).
+
+### Ragerob
+- TV (leilão): nomes dos equipamentos, personagens e dinheiro **maiores**. Aposta e instalar: robôs, nomes dos robôs, personagens e nomes **maiores** (tem de caber em qualquer TV).
+- Luta: nomes, personagens, dinheiro maiores; **alerta de evento** maior e a durar **o mesmo tempo que o evento**.
+- Resultados minúsculos: mostrar **robô + nome + quanto rendeu + lugar**, e por baixo os personagens (uma caixinha cada, com o que ganharam); igual no telemóvel.
+- [V] Os robôs mantêm-se de uma luta à outra? Esperado: 8 robôs, 2 grupos de 4 todos-contra-todos, os 2 primeiros de cada vão à final; upgrades devem passar; **cada robô começa com 1 upgrade aleatório instalado**.
+- Telemóvel (com e sem TV): nomes dos robôs maiores.
+- **Sem TV: a luta nem acontece na montra**; deve ser **na vertical** (ocupa mais ecrã) e os controlos fazerem sentido ao tocar.
+
+### Duelo
+- [V] O **fundo escolhido** aparece no jogo mas não na ferramenta de teste.
+- **Lag grande no telemóvel (tudo)**: perfilar e otimizar primeiro (prioridade).
+- Telemóvel: zoom um pouco maior no tabuleiro (prioridade: casas jogáveis + tamanho do tabuleiro); tirar o tabuleiro da caixa dourada para ter espaço.
+- Dados + faixa de madeira **em baixo, como rodapé**; habilidades do mago a sair de quadrados da faixa (**só o símbolo, melhor desenhado, preço por baixo**); cartas por cima; tabuleiro no topo.
+- Bonecos dentro da bolinha com chapéu estão **cortados (só aparece a testa)**: corrigir enquadramento.
+- Quando é a **minha vez** o destaque deve ser **vermelho** (os outros acendem amarelo).
+
+## Feito já (17/12): ferramenta de ecrãs `#/montra` (`src/montra/Montra.tsx`)
+- Passou a guardar **a 1.ª fase** antes de o líder agir (aparecem agora `ir`/`carta` do Rei, `carta` das Máquinas).
+- N de jogadores por defeito que mostra todas as fases: **Rei 24** (`aposta`), **Pirata 12** (`artilheiro`, `disparo`); aplica-se ao mudar de jogo (continua editável).
+- Continuam fora, por precisarem de um humano/escolha: Máquinas `veto`, Sem Juízo `provas/objecao/objecao_res/testemunha/juri`, Ragerob `montar`, Duelo `lobo`. Para esses, usar as demos `#/demo-<jogo>` ou forçar estado na montra (por fazer).
+- `tsc` e `eslint` a 0. Montra "desatualizada": mostra só o líder parado + 2 bots (não os papéis específicos, p.ex. Comandante/Piloto, Criptógrafo, Vidente).
