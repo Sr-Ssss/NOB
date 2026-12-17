@@ -98,6 +98,9 @@ function GrelhaBonecos({ escolhido, ocupados, aoEscolher }: { escolhido: number;
   );
 }
 
+/** bonecos por página na grelha 3×3 da escolha */
+const POR_PAG = 9;
+
 /** Escolha do boneco (10/12, estilo do lobby "espera B"): boneco grande + nome, grelha, Entrar */
 export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: string; aoEntrar: (e: Entrada) => void }) {
   const g = guardado();
@@ -105,6 +108,8 @@ export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: 
   const livre = (n: number | undefined) => (n !== undefined && !ocupados.includes(n) ? n : Array.from({ length: N_AVATARES }, (_, i) => i).find((i) => !ocupados.includes(i)) ?? 0);
   const [avatar, setAvatar] = useState(livre(g.avatar));
   const [nome, setNome] = useState(g.nome ?? '');
+  const nPags = Math.ceil(N_AVATARES / POR_PAG);
+  const [pag, setPag] = useState(() => Math.floor(avatar / POR_PAG));
   const ok = nome.trim().length > 0;
   const entrar = () => ok && aoEntrar({ nome: nome.trim(), avatar, tag: idAleatorio() });
   return (
@@ -130,8 +135,11 @@ export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: 
         <span class="so-icone" />
       </div>
       <div class="lobby-centro">
-        <div class="meu-boneco">
-          <Avatar n={avatar} tam={140} />
+        {/* palco (17/12): o escolhido balança e pisca; muda com um pulo (key) */}
+        <div class="palco">
+          <div class="palco-boneco" key={avatar}>
+            <Avatar n={avatar} tam={140} />
+          </div>
         </div>
         <label class="nome-lapis">
           <input class="nome-grande" value={nome} maxLength={MAX_NOME} placeholder={t('nome')} aria-label={t('nome')} onInput={(e) => setNome(e.currentTarget.value)} />
@@ -142,8 +150,39 @@ export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: 
             <Icone n="cadeado" /> {t('mbFechadaAviso')}
           </p>
         )}
-        <div role="group" aria-label={t('escolherBoneco')}>
-          <GrelhaBonecos escolhido={avatar} ocupados={ocupados} aoEscolher={setAvatar} />
+        {/* grelha 3×3 parada (sem-anim tira o piscar, src/ui/piscar.ts) com seta grande para a outra página (17/12) */}
+        <div class="paginas-bonecos">
+          <span class="seta-pag-vaga">
+            {pag > 0 && (
+              <button type="button" class="seta-pag" aria-label={t('anterior')} onClick={() => setPag(pag - 1)}>
+                <SvgTri rot={180} />
+              </button>
+            )}
+          </span>
+          <div class="grelha-bonecos grelha-3 sem-anim" role="group" aria-label={t('escolherBoneco')}>
+            {Array.from({ length: POR_PAG }, (_, k) => pag * POR_PAG + k)
+              .filter((i) => i < N_AVATARES)
+              .map((i) => (
+                <button
+                  key={i}
+                  type="button"
+                  class={'escolha-boneco' + (avatar === i ? ' on' : '')}
+                  disabled={ocupados.includes(i) && i !== avatar}
+                  aria-pressed={avatar === i}
+                  aria-label={nomeBoneco(i)}
+                  onClick={() => setAvatar(i)}
+                >
+                  <Avatar n={i} tam={64} />
+                </button>
+              ))}
+          </div>
+          <span class="seta-pag-vaga">
+            {pag < nPags - 1 && (
+              <button type="button" class="seta-pag" aria-label={t('seguinte')} onClick={() => setPag(pag + 1)}>
+                <SvgTri />
+              </button>
+            )}
+          </span>
         </div>
       </div>
       <button class="botao grande" type="submit" disabled={!ok}>

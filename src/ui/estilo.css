@@ -313,6 +313,27 @@ details summary { cursor: pointer; min-height: 32px; }
 .boneco-b .lobby-centro { gap: 10px; }
 .boneco-b .lobby-centro > [role='group'] { width: 100%; max-width: 420px; }
 .boneco-b .nome-grande { text-align: center; }
+/* boneco escolhido (17/12, sem disco de palco): balança e pisca (a grelha fica parada, .sem-anim) e entra com um pulo ao trocar */
+.palco { display: flex; align-items: center; justify-content: center; }
+.palco-boneco { transform-origin: 50% 100%; animation: palco-entra 0.35s ease-out, palco-balanca 2.4s ease-in-out 0.35s infinite; }
+.pag:not(.tv) .palco-boneco svg { width: clamp(96px, 17dvh, 140px); height: clamp(96px, 17dvh, 140px); display: block; }
+@keyframes palco-balanca { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
+@keyframes palco-entra { 0% { transform: scale(0.6) translateY(12px); } 70% { transform: scale(1.08); } 100% { transform: rotate(-6deg); } }
+@media (prefers-reduced-motion: reduce) { .palco-boneco { animation: none; } }
+/* grelha 3×3 paginada (17/12): nome e grelha em caixas da mesma largura (--larg), alinhadas ao centro;
+   setas creme fora da caixa, à esquerda/direita, sem mexer no centro */
+.boneco-b { --larg: min(64vw, clamp(210px, 32dvh, 260px)); }
+.paginas-bonecos { position: relative; width: var(--larg); }
+.boneco-b .grelha-3, .boneco-b .nome-lapis { box-sizing: border-box; width: var(--larg); background: #ffffff10; border: 2px solid #ffffff1c; border-radius: 20px; }
+.boneco-b .grelha-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; padding: 8px; }
+.boneco-b .nome-lapis { padding: 6px 14px; }
+.boneco-b .nome-lapis .nome-grande { flex: 1; min-width: 0; width: auto; max-width: none; }
+.boneco-b .nome-lapis:focus-within { border-color: var(--coral); }
+.seta-pag-vaga { position: absolute; top: 50%; transform: translateY(-50%); }
+.seta-pag-vaga:first-child { right: calc(100% + 8px); }
+.seta-pag-vaga:last-child { left: calc(100% + 8px); }
+.seta-pag { width: 46px; height: 46px; border-radius: 50%; border: 0; padding: 0; background: var(--creme); color: var(--noite); box-shadow: 0 4px 0 #0005; font-size: 26px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.seta-pag:active { transform: translateY(3px); box-shadow: 0 1px 0 #0005; }
 /* ← no canto esquerdo de um título centrado (Configurações, Como jogar) */
 .menu-tel-topo .chip.voltar-canto { right: auto; left: 0; width: 44px; }
 .voltar-canto { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; padding: 0; font-size: 22px; text-decoration: none; }

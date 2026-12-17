@@ -32,6 +32,13 @@ Commits: `e457362` (menus jogos/TV), `17f9563` (lobby B, inicial, robô). Tudo p
 - **Placar da sala** (`placarSala`): cada jogo acabado (fora e dentro do torneio) soma pontos por lugar (1.º = nº de participantes … último = 1). Só vive na sala (não vai para o histórico). Testes em `modos.test.ts`.
 - Por fazer: e2e `e2e/modos.spec.ts` ainda espera o popup antigo.
 
+## Pedido (17/12) — feito: escolher boneco com palco
+- Utilizador escolheu "palco + grelha" (das 4 propostas: carrossel, palco+fita, só boneco, grelha 3×3).
+- O escolhido (`.palco`, já **sem** o disco de fundo — o utilizador tirou-o) **balança** (`palco-balanca`, ±6°) e **pisca**; ao trocar entra com um pulo (`key={avatar}`).
+- Grelha **3×3 paginada** (`POR_PAG = 9`, 2 páginas; abre na página do boneco escolhido): seta grande creme `.seta-pag` à direita ("Próximo") e à esquerda ("Anterior") só quando há para onde ir; `.seta-pag-vaga` guarda o lugar. Grelha **parada**: tem `sem-anim` (o `piscar.ts` salta-a). Sem animação com `prefers-reduced-motion`.
+- Nome e grelha em caixas translúcidas (`#ffffff10`, borda `#ffffff1c`) com a **mesma largura** `--larg` e alinhadas ao centro; setas fora da caixa (absolutas), não desalinham. Versão `--noite-2` com sombra foi recusada ("feia, desalinhada"). Borda coral ao escrever. Só em `.boneco-b`.
+- Cabe sem rolar em 375×812 e 360×640.
+
 ## Pedido (10/12) — feito
 - Escolher boneco: `form.pag.lobby-b.boneco-b` (← · código; boneco 140px + nome com lápis; grelha 6×3; Entrar). e2e espera `.boneco-b` (já não há o texto "Escolha seu boneco").
 - Configurações: `.definicoes-b` (grupos `.def-grupo` de `.def-linha`: idioma PT/EN, 2 interruptores `role=switch`, privacidade/NPN com seta). Ícones novos em `iconesMenu.tsx`: Globo, Toque, Letra, Cadeado, Antena, Segue.
