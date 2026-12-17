@@ -12,7 +12,7 @@ import { AvisosSaidas } from '../ui/saidas';
 import { VeuPausa } from '../ui/acabarPartida';
 import { CadeadoParty, CtxGerir, MenuCoroa, PopupBot, PopupCodigo, PopupJogador, avisoPorta } from '../ui/membros';
 import { linkJogar } from '../ui/qr';
-import { SvgComando, SvgCoroa, SvgLapis, SvgPlay, SvgRobo, SvgSeta, SvgTri, SvgTv, SvgVoltar, marcaJogador } from '../ui/iconesMenu';
+import { SvgCafe, SvgComando, SvgCoroa, SvgLapis, SvgOlho, SvgPlay, SvgRobo, SvgSeta, SvgTri, SvgTv, SvgVoltar, marcaJogador } from '../ui/iconesMenu';
 import { EcraAbertura } from '../ui/abertura';
 import { PlacarTorneio, Roleta, Votacao, textosDoModo } from '../ui/modos';
 import { nomeBoneco } from '../ui/bonecos';
@@ -319,6 +319,8 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
             </span>
           )}
           <Avatar n={meu?.avatar ?? entrada.avatar} tam={150} />
+          {/* plateia / café com leite (17/12): selo no meu boneco */}
+          {(meu?.plateia || meu?.cafe) && <span class="selo-eu">{meu.plateia ? <SvgOlho /> : <SvgCafe />}</span>}
         </button>
         <label class="nome-lapis">
           <input
@@ -332,6 +334,7 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
           />
           <SvgLapis />
         </label>
+        {(meu?.plateia || meu?.cafe) && <p class="mini selo-txt">{meu.plateia ? t('lbPlateiaEu') : t('lbCafe')}</p>}
 
         {/* a party: todos veem os outros; o líder toca para expulsar (Passar a coroa e Tornar TV: botão da coroa no topo); robô tracejado no fim */}
         <div class="fila-bonecos">

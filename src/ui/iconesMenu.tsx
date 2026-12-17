@@ -70,11 +70,30 @@ export const SvgRobo = ({ ligado }: { ligado: boolean }) => (
 );
 
 /** marca por cima de um boneco: coroa no líder, robô nos bots (olhos conforme a IA), ✓ em quem está pronto */
-export function marcaJogador(j: { id: string; bot?: boolean; ia?: boolean; pronto?: boolean }, vipId: string | null | undefined) {
+export function marcaJogador(j: { id: string; bot?: boolean; ia?: boolean; pronto?: boolean; plateia?: boolean; cafe?: boolean }, vipId: string | null | undefined) {
   if (j.id === vipId) return <SvgCoroa />;
   if (j.bot) return <SvgRobo ligado={!!j.ia} />;
+  if (j.plateia) return <SvgOlho />;
+  if (j.cafe) return <SvgCafe />;
   return j.pronto ? '✓' : undefined;
 }
+
+/** plateia (17/12): só vota */
+export const SvgOlho = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" class="ico">
+    <path d="M2 12c2.5-4.5 6-6.5 10-6.5s7.5 2 10 6.5c-2.5 4.5-6 6.5-10 6.5S4.5 16.5 2 12z" fill="#fff" stroke="#26215c" stroke-width="1.8" stroke-linejoin="round" />
+    <circle cx="12" cy="12" r="3.4" fill="#ff7a59" stroke="#26215c" stroke-width="1.6" />
+  </svg>
+);
+
+/** café com leite (17/12): chávena com vapor */
+export const SvgCafe = () => (
+  <svg viewBox="0 0 24 24" aria-hidden="true" class="ico">
+    <path d="M4 10h13v4a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z" fill="#fff3d6" stroke="#26215c" stroke-width="1.8" stroke-linejoin="round" />
+    <path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H16.5" fill="none" stroke="#26215c" stroke-width="1.8" stroke-linecap="round" />
+    <path d="M8 3.5c-1 1 1 2 0 3.5M12 3.5c-1 1 1 2 0 3.5" fill="none" stroke="#f0997b" stroke-width="1.6" stroke-linecap="round" />
+  </svg>
+);
 
 /** coroa do líder (no lugar do emoji) */
 export const SvgCoroa = () => (

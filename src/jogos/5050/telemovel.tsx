@@ -90,8 +90,8 @@ function Escrever({ sala, v, agora, enviar, facil = false }: Pick<PropsJogo, 'sa
         tipo: 'enviar',
         id: '',
         texto,
-        a: completar ? a : minhaA,
-        b: completar ? b : minhaB,
+        a: facil ? t('sim') : completar ? a : minhaA,
+        b: facil ? t('nao') : completar ? b : minhaB,
         fraseId: completar ? frase.id : undefined,
       },
     });
@@ -134,8 +134,18 @@ function Escrever({ sala, v, agora, enviar, facil = false }: Pick<PropsJogo, 'sa
             )}
           </div>
           <div class="respostas">
-            <RespostaEditavel valor={a} mudar={setA} lado="a" />
-            <RespostaEditavel valor={b} mudar={setB} lado="b" />
+            {facil ? (
+              <>
+                {/* café com leite: respostas fixas (Sim/Não), sem editar */}
+                <div class="resposta sim">{t('sim')}</div>
+                <div class="resposta nao">{t('nao')}</div>
+              </>
+            ) : (
+              <>
+                <RespostaEditavel valor={a} mudar={setA} lado="a" />
+                <RespostaEditavel valor={b} mudar={setB} lado="b" />
+              </>
+            )}
           </div>
         </>
       ) : (

@@ -84,3 +84,10 @@ Resumo: **CL** aplica-se a 10 jogos (mudar conteúdo/papel/tempo); **PL** só en
 - O líder pode tornar-se TV sozinho (regra "fica alguém a jogar" removida); o próximo a entrar fica líder (`escolherVip`).
 - TV: botão pequeno "Deixar de ser TV" (canto do lobby, `tv-deixar`) → `deixarTv` em `ligacao.ts` grava o estado com `assumirSemTv` e vai a `#/criar`. **Por testar com 2 aparelhos** (passagem real não é coberta pelos testes).
 - Rei e Dragão com café com leite: nunca Rei/Dragão (nem papéis especiais); a carta é trocada com Corte/Rebelde de alguém que não é CL.
+
+## Design escolhido: C "bonecos com selo" (17/12)
+- No **menu da coroa** (por baixo de "Passar a coroa" e "Tornar TV", só fora de jogo): grelha dos jogadores (humanos e bots); tocar roda normal → plateia → café com leite → normal. Selo em círculo branco: **olho** (plateia, `SvgOlho`) e **chávena** (café com leite, `SvgCafe`), SVG próprios em `src/ui/iconesMenu.tsx` (sem emojis). Por baixo, interruptor "Quem entrar agora vai para a plateia".
+- Selo também no lobby (lista de bonecos e TV via `marcaJogador`; coroa e robô têm prioridade) e no **meu boneco grande** (`.selo-eu`) com o texto "Plateia: só vota" / "Café com leite".
+- 50/50 café com leite: Sim/Não fixos (sem "toque para editar").
+- Sem Juízo: os martelos do veredito incluem a plateia (`Votos` em `comuns.tsx`). Senha da Net: plateia sem TV vê "só assiste" (`plateiaSoVe`).
+- Visto no browser (telemóvel 375 px): menu, ciclo de toques, selos no lobby, opções do jogo com linhas, 50/50 café com leite a enviar. Sem erros na consola.

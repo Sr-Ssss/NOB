@@ -223,7 +223,8 @@ export function Barra({ v, agora }: { v: VistaSemJuizo; agora: () => number }) {
 /** martelos dos jurados no veredito: tapados com lacre; na revelação, na cor do voto */
 export function Votos({ sala, v, tam }: { sala: VistaSala; v: VistaSemJuizo; tam: number }) {
   const r = v.resultado;
-  const ids = [...v.juri, ...(r?.desempate && v.juiz ? [v.juiz] : [])];
+  // a plateia (17/12) vota com o júri
+  const ids = [...v.juri, ...v.audiencia, ...(r?.desempate && v.juiz ? [v.juiz] : [])];
   return (
     <div class="sj-votos">
       {ids.map((id) => {

@@ -217,7 +217,7 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
   }
 
   // audiência: olha para a TV (sem TV, o palco aparece por baixo)
-  if (!p) return <Papel ic={<IcoOlhos />} txt={sala.semTv ? t('audiencia') : t('mlOlheTv')} />;
+  if (!p) return <Papel ic={<IcoOlhos />} txt={sala.semTv ? t('plateiaSoVe') : t('mlOlheTv')} />;
 
   const o = outro(p.lado);
   const souCripto = v.criptografos[p.lado] === eu;
