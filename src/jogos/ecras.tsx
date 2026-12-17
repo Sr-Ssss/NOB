@@ -169,7 +169,7 @@ export const ECRAS: { [J in Registado as J['id']]: Ecras<EstadoDe<J>, VistaDe<J>
   },
   ar: {
     tv: (p) => <TvAr v={p.v} sala={p.sala} selFim={p.selFim} onOutraVez={p.onOutraVez} onMenu={p.onMenu} />,
-    telemovel: (p) => <TelemovelAr v={p.v} sala={p.sala} eu={p.eu} enviar={p.enviar} />,
+    telemovel: (p) => <TelemovelAr v={p.v} sala={p.sala} agora={p.agora} eu={p.eu} enviar={p.enviar} />,
     opcoes: { nome: () => 'Desenho no Ar', render: (p) => <DefinicoesAr def={p.def} mudar={p.mudar} /> },
     vibrar: (v) => `ar:${v.fase}`,
   },

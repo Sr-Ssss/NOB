@@ -157,7 +157,7 @@ type DME = DeviceMotionEvent & { constructor: { requestPermission?: () => Promis
 const IOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 
 /** o telemóvel-varinha da sala `codigo` (também usado pelo jogo, src/jogos/desenho-ar) */
-export function VarinhaAr({ codigo }: { codigo: string }) {
+export function VarinhaAr({ codigo, embutido = false }: { codigo: string; embutido?: boolean }) {
   /** câmara (rato óptico, serve em todos, também no Brave) ou movimento (giroscópio) */
   const [modo, setModo] = useState<'camera' | 'movimento' | null>(null);
   const [erro, setErro] = useState('');
@@ -175,9 +175,6 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
   /** o último traço ainda está a ser desenhado */
   const aberto = useRef(false);
   const pk = useRef(new Pacotes(100));
-  /** cópia do próprio desenho no ecrã do telemóvel (modo movimento) */
-  const espelho = useRef<HTMLCanvasElement>(null);
-  const cursor = useRef<HTMLDivElement>(null);
   /** modo câmara: o vídeo e o desenho por cima, preso à sala */
   const video = useRef<HTMLVideoElement>(null);
   const sobre = useRef<HTMLCanvasElement>(null);
@@ -190,9 +187,8 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
     return () => c.sair();
   }, [codigo]);
 
-  /** nova posição do ponteiro: guarda o traço, manda à TV e atualiza a cópia */
+  /** nova posição do ponteiro: guarda o traço e manda-o à TV */
   const aplicar = (nova: Pos) => {
-    const antiga = pos.current;
     pos.current = nova;
     const baixo = caneta.current;
     if (baixo) {
@@ -201,7 +197,6 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
       else tracos.current.push([p]);
     }
     aberto.current = baixo;
-    desenharEspelho(antiga, nova, baixo);
     pk.current.juntar(nova, baixo);
     const p = pk.current.tirar(performance.now());
     if (p) canal.current?.enviar('acao', { t: 'tr', id: eu, cor, p } satisfies Msg);
@@ -281,7 +276,8 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
         } else aplicar(pos.current); // a caneta pode ter mudado
       }
       anterior = atual;
-      desenharSobre(o, vw, vh, aw, escala);
+      // px do ecrã por unidade da TV: px da câmara pequena → px do vídeo → px do ecrã (object-fit: cover)
+      desenharSobre(o, (W, H) => escala * (vw / aw) * Math.max(W / vw, H / vh));
     };
     (async () => {
       try {
@@ -304,8 +300,23 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
     };
   }, [modo]);
 
-  /** por cima da câmara: os meus traços presos à sala, a moldura da TV e a mira no centro */
-  const desenharSobre = (o: HTMLCanvasElement, vw: number, vh: number, aw: number, escala: number) => {
+  // modo movimento: o mesmo ecrã, em fundo preto, como se fosse uma câmera de ~65° no lado maior
+  useEffect(() => {
+    if (modo !== 'movimento') return;
+    let pedido = 0;
+    const passo = () => {
+      pedido = requestAnimationFrame(passo);
+      if (sobre.current) desenharSobre(sobre.current, (W, H) => (Math.max(W, H) * 50) / 65);
+    };
+    pedido = requestAnimationFrame(passo);
+    return () => cancelAnimationFrame(pedido);
+  }, [modo]);
+
+  /**
+   * O ecrã do celular (inteiro): os meus traços presos à sala, a moldura da TV e a mira no centro.
+   * `uDe(W, H)`: px do ecrã por unidade da TV (na largura).
+   */
+  const desenharSobre = (o: HTMLCanvasElement, uDe: (W: number, H: number) => number) => {
     const W = o.clientWidth;
     const H = o.clientHeight;
     const dpr = devicePixelRatio;
@@ -316,9 +327,8 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
     const ctx = o.getContext('2d')!;
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     ctx.clearRect(0, 0, W, H);
-    // px do ecrã por unidade da TV: px da câmara pequena → px do vídeo → px do ecrã (object-fit: cover)
     // (na altura, uma unidade da TV vale ALTURA_TV da largura: a TV é 16:9)
-    const u = escala * (vw / aw) * Math.max(W / vw, H / vh);
+    const u = uDe(W, H);
     const uy = u * ALTURA_TV;
     const ex = (x: number) => (x - pos.current.x) * u + W / 2;
     const ey = (y: number) => (y - pos.current.y) * uy + H / 2;
@@ -346,37 +356,8 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
     } else ctx.stroke();
   };
 
-  /** o traço e o cursor no ecrã do telemóvel (modo movimento; sem re-render) */
-  const desenharEspelho = (de: Pos, para: Pos, baixo: boolean) => {
-    const c = espelho.current;
-    if (cursor.current) {
-      cursor.current.style.left = `${para.x * 100}%`;
-      cursor.current.style.top = `${para.y * 100}%`;
-      cursor.current.classList.toggle('baixo', baixo);
-    }
-    if (!c || !baixo) return;
-    const ctx = c.getContext('2d')!;
-    ctx.strokeStyle = cor;
-    ctx.lineWidth = 4 * devicePixelRatio;
-    ctx.lineCap = 'round';
-    ctx.beginPath();
-    ctx.moveTo(de.x * c.width, de.y * c.height);
-    ctx.lineTo(para.x * c.width + 0.1, para.y * c.height);
-    ctx.stroke();
-  };
-
-  // o canvas do espelho com a resolução do ecrã
-  useEffect(() => {
-    const c = espelho.current;
-    if (modo !== 'movimento' || !c) return;
-    c.width = c.clientWidth * devicePixelRatio;
-    c.height = c.clientHeight * devicePixelRatio;
-  }, [modo]);
-
   const limpar = () => {
     tracos.current = [];
-    const c = espelho.current;
-    c?.getContext('2d')!.clearRect(0, 0, c.width, c.height);
     canal.current?.enviar('acao', { t: 'limpar', id: eu } satisfies Msg);
   };
 
@@ -429,9 +410,9 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
 
   if (!modo)
     return (
-      <div class="ar-inicio">
+      <div class={'ar-inicio' + (embutido ? ' ar-embutido' : '')}>
         <h1>Desenho no ar</h1>
-        <p>Sala {codigo}</p>
+        {!embutido && <p>Sala {codigo}</p>}
         <button class="ar-btn" onClick={() => (setErro(''), setModo('camera'))}>
           Usar câmera
         </button>
@@ -443,32 +424,22 @@ export function VarinhaAr({ codigo }: { codigo: string }) {
       </div>
     );
 
-  if (modo === 'camera')
-    return (
-      <div class="ar-cam" style={{ '--cor': cor }} {...eventosCaneta}>
-        <video ref={video} class="ar-video" muted playsInline autoPlay />
-        <canvas ref={sobre} class="ar-sobre" />
-        <p class="ar-dica">{semTextura ? 'Aponte para um lugar com mais coisas (parede lisa ou escuro não funciona)' : 'Segure o dedo na tela para desenhar'}</p>
-        <div class="ar-baixo">
-          {botoes}
-          {inverter}
-        </div>
-      </div>
-    );
-
+  const dica = semSinal
+    ? 'Sem leituras do giroscópio. No Brave: permita "Sensores de movimento" nas configurações do site, ou use a câmera.'
+    : semTextura
+      ? 'Aponte para um lugar com mais coisas (parede lisa ou escuro não funciona)'
+      : modo === 'camera'
+        ? 'Segure o dedo na tela para desenhar'
+        : 'Aponte para a TV e segure o dedo na tela para desenhar';
   return (
-    <div class="ar-tel" style={{ '--cor': cor }}>
-      {semSinal && <p class="ar-erro">Sem leituras do giroscópio. No Brave: permita "Sensores de movimento" nas configurações do site, ou use a câmera.</p>}
-      <div class="ar-espelho">
-        <canvas ref={espelho} />
-        <div ref={cursor} class="ar-cursor" />
+    <div class={'ar-cam' + (embutido ? ' ar-embutido' : '') + (semSinal ? ' ar-aviso' : '')} style={{ '--cor': cor }} {...eventosCaneta}>
+      {modo === 'camera' && <video ref={video} class="ar-video" muted playsInline autoPlay />}
+      <canvas ref={sobre} class="ar-sobre" />
+      <p class="ar-dica">{dica}</p>
+      <div class="ar-baixo">
+        {botoes}
+        {inverter}
       </div>
-      <div class="ar-caneta" {...eventosCaneta}>
-        Segure aqui para desenhar
-        <small>aponte para a TV como uma varinha</small>
-      </div>
-      {botoes}
-      {inverter}
     </div>
   );
 }

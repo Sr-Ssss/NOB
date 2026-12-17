@@ -27,6 +27,8 @@ export interface InfoJogo {
   precisaTv: boolean;
   feito: boolean; // já se pode jogar nesta versão
   tipos: Tipo[]; // do que se trata (1–3, o principal primeiro)
+  /** jogo de teste: sempre no fim da lista e fora do aleatório/torneio por defeito */
+  teste?: boolean;
 }
 
 export const CATALOGO: InfoJogo[] = [
@@ -43,7 +45,7 @@ export const CATALOGO: InfoJogo[] = [
   { id: 'semjuizo', pt: 'Sem Juízo', en: 'Out of Order', descPt: 'Um julgamento absurdo com provas sem pé nem cabeça.', descEn: 'An absurd trial with nonsense exhibits.', min: 3, max: 10, minutos: 20, precisaTv: false, feito: true, tipos: ['falar', 'escrever'] },
   { id: 'duelo', pt: 'Duelo de Rabiscos', en: 'Doodle Duel', descPt: 'Desenhe suas criaturas e lute com elas numa colmeia.', descEn: 'Draw your creatures and battle them on a hive.', min: 2, max: 4, minutos: 30, precisaTv: false, feito: true, tipos: ['desenhar', 'estrategia'] },
   // teste (16/12): base da futura batalha de magos (info/jogos/desenho-no-ar.md)
-  { id: 'ar', pt: 'Desenho no Ar (teste)', en: 'Air Drawing (test)', descPt: 'Aponte o celular para a TV como uma varinha e desenhe no ar.', descEn: 'Point your phone at the TV like a wand and draw in the air.', min: 1, max: 8, minutos: 5, precisaTv: false, feito: true, tipos: ['desenhar'] },
+  { id: 'ar', pt: 'Desenho no Ar (teste)', en: 'Air Drawing (test)', descPt: 'Aponte o celular para a TV como uma varinha e desenhe no ar.', descEn: 'Point your phone at the TV like a wand and draw in the air.', min: 1, max: 8, minutos: 5, precisaTv: false, feito: true, tipos: ['desenhar'], teste: true },
 ];
 
 export function nome(j: InfoJogo, i: Idioma): string {
@@ -71,8 +73,9 @@ export function motivo(j: InfoJogo, jogadores: number, semTv = false): Motivo | 
 /**
  * Ordem do menu de jogos (20/11, sem filtros): primeiro os que dão para jogar agora, do mais curto ao mais longo;
  * no fim os que não dão (também por duração). Empates ficam pela ordem do catálogo.
+ * Os jogos de teste vão sempre para o fim, mesmo que sejam os únicos que dão (pedido de 17/12).
  */
 export function ordenarMenu(lista: InfoJogo[], jogadores: number, semTv = false): InfoJogo[] {
   const nao = (j: InfoJogo) => Number(!!motivo(j, jogadores, semTv));
-  return [...lista].sort((a, b) => nao(a) - nao(b) || a.minutos - b.minutos);
+  return [...lista].sort((a, b) => Number(!!a.teste) - Number(!!b.teste) || nao(a) - nao(b) || a.minutos - b.minutos);
 }

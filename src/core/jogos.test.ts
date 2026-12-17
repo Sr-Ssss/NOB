@@ -32,4 +32,9 @@ describe('menu de jogos', () => {
     expect(da.map((x) => x.id)).toEqual(expect.arrayContaining(['sevira', 'ragerob']));
     expect(ordenarMenu(REAIS, 4).slice(0, 6).map((x) => x.id)).toContain('ragerob');
   });
+
+  it('o jogo de teste fica sempre no fim, mesmo sendo o único que dá', () => {
+    expect(ordenarMenu(CATALOGO, 1).at(-1)?.id).toBe('ar');
+    expect(ordenarMenu(CATALOGO, 4, true).at(-1)?.id).toBe('ar');
+  });
 });

@@ -26,7 +26,8 @@ const nomeDe = (id: string, v: VistaSala) => {
 /** popup do menu: o líder marca os jogos (por defeito os que dão) e escolhe "Sortear" ou um torneio de 3/5 */
 export function PopupModos({ vista, n, enviar, fechar, aoJogar }: { vista: VistaSala; n: number; enviar: (a: AcaoSala) => void; fechar: () => void; aoJogar: () => void }) {
   const dao = CATALOGO.filter((j) => !motivo(j, n, vista.semTv));
-  const [marcados, setMarcados] = useState<string[]>(dao.map((j) => j.id));
+  // os jogos de teste não vêm marcados (dá para os marcar à mão)
+  const [marcados, setMarcados] = useState<string[]>(dao.filter((j) => !j.teste).map((j) => j.id));
   const [nT, setNT] = useState<number>(N_TORNEIO[0]);
   const ids = marcados.filter((id) => dao.some((j) => j.id === id));
   const trocar = (id: string) => setMarcados((m) => (m.includes(id) ? m.filter((x) => x !== id) : [...m, id]));

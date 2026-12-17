@@ -4,6 +4,7 @@ Criado a 16/12/2026. Só teste: sem party, sem pontos. Quando virar jogo: batalh
 
 ## Como abrir
 - **Na lista de jogos** (16/12): "Desenho no Ar (teste)", 1–8 jogadores, duração 2 / 5 min / ∞; o líder tem "Acabar". Id `ar` (`src/jogos/desenho-ar/`: regras só com tempo e fim; ecrãs usam `QuadroAr` / `VarinhaAr`). Mínimo 1 jogador: por isso a sala já deixa escolher jogo com 1.
+- 17/12 (pedido do utilizador): sempre **no fim da lista** de jogos, mesmo sendo o único que dá (`teste: true` em `CATALOGO`; `ordenarMenu` põe-nos no fim); no Aleatório/Torneio não vem marcado por defeito. No celular, dentro do jogo, tem o **cabeçalho comum** (`CabecalhoJogo`: sair/pausa do líder, informação, tempo) e o desenho ocupa o resto do ecrã nos dois modos (o modo movimento deixou o quadro 16:9 pequeno e passou a ser igual ao da câmera, em fundo preto). O botão "Acabar" próprio saiu (o do cabeçalho faz isso).
 - Fora da party: Definições → tocar 7× na versão (modo dev) → "Desenho no ar (teste)". Ou direto: `#/ar`.
 - TV: "Ser a TV" (`#/ar?ecra=tv`) mostra código + QR. Telemóvel: lê o QR (`#/ar?c=CODIGO`) ou escreve o código.
 - iPhone e Android, pelo browser (HTTPS). Botão "Ativar movimento" pede a licença (iOS e Chrome novo pedem).

@@ -3,6 +3,10 @@ import { rotuloTempo } from '../../core/jogo';
 import { t } from '../../core/i18n';
 import type { AcaoSala, VistaSala } from '../../core/sala';
 import { QuadroAr, VarinhaAr } from '../../ar/Ar';
+import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
+import { Temporizador } from '../../ui/comuns';
+import { infoSimples } from '../../ui/infoJogo';
+import { infinito } from '../../core/jogo';
 import { OPCOES_AR, type DefAr, type VistaAr } from './regras';
 
 export function TvAr(p: { v: VistaAr; sala: VistaSala; selFim: number; onOutraVez: () => void; onMenu: () => void }) {
@@ -23,23 +27,29 @@ export function TvAr(p: { v: VistaAr; sala: VistaSala; selFim: number; onOutraVe
   return <QuadroAr codigo={p.sala.codigo} />;
 }
 
-export function TelemovelAr(p: { v: VistaAr; sala: VistaSala; eu: string; enviar: (a: AcaoSala) => void }) {
-  if (p.v.fase === 'fim')
-    return (
-      <div class="ar-inicio">
-        <h1>Fim do teste</h1>
-        <p>Veja a TV.</p>
-      </div>
-    );
+const INFO_AR = infoSimples('Desenho no Ar (teste)', 'Aponte o celular para a TV como uma varinha e segure o dedo na tela para desenhar no ar. Câmera: aponte para um lugar com coisas (móveis, quadros). Movimento: usa o giroscópio.', '#3cff7a');
+
+/** telemóvel: o cabeçalho comum a todos os jogos (sair, informação, tempo) e, por baixo, a varinha */
+export function TelemovelAr(p: { v: VistaAr; sala: VistaSala; agora: () => number; eu: string; enviar: (a: AcaoSala) => void }) {
   return (
-    <>
-      <VarinhaAr codigo={p.sala.codigo} />
-      {p.sala.vipId === p.eu && (
-        <button class="ar-btn ar-acabar" onClick={() => p.enviar({ tipo: 'jogo', acao: { tipo: 'ar_acabar', id: '' } })}>
-          Acabar
-        </button>
+    <div class="pag ar-pag">
+      <CabecalhoJogo
+        sala={p.sala}
+        eu={p.eu}
+        enviar={p.enviar}
+        info={INFO_AR}
+        segredo={null}
+        tempo={p.v.fase !== 'fim' && !infinito(p.v.terminaEm - p.agora()) && <Temporizador terminaEm={p.v.terminaEm} restante={null} agora={p.agora} />}
+      />
+      {p.v.fase === 'fim' ? (
+        <div class="ar-inicio ar-embutido">
+          <h1>Fim do teste</h1>
+          <p>Veja a TV.</p>
+        </div>
+      ) : (
+        <VarinhaAr codigo={p.sala.codigo} embutido />
       )}
-    </>
+    </div>
   );
 }
 

@@ -203,3 +203,28 @@
   opacity: 0.7;
   max-width: 300px;
 }
+/* dentro do jogo (17/12): por baixo do cabeçalho comum, a ocupar o resto do ecrã */
+.tel-jogo > .pag.ar-pag {
+  display: flex;
+  flex-direction: column;
+  height: calc(var(--alt-visivel, 100dvh) / var(--esc, 1));
+  padding: 0;
+  background: #000;
+}
+.tel-jogo > .pag.ar-pag::after {
+  display: none;
+}
+.tel-jogo > .pag.ar-pag > .topo {
+  margin-bottom: 0 !important;
+  position: relative;
+  z-index: 2;
+}
+.ar-embutido {
+  position: relative;
+  inset: auto;
+  flex: 1;
+  min-height: 0;
+}
+.ar-sobre {
+  touch-action: none;
+}
