@@ -4,7 +4,7 @@ import { OPCOES_PIRATA, limiarVigia, DEF_PADRAO_PIRATA, type DefPirata } from '.
 
 /** opções do Pirata (telemóvel do líder); `n` = jogadores, para mostrar o padrão da vigia */
 export function DefinicoesPirata({ def, n, mudar }: { def: DefPirata; n: number; mudar: (d: Partial<DefPirata>) => void }) {
-  const simNao = (rotulo: string, chave: 'artilheiro' | 'revelar') => (
+  const simNao = (rotulo: string, chave: 'artilheiro') => (
     <div>
       <label>{rotulo}</label>
       <div class="opcoes">
@@ -42,7 +42,6 @@ export function DefinicoesPirata({ def, n, mudar }: { def: DefPirata; n: number;
         </div>
       </div>
       {simNao(t('prOpArtilheiro'), 'artilheiro')}
-      {simNao(t('prOpRevelar'), 'revelar')}
     </div>
   );
 }

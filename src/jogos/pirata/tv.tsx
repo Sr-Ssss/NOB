@@ -33,7 +33,7 @@ export function TvPirata({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: Pro
       ) : (
         /* fim: tabuleta com o vencedor; vigia · cartazes com o papel · pódio; por baixo diário e botões */
         <div class="pr-cabine pr-fim" style={{ backgroundImage: TABUAS() }}>
-          <Tabuleta texto={txt} />
+          <Tabuleta texto={txt} sala={sala} />
           <div class="pr-parede">
             <Vigia />
             <Revelacao sala={sala} v={v} />

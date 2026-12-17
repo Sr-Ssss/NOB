@@ -7,7 +7,7 @@ import { avatarDe, nomeDe } from '../5050/tv';
 import { limiarVigia, MAX_TEXTO_ASSOMBRA, textoAssombra, type Privado, type PrivadoPirata, type VistaPirata } from './regras';
 import { Fantasma, idsFantasmas, useFlutuar } from './fantasma';
 import { vibrar } from '../../ui/acessibilidade';
-import { Cartaz, Lanterna, Palco, Revelacao, TABUAS, Vigia, type PropsPirata } from './comuns';
+import { Cartaz, Diario, XDesenhado, Lanterna, Palco, Revelacao, TABUAS, T_VER_VOTOS, Vigia, narracao, realcaMar, semExpulso, useDepois, type PropsPirata } from './comuns';
 import { IcoP, type NomeP } from './icones';
 import { PodioEscada } from '../../ui/podio';
 import { Progresso } from '../../ui/ecraunico';
@@ -22,7 +22,7 @@ const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: '
 export const T_SEGURAR = 2000;
 
 /**
- * Botão "Identidade" (info/arquitetura.md → regra dos papéis secretos): segurar 3 s mostra
+ * Botão "Identidade" (info/arquitetura.md → regra dos papéis secretos): segurar 2 s mostra
  * símbolo + papel (e os segredos desta fase); ao largar, some.
  */
 /** `aberta`: só para as capturas (demo) */
@@ -70,7 +70,7 @@ function Identidade({ sala, v, eu, p, aberta = false }: { sala: VistaSala; v: Vi
               <p class="mini">{t('prDescobriu')}</p>
               {p.diario.map((r) => (
                 <p key={r.n + r.alvo} class="mini">
-                  {t('prNoiteN', { n: r.n })}: {textoResultado(r, nome)}
+                  {t('prNoiteN', { n: r.n })}: {realcaMar(textoResultado(r, nome), sala)}
                 </p>
               ))}
             </div>
@@ -90,7 +90,7 @@ function Identidade({ sala, v, eu, p, aberta = false }: { sala: VistaSala; v: Vi
 
 /** mini-cartazes de todos os jogadores; `escolher` = toque num vivo (o mesmo aspeto para todos os papéis).
  *  Colunas e altura das filas pelo nº de jogadores, para caber em 360×640 sem scroll. */
-function Pergaminho({ sala, v, sel, escolher, ninguem = false, alt, proibidos = [] }: { sala: VistaSala; v: VistaPirata; sel: string | null | undefined; escolher?: (id: string | null) => void; ninguem?: boolean; alt: number; proibidos?: (string | null | undefined)[] }) {
+function Pergaminho({ sala, v, sel, escolher, ninguem = false, alt, proibidos = [], marcas = {} }: { sala: VistaSala; v: VistaPirata; sel: string | null | undefined; escolher?: (id: string | null) => void; ninguem?: boolean; alt: number; proibidos?: (string | null | undefined)[]; marcas?: Record<string, number> }) {
   const n = v.participantes.length + (ninguem ? 1 : 0);
   const cols = n <= 6 ? 2 : n <= 12 ? 3 : 4;
   const filas = Math.ceil(n / cols);
@@ -99,16 +99,19 @@ function Pergaminho({ sala, v, sel, escolher, ninguem = false, alt, proibidos = 
       {v.participantes.map((id, k) => {
         const vivo = v.vivos.includes(id);
         return (
-          <button key={id} class={'pr-mini' + (sel === id ? ' on' : '')} style={{ '--rot': [-2, 1.5, 1, -1.5, -1, 2][k % 6] + 'deg' }} disabled={!vivo || !escolher || proibidos.includes(id)} onClick={() => escolher?.(id)}>
+          // sem `escolher` (discussão/resultado sem TV): só para ver, os vivos não ficam esbatidos
+          <button key={id} class={'pr-mini' + (sel === id ? ' on' : '') + (escolher ? '' : ' so-ver')} style={{ '--rot': [-2, 1.5, 1, -1.5, -1, 2][k % 6] + 'deg' }} disabled={!vivo || (!!escolher && proibidos.includes(id))} tabIndex={escolher ? undefined : -1} onClick={() => escolher?.(id)}>
             <Avatar n={avatarDe(sala, id)} tam={60} />
             <span>{nomeDe(sala, id)}</span>
+            {marcas[id] ? <i class="pr-lacre">{marcas[id]}</i> : null}
           </button>
         );
       })}
       {ninguem && (
-        <button class={'pr-mini' + (sel === null ? ' on' : '')} disabled={!escolher} onClick={() => escolher?.(null)}>
-          <span class="pr-x">✕</span>
+        <button class={'pr-mini' + (sel === null ? ' on' : '') + (escolher ? '' : ' so-ver')} tabIndex={escolher ? undefined : -1} onClick={() => escolher?.(null)}>
+          <XDesenhado />
           <span>{t('prNinguem')}</span>
+          {marcas[''] ? <i class="pr-lacre">{marcas['']}</i> : null}
         </button>
       )}
     </div>
@@ -146,44 +149,75 @@ const COMO: Record<VistaPirata['fora'][number]['quando'], NomeP> = { noite: 'cav
 
 /** ecrã do Fantasma: o ecrã todo debaixo de água (fundo fixo por trás do conteúdo) com os fantasmas de quem
  *  já caiu ao mar a flutuar (useFlutuar: ressaltam nas bordas e chocam entre si). */
-function NoMar({ sala, v }: { sala: VistaSala; v: VistaPirata }) {
+function NoMar({ sala, v, noite }: { sala: VistaSala; v: VistaPirata; noite: boolean }) {
   const caixa = useRef<HTMLDivElement>(null);
   const fora = v.fora.filter((f) => f.quando !== 'saiu');
   useFlutuar(caixa, idsFantasmas(v));
+  // de noite (17/12): água escura, a lua vista de baixo da superfície, um só raio de luar e alforrecas a brilhar
+  const c = noite
+    ? { m: ['#1d3a63', '#0c1f3d', '#030a18'], sup: '#3d5f8f', luz: '#dfe9ff', peixe: '#06142a', r1: '#1b2330', r2: '#222b3a', areia: '#6e6248', risca: '#5a4f38', alga: '#1f6b3a', coral: '#8a4a63' }
+    : { m: ['#5cc8f0', '#1f78b8', '#0a2e5c'], sup: '#a5e4ff', luz: '#fff', peixe: '#0d4f86', r1: '#3c4a5c', r2: '#4a5a6e', areia: '#e8c98a', risca: '#c9a86a', alga: '#3fb34f', coral: '#ff7a8a' };
   return (
-    <div class="pr-nomar" aria-hidden="true" ref={caixa}>
+    <div class={'pr-nomar' + (noite ? ' noite' : '')} aria-hidden="true" ref={caixa}>
       <svg viewBox="0 0 360 640" preserveAspectRatio="xMidYMid slice">
         <defs>
           <linearGradient id="prnmm" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#5cc8f0" />
-            <stop offset=".45" stop-color="#1f78b8" />
-            <stop offset="1" stop-color="#0a2e5c" />
+            <stop offset="0" stop-color={c.m[0]} />
+            <stop offset=".45" stop-color={c.m[1]} />
+            <stop offset="1" stop-color={c.m[2]} />
           </linearGradient>
           <linearGradient id="prnmr" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#fff" stop-opacity=".35" />
-            <stop offset="1" stop-color="#fff" stop-opacity="0" />
+            <stop offset="0" stop-color={c.luz} stop-opacity={noite ? '.22' : '.35'} />
+            <stop offset="1" stop-color={c.luz} stop-opacity="0" />
           </linearGradient>
+          <radialGradient id="prnml">
+            <stop offset="0" stop-color="#9ff3ff" stop-opacity=".55" />
+            <stop offset="1" stop-color="#9ff3ff" stop-opacity="0" />
+          </radialGradient>
         </defs>
         <rect width="360" height="640" fill="url(#prnmm)" />
-        {/* superfície vista de baixo e raios de luz */}
-        <path d="M0 22 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V0 H0Z" fill="#a5e4ff" opacity=".5" />
-        <path d="M0 22 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke="#fff" stroke-width="3" opacity=".7" />
-        <path d="M40 20 L-20 520 H70Z M160 20 L120 560 H220Z M290 20 L250 520 H340Z" fill="url(#prnmr)" />
+        {/* superfície vista de baixo e raios de luz (de noite: a lua tremida e um raio só) */}
+        <path d="M0 22 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0 V0 H0Z" fill={c.sup} opacity=".5" />
+        {noite && (
+          <g>
+            <circle cx="262" cy="12" r="26" fill="#f4f0d8" opacity=".35" />
+            <path d="M238 10 q12 -8 24 0 t24 0" fill="none" stroke="#f4f0d8" stroke-width="3" stroke-linecap="round" opacity=".8" />
+            <path d="M246 20 q8 -5 16 0 t16 0" fill="none" stroke="#f4f0d8" stroke-width="2.5" stroke-linecap="round" opacity=".6" />
+          </g>
+        )}
+        <path d="M0 22 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke={c.luz} stroke-width="3" opacity={noite ? '.35' : '.7'} />
+        <path d={noite ? 'M262 22 L200 600 H320Z' : 'M40 20 L-20 520 H70Z M160 20 L120 560 H220Z M290 20 L250 520 H340Z'} fill="url(#prnmr)" />
         {/* peixes ao longe (silhuetas) */}
-        <g fill="#0d4f86" opacity=".6">
+        <g fill={c.peixe} opacity=".6">
           <path d="M250 150 q10 -7 20 0 q-10 7 -20 0Z M270 150 l7 -5 v10Z" />
           <path d="M280 165 q8 -5 16 0 q-8 5 -16 0Z M296 165 l5 -4 v8Z" />
           <path d="M60 380 q10 -7 20 0 q-10 7 -20 0Z M80 380 l7 -5 v10Z" />
         </g>
+        {/* de noite: alforrecas a brilhar */}
+        {noite && (
+          <g class="pr-alforrecas">
+            {[
+              [78, 210, 1],
+              [300, 330, 0.8],
+              [150, 440, 0.65],
+            ].map(([x, y, s]) => (
+              <g key={x} transform={`translate(${x} ${y}) scale(${s})`}>
+                <circle r="34" fill="url(#prnml)" />
+                <path d="M-10 4 q-3 12 0 22 M0 5 q3 12 0 26 M10 4 q-3 12 0 22" fill="none" stroke="#9ff3ff" stroke-width="2.5" stroke-linecap="round" opacity=".8" />
+                <path d="M-16 5 q0 -20 16 -20 q16 0 16 20 q-8 -4 -16 0 q-8 -4 -16 0Z" fill="#7fe7f7" fill-opacity=".55" stroke="#000" stroke-width="2.5" />
+              </g>
+            ))}
+          </g>
+        )}
         {/* fundo: rochas, areia, algas e corais */}
-        <path d="M0 560 q40 -40 90 -18 q30 -30 70 -6 V640 H0Z" fill="#3c4a5c" stroke="#000" stroke-width="3" />
-        <path d="M230 600 q30 -46 80 -30 q30 -10 50 6 V640 H230Z" fill="#4a5a6e" stroke="#000" stroke-width="3" />
-        <path d="M0 606 q60 -22 120 -6 t120 -8 t120 6 V640 H0Z" fill="#e8c98a" stroke="#000" stroke-width="3" />
-        <path d="M0 622 q60 -10 120 -2 t120 -4 t120 4" fill="none" stroke="#c9a86a" stroke-width="3" />
+        <path d="M0 560 q40 -40 90 -18 q30 -30 70 -6 V640 H0Z" fill={c.r1} stroke="#000" stroke-width="3" />
+        <path d="M230 600 q30 -46 80 -30 q30 -10 50 6 V640 H230Z" fill={c.r2} stroke="#000" stroke-width="3" />
+        <path d="M0 606 q60 -22 120 -6 t120 -8 t120 6 V640 H0Z" fill={c.areia} stroke="#000" stroke-width="3" />
+        <path d="M0 622 q60 -10 120 -2 t120 -4 t120 4" fill="none" stroke={c.risca} stroke-width="3" />
         <path d="M32 610 q-12 -30 4 -56 q14 -24 0 -52 M54 606 q10 -26 -4 -48 M306 604 q12 -30 -4 -56 q-12 -22 2 -44 M330 606 q-8 -22 4 -40" fill="none" stroke="#000" stroke-width="10" stroke-linecap="round" />
-        <path d="M32 610 q-12 -30 4 -56 q14 -24 0 -52 M54 606 q10 -26 -4 -48 M306 604 q12 -30 -4 -56 q-12 -22 2 -44 M330 606 q-8 -22 4 -40" fill="none" stroke="#3fb34f" stroke-width="6" stroke-linecap="round" />
+        <path d="M32 610 q-12 -30 4 -56 q14 -24 0 -52 M54 606 q10 -26 -4 -48 M306 604 q12 -30 -4 -56 q-12 -22 2 -44 M330 606 q-8 -22 4 -40" fill="none" stroke={c.alga} stroke-width="6" stroke-linecap="round" />
         <path d="M180 606 v-22 m0 8 l-10 -10 m10 2 l10 -12 m-10 22 l12 -6" fill="none" stroke="#000" stroke-width="8" stroke-linecap="round" />
-        <path d="M180 606 v-22 m0 8 l-10 -10 m10 2 l10 -12 m-10 22 l12 -6" fill="none" stroke="#ff7a8a" stroke-width="4.5" stroke-linecap="round" />
+        <path d="M180 606 v-22 m0 8 l-10 -10 m10 2 l10 -12 m-10 22 l12 -6" fill="none" stroke={c.coral} stroke-width="4.5" stroke-linecap="round" />
         <g class="pr-bolhas" fill="#fff" fill-opacity=".25" stroke="#fff" stroke-width="2">
           <circle cx="250" cy="560" r="9" />
           <circle cx="262" cy="520" r="6" />
@@ -194,10 +228,14 @@ function NoMar({ sala, v }: { sala: VistaSala; v: VistaPirata }) {
       </svg>
       {fora.map((f) => (
         <div key={f.id} class="pr-flutua">
-          <Fantasma sala={sala} id={f.id} tam={62} />
-          <span class="pr-placa">
-            <IcoP nome={COMO[f.quando]} /> {nomeDe(sala, f.id)}
+          {/* como saiu: no canto de cima à direita do boneco; o nome numa placa de madeira */}
+          <span class="pr-boneco-mar">
+            <Fantasma sala={sala} id={f.id} tam={78} />
+            <span class="pr-como">
+              <IcoP nome={COMO[f.quando]} />
+            </span>
           </span>
+          <span class="pr-placa">{nomeDe(sala, f.id)}</span>
         </div>
       ))}
     </div>
@@ -214,11 +252,10 @@ function NoBarco({ noite }: { noite: boolean }) {
 }
 
 /** ecrã vazio: vigia grande com o mar + frase */
-function Espera({ texto, semTv = false, children }: { texto: string; semTv?: boolean; children?: ComponentChildren }) {
+function Espera({ texto, children }: { texto: string; children?: ComponentChildren }) {
   return (
     <div class="pr-espera">
-      {/* sem TV o palco vem por baixo: sem a vigia grande */}
-      {!semTv && <Vigia />}
+      <Vigia />
       <h2 class="pr-frase">{texto}</h2>
       {children}
     </div>
@@ -237,20 +274,17 @@ function Escolher({ sala, v, enviada, tipo, ninguem = false, proibidos, enviar }
     <>
       {/* altura livre para a grelha: a votação tem mais uma linha de aviso; o Artilheiro, uma frase de 2 linhas */}
       <Pergaminho sala={sala} v={v} sel={atual} escolher={setSel} ninguem={ninguem} proibidos={proibidos} alt={ninguem ? 300 : tipo === 'pr_levar' ? 330 : 370} />
-      {feito ? (
-        <p class="centro pr-ok">{t('prConfirmado')}</p>
-      ) : (
-        <button
-          class="botao grande"
-          disabled={sel === undefined}
-          onClick={() => {
-            jogo(enviar, { tipo, alvo: sel });
-            setSel(undefined);
-          }}
-        >
-          {t('prConfirmar')}
-        </button>
-      )}
+      {/* 17/12: depois de confirmar, o "Confirmado" fica dentro do próprio botão (apagado) */}
+      <button
+        class="botao grande"
+        disabled={feito || sel === undefined}
+        onClick={() => {
+          jogo(enviar, { tipo, alvo: sel });
+          setSel(undefined);
+        }}
+      >
+        {feito ? t('prConfirmado') : t('prConfirmar')}
+      </button>
     </>
   );
 }
@@ -273,11 +307,10 @@ function Assombrar({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata
   const pronto = alvo !== null && !!textoAssombra(txt);
   return (
     <>
-      <Frase texto={t('prAssombrar')} />
-      <Pergaminho sala={sala} v={v} sel={alvo} escolher={(id) => setAlvo(id)} alt={260} />
-      <label class="pr-escreve">
-        <span class="pr-legenda">{t('prAssombrarFrase')}</span>
-        <input type="text" maxLength={MAX_TEXTO_ASSOMBRA} value={txt} placeholder={t('prAssombrarDica')} onInput={(e) => setTxt((e.target as HTMLInputElement).value)} />
+      {/* 17/12: sem título; o "Assombre alguém" vai no próprio campo */}
+      <Pergaminho sala={sala} v={v} sel={alvo} escolher={(id) => setAlvo(id)} alt={300} />
+      <label class="pr-escreve" aria-label={t('prAssombrarFrase')}>
+        <input type="text" maxLength={MAX_TEXTO_ASSOMBRA} value={txt} placeholder={t('prAssombrar')} onInput={(e) => setTxt((e.target as HTMLInputElement).value)} />
         <small>
           {txt.length}/{MAX_TEXTO_ASSOMBRA}
         </small>
@@ -312,7 +345,7 @@ function Assombrado({ sala, lista }: { sala: VistaSala; lista: { de: string; tex
     <div class="pr-assombrado" aria-live="polite">
       {lista.map((a, k) => (
         <div key={a.de} class="pr-assombra" style={{ '--k': k }}>
-          <Fantasma sala={sala} id={a.de} tam={50} />
+          <Fantasma sala={sala} id={a.de} tam={72} />
           {msg && <span class="pr-balao">{a.texto}</span>}
         </div>
       ))}
@@ -320,8 +353,27 @@ function Assombrado({ sala, lista }: { sala: VistaSala; lista: { de: string; tex
   );
 }
 
+/** resultado sem TV: votos na lista e, ao fim de T_VER_VOTOS, a página do diário (sem a moldura da TV) */
+function ResultadoTel({ sala, v }: { sala: VistaSala; v: VistaPirata }) {
+  const ver = useDepois(T_VER_VOTOS, `r${v.noite}`);
+  const id = v.expulso;
+  if (ver)
+    return (
+      <div class="palco-tel pr-so-diario">
+        <Diario sala={sala} titulo={t('prVotacao', { n: v.noite })} texto={narracao(sala, v)} id={id} papel={v.fora.find((x) => x.id === id)?.papel} />
+      </div>
+    );
+  return (
+    <>
+      <Frase texto={t('prVotacao', { n: v.noite })} />
+      {/* votos em "Ninguém": mais um cartaz na lista, com o ✕ e o nº no lacre */}
+      <Pergaminho sala={sala} v={semExpulso(v)} sel={undefined} alt={420} marcas={v.contagem} ninguem={!!v.contagem['']} />
+    </>
+  );
+}
+
 function Frase({ texto }: { texto: string }) {
-  return <h2 class="pr-frase">{texto}</h2>;
+  return <h2 class="pr-frase">{realcaMar(texto)}</h2>;
 }
 
 function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: string; p: PrivadoPirata | null; enviar: Enviar }) {
@@ -357,7 +409,6 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: s
     return (
       <div class="pr-espera">
         <h2 class="pr-frase">{t('prMar')}</h2>
-        <p class="pr-mar-txt">{t('prMarTxt')}</p>
       </div>
     );
   switch (v.fase) {
@@ -373,10 +424,9 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: s
       const txt = r ? textoResultado(r, nome) : t('prNada');
       return (
         <>
-          <Frase texto={t('prAmanhecer')} />
           <div class="pr-nota">
             <span class="pr-prego" />
-            {txt}
+            {realcaMar(txt, sala)}
           </div>
         </>
       );
@@ -385,14 +435,24 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: s
       return (
         <>
           <Frase texto={t('prVotar')} />
-          <p class="centro mini">{t('prVotoFixo')}</p>
           <Escolher key={'v' + v.noite} sala={sala} v={v} enviada={p && 'voto' in p ? p.voto : undefined} tipo="pr_votar" ninguem proibidos={[eu]} enviar={enviar} />
         </>
       );
+    case 'resultado':
+      // sem TV (17/12): os votos em cada um na lista da votação; depois "X foi ao mar" como no amanhecer
+      return sala.semTv ? <ResultadoTel sala={sala} v={v} /> : <Espera texto={t('prOlheTv')} />;
     case 'discussao':
       return (
         <>
-          <Espera texto={sala.semTv ? t('conversem') : t('prDiscussao')} semTv={sala.semTv} />
+          {/* sem TV (17/12): a mesma lista da votação, sem dar para escolher */}
+          {sala.semTv ? (
+            <>
+              <Frase texto={t('conversem')} />
+              <Pergaminho sala={sala} v={v} sel={undefined} alt={420} />
+            </>
+          ) : (
+            <Espera texto={t('prDiscussao')} />
+          )}
           {sala.vipId === eu && (
             <button class="botao sec" onClick={() => jogo(enviar, { tipo: 'pr_votar_ja' })}>
               {t('prVotarJa')}
@@ -401,7 +461,8 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: s
         </>
       );
     case 'artilheiro':
-      return <Espera texto={t('prArtilheiroOutros')} semTv={sala.semTv} />;
+      // sem TV: o palco por baixo já diz quem é o Pescador (sem uma segunda frase igual)
+      return sala.semTv ? null : <Espera texto={t('prArtilheiroOutros')} />;
     default:
       return sala.semTv ? null : <Espera texto={t('prOlheTv')} />;
   }
@@ -414,14 +475,14 @@ export function TelemovelPirata({ sala, v, agora, eu, privado, enviar, idAberta 
   // o Artilheiro, enquanto escolhe, não precisa do palco (é ele que a TV mostraria)
   // o Fantasma, enquanto assombra (noite) ou vota (dia), também não
   const fantasmaAge = !!privado?.fantasma && (v.fase === 'noite' || v.fase === 'votar');
-  const comPalco = sala.semTv && !fantasmaAge && !(v.fase === 'artilheiro' && v.artilheiro?.id === eu) && (!v.participantes.includes(eu) || !v.vivos.includes(eu) || !['carta', 'noite', 'votar'].includes(v.fase));
+  const comPalco = sala.semTv && !fantasmaAge && !(v.fase === 'artilheiro' && v.artilheiro?.id === eu) && (!v.participantes.includes(eu) || !v.vivos.includes(eu) || !['carta', 'noite', 'votar', 'discussao', 'resultado'].includes(v.fase));
   const pirata = v.papeis[eu] === 'pirata';
   const ganhei = fim && (v.vencedor === 'piratas') === pirata;
   // atirado ao mar (e não é o Pescador a escolher): o ecrã todo fica debaixo de água
   const noMar = !fim && v.participantes.includes(eu) && !v.vivos.includes(eu) && !(v.fase === 'artilheiro' && v.artilheiro?.id === eu);
   return (
     <div class={'pag jogo-pirata tel' + (noMar ? ' no-mar' : '')}>
-      {noMar ? <NoMar sala={sala} v={v} /> : <NoBarco noite={v.fase === 'carta' || v.fase === 'noite'} />}
+      {noMar ? <NoMar sala={sala} v={v} noite={v.fase === 'carta' || v.fase === 'noite'} /> : <NoBarco noite={v.fase === 'carta' || v.fase === 'noite'} />}
       <CabecalhoJogo
         sala={sala}
         eu={eu}
@@ -429,7 +490,6 @@ export function TelemovelPirata({ sala, v, agora, eu, privado, enviar, idAberta 
         info={infoPirata()}
         segredo={olhoFase(v.fase, ['carta', 'noite', 'votar'], ['amanhecer', 'artilheiro', 'disparo', 'discussao', 'resultado'])}
         tempo={!fim && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-        linha={<span>{t('prNome')}</span>}
         pausa={v.restante !== null}
       />
       {fim ? (

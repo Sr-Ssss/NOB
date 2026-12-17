@@ -1,4 +1,5 @@
 import type { ComponentChildren } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import type { VistaSala } from '../../core/sala';
 import { t, type Chave } from '../../core/i18n';
 import { Avatar, Temporizador } from '../../ui/comuns';
@@ -7,6 +8,21 @@ import type { Papel, VistaPirata } from './regras';
 import { DESENHO, IcoP } from './icones';
 import { FantasmasFim, FantasmasNoAr } from './fantasma';
 import './pirata.css';
+
+/** resultado da votação: tempo a mostrar os votos antes da página "X foi ao mar" */
+export const T_VER_VOTOS = 3500;
+
+/** true `ms` depois de `chave` mudar para um valor não vazio (volta a false quando muda) */
+export function useDepois(ms: number, chave: string): boolean {
+  const [ok, setOk] = useState(false);
+  useEffect(() => {
+    setOk(false);
+    if (!chave) return;
+    const i = window.setTimeout(() => setOk(true), ms);
+    return () => clearTimeout(i);
+  }, [chave, ms]);
+  return ok;
+}
 
 export interface PropsPirata {
   sala: VistaSala;
@@ -137,10 +153,10 @@ export function Lanterna() {
 }
 
 /** tabuleta de madeira pendurada com o texto grande; o tempo vai num lacre ao lado */
-export function Tabuleta({ texto, v, agora }: { texto: string; v?: VistaPirata; agora?: () => number }) {
+export function Tabuleta({ texto, sala, v, agora }: { texto: string; sala?: VistaSala; v?: VistaPirata; agora?: () => number }) {
   return (
     <div class="pr-tabuleta">
-      <h1>{texto}</h1>
+      <h1>{realcaMar(texto, sala)}</h1>
       {v && agora && v.fase !== 'fim' && (
         <span class="pr-lacre-tempo">
           <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />
@@ -175,6 +191,31 @@ export function Cartaz({ sala, id, k = 0, marca, fora = false, papel }: { sala: 
   );
 }
 
+/** ✕ desenhado a pincel (votos em "Ninguém") */
+export function XDesenhado() {
+  const d = 'M22 20 Q50 52 80 82 M78 18 Q48 50 20 80';
+  return (
+    <svg class="pr-xdes" viewBox="0 0 100 100" aria-hidden="true">
+      <path d={d} fill="none" stroke="#000" stroke-width="22" stroke-linecap="round" />
+      <path d={d} fill="none" stroke="#a8331f" stroke-width="13" stroke-linecap="round" />
+    </svg>
+  );
+}
+
+/** cartaz "Ninguém" (votos em ninguém): o mesmo papel pregado, com um ✕ desenhado e o nº no lacre */
+export function CartazNinguem({ n, k = 0 }: { n: number; k?: number }) {
+  return (
+    <div class="pr-cartaz pr-cartaz-ninguem" style={{ '--rot': [-3, 2, -1.5, 3, 2.5, -2, 3, -2.5][k % 8] + 'deg' }}>
+      <span class="pr-prego" />
+      <div class="pr-papel">
+        <XDesenhado />
+        <b>{t('prNinguem')}</b>
+      </div>
+      <span class="pr-lacre">{n}</span>
+    </div>
+  );
+}
+
 /** grelha de cartazes; o tamanho de cada um vem do nº de jogadores */
 export function Cartazes({ n, children, compacto = false }: { n: number; children: ComponentChildren; compacto?: boolean }) {
   const filas = compacto ? Math.ceil(n / 4) : n <= 5 ? 1 : n <= 10 ? 2 : 3;
@@ -186,6 +227,18 @@ export function Cartazes({ n, children, compacto = false }: { n: number; childre
   );
 }
 
+/** "mar" (e "overboard") a azul e, com `sala`, os nomes dos jogadores a dourado (17/12).
+ *  Os limites são por letra Unicode (o `\b` falha em nomes acabados em acento, ex. "Fê"). */
+export function realcaMar(texto: string, sala?: VistaSala): ComponentChildren {
+  const nomes = (sala?.jogadores ?? [])
+    .map((j) => j.nome)
+    .filter(Boolean)
+    .sort((a, b) => b.length - a.length)
+    .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
+  const re = new RegExp(`(?<![\\p{L}\\d])(mar|overboard${nomes.map((n) => '|' + n).join('')})(?![\\p{L}\\d])`, 'u');
+  return texto.split(re).map((p, i) => (i % 2 ? <span key={i} class={p === 'mar' || p === 'overboard' ? 'pr-azul' : 'pr-nome'}>{p}</span> : p));
+}
+
 /** página do diário de bordo pregada (amanhecer / disparo) */
 export function Diario({ sala, titulo, texto, id, papel }: { sala: VistaSala; titulo: string; texto: string; id: string | null; papel?: Papel | null }) {
   return (
@@ -193,7 +246,7 @@ export function Diario({ sala, titulo, texto, id, papel }: { sala: VistaSala; ti
       <span class="pr-prego" />
       <small>{titulo}</small>
       {id && <Avatar n={avatarDe(sala, id)} tam={160} />}
-      <h1>{texto}</h1>
+      <h1>{realcaMar(texto, sala)}</h1>
       {id && papel && <Fita papel={papel} />}
       {id && <span class="pr-ondas" />}
     </div>
@@ -249,23 +302,32 @@ export function narracao(sala: VistaSala, v: VistaPirata): string {
     case 'votar':
       return t('prVotarTv');
     case 'resultado':
-      return v.expulso ? t('prResultadoTv', { nome: nome(v.expulso) }) : t('prNinguemSai');
+      // 17/12: o mesmo do amanhecer
+      return v.expulso ? t('prFoiAtirado', { nome: nome(v.expulso) }) : t('prNinguemAtirado');
     case 'fim':
       return v.vencedor === 'piratas' ? t('prVencemPiratas') : t('prVenceTripulacao');
   }
 }
 
 /** a parede com os cartazes da tripulação (marcas da fase atual) */
+/** a vista como antes de o expulso do dia sair (para mostrar os votos sem revelar já o resultado) */
+export function semExpulso(v: VistaPirata): VistaPirata {
+  const x = v.expulso;
+  return x ? { ...v, vivos: [...v.vivos, x], fora: v.fora.filter((f) => f.id !== x) } : v;
+}
+
 function Tripulacao({ sala, v, compacto }: { sala: VistaSala; v: VistaPirata; compacto: boolean }) {
   const marcas: Record<string, ComponentChildren> = {};
   if (v.fase === 'votar') v.votaram.forEach((id) => (marcas[id] = '✓'));
   if (v.fase === 'resultado') Object.entries(v.contagem).forEach(([id, n]) => id && (marcas[id] = String(n)));
   if (v.fase === 'artilheiro' && v.artilheiro) marcas[v.artilheiro.id] = <IcoP nome="cana" />;
+  const ninguem = v.fase === 'resultado' ? (v.contagem[''] ?? 0) : 0;
   return (
-    <Cartazes n={v.participantes.length} compacto={compacto}>
+    <Cartazes n={v.participantes.length + (ninguem ? 1 : 0)} compacto={compacto}>
       {v.participantes.map((id, k) => (
         <Cartaz key={id} sala={sala} id={id} k={k} marca={marcas[id]} fora={!v.vivos.includes(id)} papel={v.fora.find((x) => x.id === id)?.papel} />
       ))}
+      {ninguem ? <CartazNinguem n={ninguem} k={v.participantes.length} /> : null}
     </Cartazes>
   );
 }
@@ -274,28 +336,26 @@ function Tripulacao({ sala, v, compacto }: { sala: VistaSala; v: VistaPirata; co
 export function Palco({ sala, v, agora, compacto = false }: { sala: VistaSala; v: VistaPirata; agora?: () => number; compacto?: boolean }) {
   const txt = narracao(sala, v);
   const noite = v.fase === 'carta' || v.fase === 'noite';
-  const diario = v.fase === 'amanhecer' || v.fase === 'disparo';
-  const idDiario = v.fase === 'amanhecer' ? v.vitima : (v.artilheiro?.levou ?? null);
+  // resultado da votação: primeiro os votos nos cartazes, depois a página do diário (como no amanhecer)
+  const verResultado = useDepois(T_VER_VOTOS, v.fase === 'resultado' ? `r${v.noite}` : '');
+  const diario = v.fase === 'amanhecer' || v.fase === 'disparo' || (v.fase === 'resultado' && verResultado);
+  const idDiario = v.fase === 'amanhecer' ? v.vitima : v.fase === 'resultado' ? v.expulso : (v.artilheiro?.levou ?? null);
   return (
     <div class={'pr-cabine' + (noite ? ' noite' : '') + (compacto ? ' compacto' : '')} style={{ backgroundImage: TABUAS() }}>
-      {!compacto && <Tabuleta texto={v.fase === 'amanhecer' ? t('prAmanhecer') : v.fase === 'disparo' ? nomePapel('artilheiro') : txt} v={v} agora={agora} />}
-      {compacto && !diario && <h2 class="pr-narra">{txt}</h2>}
+      {!compacto && <Tabuleta texto={v.fase === 'amanhecer' ? t('prAmanhecer') : v.fase === 'disparo' ? nomePapel('artilheiro') : v.fase === 'resultado' ? t('prVotacao', { n: v.noite }) : txt} sala={sala} v={v} agora={agora} />}
+      {compacto && !diario && <h2 class="pr-narra">{realcaMar(txt, sala)}</h2>}
       <div class="pr-parede">
         {!compacto && <Vigia noite={noite} />}
-        <Tripulacao sala={sala} v={v} compacto={compacto} />
+        {/* enquanto se mostram os votos, o expulso ainda não aparece "ao mar" (nem o papel) */}
+        <Tripulacao sala={sala} v={v.fase === 'resultado' && !verResultado ? semExpulso(v) : v} compacto={compacto} />
         {!compacto && <Lanterna />}
       </div>
       {diario && (
         <div class="pr-sobre">
-          <Diario sala={sala} titulo={t('prDiario', { n: v.noite })} texto={txt} id={idDiario} papel={v.fora.find((x) => x.id === idDiario)?.papel} />
+          <Diario sala={sala} titulo={t(v.fase === 'resultado' ? 'prVotacao' : 'prDiario', { n: v.noite })} texto={txt} id={idDiario} papel={v.fora.find((x) => x.id === idDiario)?.papel} />
         </div>
       )}
       {!compacto && <FantasmasNoAr sala={sala} v={v} />}
-      {v.fase === 'resultado' && v.contagem[''] ? (
-        <p class="pr-ninguem">
-          {t('prNinguem')}: {v.contagem['']}
-        </p>
-      ) : null}
     </div>
   );
 }

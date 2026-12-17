@@ -18,9 +18,11 @@ function estado(fase: string): EstadoPirata {
   const ap = (a: AcaoPirata[]) => (e = a.reduce((s, x) => reduzPirata(s, x, T), e));
   if (fase === 'carta') return e;
   fim();
+  // a noite acaba quando todos escolheram (17/12): os dois piratas no mesmo alvo fixam a vítima
+  const vitima = fase === 'artilheiro' || fase === 'disparo' ? 'j4' : 'j3';
   const noite: AcaoPirata[] = [
-    { tipo: 'pr_noite', id: 'j1', alvo: fase === 'artilheiro' || fase === 'disparo' ? 'j4' : 'j3' },
-    { tipo: 'pr_noite', id: 'j6', alvo: 'j5' },
+    { tipo: 'pr_noite', id: 'j1', alvo: vitima },
+    { tipo: 'pr_noite', id: 'j6', alvo: vitima },
     { tipo: 'pr_noite', id: 'j2', alvo: 'j6' },
     { tipo: 'pr_noite', id: 'j3', alvo: 'j7' },
     { tipo: 'pr_noite', id: 'j5', alvo: 'j1' },
@@ -29,10 +31,7 @@ function estado(fase: string): EstadoPirata {
   ];
   if (fase === 'noite') return ap(noite.slice(0, 3));
   ap(noite);
-  // j1 e j6 empatam: o sorteio decide; para a captura fixa-se a vítima pelo voto de j6
-  if (fase !== 'artilheiro' && fase !== 'disparo') ap([{ tipo: 'pr_noite', id: 'j6', alvo: 'j3' }]);
-  else ap([{ tipo: 'pr_noite', id: 'j6', alvo: 'j4' }]);
-  fim();
+  if (e.fase === 'noite') fim();
   if (fase === 'amanhecer') return e;
   if (fase === 'artilheiro' || fase === 'disparo') {
     fim();

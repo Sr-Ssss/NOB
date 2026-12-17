@@ -1,7 +1,7 @@
 /**
  * Acessibilidade (info/auditoria/2026-11-17.md → A1–A5). Preferências por aparelho, em Definições:
  * - "tocar para mostrar": os botões de segurar (Identidade, Mostrar carta…) passam a abrir com um toque
- *   e a fechar com outro (para quem não consegue segurar 3 s);
+ *   e a fechar com outro (para quem não consegue segurar 2 s);
  * - "texto grande": aumenta a app toda;
  * - som, vibração e "menos animações" (10/12): som e vibração ligados por defeito.
  * Os botões de segurar também funcionam com o teclado (Espaço/Enter seguro).

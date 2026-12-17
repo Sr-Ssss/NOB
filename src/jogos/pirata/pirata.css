@@ -49,10 +49,10 @@
 @keyframes pr-chama { 0%, 100% { transform: scale(1, 1); } 50% { transform: scale(0.9, 1.08); } }
 
 /* cartazes: tamanho pela altura da parede, nº de filas e colunas */
-.pr-cartazes { --ch: min(calc((86cqh - (var(--filas) - 1) * 4cqh) / var(--filas)), calc(64cqw / var(--cols) / 0.82)); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4cqh 1.6cqw; font-size: calc(var(--ch) * 0.1); }
+.pr-cartazes { --ch: min(calc((86cqh - (var(--filas) - 1) * 4cqh) / var(--filas)), calc(62cqw / var(--cols) / 0.82)); display: flex; flex-wrap: wrap; justify-content: center; align-content: center; gap: 4cqh 1.6cqw; font-size: calc(var(--ch) * 0.1); }
 .pr-cartaz { position: relative; width: calc(var(--ch) * 0.77); height: var(--ch); transform: rotate(var(--rot, 0deg)); filter: drop-shadow(5px 7px 0 rgba(0, 0, 0, 0.3)); }
 .pr-papel { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.5em; padding: 0.9em 0.4em 0.5em; box-sizing: border-box; }
-.pr-papel svg { width: auto; height: 62%; }
+.pr-papel svg { width: auto; height: 74%; }
 .pr-papel b { font-size: 1.35em; line-height: 1; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pr-cartaz.fora .pr-papel { opacity: 0.6; }
 .pr-cartaz.fora .pr-papel svg { filter: grayscale(1); }
@@ -69,11 +69,10 @@
 .pr-diario { position: relative; width: min(52cqw, 900px); min-height: 60cqh; box-sizing: border-box; padding: 3cqh 3cqw; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5cqh; text-align: center; transform: rotate(-1.5deg); filter: drop-shadow(8px 10px 0 rgba(0, 0, 0, 0.35)); animation: pr-pregar 0.5s ease-out; }
 .pr-diario small { color: var(--castanho); font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; font-size: clamp(18px, 2cqw, 36px); border-bottom: 3px solid var(--castanho); padding: 0 1em; }
 .pr-diario h1 { margin: 0; font-size: clamp(30px, 3.6cqw, 68px); line-height: 1.15; }
-.pr-diario svg { width: auto; height: 22cqh; }
+.pr-diario svg { width: auto; height: 32cqh; }
 .pr-diario .pr-fita { position: static; height: auto; padding: 0.2em 2em; font-size: clamp(20px, 2cqw, 38px); }
 .pr-ondas { width: 30%; height: 1.2cqh; min-height: 8px; background: radial-gradient(circle at 50% 0, transparent 55%, #2f6fa8 57%, #2f6fa8 75%, transparent 77%) 0 0 / 2.6cqh 100% repeat-x; }
 @keyframes pr-pregar { from { opacity: 0; transform: rotate(-6deg) scale(1.1); } to { opacity: 1; transform: rotate(-1.5deg); } }
-.pr-ninguem { position: absolute !important; right: 2cqw; bottom: 2cqh; margin: 0; background: var(--papiro); color: var(--tinta-p); border: 3px solid #000; border-radius: 10px; padding: 0.3em 0.8em; font-weight: 800; font-size: clamp(18px, 2cqw, 34px); }
 
 /* fim: cartazes com a fita do papel em cima; diário · pódio · botões em baixo */
 .pr-fim .pr-parede { flex: 1; grid-template-columns: 13cqw minmax(0, 1fr) 30cqw; }
@@ -102,13 +101,12 @@
 .pr-frase { text-align: center; margin: 0; font-size: 20px; }
 .pr-lista { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: var(--fila); gap: 6px; padding: 2px 4px; }
 .pr-mini { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 4px 4px; border: 0; font: inherit; font-weight: 800; font-size: 16px; min-height: 0; transform: rotate(var(--rot, 0deg)); filter: drop-shadow(3px 4px 0 rgba(0, 0, 0, 0.3)); }
-.pr-mini svg { width: auto; height: 52%; }
+.pr-mini svg { width: auto; height: 64%; }
 .pr-mini span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pr-mini.on { outline: 5px solid var(--coral); outline-offset: -2px; border-radius: 4px; }
 .pr-mini.on::after { content: '✓'; position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--coral); border: 3px solid #000; color: var(--tinta); font-size: 16px; line-height: 20px; }
 .pr-mini:disabled { opacity: 0.4; }
 .pr-mini:disabled svg { filter: grayscale(1); }
-.pr-x { font-size: 30px; line-height: 1; color: var(--castanho); }
 .pr-ok { font-weight: 700; }
 
 /* carta: cartaz enrolado com lacre */
@@ -147,6 +145,11 @@
 .no-mar .pr-frase { font-size: 22px; }
 .no-mar .pr-mar-txt { font-size: 16px; max-width: 290px; }
 .pr-bolhas { animation: pr-bolhas 3s ease-in infinite; }
+/* fundo do mar de noite (17/12): alforrecas a brilhar devagar */
+.pr-alforrecas { animation: pr-alforreca 4s ease-in-out infinite alternate; }
+@keyframes pr-alforreca { from { transform: translateY(0); opacity: 0.75; } to { transform: translateY(-14px); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .pr-alforrecas { animation: none; } }
+.sem-anim .pr-alforrecas { animation: none; }
 @keyframes pr-bolhas { from { transform: translateY(30px); opacity: 0; } 30% { opacity: 1; } to { transform: translateY(-60px); opacity: 0; } }
 
 /* amanhecer: nota pregada */
@@ -174,10 +177,9 @@
 .palco-tel .pr-diario { width: 100%; min-height: 0; padding: 14px 10px 10px; gap: 4px; }
 .palco-tel .pr-diario small { font-size: 12px; }
 .palco-tel .pr-diario h1 { font-size: 18px; }
-.palco-tel .pr-diario svg { height: 50px; }
+.palco-tel .pr-diario svg { height: 110px; }
 .palco-tel .pr-diario .pr-fita { font-size: 14px; }
 .palco-tel .pr-cabine:has(.pr-sobre) .pr-parede { display: none; }
-.palco-tel .pr-ninguem { position: static !important; align-self: center; font-size: 14px; margin-top: 4px; }
 
 /* fim no telemóvel e popup da revelação (sem TV) */
 .jogo-pirata.tel .d1 .podio-bloco { height: 80px; }
@@ -197,6 +199,19 @@
 /* plaquinha de quem foi ao mar: bem pequena (17/12); `.pr-nomar svg` (100%) esticava o ícone até ~100 px */
 .pr-nomar .pr-placa { max-width: 96px; margin-top: -2px; padding: 1px 6px; border-width: 2px; border-radius: 5px; font-size: 11px; line-height: 1.3; }
 .pr-nomar .pr-placa .pr-ic { width: 1.1em; height: 1.1em; vertical-align: -0.2em; }
+/* diário mais limpo (17/12): "Noite N" maior, "foi ao mar" em destaque (cores do "mar" no fim) */
+.pr-diario small { font-size: clamp(22px, 2.6cqw, 46px); }
+.pr-diario h1 { font-size: clamp(34px, 4.4cqw, 84px); }
+.palco-tel .pr-diario small { font-size: 15px; }
+.palco-tel .pr-diario h1 { font-size: 22px; }
+/* fundo do mar: boneco maior, como saiu no canto de cima à direita, nome numa placa de madeira */
+.pr-boneco-mar { position: relative; display: block; }
+.pr-nomar .pr-boneco-mar > svg { display: block; width: 78px; height: auto;filter: drop-shadow(0 4px 0 rgba(0, 0, 0, 0.25)); }
+.pr-nomar .pr-como { position: absolute; top: -4px; right: -10px; width: 28px; height: 28px; display: grid; place-items: center; background: var(--papiro); border: 2px solid #000; border-radius: 50%; }
+.pr-nomar .pr-como .pr-ic { width: 20px; height: 20px; }
+.pr-nomar .pr-placa { max-width: 110px; margin-top: -2px; padding: 2px 9px; border: 2px solid #000; border-radius: 5px; font-size: 12px; line-height: 1.3; background: repeating-linear-gradient(0deg, #a0692f 0 6px, #94602a 6px 7px); color: #fff6dc; text-shadow: 0 1px 0 #000; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35); }
+/* papel de quem foi ao mar no diário (17/12): `.pr-diario svg` (22cqh) esticava o ícone da fita */
+.pr-diario .pr-fita .pr-ic, .palco-tel .pr-diario .pr-fita .pr-ic { width: 1.15em; height: 1.15em; }
 .pr-lacre .pr-ic { width: 0.95em; height: 0.95em; }
 
 /* Fantasmas (fantasma.tsx): o próprio boneco, desbotado e translúcido, com brilho pálido e a base em ondas (máscara) */
@@ -223,3 +238,41 @@
 .pr-fant-linha { display: flex; align-items: center; gap: 0.4em; font-weight: 700; }
 .pr-fant-linha em { font-style: normal; color: var(--castanho); }
 .pr-fim-baixo .pr-fant-fim { max-width: 34%; transform: rotate(1.5deg); }
+
+/* ---------- Cartaz: aviso de papel pregado na parede (escolhido 17/12; sem "procurado") ---------- */
+/* papel velho rasgado, 2 tachas, moldura fina impressa, nome em letra impressa entre dois filetes */
+.pr-papel, .pr-mini {
+  background: radial-gradient(ellipse at 50% 45%, #f6e7c3 45%, #e2c68c 80%, #b98f52), #f1dfb4;
+  clip-path: polygon(0 3%, 9% 0, 24% 2%, 41% 0, 58% 2%, 76% 0, 91% 2%, 100% 0, 98% 18%, 100% 37%, 98% 56%, 100% 77%, 98% 100%, 80% 98%, 62% 100%, 44% 97%, 27% 100%, 10% 98%, 0 100%, 2% 80%, 0 60%, 2% 40%, 0 20%);
+  box-shadow: inset 0 0 0 0.35em #f1dfb400, inset 0 0 0 0.45em #6b4a22, inset 0 0 0 0.55em #f1dfb4, inset 0 0 0 0.62em #6b4a22;
+}
+.pr-mini { box-shadow: inset 0 0 0 5px #0000, inset 0 0 0 6.5px #6b4a22; }
+.pr-cartaz .pr-prego { left: 12%; top: 0.5em; margin: 0; background: radial-gradient(circle at 35% 35%, #e9e9e9, #7a7a7a); }
+.pr-cartaz::after { content: ''; position: absolute; right: 12%; top: 0.5em; width: 0.6em; height: 0.6em; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #e9e9e9, #7a7a7a); border: 2px solid #000; z-index: 2; }
+.pr-papel b, .pr-mini span { font-family: Georgia, 'Times New Roman', serif; font-weight: 900; color: #3a2410; letter-spacing: 0.04em; border-top: 2px solid #6b4a22; border-bottom: 2px solid #6b4a22; padding: 0.12em 0.5em; }
+
+/* 17/12: no telemóvel sem TV, o que a TV mostra aparece direto no ecrã (sem a "TV dentro do telemóvel") */
+.palco-tel .pr-cabine { border: 0; border-radius: 0; background: none !important; padding: 0; }
+.palco-tel .pr-cabine.noite { background: none !important; }
+.pr-so-diario { display: flex; justify-content: center; padding: 8px 4px; }
+/* lista só para ver (discussão / resultado sem TV) e votos de cada um */
+.pr-mini.so-ver { pointer-events: none; }
+.pr-mini .pr-lacre { font-style: normal; right: 0.25em; bottom: auto; top: 0.25em; font-size: 1.1em; }
+/* assombração maior: boneco e frase */
+.pr-assombra .pr-balao { font-size: 24px; max-width: 280px; padding: 8px 14px; }
+/* 17/12: progresso da votação maior */
+.jogo-pirata .progresso-tel { font-size: 24px; }
+.jogo-pirata .progresso-tel svg { width: 1.2em; height: 1.2em; }
+/* 17/12: votos em "Ninguém" como mais um cartaz (✕ desenhado + nº no lacre) */
+.pr-cartaz-ninguem .pr-papel b { font-size: 1.1em; letter-spacing: 0; padding: 0.12em 0.3em; }
+.pr-papel .pr-xdes { height: 62%; }
+.pr-mini .pr-xdes { height: 52%; }
+/* 17/12 (f): sem TV, nada de "TV dentro do telemóvel": sem a sombra da lanterna (fazia um retângulo escuro) e a narração como as outras frases */
+.palco-tel .pr-cabine::before { display: none; }
+.palco-tel .pr-narra { font-size: 20px; font-weight: 800; color: inherit; margin: 0 0 8px; }
+/* 17/12: "mar" sem contorno: azul claro nos fundos escuros (madeira, mar), azul escuro no papel e na tabuleta;
+   nomes dos jogadores nas frases a dourado com contorno escuro (mais escuro no papel) */
+.pr-azul { color: #7cc4ff; }
+.pr-tabuleta .pr-azul, .pr-diario .pr-azul, .pr-nota .pr-azul, .pr-hist .pr-azul, .pr-descobriu .pr-azul { color: #0f4c81; }
+.pr-nome { color: #ffcf7a; -webkit-text-stroke: 0.12em #2a1a08; paint-order: stroke fill; }
+.pr-tabuleta .pr-nome, .pr-diario .pr-nome, .pr-nota .pr-nome, .pr-hist .pr-nome, .pr-descobriu .pr-nome { color: #c7781a; }

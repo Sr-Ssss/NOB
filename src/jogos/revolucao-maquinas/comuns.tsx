@@ -23,7 +23,7 @@ export const ICONE: Record<Poder, IconeNome> = { investigar: 'lupa', espiar: 'ol
 export const nomePapel = (p: PapelM) => t(('rmPapel_' + p) as Chave);
 export const T_SEGURAR = 2000;
 
-/** botão que só mostra o conteúdo enquanto se segura 3 s (Identidade e resultados de poderes) */
+/** botão que só mostra o conteúdo enquanto se segura 2 s (Identidade e resultados de poderes) */
 export function Segurar({ rotulo, children, aberta = false, aoMostrar }: { rotulo: ComponentChildren; children: ComponentChildren; aberta?: boolean; aoMostrar?: () => void }) {
   const [estado, setEstado] = useState<'nada' | 'segura' | 'mostra'>(aberta ? 'mostra' : 'nada');
   const mostrar = () => {

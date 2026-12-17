@@ -119,9 +119,11 @@ export type AcaoPirata =
   | { tipo: 'tick' };
 
 /** distribuição de papéis (tabela do .md) */
-export function contarPapeis(n: number, artilheiro = true): { piratas: number; artilheiro: boolean } {
+export function contarPapeis(n: number, artilheiro = true): { piratas: number; vigias: number; artilheiro: boolean } {
   const piratas = n >= 15 ? 4 : n >= 11 ? 3 : n >= 7 ? 2 : 1;
-  return { piratas, artilheiro: artilheiro && n >= 7 };
+  // Vigia: nenhum até 6; 1 com 7–9; 2 com 10+
+  const vigias = n >= 10 ? 2 : n >= 7 ? 1 : 0;
+  return { piratas, vigias, artilheiro: artilheiro && n >= 7 };
 }
 
 /** null = sem vigia dos marinheiros. Padrão: nenhuma em jogos de 5; depois conta pelos vivos (≤ 6 → 2, senão 3) */
@@ -134,9 +136,9 @@ export function limiarVigia(def: DefPirata, inicial: number, vivos = inicial): n
 export function novoPirata(ids: string[], def: Partial<DefPirata>, agora: number, usadas: string[] = []): EstadoPirata {
   const participantes = ids.slice(0, MAX_JOGADORES);
   const d = { ...DEF_PADRAO_PIRATA, ...def };
-  const { piratas, artilheiro } = contarPapeis(participantes.length, d.artilheiro);
+  const { piratas, vigias, artilheiro } = contarPapeis(participantes.length, d.artilheiro);
   const ordem = baralhar(participantes, agora + 7);
-  const lista: Papel[] = [...Array(piratas).fill('pirata'), 'vigia', 'medico', ...(artilheiro ? ['artilheiro'] : [])];
+  const lista: Papel[] = [...Array(piratas).fill('pirata'), ...Array(vigias).fill('vigia'), 'medico', ...(artilheiro ? ['artilheiro'] : [])];
   const papeis: Record<string, Papel> = {};
   ordem.forEach((id, i) => (papeis[id] = lista[i] ?? 'marinheiro'));
   return irPara(
@@ -256,12 +258,12 @@ function fimDaNoite(e: EstadoPirata, agora: number): EstadoPirata {
   const de = (p: Papel) => vivosCom(e, p).map((id) => e.escolhas[id]).filter((x): x is string => !!x);
   const alvo = maisEscolhido(de('pirata'), agora + e.noite * 31);
   const medico = vivosCom(e, 'medico').map((id) => e.escolhas[id]).find(Boolean) ?? null;
-  const vigiaId = vivosCom(e, 'vigia')[0];
-  const vigia = vigiaId ? (e.escolhas[vigiaId] ?? null) : null;
+  const vigias = vivosCom(e, 'vigia').filter((id) => e.escolhas[id]);
+  const vigia = vigias.length ? e.escolhas[vigias[0]] : null;
   const salvo = !!alvo && alvo === medico;
   const vitima = alvo && !salvo ? alvo : null;
   const privados: Record<string, Privado> = {};
-  if (vigiaId && vigia) privados[vigiaId] = { tipo: 'vigia', alvo: vigia, pirata: e.papeis[vigia] === 'pirata' };
+  vigias.forEach((id) => (privados[id] = { tipo: 'vigia', alvo: e.escolhas[id], pirata: e.papeis[e.escolhas[id]] === 'pirata' }));
   // vigia dos marinheiros: só conta com ≥ N no mesmo alvo
   const n = limiarVigia(e.def, e.participantes.length, e.vivos.length);
   const marinheiros = vivosCom(e, 'marinheiro').filter((id) => e.escolhas[id]);
@@ -331,6 +333,16 @@ function avancar(e: EstadoPirata, agora: number): EstadoPirata {
 
 export const pausadoPirata = (e: EstadoPirata) => e.pausaRestante !== null;
 
+/** a noite acaba mais cedo quando todos os vivos escolheram e cada fantasma (ligado) já assombrou */
+export function noiteCompleta(e: EstadoPirata): boolean {
+  if (!e.vivos.every((id) => id in e.escolhas)) return false;
+  return e.participantes
+    .filter((id) => eFantasma(e, id) && e.ligados.includes(id))
+    .every((id) => e.assombracoes.some((a) => a.n === e.noite && a.de === id));
+}
+
+const acabaNoite = (e: EstadoPirata, agora: number) => (noiteCompleta(e) ? fimDaNoite(e, agora) : e);
+
 export function reduzPirata(e: EstadoPirata, acao: AcaoPirata, agora: number): EstadoPirata {
   if (e.fase === 'fim' && acao.tipo !== 'ligados') return e;
   switch (acao.tipo) {
@@ -341,7 +353,7 @@ export function reduzPirata(e: EstadoPirata, acao: AcaoPirata, agora: number): E
     }
     case 'pr_noite':
       if (e.fase !== 'noite' || pausadoPirata(e) || !podeEscolher(e, acao.id, acao.alvo)) return e;
-      return { ...e, escolhas: { ...e.escolhas, [acao.id]: acao.alvo } };
+      return acabaNoite({ ...e, escolhas: { ...e.escolhas, [acao.id]: acao.alvo } }, agora);
     case 'pr_votar': {
       // pode mudar o voto enquanto falta alguém (o último a votar fecha a votação)
       if (e.fase !== 'votar' || pausadoPirata(e) || !e.vivos.includes(acao.id) || (acao.id in e.votos && e.votos[acao.id] === acao.alvo)) return e;
@@ -363,7 +375,7 @@ export function reduzPirata(e: EstadoPirata, acao: AcaoPirata, agora: number): E
       const texto = textoAssombra(acao.texto);
       const ok = e.fase === 'noite' && !pausadoPirata(e) && eFantasma(e, acao.id) && e.vivos.includes(acao.alvo) && !!texto;
       if (!ok || e.assombracoes.some((a) => a.n === e.noite && a.de === acao.id)) return e;
-      return { ...e, assombracoes: [...e.assombracoes, { n: e.noite, de: acao.id, alvo: acao.alvo, texto }] };
+      return acabaNoite({ ...e, assombracoes: [...e.assombracoes, { n: e.noite, de: acao.id, alvo: acao.alvo, texto }] }, agora);
     }
     case 'pr_voto_fantasma': {
       // vale 0 na contagem e não fecha a votação; pode mudar enquanto ela dura
@@ -385,7 +397,7 @@ export function podioPirata(e: Pick<EstadoPirata, 'participantes' | 'pontos'>): 
   return podio(e.participantes, e.pontos);
 }
 
-/** o que a TV publica: nunca leva papéis (salvo "revelar" de quem sai, e todos no fim) */
+/** o que a TV publica: só o papel de quem já foi ao mar (e todos no fim) */
 export interface VistaPirata {
   def: DefPirata;
   fase: FasePirata;
@@ -446,7 +458,8 @@ export function vistaPirata(e: EstadoPirata): VistaPirata {
     participantes: e.participantes,
     audiencia: e.audiencia,
     vivos: e.vivos,
-    fora: e.fora.map((f) => ({ ...f, papel: fim || e.def.revelar ? e.papeis[f.id] : null })),
+    // quem vai ao mar mostra o papel (17/12)
+    fora: e.fora.map((f) => ({ ...f, papel: e.papeis[f.id] ?? null })),
     noite: e.noite,
     vitima: e.historico[e.historico.length - 1]?.vitima ?? null,
     votaram: e.fase === 'votar' ? Object.keys(e.votos) : [],

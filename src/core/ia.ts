@@ -161,6 +161,7 @@ export const BOT_PIRATA: BotJogo<EstadoPirata, AcaoPirata> = {
     { tipo: 'pr_noite', alvo: umDe(e.vivos, r) },
     { tipo: 'pr_votar', alvo: r() < 0.15 ? null : outro(e.vivos, id, r) },
     { tipo: 'pr_levar', alvo: outro(e.vivos, id, r) },
+    { tipo: 'pr_assombrar', alvo: umDe(e.vivos, r), texto: 'Buuu!' },
   ],
 };
 

@@ -41,8 +41,11 @@ function com(papeis: Papel[], def = {}): EstadoPirata {
 
 describe('Pirata', () => {
   it('distribuição de papéis por nº de jogadores (5 e 16)', () => {
-    expect(contarPapeis(5)).toEqual({ piratas: 1, artilheiro: false });
-    expect(contarPapeis(7)).toEqual({ piratas: 2, artilheiro: true });
+    expect(contarPapeis(5)).toEqual({ piratas: 1, vigias: 0, artilheiro: false });
+    expect(contarPapeis(7)).toEqual({ piratas: 2, vigias: 1, artilheiro: true });
+    expect(contarPapeis(6).vigias).toBe(0);
+    expect(contarPapeis(9).vigias).toBe(1);
+    expect(contarPapeis(10).vigias).toBe(2);
     expect(contarPapeis(11).piratas).toBe(3);
     expect(contarPapeis(16).piratas).toBe(4);
     expect(contarPapeis(8, false).artilheiro).toBe(false);
@@ -51,7 +54,7 @@ describe('Pirata', () => {
       const conta = (p: Papel) => Object.values(e.papeis).filter((x) => x === p).length;
       expect(Object.keys(e.papeis).length).toBe(n);
       expect(conta('pirata')).toBe(contarPapeis(n).piratas);
-      expect(conta('vigia')).toBe(1);
+      expect(conta('vigia')).toBe(n >= 10 ? 2 : n >= 7 ? 1 : 0);
       expect(conta('medico')).toBe(1);
       expect(conta('artilheiro')).toBe(n >= 7 ? 1 : 0);
     }
@@ -83,16 +86,32 @@ describe('Pirata', () => {
     expect(privadoPirata(e, 'ninguem')).toBeNull();
   });
 
-  it('carta 20 s, noite sempre 45 s completos mesmo com todos escolhidos', () => {
+  it('carta 20 s, noite 45 s; acaba mais cedo quando todos escolheram', () => {
     const e = novoPirata(ids(5), {}, 0);
     expect(e.fase).toBe('carta');
     expect(e.terminaEm).toBe(T_CARTA * 1000);
     let s = fimFase(e);
     expect(s.fase).toBe('noite');
     expect(s.terminaEm).toBe(T_CARTA * 1000 + T_NOITE * 1000);
-    for (const id of s.participantes) s = r(s, { tipo: 'pr_noite', id, alvo: s.participantes.find((x) => x !== id)! });
+    const [ultimo, ...resto] = s.participantes;
+    for (const id of resto) s = r(s, { tipo: 'pr_noite', id, alvo: s.participantes.find((x) => x !== id)! });
     expect(s.fase).toBe('noite');
     expect(fimFase(s).fase).toBe('amanhecer');
+    s = r(s, { tipo: 'pr_noite', id: ultimo, alvo: resto[0] });
+    expect(s.fase).toBe('amanhecer');
+  });
+
+  it('com fantasma ligado a noite só acaba cedo depois de ele assombrar (ou no fim do tempo)', () => {
+    let e = com(['pirata', 'medico', 'marinheiro', 'marinheiro', 'marinheiro', 'marinheiro']);
+    e = { ...e, vivos: e.vivos.filter((x) => x !== 'j6'), fora: [{ id: 'j6', quando: 'noite', n: 0 }] };
+    for (const id of e.vivos) e = r(e, { tipo: 'pr_noite', id, alvo: id === 'j1' ? 'j3' : 'j1' });
+    expect(e.fase).toBe('noite');
+    expect(r(e, { tipo: 'pr_assombrar', id: 'j6', alvo: 'j3', texto: 'Buu' }).fase).toBe('amanhecer');
+    // fantasma desligado não segura a noite
+    const d = r({ ...e, escolhas: {} }, { tipo: 'ligados', ids: ids(5) });
+    let f = d;
+    for (const id of f.vivos) f = r(f, { tipo: 'pr_noite', id, alvo: id === 'j1' ? 'j3' : 'j1' });
+    expect(f.fase).toBe('amanhecer');
   });
 
   it('piratas: maioria; empate = sorteio entre os empatados; ninguém = ninguém sai', () => {
