@@ -84,6 +84,8 @@ export interface EstadoRei {
   /** sala (0 ou 1) de cada um */
   sala: Record<string, 0 | 1>;
   lideres: [string, string];
+  /** café com leite: nunca líder, carta simples */
+  cafe?: string[];
   ronda: number;
   rondas: number;
   refensPorLider: number;
@@ -158,6 +160,19 @@ export function distribuir(ids: string[], def: DefRei, seed: number): Record<str
   return Object.fromEntries(ordem.map((id, i) => [id, cartas[i]]));
 }
 
+/** café com leite (17/12): quem é CL fica com uma carta simples (Corte/Rebelde), trocando com alguém que não é CL */
+function facilitar(cartas: Record<string, CartaR>, cafe: string[]): Record<string, CartaR> {
+  const r = { ...cartas };
+  const simples = (id: string) => r[id].papel === 'corte' || r[id].papel === 'rebelde';
+  for (const id of cafe) {
+    if (!r[id] || simples(id)) continue;
+    const outro = Object.keys(r).find((x) => !cafe.includes(x) && simples(x));
+    if (!outro) continue;
+    [r[id], r[outro]] = [r[outro], r[id]];
+  }
+  return r;
+}
+
 function irPara(e: EstadoRei, fase: FaseR, s: number, agora: number): EstadoRei {
   return { ...irParaComum(e, fase, s, agora), seq: e.seq + 1 };
 }
@@ -165,11 +180,11 @@ function irPara(e: EstadoRei, fase: FaseR, s: number, agora: number): EstadoRei 
 const membros = (e: Pick<EstadoRei, 'participantes' | 'sala'>, k: 0 | 1) => e.participantes.filter((id) => e.sala[id] === k);
 const ativos = (e: EstadoRei) => e.participantes.filter((id) => e.ligados.includes(id));
 
-export function novoRei(ids: string[], def: Partial<DefRei>, agora: number, usadas: string[] = []): EstadoRei {
+export function novoRei(ids: string[], def: Partial<DefRei>, agora: number, usadas: string[] = [], cafe: string[] = []): EstadoRei {
   const d: DefRei = { ...DEF_PADRAO_REI, ...def, extras: { ...DEF_PADRAO_REI.extras, ...(def.extras ?? {}) } };
   const participantes = ids.slice(0, MAX_JOGADORES);
   const n = participantes.length;
-  const cartas = distribuir(participantes, d, agora + 3);
+  const cartas = facilitar(distribuir(participantes, d, agora + 3), cafe);
   const sala: Record<string, 0 | 1> = {};
   baralhar(participantes, agora + 13).forEach((id, i) => (sala[id] = (i % 2) as 0 | 1));
   return {
@@ -183,6 +198,7 @@ export function novoRei(ids: string[], def: Partial<DefRei>, agora: number, usad
     cartas,
     sala,
     lideres: ['', ''],
+    cafe,
     ronda: 1,
     rondas: rondasDe(n),
     refensPorLider: refensDe(n),
@@ -207,8 +223,13 @@ export function novoRei(ids: string[], def: Partial<DefRei>, agora: number, usad
 }
 
 function sortearLideres(e: EstadoRei, agora: number): EstadoRei {
-  const l0 = baralhar(membros(e, 0), e.seed)[0];
-  const l1 = baralhar(membros(e, 1), e.seed + 1)[0];
+  // café com leite nunca é líder (se houver outro na sala)
+  const lider = (k: 0 | 1, seed: number) => {
+    const m = baralhar(membros(e, k), seed);
+    return m.find((id) => !(e.cafe ?? []).includes(id)) ?? m[0];
+  };
+  const l0 = lider(0, e.seed);
+  const l1 = lider(1, e.seed + 1);
   return irPara({ ...e, lideres: [l0, l1], seed: e.seed + 101 }, 'lider', T_LIDER, agora);
 }
 
@@ -391,6 +412,8 @@ export function reduzRei(e: EstadoRei, a: AcaoRei, agora: number): EstadoRei {
     case 'rd_votar': {
       const v = e.votacao[k];
       if (e.fase !== 'ronda' || !v || !mesmaSala(a.alvo)) return e;
+      // café com leite nunca é líder (se houver outro na sala)
+      if ((e.cafe ?? []).includes(a.alvo) && membros(e, k).some((x) => !(e.cafe ?? []).includes(x))) return e;
       const votos = { ...v, [a.id]: a.alvo };
       const votacao = [...e.votacao] as EstadoRei['votacao'];
       // maioria dos que estão ligados na sala (quem saiu não bloqueia a votação)

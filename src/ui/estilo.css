@@ -265,6 +265,14 @@ details summary { cursor: pointer; min-height: 32px; }
 .lobby-topo .tv-ok { display: inline-flex; color: #3a9e63; font-size: 20px; }
 .lobby-centro { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; }
 .lobby-b .meu-boneco { position: relative; }
+/* no lobby o boneco continua a balançar de um lado para o outro (17/12, como ao escolher) */
+.lobby-b .meu-boneco > svg { transform-origin: 50% 100%; animation: palco-balanca 2.4s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .lobby-b .meu-boneco > svg { animation: none; } }
+/* opções do jogo (popup do líder): linha fina e discreta entre cada opção (17/12) */
+.tv-lobby { position: relative; }
+.tv-deixar { position: absolute; top: 8px; right: 12px; z-index: 5; background: none; border: 0; box-shadow: none; color: inherit; opacity: 0.3; font: inherit; font-size: 14px; padding: 6px 10px; cursor: pointer; }
+.tv-deixar:hover, .tv-deixar:focus-visible { opacity: 0.9; }
+.opcoes-jogo > div > * + * { border-top: 1px solid color-mix(in srgb, currentColor 14%, transparent); padding-top: 10px; }
 .pag:not(.tv).lobby-b .meu-boneco > svg { width: clamp(96px, 17dvh, 150px); height: clamp(96px, 17dvh, 150px); }
 .coroa-eu { position: absolute; top: -26px; left: 50%; transform: translateX(-50%); font-size: 40px; line-height: 0; }
 .nome-lapis { display: inline-flex; align-items: center; gap: 6px; border-bottom: 3px dashed #ffffff55; color: var(--cinza); font-size: 20px; }
@@ -634,14 +642,6 @@ html.texto-grande { zoom: 1.2; }
 .placar-torneio.tv { font-size: 2vw; padding: 3vw 12vw; height: 100vh; box-sizing: border-box; overflow: hidden; }
 .lista-placar { list-style: none; padding: 10px; margin: 0; display: grid; gap: 6px; }
 .lista-placar li { align-items: center; gap: 10px; }
-.pag:not(.tv) .botao.grande { font-size: 24px; padding: 12px; }
-.pag:not(.tv) .placar li { padding: 2px 0; }
-.pag:not(.tv) .placar li > svg { width: 28px; height: 28px; }
-.pag:not(.tv) > :is(p, h1, h2, h3) { margin-top: 0; margin-bottom: 0; }
-/* placar com muitos jogadores: 2 colunas */
-.pag:not(.tv) .placar ol:has(li:nth-child(7)) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
-.pag:not(.tv) .placar ol:has(li:nth-child(7)) li { gap: 4px; font-size: 15px; min-width: 0; }
-.pag:not(.tv) .placar ol:has(li:nth-child(7)) li .cresce { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 /* votação de jogos (17/12, src/ui/modos.tsx → Votacao): cartões como os do menu; o meu voto com borda coral */
 .modos-abas .chip { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
 .votacao { display: flex; flex-direction: column; gap: 10px; }
@@ -668,6 +668,14 @@ html.texto-grande { zoom: 1.2; }
 .votacao.tv .vt-placa { min-height: 60px; }
 .votacao.tv .vt-vencedor .icone-jogo { width: 22vw; height: 22vw; }
 .votacao.tv .vt-vencedor b { font-size: 4vw; }
+.pag:not(.tv) .botao.grande { font-size: 24px; padding: 12px; }
+.pag:not(.tv) .placar li { padding: 2px 0; }
+.pag:not(.tv) .placar li > svg { width: 28px; height: 28px; }
+.pag:not(.tv) > :is(p, h1, h2, h3) { margin-top: 0; margin-bottom: 0; }
+/* placar com muitos jogadores: 2 colunas */
+.pag:not(.tv) .placar ol:has(li:nth-child(7)) { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }
+.pag:not(.tv) .placar ol:has(li:nth-child(7)) li { gap: 4px; font-size: 15px; min-width: 0; }
+.pag:not(.tv) .placar ol:has(li:nth-child(7)) li .cresce { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
 /* lobby no telemóvel: o meu boneco ao lado do nome, bonecos da sala mais pequenos */
 .pag:not(.tv) .centro:has(> .meu-boneco) { display: flex; align-items: center; justify-content: center; gap: 8px; }
 .pag:not(.tv) .meu-boneco > svg { width: 84px; height: 84px; }
@@ -703,6 +711,7 @@ html.texto-grande { zoom: 1.2; }
 .menu-tel .item-tel.esbatido { opacity: 0.45; }
 .menu-tel .item-tel .canto-tel { position: absolute; top: 7px; right: 10px; display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: #5c5880; line-height: 1; }
 .menu-tel .item-tel .canto-tel .ico { width: 13px; height: 13px; }
+.menu-tel .item-tel .canto-tel .ico:last-of-type { margin-left: 6px; }
 /* info completa do jogo dentro do popup do menu (17/12): mesma letra e cores do popup "i" */
 .info-no-popup { margin-top: 12px; padding: 12px 14px 14px; border-radius: 16px; background: #f1efe8; color: #1b1747; font-family: 'Baloo 2', system-ui, sans-serif; font-size: 17px; line-height: 1.4; text-align: left; }
 .info-no-popup > h3 { margin: 0 0 6px; font-size: 20px; }
@@ -711,7 +720,6 @@ html.texto-grande { zoom: 1.2; }
 .menu-tel .item-tel:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
 /* telemóveis baixos (360×640): cartões mais curtos para caber sem rolar */
 @media (max-height: 700px) {
-.menu-tel .item-tel .canto-tel .ico:last-of-type { margin-left: 6px; }
   .menu-tel { gap: 6px; padding-bottom: 30px; }
   .menu-tel-modos .botao { padding: 6px; }
   .menu-tel .lista-tel { gap: 6px; }
@@ -734,11 +742,6 @@ html.texto-grande { zoom: 1.2; }
 @keyframes balancar { 0%, 100% { transform: rotate(-6deg); } 50% { transform: rotate(6deg); } }
 .escrever-tv .contagem { font-size: clamp(28px, 3.5cqw, 52px); font-weight: 800; margin: 0; }
 
-/* placar padrão (src/ui/podio.tsx): escadinha + lista */
-.podio { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
-.podio-escada { display: flex; align-items: flex-end; justify-content: center; gap: 8px; width: 100%; }
-.degrau { flex: 1; max-width: 140px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: subir 0.5s ease-out both; }
-/* medalha ao peito do boneco (todos os jogos); seletor forte p/ ganhar aos `.degrau svg` dos jogos */
 /* confeti único do placar (Confeti em podio.tsx): cai uma vez e fica invisível; sem loop */
 .confeti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
 .confeti i { position: absolute; top: -4vh; width: 10px; height: 16px; border-radius: 2px; opacity: 0; animation: confeti-cai 2.8s cubic-bezier(0.3, 0.6, 0.5, 1) both; animation-delay: var(--d); left: var(--x); background: var(--c); }
@@ -761,6 +764,11 @@ html.texto-grande { zoom: 1.2; }
 /* fundo da TV com a textura padrão dos menus (a mesma de `--fundo`) */
 .fundo-menu-tv { background: var(--fundo); }
 
+/* placar padrão (src/ui/podio.tsx): escadinha + lista */
+.podio { display: flex; flex-direction: column; gap: 10px; align-items: center; width: 100%; }
+.podio-escada { display: flex; align-items: flex-end; justify-content: center; gap: 8px; width: 100%; }
+.degrau { flex: 1; max-width: 140px; display: flex; flex-direction: column; align-items: center; gap: 4px; animation: subir 0.5s ease-out both; }
+/* medalha ao peito do boneco (todos os jogos); seletor forte p/ ganhar aos `.degrau svg` dos jogos */
 .podio-av { position: relative; display: inline-flex; line-height: 0; }
 .podio .degrau .podio-av svg.podio-medalha { position: absolute; width: 56%; height: auto; left: 50%; bottom: -14%; transform: translateX(-50%); max-width: none; max-height: none; }
 .degrau .podio-nome { font-weight: 800; font-size: 15px; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

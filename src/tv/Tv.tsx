@@ -45,7 +45,7 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
   const [sel, setSel] = useState(0); // jogo em destaque
   const [selFim, setSelFim] = useState(0); // 0 = jogar outra vez, 1 = menu
   const tecla = useRef<(k: Tecla) => void>(() => {});
-  const { estado: s, ligado, acao, impressao, agora } = useHost(idioma, (k) => tecla.current(k));
+  const { estado: s, ligado, acao, impressao, agora, deixarTv } = useHost(idioma, (k) => tecla.current(k));
   usarIdioma(s.idioma);
   textosDoModo(s);
 
@@ -160,6 +160,12 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
   const aPreparar = s.preparar ? CATALOGO.find((x) => x.id === s.preparar!.jogo) : undefined;
   return (
     <div class="tv-lobby">
+      {/* (17/12) pequeno e discreto: para quem virou TV sem querer */}
+      {!jogoAtivo(s) && (
+        <button class="tv-deixar" onClick={() => confirm(t('tvDeixarConfirma')) && deixarTv()} title={t('tvDeixar')} aria-label={t('tvDeixar')}>
+          {t('tvDeixar')}
+        </button>
+      )}
       <section class="destaque">
         {aPreparar ? (
           <>

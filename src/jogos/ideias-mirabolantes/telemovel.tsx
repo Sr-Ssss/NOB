@@ -24,20 +24,20 @@ type FimTempo = { terminaEm: number; restante: number | null; agora: () => numbe
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
 
 /** problema sorteado, editável */
-function EscreverProblema({ sorteado, idioma, enviar, grupo, fim }: { sorteado: Problema | undefined; idioma: string; enviar: Enviar; grupo: string; fim: FimTempo }) {
+function EscreverProblema({ sorteado, idioma, enviar, grupo, fim, fixo = false }: { sorteado: Problema | undefined; idioma: string; enviar: Enviar; grupo: string; fim: FimTempo; fixo?: boolean }) {
   const original = sorteado ? (idioma === 'en' ? sorteado.en : sorteado.pt) : '';
   // o rascunho sobrevive a remontar (passagem do anfitrião, recarregar): src/ui/rascunho.ts
   const [texto, setTexto] = useRascunho(grupo, 'texto', original);
   // tempo a acabar: se o problema foi mudado, envia-o (sem mudanças o anfitrião já usa o sorteado)
   useEnviarNoFim(fim.terminaEm, fim.restante, fim.agora, () => {
-    if (texto.trim() && texto.trim() !== original) jogo(enviar, { tipo: 'im_problema', texto: texto.trim() });
+    if (!fixo && texto.trim() && texto.trim() !== original) jogo(enviar, { tipo: 'im_problema', texto: texto.trim() });
   });
   return (
     <div class="im-tel">
       <Ficha class="im-patente">
         <small class="im-num">{t('imPatente')}</small>
         <label>{t('imProblema')}</label>
-        <input value={texto} maxLength={MAX_PROBLEMA} onInput={(e) => setTexto(e.currentTarget.value)} />
+        <input value={texto} maxLength={MAX_PROBLEMA} readOnly={fixo} onInput={(e) => setTexto(e.currentTarget.value)} />
         <div class="mini direita">
           {texto.length}/{MAX_PROBLEMA}
         </div>
@@ -216,7 +216,7 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsIdeias & { eu: string; tag
   if (v.fase === 'problema') {
     if (!participa) return espero(t('imPlateia'));
     if (v.enviaram.includes(eu)) return enviado(t('imEnviado'));
-    return <>{progresso}<EscreverProblema grupo={`${sala.codigo}:ideias:p`} sorteado={v.sorteados[tag]} idioma={sala.idioma} enviar={enviar} fim={{ terminaEm: v.terminaEm, restante: v.restante, agora }} /></>;
+    return <>{progresso}<EscreverProblema grupo={`${sala.codigo}:ideias:p`} sorteado={v.sorteados[tag]} idioma={sala.idioma} enviar={enviar} fim={{ terminaEm: v.terminaEm, restante: v.restante, agora }} fixo={!!sala.jogadores.find((j) => j.id === eu)?.cafe} /></>;
   }
   if (v.fase === 'inventar') {
     if (!v.apresentadores.includes(eu)) return espero(participa ? t('imNaoApresenta') : t('imPlateia'));

@@ -90,6 +90,8 @@ export interface EstadoWifi {
   seed: number;
   /** Criptógrafo de cada equipa nesta ronda */
   criptos?: Partial<Record<Lado, string>>;
+  /** café com leite: nunca Criptógrafo (se a equipa tiver outro) */
+  cafe?: string[];
 }
 
 export type AcaoWifi =
@@ -152,7 +154,8 @@ export function criptografo(e: Pick<EstadoWifi, 'equipas' | 'ronda'> & { criptos
 
 /** na rotação, o primeiro ligado a partir da vez desta ronda */
 function escolherCripto(e: EstadoWifi, l: Lado, ronda: number, sem?: string): string {
-  const eq = e.equipas[l].filter((id) => id !== sem);
+  const todos = e.equipas[l].filter((id) => id !== sem);
+  const eq = todos.some((id) => !(e.cafe ?? []).includes(id)) ? todos.filter((id) => !(e.cafe ?? []).includes(id)) : todos;
   if (!eq.length) return '';
   const base = (ronda - 1) % eq.length;
   for (let k = 0; k < eq.length; k++) {
@@ -294,7 +297,7 @@ function avancar(e: EstadoWifi, agora: number): EstadoWifi {
   }
 }
 
-export function novoWifi(ids: string[], def: Partial<DefWifi>, agora: number, pool: Palavra[], idioma: 'pt-BR' | 'en' = 'pt-BR', usadas: string[] = []): EstadoWifi {
+export function novoWifi(ids: string[], def: Partial<DefWifi>, agora: number, pool: Palavra[], idioma: 'pt-BR' | 'en' = 'pt-BR', usadas: string[] = [], cafe: string[] = []): EstadoWifi {
   const participantes = ids.slice(0, MAX_JOGADORES);
   const d = { ...DEF_PADRAO_WIFI, ...def };
   const seed = agora >>> 0;
@@ -307,6 +310,7 @@ export function novoWifi(ids: string[], def: Partial<DefWifi>, agora: number, po
     pausaRestante: null,
     participantes,
     audiencia: ids.slice(MAX_JOGADORES),
+    cafe,
     ligados: [...ids],
     equipas: d.equipas === 'sorteio' ? sortearEquipas(participantes, seed) : { b: participantes.filter((_, i) => i % 2 === 0), p: participantes.filter((_, i) => i % 2 === 1) },
     palavras: { b: [], p: [] },

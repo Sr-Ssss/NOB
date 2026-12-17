@@ -194,7 +194,7 @@ function sorteio<T>(e: EstadoSemJuizo, lista: T[]): [EstadoSemJuizo, T[]] {
 }
 
 /** papéis: os do líder se servirem (distintos, presentes, juiz humano); o resto à sorte */
-function papeis(ids: string[], def: DefSemJuizo, seed: number): { acusador: string; reu: string; juiz: string | null } {
+function papeis(ids: string[], def: DefSemJuizo, seed: number, cafe: string[] = []): { acusador: string; reu: string; juiz: string | null } {
   const ok = (id: string, humano = false) => !!id && ids.includes(id) && (!humano || !ehBot(id));
   const fixos: { acusador?: string; reu?: string; juiz?: string } = {};
   if (ok(def.acusador)) fixos.acusador = def.acusador;
@@ -206,16 +206,18 @@ function papeis(ids: string[], def: DefSemJuizo, seed: number): { acusador: stri
   );
   // o juiz é humano: tirado primeiro dos humanos livres
   const juiz = fixos.juiz ?? livres.find((id) => !ehBot(id)) ?? null;
-  const resto = livres.filter((id) => id !== juiz);
+  // café com leite nunca é acusador: fica para o fim da fila (pode ser o réu)
+  const sem = livres.filter((id) => id !== juiz);
+  const resto = [...sem.filter((id) => !cafe.includes(id)), ...sem.filter((id) => cafe.includes(id))];
   const acusador = fixos.acusador ?? resto.shift()!;
   const reu = fixos.reu ?? resto.shift()!;
   return { acusador, reu, juiz };
 }
 
-export function novoSemJuizo(ids: string[], def0: Partial<DefSemJuizo>, agora: number, conteudo: Conteudo, usadas: string[] = []): EstadoSemJuizo {
+export function novoSemJuizo(ids: string[], def0: Partial<DefSemJuizo>, agora: number, conteudo: Conteudo, usadas: string[] = [], cafe: string[] = []): EstadoSemJuizo {
   const seed = (agora ^ (ids.length * 2654435761)) >>> 0;
   const def = { ...DEF_PADRAO_SEMJUIZO, ...def0 };
-  const { acusador, reu, juiz } = papeis(ids, def, seed);
+  const { acusador, reu, juiz } = papeis(ids, def, seed, cafe);
   let e: EstadoSemJuizo = {
     def,
     fase: 'caso',
@@ -323,15 +325,18 @@ const voltarAExplicar = (e: EstadoSemJuizo, agora: number, mais = 0): EstadoSemJ
 const depoisDeExplicar = (e: EstadoSemJuizo, agora: number) => (e.mesa.length >= 2 * RONDAS ? abrirVoto(e, agora) : aEscolher(e, agora));
 
 /** quem vota nesta fase */
-export function aVotar(e: Pick<EstadoSemJuizo, 'fase' | 'juiz' | 'juri'>): string[] {
-  if (e.fase === 'juri') return e.juri;
+/** quem vota o veredito: o júri e a plateia (17/12; o voto vale o mesmo, a plateia não pontua) */
+export const votantes = (e: Pick<EstadoSemJuizo, 'juri' | 'audiencia'>): string[] => [...e.juri, ...e.audiencia];
+
+export function aVotar(e: Pick<EstadoSemJuizo, 'fase' | 'juiz' | 'juri' | 'audiencia'>): string[] {
+  if (e.fase === 'juri') return votantes(e);
   if (e.fase === 'desempate') return e.juiz ? [e.juiz] : [];
   return [];
 }
 
 /** abre o veredito (sem júri, decide logo o juiz) */
 const abrirVoto = (e: EstadoSemJuizo, agora: number): EstadoSemJuizo =>
-  e.juri.length ? irPara({ ...e, votos: {} }, 'juri', T_JURI, agora) : irPara({ ...e, votos: {} }, 'desempate', T_DESEMPATE, agora);
+  votantes(e).length ? irPara({ ...e, votos: {} }, 'juri', T_JURI, agora) : irPara({ ...e, votos: {} }, 'desempate', T_DESEMPATE, agora);
 
 /** quem não votou a tempo: à sorte */
 function fecharVotos(e0: EstadoSemJuizo, ids: string[]): EstadoSemJuizo {
@@ -352,19 +357,19 @@ const idJuiz = (e: Pick<EstadoSemJuizo, 'juiz'>) => e.juiz ?? SEM_JUIZ;
 export const pesoJuiz = (nJuri: number): number => ((nJuri + 1) % 2 === 0 ? 2 : 1);
 
 /** votos de "culpado" e o total (o juiz conta com o seu peso quando já votou) */
-export function contar(e: Pick<EstadoSemJuizo, 'votos' | 'juri' | 'juiz'>): { sim: number; total: number } {
+export function contar(e: Pick<EstadoSemJuizo, 'votos' | 'juri' | 'juiz' | 'audiencia'>): { sim: number; total: number } {
   const j = idJuiz(e);
-  const peso = j in e.votos ? pesoJuiz(e.juri.length) : 0;
-  const sim = e.juri.filter((id) => e.votos[id]).length + (e.votos[j] ? peso : 0);
-  return { sim, total: e.juri.length + peso };
+  const peso = j in e.votos ? pesoJuiz(votantes(e).length) : 0;
+  const sim = votantes(e).filter((id) => e.votos[id]).length + (e.votos[j] ? peso : 0);
+  return { sim, total: votantes(e).length + peso };
 }
 
 /** juiz sem voto a tempo: segue a maioria do júri; empate ou sem júri, à sorte */
 function fecharJuiz(e: EstadoSemJuizo): EstadoSemJuizo {
   const j = idJuiz(e);
   if (j in e.votos) return e;
-  const sim = e.juri.filter((id) => e.votos[id]).length;
-  const nao = e.juri.length - sim;
+  const sim = votantes(e).filter((id) => e.votos[id]).length;
+  const nao = votantes(e).length - sim;
   return sim === nao ? fecharVotos(e, [j]) : { ...e, votos: { ...e.votos, [j]: sim > nao } };
 }
 
@@ -574,7 +579,7 @@ export interface VistaSemJuizo {
 
 export function vistaSemJuizo(e: EstadoSemJuizo): VistaSemJuizo {
   const feitos = e.fase === 'provas' ? e.juri.filter((id) => juradoAcabou(e, id)) : aVotar(e).filter((id) => id in e.votos);
-  const sim = e.juri.filter((id) => e.votos[id]).length;
+  const sim = votantes(e).filter((id) => e.votos[id]).length;
   return {
     def: e.def,
     fase: e.fase,
@@ -629,7 +634,7 @@ export function privadoSemJuizo(e: EstadoSemJuizo, id: string, ctx: { semTv: boo
     maos: oferta.length ? { reu: e.maos[e.reu].length, acusador: e.maos[e.acusador].length } : null,
     quota: quotaJurado(e.juri.length),
     voto: e.votos[id] ?? null,
-    votosJuri: id === e.juiz && e.fase === 'desempate' ? Object.fromEntries(e.juri.map((x) => [x, e.votos[x]])) : null,
+    votosJuri: id === e.juiz && e.fase === 'desempate' ? Object.fromEntries(votantes(e).map((x) => [x, e.votos[x]])) : null,
     // aos bots não: o líder recebia-as uma vez por bot
     fotos: ctx.bot ? {} : fotosDe(e, [...mao, ...oferta, ...e.mesa.map((m) => m.prova)]),
   };

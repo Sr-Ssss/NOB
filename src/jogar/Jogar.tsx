@@ -104,7 +104,8 @@ const POR_PAG = 9;
 /** Escolha do boneco (10/12, estilo do lobby "espera B"): boneco grande + nome, grelha, Entrar */
 export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: string; aoEntrar: (e: Entrada) => void }) {
   const g = guardado();
-  const ocupados = vista.jogadores.filter((j) => j.id !== eu).map((j) => j.avatar);
+  // plateia nova (opção do líder): pode repetir bonecos, só o nome é que não
+  const ocupados = vista.plateiaNovos && !vista.jogadores.some((j) => j.id === eu) ? [] : vista.jogadores.filter((j) => j.id !== eu).map((j) => j.avatar);
   const livre = (n: number | undefined) => (n !== undefined && !ocupados.includes(n) ? n : Array.from({ length: N_AVATARES }, (_, i) => i).find((i) => !ocupados.includes(i)) ?? 0);
   const [avatar, setAvatar] = useState(livre(g.avatar));
   const [nome, setNome] = useState(g.nome ?? '');

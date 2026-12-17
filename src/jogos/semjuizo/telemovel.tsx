@@ -306,7 +306,7 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
         {!prova && !lado && !jurado && <Selo />}
       </>
     );
-  } else if ((f === 'juri' && jurado) || (f === 'desempate' && juiz)) {
+  } else if ((f === 'juri' && (jurado || v.audiencia.includes(eu))) || (f === 'desempate' && juiz)) {
     if (f === 'desempate') frase = { ic: 'balanca', txt: t('sjDesempateTel') };
     meio = <Votar {...props} />;
   } else if (f === 'revelar' && v.resultado) {

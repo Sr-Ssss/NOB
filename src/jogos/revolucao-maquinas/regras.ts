@@ -79,6 +79,8 @@ export interface EstadoMaquinas {
   /** índice (em participantes) do Comandante da rotação normal */
   rotacao: number;
   comandante: string;
+  /** café com leite: nunca comandante (só piloto), enquanto houver outro vivo */
+  cafe?: string[];
   piloto: string | null;
   /** governo anterior aprovado: [Comandante, Piloto] (com ≤ 5 vivos só o Piloto conta) */
   bloqueados: string[];
@@ -121,7 +123,7 @@ function sorteio<T>(e: EstadoMaquinas, lista: T[]): [T, EstadoMaquinas] {
   return [baralhar(lista, e.seed)[0], { ...e, seed: e.seed + 101 }];
 }
 
-export function novoMaquinas(ids: string[], def: Partial<DefMaquinas>, agora: number, usadas: string[] = []): EstadoMaquinas {
+export function novoMaquinas(ids: string[], def: Partial<DefMaquinas>, agora: number, usadas: string[] = [], cafe: string[] = []): EstadoMaquinas {
   const participantes = baralhar(ids.slice(0, MAX_JOGADORES), agora + 3);
   const { amotinados } = contarPapeis(participantes.length);
   const lista: PapelM[] = ['ia', ...Array(amotinados).fill('amotinado')];
@@ -146,7 +148,8 @@ export function novoMaquinas(ids: string[], def: Partial<DefMaquinas>, agora: nu
       sabotagens: 0,
       falhas: 0,
       rotacao: 0,
-      comandante: participantes[0],
+      cafe,
+      comandante: participantes.find((id) => !cafe.includes(id)) ?? participantes[0],
       piloto: null,
       bloqueados: [],
       eleito: null,
@@ -203,8 +206,10 @@ function novaRonda(e: EstadoMaquinas, agora: number): EstadoMaquinas {
   const n = e.participantes.length;
   if (e.eleito && e.vivos.includes(e.eleito)) comandante = e.eleito;
   else {
+    const cafe = e.cafe ?? [];
+    const outros = e.vivos.some((id) => !cafe.includes(id));
     do rotacao = (rotacao + 1) % n;
-    while (!e.vivos.includes(e.participantes[rotacao]));
+    while (!e.vivos.includes(e.participantes[rotacao]) || (outros && cafe.includes(e.participantes[rotacao])));
     comandante = e.participantes[rotacao];
   }
   return irPara({ ...e, rotacao, comandante, eleito: null, piloto: null, votos: {}, mao: [], vetoRecusado: false, poder: null, alvoPoder: null, resultado: null }, 'nomear', T_ESCOLHA, agora);

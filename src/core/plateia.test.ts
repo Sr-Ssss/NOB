@@ -1,0 +1,93 @@
+import { describe, expect, it } from 'vitest';
+import { novaSala, reduzSala, type AcaoSala, type EstadoSala } from './sala';
+
+function com(n: number): EstadoSala {
+  let s = novaSala('ABCD', 'pt-BR');
+  for (let i = 1; i <= n; i++) s = reduzSala(s, { tipo: 'entrar', id: `j${i}`, nome: `Nome${i}`, avatar: i, tag: `t${i}` }, i);
+  return s;
+}
+const r = (s: EstadoSala, a: AcaoSala, t = 100) => reduzSala(s, a, t);
+
+describe('plateia e café com leite', () => {
+  it('só o líder marca, e fica guardado', () => {
+    let s = com(4);
+    expect(r(s, { tipo: 'marcar', id: 'j2', alvo: 'j3', marca: 'plateia', valor: true }).jogadores[2].plateia).toBeUndefined();
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j3', marca: 'plateia', valor: true });
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j2', marca: 'cafe', valor: true });
+    expect(s.jogadores[2].plateia).toBe(true);
+    expect(s.jogadores[1].cafe).toBe(true);
+  });
+
+  it('a plateia entra na audiência e não conta para o mínimo', () => {
+    let s = com(4);
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j4', marca: 'plateia', valor: true });
+    s = r(s, { tipo: 'comecar', id: 'j1', jogo: '5050' });
+    const g = s.jogo as unknown as { participantes: string[]; audiencia: string[] } | null;
+    expect(g).not.toBeNull();
+    if (g) {
+      expect(g.participantes).not.toContain('j4');
+      expect(g.audiencia).toContain('j4');
+    }
+  });
+
+  it('quem entra com a opção ligada é plateia e pode repetir o boneco, mas não o nome', () => {
+    let s = com(3);
+    s = r(s, { tipo: 'plateia_novos', id: 'j1', valor: true });
+    s = r(s, { tipo: 'entrar', id: 'x', nome: 'Nome1', avatar: 1, tag: 'tx' });
+    const x = s.jogadores.find((j) => j.id === 'x')!;
+    expect(x.plateia).toBe(true);
+    expect(x.avatar).toBe(1);
+    expect(x.nome).not.toBe('Nome1');
+  });
+});
+
+describe('café com leite nos jogos de papéis', () => {
+  it('nunca pirata, nunca acusador, nunca comandante, nunca criptógrafo', async () => {
+    const { novoPirata } = await import('../jogos/pirata/regras');
+    const { novoSemJuizo } = await import('../jogos/semjuizo/regras');
+    const { novoMaquinas } = await import('../jogos/revolucao-maquinas/regras');
+    const ids = ['a', 'b', 'c', 'd', 'e', 'f', 'g'];
+    for (let seed = 1; seed < 30; seed++) {
+      const p = novoPirata(ids, {}, seed, [], ['a']);
+      expect(p.papeis['a']).not.toBe('pirata');
+      const m = novoMaquinas(ids, {}, seed, [], ['a']);
+      expect(m.comandante).not.toBe('a');
+    }
+    const conteudo = { casos: [{ id: 'c', pt: 'x', en: 'x', tags: [] }], provas: [], personagens: [] } as never;
+    for (let seed = 1; seed < 30; seed++) {
+      const s = novoSemJuizo(ids, {}, seed, conteudo, [], ['a']);
+      expect(s.acusador).not.toBe('a');
+    }
+  });
+});
+
+describe('nome "tv"', () => {
+  it('reconhece variantes', async () => {
+    const { ehNomeTv } = await import('./sala');
+    for (const n of ['tv', 'Tv', 'TV', ' t.v ', 'T V']) expect(ehNomeTv(n)).toBe(true);
+    for (const n of ['tvi', 'Ana', '']) expect(ehNomeTv(n)).toBe(false);
+  });
+
+  it('quem entra como tv numa party sem TV passa a ser a TV; o próximo a entrar fica líder', async () => {
+    const { virarTv } = await import('./sala');
+    let s: EstadoSala = { ...novaSala('ABCD', 'pt-BR'), semTv: true };
+    s = r(s, { tipo: 'entrar', id: 'x', nome: 'TV', avatar: 1, tag: 'tx' });
+    expect(s.novaTv).toBe('x');
+    s = virarTv(s, 'x', 100);
+    expect(s.jogadores).toHaveLength(0);
+    s = r(s, { tipo: 'entrar', id: 'y', nome: 'Ana', avatar: 2, tag: 'ty' });
+    expect(s.vipId).toBe('y');
+  });
+
+  it('com TV na party, "tv" é um nome como outro qualquer', () => {
+    const s = r(novaSala('ABCD', 'pt-BR'), { tipo: 'entrar', id: 'x', nome: 'tv', avatar: 1, tag: 'tx' });
+    expect(s.novaTv).toBeFalsy();
+  });
+
+  it('o líder pode tornar-se TV sozinho', () => {
+    let s: EstadoSala = { ...novaSala('ABCD', 'pt-BR'), semTv: true };
+    s = r(s, { tipo: 'entrar', id: 'a', nome: 'Ana', avatar: 1, tag: 'ta' });
+    s = r(s, { tipo: 'tornar_tv', id: 'a', alvo: 'a' });
+    expect(s.novaTv).toBe('a');
+  });
+});

@@ -56,7 +56,8 @@ function RespostaEditavel({ valor, mudar, lado }: { valor: string; mudar: (s: st
   );
 }
 
-function Escrever({ sala, v, agora, enviar }: Pick<PropsJogo, 'sala' | 'v' | 'agora'> & { enviar: (a: AcaoSala) => void }) {
+/** `facil` = café com leite (17/12): só preenche a pergunta sorteada (não escreve a sua nem a troca) */
+function Escrever({ sala, v, agora, enviar, facil = false }: Pick<PropsJogo, 'sala' | 'v' | 'agora'> & { enviar: (a: AcaoSala) => void; facil?: boolean }) {
   const frases: Frase[] = useMemo(() => {
     const itens: Item[] = conteudoDe('5050', reserva);
     const todas = itens.map((i) => ({ id: i.id, tema: i.tags[0] ?? '', texto: textoEm(i, sala.idioma) }));
@@ -78,7 +79,7 @@ function Escrever({ sala, v, agora, enviar }: Pick<PropsJogo, 'sala' | 'v' | 'ag
   const [minhaB, setMinhaB] = useRascunho(g, 'minhaB', t('nao'));
 
   const [antes, depois] = frase.texto.split(LACUNA);
-  const completar = modo === 'completar';
+  const completar = facil || modo === 'completar';
   const texto = completar ? `${antes}${lacuna.trim()}${depois ?? ''}` : minha;
   const pronto = completar ? lacuna.trim().length > 0 : minha.trim().length > 0;
 
@@ -106,6 +107,7 @@ function Escrever({ sala, v, agora, enviar }: Pick<PropsJogo, 'sala' | 'v' | 'ag
 
   return (
     <>
+      {!facil && (
       <div class="alternar">
         <button class={completar ? 'on' : ''} onClick={() => setModo('completar')}>
           {t('completar')}
@@ -114,6 +116,7 @@ function Escrever({ sala, v, agora, enviar }: Pick<PropsJogo, 'sala' | 'v' | 'ag
           {t('escreverMinha')}
         </button>
       </div>
+      )}
 
       {completar ? (
         <>
@@ -124,9 +127,11 @@ function Escrever({ sala, v, agora, enviar }: Pick<PropsJogo, 'sala' | 'v' | 'ag
               {depois}
             </p>
             <input value={lacuna} maxLength={Math.max(1, MAX_TEXTO - frase.texto.length + LACUNA.length)} placeholder={t('lacuna')} onInput={(e) => setLacuna(e.currentTarget.value)} />
-            <button class="chip trocar" disabled={trocas >= 2} onClick={trocar}>
-              <Icone n="trocar" /> {t('trocar')} ({2 - trocas})
-            </button>
+            {!facil && (
+              <button class="chip trocar" disabled={trocas >= 2} onClick={trocar}>
+                <Icone n="trocar" /> {t('trocar')} ({2 - trocas})
+              </button>
+            )}
           </div>
           <div class="respostas">
             <RespostaEditavel valor={a} mudar={setA} lado="a" />
@@ -225,7 +230,7 @@ export function Telemovel5050({
         ) : (
           <>
             <Progresso semTv={sala.semTv} ids={v.participantes} feitos={v.enviaram} />
-            <Escrever key={v.ronda} sala={sala} v={v} agora={agora} enviar={enviar} />
+            <Escrever key={v.ronda} sala={sala} v={v} agora={agora} enviar={enviar} facil={!!sala.jogadores.find((j) => j.id === eu)?.cafe} />
           </>
         ))}
 

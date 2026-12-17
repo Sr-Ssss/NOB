@@ -133,11 +133,13 @@ export function limiarVigia(def: DefPirata, inicial: number, vivos = inicial): n
   return vivos <= 6 ? 2 : 3;
 }
 
-export function novoPirata(ids: string[], def: Partial<DefPirata>, agora: number, usadas: string[] = []): EstadoPirata {
+export function novoPirata(ids: string[], def: Partial<DefPirata>, agora: number, usadas: string[] = [], cafe: string[] = []): EstadoPirata {
   const participantes = ids.slice(0, MAX_JOGADORES);
   const d = { ...DEF_PADRAO_PIRATA, ...def };
   const { piratas, vigias, artilheiro } = contarPapeis(participantes.length, d.artilheiro);
-  const ordem = baralhar(participantes, agora + 7);
+  // café com leite (17/12): vão para o fim da ordem, onde já não há piratas (papel fácil)
+  const ordem0 = baralhar(participantes, agora + 7);
+  const ordem = [...ordem0.filter((id) => !cafe.includes(id)), ...ordem0.filter((id) => cafe.includes(id))];
   const lista: Papel[] = [...Array(piratas).fill('pirata'), ...Array(vigias).fill('vigia'), 'medico', ...(artilheiro ? ['artilheiro'] : [])];
   const papeis: Record<string, Papel> = {};
   ordem.forEach((id, i) => (papeis[id] = lista[i] ?? 'marinheiro'));

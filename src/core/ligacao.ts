@@ -368,6 +368,12 @@ export function useHost(idioma: Idioma, aoComando?: (t: Tecla) => void, semTv?: 
   return {
     estado,
     ligado,
+    /** a TV deixa de o ser: este separador passa a host sem TV (o criador volta a escolher boneco e a jogar) */
+    deixarTv: () => {
+      deixou.current = true;
+      gravarEstado(sessionStorage, { estado: assumirSemTv(ref.current, agora()), sal: obterSal(), agora: agora() });
+      location.hash = rotaCom('/criar', {}, paramsHash().get('eu'));
+    },
     /** impressão digital da chave da TV (vai no link do QR) */
     impressao: proto.current.impressao,
     acao: (a: AcaoSala) => despachar(comId(a, ID_TV)),

@@ -137,7 +137,8 @@ export interface DefJogo<I extends string, C extends string, CD extends string, 
   max?: number;
   /** só com TV (info/arquitetura.md → Modo sem TV) */
   soTv?: boolean;
-  novo(ids: string[], def: D, agora: number, usadas: string[], idioma: Idioma): G;
+  /** `cafe` = os do café com leite (17/12): o jogo tira-lhes o que é difícil (papéis); só os jogos de papéis o usam */
+  novo(ids: string[], def: D, agora: number, usadas: string[], idioma: Idioma, cafe: string[]): G;
   reduz(g: G, a: A, agora: number): G;
   aceita(a: { tipo: string }): boolean;
   soLider?: readonly string[];
@@ -191,7 +192,7 @@ export const JOGOS = [
     definir: 'definir_wifi',
     padrao: DEF_PADRAO_WIFI,
     min: MIN_WIFI,
-    novo: (ids, def, agora, usadas, idioma) => novoWifi(ids, def, agora, palavrasWifi(), idioma, usadas),
+    novo: (ids, def, agora, usadas, idioma, cafe) => novoWifi(ids, def, agora, palavrasWifi(), idioma, usadas, cafe),
     reduz: reduzWifi,
     aceita: de(TIPOS_WIFI),
     soLider: SO_LIDER_WIFI,
@@ -249,7 +250,7 @@ export const JOGOS = [
     padrao: DEF_PADRAO_PIRATA,
     min: MIN_PIRATA,
     max: MAX_PIRATA,
-    novo: (ids, def, agora, usadas) => novoPirata(ids, def, agora, usadas),
+    novo: (ids, def, agora, usadas, _i, cafe) => novoPirata(ids, def, agora, usadas, cafe),
     reduz: reduzPirata,
     aceita: de(TIPOS_PIRATA),
     soLider: SO_LIDER_PIRATA,
@@ -266,7 +267,7 @@ export const JOGOS = [
     padrao: DEF_PADRAO_MAQUINAS,
     min: MIN_MAQUINAS,
     max: MAX_MAQUINAS,
-    novo: (ids, def, agora, usadas) => novoMaquinas(ids, def, agora, usadas),
+    novo: (ids, def, agora, usadas, _i, cafe) => novoMaquinas(ids, def, agora, usadas, cafe),
     reduz: reduzMaquinas,
     aceita: de(TIPOS_MAQUINAS),
     soLider: SO_LIDER_MAQUINAS,
@@ -283,7 +284,7 @@ export const JOGOS = [
     padrao: DEF_PADRAO_REI,
     min: MIN_REI,
     max: MAX_REI,
-    novo: (ids, def, agora, usadas) => novoRei(ids, def, agora, usadas),
+    novo: (ids, def, agora, usadas, _i, cafe) => novoRei(ids, def, agora, usadas, cafe),
     reduz: reduzRei,
     aceita: de(TIPOS_REI),
     soLider: SO_LIDER_REI,
@@ -300,7 +301,7 @@ export const JOGOS = [
     padrao: DEF_PADRAO_SEMJUIZO,
     min: MIN_SEMJUIZO,
     max: MAX_SEMJUIZO,
-    novo: (ids, def, agora, usadas) => novoSemJuizo(ids, def, agora, conteudoSemJuizo(), usadas),
+    novo: (ids, def, agora, usadas, _i, cafe) => novoSemJuizo(ids, def, agora, conteudoSemJuizo(), usadas, cafe),
     reduz: reduzSemJuizo,
     aceita: de(TIPOS_SEMJUIZO),
     vista: (g) => vistaSemJuizo(g),

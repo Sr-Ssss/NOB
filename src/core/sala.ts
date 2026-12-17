@@ -49,6 +49,10 @@ export interface Jogador {
   bot?: boolean;
   /** bot com "IA jogável" (src/core/ia.ts): joga sozinho e o líder já não joga por ele. Ligada por defeito */
   ia?: boolean;
+  /** plateia (17/12): só vota (não joga, não pontua); marcada pelo líder fora de jogo */
+  plateia?: boolean;
+  /** café com leite (17/12): joga normal, mas o jogo tira-lhe o que é difícil (src/core/cafe.ts) */
+  cafe?: boolean;
 }
 
 /** os campos de cada jogo (`jogo`, `pensa`… e `def`, `defPensa`…) vêm do registo (src/core/registo.ts) */
@@ -91,6 +95,8 @@ export interface EstadoSala extends EstadosJogos, DefsJogos {
   torneio?: Torneio | null;
   /** votação de jogos em curso (src/core/modos.ts) */
   votacao?: Votacao | null;
+  /** quem entrar agora vai para a plateia (opção do líder, 17/12) */
+  plateiaNovos?: boolean;
   /** placar da sala (17/12): cada jogo acabado dá pontos por lugar (1.º = nº de jogadores…); só vive nesta sala */
   placarSala?: Record<string, number>;
 }
@@ -118,6 +124,9 @@ export type AcaoSala =
   | { tipo: 'forcar'; id: string }
   /** o líder escolhe quem passa a ser a TV (null = desistir) */
   | { tipo: 'tornar_tv'; id: string; alvo: string | null }
+  /** o líder marca (ou desmarca) um jogador como plateia ou café com leite; só fora de jogo */
+  | { tipo: 'marcar'; id: string; alvo: string; marca: 'plateia' | 'cafe'; valor: boolean }
+  | { tipo: 'plateia_novos'; id: string; valor: boolean }
   | { tipo: 'outra_vez'; id: string }
   | { tipo: 'menu'; id: string }
   /** o líder salta o tutorial: o jogo começa já */
@@ -152,6 +161,9 @@ export type AcaoSala =
 
 export const PREFIXO_BOT = 'bot-';
 
+/** nome "tv" (TV, Tv, t.v, "T V"…): quem entra assim numa party sem TV passa a ser a TV (17/12) */
+export const ehNomeTv = (nome: string): boolean => nome.toLowerCase().replace(/[^a-z0-9]/g, '') === 'tv';
+
 export function novaSala(codigo: string, idioma: Idioma): EstadoSala {
   const jogos = Object.fromEntries(LISTA.flatMap((j) => [[j.chaveDef, { ...(j.padrao as object) }], [j.chave, null]]));
   return { codigo, idioma, jogadores: [], vipId: null, ...(jogos as unknown as DefsJogos), aliases: {}, segredo: idAleatorio() };
@@ -159,6 +171,11 @@ export function novaSala(codigo: string, idioma: Idioma): EstadoSala {
 
 export function ligados(s: EstadoSala): string[] {
   return s.jogadores.filter((j) => j.ligado).map((j) => j.id);
+}
+
+/** os ligados que jogam (sem a plateia) */
+export function jogam(s: EstadoSala): string[] {
+  return s.jogadores.filter((j) => j.ligado && !j.plateia).map((j) => j.id);
 }
 
 /** se o líder sair, a liderança passa ao membro ligado mais antigo (com `agora`, só depois da tolerância: um ecrã bloqueado não conta) */
@@ -281,9 +298,13 @@ export function jogoAtivo(s: EstadoSala | VistaSala): JogoComum | null {
 
 /** começa `j` com os ligados (respeitando os mínimos/máximos e "só com TV" do registo) */
 function comecar(s: EstadoSala, j: JogoQualquer, agora: number, usadas: string[]): EstadoSala {
-  const n = ligados(s).length;
+  const ids = jogam(s);
+  const n = ids.length;
   if ((j.soTv && s.semTv) || n < j.min || (j.max !== undefined && n > j.max)) return s;
-  return com(s, j.chave, j.novo(ligados(s), opcoesDe(s, j), agora, usadas, s.idioma));
+  const g = j.novo(ids, opcoesDe(s, j), agora, usadas, s.idioma, s.jogadores.filter((x) => x.cafe && ids.includes(x.id)).map((x) => x.id));
+  // a plateia vota em todos os jogos: entra na audiência, ao lado dos que passaram do máximo
+  const plateia = ligados(s).filter((id) => !ids.includes(id));
+  return com(s, j.chave, plateia.length ? { ...g, audiencia: [...g.audiencia, ...plateia] } : g);
 }
 
 /** começa o jogo pedido (desconhecido = o 50/50) */
@@ -322,7 +343,7 @@ const jogarJa = (s: EstadoSala, jogo: string, ver: boolean, agora: number): Esta
 /** o jogo dá agora (existe, TV, nº de ligados entre o mínimo e o máximo): os modos só sorteiam destes */
 function daAgora(s: EstadoSala, id: string): boolean {
   const j = jogoPorId(id);
-  const n = ligados(s).length;
+  const n = jogam(s).length;
   return !!j && podeJogar(s, id) && n >= j.min && (j.max === undefined || n <= j.max);
 }
 
@@ -437,8 +458,10 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
         nome = nome.slice(0, MAX_NOME - n.length - 1) + ' ' + n;
       }
       // cada boneco só uma vez por party: se já está escolhido, fica o primeiro livre
+      // (a plateia nova pode repetir bonecos: o nome é que não se repete)
+      const novaPlateia = !!s.plateiaNovos && !s.jogadores.some((j) => j.id === a.id);
       const ocupados = new Set(s.jogadores.filter((j) => j.id !== a.id).map((j) => j.avatar));
-      if (ocupados.has(avatar) && ocupados.size < N_AVATARES) {
+      if (!novaPlateia && ocupados.has(avatar) && ocupados.size < N_AVATARES) {
         avatar = Array.from({ length: N_AVATARES }, (_, i) => i).find((i) => !ocupados.has(i))!;
       }
       const existe = s.jogadores.find((j) => j.id === a.id);
@@ -451,13 +474,15 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
           ),
         };
       } else {
-        const novo: Jogador = { id: a.id, nome, avatar, tag: a.tag, ligado: true, desligadoEm: null, pronto: false };
+        const novo: Jogador = { id: a.id, nome, avatar, tag: a.tag, ligado: true, desligadoEm: null, pronto: false, ...(novaPlateia ? { plateia: true } : {}) };
         r = { ...s, jogadores: [...s.jogadores, novo] };
         // entrou a meio: vota como audiência
         const ativo = jogoEmCurso(r);
         if (ativo && ativo.g.fase !== 'fim') r = com(r, ativo.j.chave, { ...ativo.g, audiencia: [...ativo.g.audiencia, a.id] });
       }
       r = escolherVip(r, agora);
+      // chamou-se "tv" e a party não tem TV: este aparelho passa a ser a TV (como se o líder o tivesse escolhido)
+      if (!existe && r.semTv && ehNomeTv(nome) && !jogoAtivo(r) && !r.tutorial && !r.novaTv) r = { ...r, novaTv: a.id, preparar: null };
       return passarAoJogo(r, { tipo: 'ligados', ids: ligados(r) }, agora);
     }
     case 'ligados': {
@@ -531,10 +556,17 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       if (a.alvo === null) return s.novaTv ? { ...s, novaTv: null } : s;
       const alvo = s.jogadores.find((j) => j.id === a.alvo);
       if (jogoAtivo(s) || s.tutorial || s.novaTv || !alvo?.ligado || alvo.bot) return s;
-      // fica pelo menos uma pessoa a jogar (e a liderar)
-      if (!s.jogadores.some((j) => j.ligado && !j.bot && j.id !== alvo.id)) return s;
+      // (17/12) o líder pode ser TV mesmo sozinho: o próximo a entrar fica líder
       return { ...s, novaTv: alvo.id, preparar: null };
     }
+    case 'marcar': {
+      const alvo = s.jogadores.find((j) => j.id === a.alvo);
+      if (!manda(s, a.id) || !alvo || jogoAtivo(s) || s.tutorial) return s;
+      if (alvo[a.marca] === a.valor || (!alvo[a.marca] && !a.valor)) return s;
+      return { ...s, jogadores: s.jogadores.map((j) => (j.id === a.alvo ? { ...j, [a.marca]: a.valor || undefined } : j)) };
+    }
+    case 'plateia_novos':
+      return manda(s, a.id) && !!s.plateiaNovos !== a.valor ? { ...s, plateiaNovos: a.valor } : s;
     case 'outra_vez': {
       const j = jogoAtivo(s);
       if (!manda(s, a.id) || j?.fase !== 'fim') return s;
@@ -683,6 +715,7 @@ export interface VistaSala extends VistasJogos {
   torneio?: Torneio | null;
   votacao?: Votacao | null;
   placarSala?: Record<string, number>;
+  plateiaNovos?: boolean;
   aliases: Record<string, string>;
   /** saídas a meio: quem saiu, quem pode entrar no lugar (espectadores) e se o jogo está à espera */
   ausentes?: Ausente[];
@@ -719,7 +752,7 @@ export function vistaSala(s: EstadoSala): VistaSala {
   return {
     codigo: s.codigo,
     idioma: s.idioma,
-    jogadores: s.jogadores.map(({ id, nome, avatar, ligado, desligadoEm, pronto, bot, ia }) => ({ id, nome, avatar, ligado, desligadoEm, pronto, ...(bot ? { bot, ia: !!ia } : {}) })),
+    jogadores: s.jogadores.map(({ id, nome, avatar, ligado, desligadoEm, pronto, bot, ia, plateia, cafe }) => ({ id, nome, avatar, ligado, desligadoEm, pronto, ...(bot ? { bot, ia: !!ia } : {}), ...(plateia ? { plateia } : {}), ...(cafe ? { cafe } : {}) })),
     vipId: s.vipId,
     // cada jogo: as opções e a sua vista pública (null = não está a ser jogado)
     ...(Object.fromEntries(
@@ -739,6 +772,7 @@ export function vistaSala(s: EstadoSala): VistaSala {
     torneio: s.torneio ?? null,
     votacao: s.votacao ?? null,
     placarSala: s.placarSala ?? {},
+    plateiaNovos: !!s.plateiaNovos,
     aliases: s.aliases,
     ausentes: s.ausentes ?? [],
     espectadores: espectadores(s),

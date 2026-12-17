@@ -22,7 +22,7 @@ import { infoDe } from '../ui/ComoJogar';
 export function MenuJogos({ vista, enviar, fechar, lider = true }: { vista: VistaSala; enviar: (a: AcaoSala) => void; fechar: () => void; lider?: boolean }) {
   const [aberto, setAberto] = useState<string | null>(null);
   const [modos, setModos] = useState<'indecisos' | 'torneio' | null>(null);
-  const n = vista.jogadores.filter((j) => j.ligado).length;
+  const n = vista.jogadores.filter((j) => j.ligado && !j.plateia).length;
   const lista = ordenarMenu(CATALOGO, n, vista.semTv);
   const jogo = lista.find((j) => j.id === aberto);
 
@@ -191,7 +191,7 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar, lider }: { j: InfoJog
                 ✕
               </button>
             </div>
-            {reg.e.opcoes.render({ def: opcoesNaVista(vista, reg), sala: vista, n, mudar: (d) => enviar(acaoDefinir(reg, d)) })}
+            <div class="opcoes-jogo">{reg.e.opcoes.render({ def: opcoesNaVista(vista, reg), sala: vista, n, mudar: (d) => enviar(acaoDefinir(reg, d)) })}</div>
             <button class="botao sec" style={{ width: '100%', marginTop: 12 }} onClick={() => setOpcoes(false)}>
               {t('fechar')}
             </button>

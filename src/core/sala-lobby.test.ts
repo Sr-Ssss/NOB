@@ -82,12 +82,12 @@ describe('Jogar → prontos → abertura (20/11)', () => {
 });
 
 describe('Tornar TV (20/11)', () => {
-  it('só o líder escolhe; fica pelo menos uma pessoa a jogar; nunca a meio do jogo', () => {
+  it('só o líder escolhe; nunca a meio do jogo', () => {
     const s = com(3);
     expect(reduzSala(s, { tipo: 'tornar_tv', id: 'j2', alvo: 'j3' }, 100)).toBe(s);
     expect(reduzSala(s, { tipo: 'tornar_tv', id: 'j1', alvo: 'j3' }, 100).novaTv).toBe('j3');
     expect(reduzSala(s, { tipo: 'tornar_tv', id: 'j1', alvo: 'j1' }, 100).novaTv).toBe('j1');
-    expect(reduzSala(com(1), { tipo: 'tornar_tv', id: 'j1', alvo: 'j1' }, 100).novaTv).toBeFalsy();
+    expect(reduzSala(com(1), { tipo: 'tornar_tv', id: 'j1', alvo: 'j1' }, 100).novaTv).toBe('j1'); // sozinho também pode (17/12)
     const bot = reduzSala(s, { tipo: 'bot_add', id: 'j1', bot: 'bot-1', tag: 'b' }, 50);
     expect(reduzSala(bot, { tipo: 'tornar_tv', id: 'j1', alvo: 'bot-1' }, 100).novaTv).toBeFalsy();
     const jogo = reduzSala(s, { tipo: 'comecar', id: 'j1', jogo: '5050' }, 100);

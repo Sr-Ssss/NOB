@@ -1,5 +1,5 @@
 import { t } from '../core/i18n';
-import type { AcaoSala, VistaSala } from '../core/sala';
+import { jogoAtivo, type AcaoSala, type VistaSala } from '../core/sala';
 import { createContext, type ComponentChildren } from 'preact';
 import { useContext, useState } from 'preact/hooks';
 import { Boneco } from './comuns';
@@ -123,15 +123,43 @@ export function CadeadoParty({ vista, lider, enviar }: { vista: VistaSala; lider
  * desde que fique pelo menos outra pessoa a jogar.
  */
 export function MenuCoroa({ vista, eu, enviar, fechar }: { vista: VistaSala; eu: string; enviar: (a: AcaoSala) => void; fechar: () => void }) {
-  const [modo, setModo] = useState<'menu' | 'lider' | 'tv'>('menu');
+  const [modo, setModo] = useState<'menu' | 'lider' | 'tv' | 'marcar'>('menu');
   const [tvPara, setTvPara] = useState<J | null>(null);
   const humanos = vista.jogadores.filter((j) => j.ligado && !j.bot && !(vista.expulsos ?? []).includes(j.id));
   if (tvPara) {
     const texto = (tvPara.id === eu ? t('lbTvExplicaEu') : t('lbTvExplica', { nome: tvPara.nome })) + (vista.semTv ? '' : ' ' + t('lbTvSubstitui'));
     return <Confirmar texto={texto} sim={t('confirmar')} aoSim={() => enviar({ tipo: 'tornar_tv', id: '', alvo: tvPara.id })} fechar={fechar} />;
   }
-  // a TV precisa de alguém que fique a jogar
-  const lista = modo === 'lider' ? humanos.filter((j) => j.id !== eu) : humanos.filter((j) => humanos.some((x) => x.id !== j.id));
+  if (modo === 'marcar') {
+    const marca = (j: J, m: 'plateia' | 'cafe') => enviar({ tipo: 'marcar', id: '', alvo: j.id, marca: m, valor: !j[m] });
+    return (
+      <div class="popup" onClick={fechar}>
+        <div class="cartao centro" role="dialog" aria-modal="true" aria-label={t('lbMarcar')} onClick={(e) => e.stopPropagation()}>
+          <h3 style={{ marginTop: 0 }}>{t('lbMarcar')}</h3>
+          <p class="mini">{t('lbPlateiaDica')}</p>
+          {humanos.map((j) => (
+            <div key={j.id} style={{ display: 'flex', alignItems: 'center', gap: 8, margin: '6px 0' }}>
+              <Boneco j={j} tam={40} />
+              <span class="cresce">{j.nome}</span>
+              <button class={'opcao' + (j.plateia ? ' on' : '')} aria-pressed={!!j.plateia} onClick={() => marca(j, 'plateia')}>
+                {t('lbPlateia')}
+              </button>
+              <button class={'opcao' + (j.cafe ? ' on' : '')} aria-pressed={!!j.cafe} onClick={() => marca(j, 'cafe')}>
+                {t('lbCafe')}
+              </button>
+            </div>
+          ))}
+          <button class={'opcao' + (vista.plateiaNovos ? ' on' : '')} style={{ width: '100%', marginTop: 8 }} aria-pressed={!!vista.plateiaNovos} onClick={() => enviar({ tipo: 'plateia_novos', id: '', valor: !vista.plateiaNovos })}>
+            {t('lbPlateiaNovos')}
+          </button>
+          <button class="botao sec" style={{ width: '100%', marginTop: 12 }} onClick={() => setModo('menu')}>
+            {t('voltar')}
+          </button>
+        </div>
+      </div>
+    );
+  }
+  const lista = modo === 'lider' ? humanos.filter((j) => j.id !== eu) : humanos;
   const titulo = modo === 'lider' ? t('lbEscolherLider') : modo === 'tv' ? t('lbQuemTv') : t('lbCoroa');
   return (
     <div class="popup" onClick={fechar}>
@@ -147,6 +175,11 @@ export function MenuCoroa({ vista, eu, enviar, fechar }: { vista: VistaSala; eu:
             {!vista.novaTv && (
               <button class="botao" style={{ width: '100%', marginTop: 8 }} onClick={() => setModo('tv')}>
                 <Icone n="tv" /> {t('lbTornarTv')}
+              </button>
+            )}
+            {!jogoAtivo(vista) && (
+              <button class="botao" style={{ width: '100%', marginTop: 8 }} onClick={() => setModo('marcar')}>
+                {t('lbMarcar')}
               </button>
             )}
           </>
