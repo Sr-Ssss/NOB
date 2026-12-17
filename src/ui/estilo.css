@@ -569,6 +569,8 @@ html.texto-grande { zoom: 1.2; }
 .popup.por-cima { z-index: 30; }
 .popup-jogo { max-height: 92cqh; overflow-y: auto; display: flex; flex-direction: column; gap: 6px; }
 .popup-jogo .video { max-height: 30cqh; }
+/* com a info por baixo o popup rola: nada encolhe (o vídeo ficava espremido) */
+.popup-jogo > * { flex-shrink: 0; }
 .popup-codigo .qr { display: block; margin: 0 auto 8px; max-width: 70cqw; height: auto; }
 .popup-codigo .codigo-grande { font-size: 56px; }
 .popup-codigo .partilhar { margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
@@ -651,6 +653,17 @@ html.texto-grande { zoom: 1.2; }
 .menu-tel .item-tel .meta { font-size: 13px; color: var(--cinza); display: inline-flex; align-items: center; gap: 4px; }
 .menu-tel .item-tel .meta .ico:last-of-type { margin-left: 6px; }
 .menu-tel .item-tel.esbatido { opacity: 0.45; }
+/* 17/12: tempo no canto de cima à esquerda, jogadores à direita */
+.menu-tel .lista-tel .item-tel:has(> .canto-tel) { position: relative; padding-top: 20px; }
+.menu-tel .item-tel .canto-tel { position: absolute; top: 5px; display: inline-flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 700; color: var(--cinza); line-height: 1; }
+.menu-tel .item-tel .canto-tel.esq { left: 9px; }
+.menu-tel .item-tel .canto-tel.dir { right: 9px; }
+.menu-tel .item-tel .canto-tel .ico { width: 13px; height: 13px; }
+/* info completa do jogo dentro do popup do menu (17/12): mesma letra e cores do popup "i" */
+.info-no-popup { margin-top: 12px; padding: 12px 14px 14px; border-radius: 16px; background: #f1efe8; color: #1b1747; font-family: 'Baloo 2', system-ui, sans-serif; font-size: 17px; line-height: 1.4; text-align: left; }
+.info-no-popup > h3 { margin: 0 0 6px; font-size: 20px; }
+.info-no-popup h3 { margin: 14px 0 4px; font-size: 19px; }
+.lobby-base .ver-jogos { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-size: 18px; min-height: 44px; padding: 8px; }
 .menu-tel .item-tel:focus-visible { outline: 4px solid #fff; outline-offset: 2px; }
 /* telemóveis baixos (360×640): cartões mais curtos para caber sem rolar */
 @media (max-height: 700px) {

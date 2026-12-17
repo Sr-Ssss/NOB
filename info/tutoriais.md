@@ -3,7 +3,7 @@
 > Todos os tutoriais seguem este padrão. Modelo de referência (aprovado pelo utilizador): **Senha do Wi-Fi** — `src/jogos/senha-wifi/tutorial.tsx` + `tutorial.css`. Ver: `#/demo-tutorial-wifi?ecra=tel` (telemóvel) e `#/demo-tutorial-wifi` (TV).
 
 ## Formato
-- Slides: **8 passos, ~60 s**; passa sozinho a cada ~7 s; barra de progresso em cima; botões ◀ ❚❚ ▶ (desenhados, sem caracteres/emoji).
+- Slides: **8 passos, ~60 s**; passa sozinho a cada ~7 s; barra de progresso em cima; **toques como no Instagram (17/12)**: terço esquerdo recua, direito avança, segurar o meio pausa (toque curto no meio liga/desliga a pausa); sem botões no leitor (◀ ❚❚ ▶ só no comando do líder quando o tutorial passa na TV).
 - Só o **líder** controla; todos os ecrãs veem o mesmo slide (com TV: na TV).
 - Aparece antes do jogo ("Mostrar tutorial") **e** no popup do jogo no menu, **já a rodar em pequeno** (`Miniatura`: desenhado a 1280×720 e encolhido; tocar abre em grande).
 - Pode ter mais de 8 slides se o jogo precisar (o nº tem de bater com `PASSOS_TUTORIAL` em `src/core/sala.ts`).

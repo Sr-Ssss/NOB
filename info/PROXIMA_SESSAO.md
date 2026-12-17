@@ -1,5 +1,12 @@
 ﻿# Próxima sessão
 
+## 17/12/2026 — Tutoriais, menu de jogos para todos (FEITO; sem commit)
+- Leitor de tutoriais (`src/tutorial/Tutorial.tsx`, `ToquesTutorial`): como as histórias do Instagram — terço esquerdo recua, direito avança, meio: segurar pausa enquanto segura, toque curto liga/desliga pausa. Botões redondos saíram do leitor (`NavTutorial` continua no comando do líder com tutorial na TV, `src/ui/abertura.tsx`).
+- Rei e o Dragão, cena 10 (troca de sala): distância `--d` agora medida no ecrã (a conta falhava com o ecrã deitado: bonecos paravam entre as salas).
+- Menu de jogos (`src/jogar/MenuJogos.tsx`): não-líderes têm botão "Jogos" no lobby → mesma lista, popup com tutorial e info, sem modos/opções/"Jogar" ("Quem escolhe o jogo é o líder."). Info completa (`CorpoInfo`, `src/ui/infoJogo.tsx`; `infoDe` em `src/ui/ComoJogar.tsx`) embutida no popup do jogo, por baixo. Cartões: tempo no canto sup. esquerdo, jogadores no direito.
+- Lobby: tirado o texto "Party fechada: ninguém novo entra…" (fica o cadeado com o título).
+- Não testado no browser: a vista de um não-líder (precisa de 2 clientes).
+
 ## 16/12/2026 — Balde sem fugas + tipos de jogo (FEITO; sem commit)
 - Balde: `encher` (`src/ui/tracos.ts`) ganhou `fecho`: enche só a zona a >fecho px dos traços e cresce de volta; brecha minúscula no contorno já não pinta a tela toda. Em `tela.tsx` fecho = 3×k (~6 unidades). Testes em `tracos.test.ts`.
 - Tipos de jogo (6, gerais; 1–3 por jogo): Desenhar, Escrever, Falar, Blefe, Estratégia, Equipes (`tipos` no `CATALOGO`, `nomeTipo` em `src/core/jogos.ts`). Chips no popup do jogo (telemóvel) e no destaque da TV; tipo principal (`.tipo-tel`) nos cartões da lista do telemóvel.

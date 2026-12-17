@@ -21,7 +21,7 @@ import { infoSemJuizo } from '../jogos/semjuizo/info';
 import { infoDuelo } from '../jogos/duelo-rabiscos/info';
 
 /** a info de cada jogo (a mesma do botão "i" dentro do jogo); funções = textos lidos na hora (idioma) */
-const INFO: Record<string, InfoJogo | (() => InfoJogo)> = {
+export const INFO: Record<string, InfoJogo | (() => InfoJogo)> = {
   '5050': info5050,
   pensa: infoPensa,
   sevira: infoSevira,
@@ -36,7 +36,13 @@ const INFO: Record<string, InfoJogo | (() => InfoJogo)> = {
   duelo: infoDuelo,
 };
 
-const NOME_COMO = { pt: 'Como funciona', en: 'How it works' };
+/** info de um jogo (lida na hora, pelo idioma), ou nada se o jogo ainda não tem info.tsx */
+export function infoDe(id: string): InfoJogo | undefined {
+  const i = INFO[id];
+  return typeof i === 'function' ? i() : i;
+}
+
+const NOME_COMO ={ pt: 'Como funciona', en: 'How it works' };
 
 /** Ecrã "Como jogar" (10/12, botão do ecrã inicial): tutorial desenhado da app (`TutorialApp`, 15/12; substituiu o popup só em texto) + grelha de todos os jogos; tocar abre a info do jogo */
 export function ComoJogar({ idioma }: { idioma: Idioma }) {

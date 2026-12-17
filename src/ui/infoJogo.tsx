@@ -97,37 +97,7 @@ export function PopupInfo({ info, fechar }: { info: InfoJogo; fechar: () => void
           </button>
         </header>
         <div class="ij-corpo">
-          <p class="ij-objetivo">{tx(info.objetivo)}</p>
-          {info.pecas && (
-            <>
-              <h3>{tx(info.pecas.titulo)}</h3>
-              <ul class="ij-lista">
-                {info.pecas.itens.map((it, i) => (
-                  <Item key={i} it={it} />
-                ))}
-              </ul>
-            </>
-          )}
-          {info.passos && (
-            <>
-              <h3>{t('ijPassos')}</h3>
-              <ol class="ij-lista">
-                {info.passos.map((it, i) => (
-                  <Item key={i} it={it} n={i + 1} />
-                ))}
-              </ol>
-            </>
-          )}
-          {info.fim && (
-            <>
-              <h3>{t('ijFim')}</h3>
-              <ul class="ij-lista">
-                {info.fim.map((it, i) => (
-                  <Item key={i} it={it} />
-                ))}
-              </ul>
-            </>
-          )}
+          <CorpoInfo info={info} />
           <button class="botao grande ij-fechar-fim" onClick={fechar}>
             {t('fechar')}
           </button>
@@ -135,6 +105,45 @@ export function PopupInfo({ info, fechar }: { info: InfoJogo; fechar: () => void
       </div>
     </div>,
     document.body,
+  );
+}
+
+/** o texto da info (objetivo, peças, passos, fim): no popup "i" e embutido no popup do jogo do menu (17/12) */
+export function CorpoInfo({ info }: { info: InfoJogo }) {
+  return (
+    <>
+      <p class="ij-objetivo">{tx(info.objetivo)}</p>
+      {info.pecas && (
+        <>
+          <h3>{tx(info.pecas.titulo)}</h3>
+          <ul class="ij-lista">
+            {info.pecas.itens.map((it, i) => (
+              <Item key={i} it={it} />
+            ))}
+          </ul>
+        </>
+      )}
+      {info.passos && (
+        <>
+          <h3>{t('ijPassos')}</h3>
+          <ol class="ij-lista">
+            {info.passos.map((it, i) => (
+              <Item key={i} it={it} n={i + 1} />
+            ))}
+          </ol>
+        </>
+      )}
+      {info.fim && (
+        <>
+          <h3>{t('ijFim')}</h3>
+          <ul class="ij-lista">
+            {info.fim.map((it, i) => (
+              <Item key={i} it={it} />
+            ))}
+          </ul>
+        </>
+      )}
+    </>
   );
 }
 

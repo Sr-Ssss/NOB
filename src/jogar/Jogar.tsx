@@ -229,7 +229,7 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
   // "entrou alguém": com TV toca só na TV (src/tv/Tv.tsx), para não tocar em todos os celulares ao mesmo tempo
   useSomAoSubir('entrar', vista.jogadores.length, vista.semTv);
 
-  if (menu) return <MenuJogos vista={vista} enviar={enviar} fechar={() => setMenu(false)} />;
+  if (menu) return <MenuJogos vista={vista} enviar={enviar} fechar={() => setMenu(false)} lider={souLider} />;
   if (comando) return <Comando enviar={enviar} fechar={() => setComando(false)} codigo={vista.codigo} />;
 
   const gravarNome = () => {
@@ -264,7 +264,6 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
           <span class="so-icone" aria-hidden="true" />
         )}
       </div>
-      {vista.fechada && <p class="centro mini" style={{ margin: 0 }}>{t('mbFechadaDica')}</p>}
       {vista.novaTv && (
         <p class="aviso" role="status">
           <Icone n="tv" /> {t('lbTvALigar')}
@@ -347,6 +346,12 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
               </button>
             )}
           </div>
+        )}
+        {/* quem não é líder também vê os jogos, a info e os tutoriais (17/12); quem escolhe continua a ser o líder */}
+        {!souLider && (
+          <button class="botao sec ver-jogos" onClick={() => setMenu(true)}>
+            <SvgPlay /> {t('mjVerJogos')}
+          </button>
         )}
       </div>
       <Preparar vista={vista} eu={eu} enviar={enviar} />

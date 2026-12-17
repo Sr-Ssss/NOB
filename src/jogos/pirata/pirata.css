@@ -194,6 +194,9 @@
 /* desenhos dos papéis (icones.tsx), sem emojis */
 .pr-ic { width: 1.15em; height: 1.15em; vertical-align: -0.22em; flex: none; overflow: visible; }
 .pr-fita .pr-ic, .pr-placa .pr-ic { margin-right: 0.2em; }
+/* plaquinha de quem foi ao mar: bem pequena (17/12); `.pr-nomar svg` (100%) esticava o ícone até ~100 px */
+.pr-nomar .pr-placa { max-width: 96px; margin-top: -2px; padding: 1px 6px; border-width: 2px; border-radius: 5px; font-size: 11px; line-height: 1.3; }
+.pr-nomar .pr-placa .pr-ic { width: 1.1em; height: 1.1em; vertical-align: -0.2em; }
 .pr-lacre .pr-ic { width: 0.95em; height: 0.95em; }
 
 /* Fantasmas (fantasma.tsx): o próprio boneco, desbotado e translúcido, com brilho pálido e a base em ondas (máscara) */

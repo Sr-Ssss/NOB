@@ -11,13 +11,15 @@ import { Boneco, Pensando } from '../ui/comuns';
 import { PopupModos } from '../ui/modos';
 import { IconeJogo } from '../ui/IconeJogo';
 import { SvgDado, SvgPessoas, SvgPlay, SvgRelogio, SvgTaca } from '../ui/iconesMenu';
+import { CorpoInfo } from '../ui/infoJogo';
+import { infoDe } from '../ui/ComoJogar';
 
 /**
  * Menu de jogos do telemóvel do líder (com e sem TV; pedido de 20/11):
  * sem pesquisa nem filtros; os que dão para jogar em cima, por duração; os que não dão no fim, esbatidos com o porquê.
  * Tocar num jogo abre o popup dele (vídeo, opções (engrenagem), "Mostrar tutorial a todos", "Jogar").
  */
-export function MenuJogos({ vista, enviar, fechar }: { vista: VistaSala; enviar: (a: AcaoSala) => void; fechar: () => void }) {
+export function MenuJogos({ vista, enviar, fechar, lider = true }: { vista: VistaSala; enviar: (a: AcaoSala) => void; fechar: () => void; lider?: boolean }) {
   const [aberto, setAberto] = useState<string | null>(null);
   const [modos, setModos] = useState(false);
   const n = vista.jogadores.filter((j) => j.ligado).length;
@@ -26,45 +28,49 @@ export function MenuJogos({ vista, enviar, fechar }: { vista: VistaSala; enviar:
 
   return (
     <div class="pag menu-tel">
-      {/* menu A (10/12): tudo centrado; título ao meio, ✕ no canto; 2 botões de modo; grelha de 2 colunas */}
+      {/* menu A (10/12): tudo centrado; título ao meio, ✕ no canto; 2 botões de modo; grelha de 2 colunas.
+          Quem não é líder (17/12) vê a mesma lista, a info e os tutoriais, mas não escolhe: sem modos nem "Jogar" */}
       <div class="menu-tel-topo">
-        <h2>{t('escolherJogo')}</h2>
+        <h2>{lider ? t('escolherJogo') : t('mjVerJogos')}</h2>
         <button class="chip" onClick={fechar} aria-label={t('fecharMenu')}>
           ✕
         </button>
       </div>
       {/* modos (Fase 5): Aleatório e Torneio abrem o mesmo popup (src/ui/modos.tsx) */}
-      <div class="menu-tel-modos">
-        <button class="botao modo-aleatorio" onClick={() => setModos(true)}>
-          <SvgDado /> {t('mjAleatorio')}
-        </button>
-        <button class="botao modo-torneio" onClick={() => setModos(true)}>
-          <SvgTaca /> {t('mjTorneio')}
-        </button>
-      </div>
+      {lider && (
+        <div class="menu-tel-modos">
+          <button class="botao modo-aleatorio" onClick={() => setModos(true)}>
+            <SvgDado /> {t('mjAleatorio')}
+          </button>
+          <button class="botao modo-torneio" onClick={() => setModos(true)}>
+            <SvgTaca /> {t('mjTorneio')}
+          </button>
+        </div>
+      )}
       <ol class="lista-tel">
         {lista.map((j) => {
           const m = motivo(j, n, vista.semTv);
           return (
             <li key={j.id}>
               <button class={'cartao item-tel' + (m ? ' esbatido' : '')} onClick={() => setAberto(j.id)} title={m ? textoMotivo(j, n, vista.semTv) : undefined}>
+                {/* 17/12: tempo no canto de cima à esquerda, jogadores à direita */}
+                <small class="canto-tel esq">
+                  <SvgRelogio /> {j.minutos}
+                </small>
+                <small class="canto-tel dir">
+                  <SvgPessoas /> {j.min}–{j.max}
+                </small>
                 <IconeJogo id={j.id} />
                 <b>{nome(j, vista.idioma)}</b>
                 <small class="chip tipo-tel">{nomeTipo(j.tipos[0], vista.idioma)}</small>
-                {m ? (
-                  <small class="meta">{curto(m)}</small>
-                ) : (
-                  <small class="meta">
-                    <SvgRelogio /> {j.minutos} <SvgPessoas /> {j.min}–{j.max}
-                  </small>
-                )}
+                {m && <small class="meta">{curto(m)}</small>}
               </button>
             </li>
           );
         })}
       </ol>
       {modos && <PopupModos vista={vista} n={n} enviar={enviar} fechar={() => setModos(false)} aoJogar={fechar} />}
-      {jogo && <PopupJogo j={jogo} vista={vista} n={n} enviar={enviar} fechar={() => setAberto(null)} aoJogar={fechar} />}
+      {jogo && <PopupJogo j={jogo} vista={vista} n={n} enviar={enviar} fechar={() => setAberto(null)} aoJogar={fechar} lider={lider} />}
     </div>
   );
 }
@@ -78,14 +84,15 @@ function curto(m: NonNullable<ReturnType<typeof motivo>>): string {
 }
 
 /** popup de um jogo: vídeo do tutorial, engrenagem (opções num 2.º popup por cima), "Mostrar tutorial a todos" e "Jogar" */
-function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vista: VistaSala; n: number; enviar: (a: AcaoSala) => void; fechar: () => void; aoJogar: () => void }) {
+function PopupJogo({ j, vista, n, enviar, fechar, aoJogar, lider }: { j: InfoJogo; vista: VistaSala; n: number; enviar: (a: AcaoSala) => void; fechar: () => void; aoJogar: () => void; lider: boolean }) {
   const [opcoes, setOpcoes] = useState(false);
   const [tutorial, setTutorial] = useState(false);
   const [verTut, setVerTut] = useState(false);
   const Tut = TUTORIAIS[j.id];
   const m = motivo(j, n, vista.semTv);
-  // opções do jogo (sem TV não há as dos jogos "só com TV")
-  const reg = COM_ECRAS.find((x) => x.id === j.id && !(x.soTv && vista.semTv));
+  const info = infoDe(j.id);
+  // opções do jogo (sem TV não há as dos jogos "só com TV"); só o líder as muda
+  const reg = lider ? COM_ECRAS.find((x) => x.id === j.id && !(x.soTv && vista.semTv)) : undefined;
   return (
     <>
       {Tut && verTut && (
@@ -138,6 +145,10 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vist
             <p class="porque">
               <Icone n="aviso" /> {textoMotivo(j, n, vista.semTv)}
             </p>
+          ) : !lider ? (
+            <p class="porque">
+              <Icone n="coroa" /> {t('mjLiderEscolhe')}
+            </p>
           ) : (
             <>
               <label class="linha">
@@ -154,6 +165,13 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar }: { j: InfoJogo; vist
                 <SvgPlay /> {t('jogar')}
               </button>
             </>
+          )}
+          {/* info completa do jogo (a mesma do botão "i" dentro do jogo), por baixo, para ler (17/12) */}
+          {info && (
+            <section class="info-no-popup" aria-label={t('comoJogar')}>
+              <h3>{t('comoJogar')}</h3>
+              <CorpoInfo info={info} />
+            </section>
           )}
         </div>
       </div>

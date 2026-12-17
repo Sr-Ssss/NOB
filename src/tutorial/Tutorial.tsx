@@ -48,11 +48,14 @@ export function Tutorial({ passos, cenario, dur = 7000, aoAcabar, ctl, falar }: 
     if (ctl) ctl.ir?.(n);
     else irLocal(n);
   };
-  const pausar = () => {
-    if (ctl) return ctl.pausar?.(!pausa);
-    if (!pausa) setCorrido((c) => Math.min(dur, c + Date.now() - inicio.current));
-    setPausa(!pausa);
+  const pausarEm = (v: boolean) => {
+    if (v === pausa) return;
+    if (ctl) return ctl.pausar?.(v);
+    if (v) setCorrido((c) => Math.min(dur, c + Date.now() - inicio.current));
+    setPausa(v);
   };
+  const ant = () => ir(i - 1);
+  const prox = () => (i + 1 < passos.length ? ir(i + 1) : aoAcabar?.());
   const comNav = !ctl || !!ctl.ir;
   const p = passos[i];
   // voz gravada (pt-BR): pré-carrega todas, lê a do passo ao entrar nele, pausa com o tutorial
@@ -103,7 +106,7 @@ export function Tutorial({ passos, cenario, dur = 7000, aoAcabar, ctl, falar }: 
           </div>
         </div>
       </div>
-      {comNav && <NavTutorial pausa={pausa} primeiro={i === 0} ant={() => ir(i - 1)} pausar={pausar} prox={() => (i + 1 < passos.length ? ir(i + 1) : aoAcabar?.())} />}
+      {comNav && <ToquesTutorial pausa={pausa} ant={ant} prox={prox} pausar={pausarEm} />}
     </div>
   );
 }
@@ -128,6 +131,55 @@ export function Miniatura({ Tut }: { Tut: (p: PropsTutorial) => preact.JSX.Eleme
       <div class="tut-mini-in" style={{ scale: String(m.k), left: m.x + 'px', top: m.y + 'px' }}>
         <Tut key={volta} aoAcabar={() => setVolta(volta + 1)} />
       </div>
+    </div>
+  );
+}
+
+/**
+ * toques como nas histórias do Instagram (pedido de 17/12): tocar no terço esquerdo recua, no direito avança;
+ * no meio: segurar = pausa enquanto o dedo está em baixo; tocar = liga/desliga a pausa
+ */
+function ToquesTutorial({ pausa, ant, prox, pausar }: { pausa: boolean; ant: () => void; prox: () => void; pausar: (v: boolean) => void }) {
+  const toque = useRef<{ t: number; zona: number; pausaAntes: boolean } | null>(null);
+  const zonaDe = (e: PointerEvent) => {
+    const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    return x < 1 / 3 ? 0 : x > 2 / 3 ? 2 : 1;
+  };
+  const baixo = (e: PointerEvent) => {
+    const zona = zonaDe(e);
+    toque.current = { t: Date.now(), zona, pausaAntes: pausa };
+    if (zona === 1 && !pausa) pausar(true);
+  };
+  const cima = () => {
+    const tq = toque.current;
+    toque.current = null;
+    if (!tq) return;
+    const curto = Date.now() - tq.t < 250;
+    if (tq.zona === 0) {
+      if (curto) ant();
+    } else if (tq.zona === 2) {
+      if (curto) prox();
+    }
+    // segurou: retoma; toque curto: inverte a pausa de antes do toque
+    else pausar(curto ? !tq.pausaAntes : false);
+  };
+  const cancelar = () => {
+    const tq = toque.current;
+    toque.current = null;
+    if (tq?.zona === 1 && !tq.pausaAntes) pausar(false);
+  };
+  // teclado (detail 0 = Enter/Espaço): os botões fazem o mesmo que o toque
+  return (
+    <div class="tut-toques" onPointerDown={baixo} onPointerUp={cima} onPointerCancel={cancelar} onContextMenu={(e) => e.preventDefault()}>
+      <button class="tut-zona" aria-label="Anterior" onClick={(e) => e.detail === 0 && ant()} />
+      <button class="tut-zona" aria-label={pausa ? 'Continuar' : 'Pausar'} onClick={(e) => e.detail === 0 && pausar(!pausa)} />
+      <button class="tut-zona" aria-label="Próximo" onClick={(e) => e.detail === 0 && prox()} />
+      {pausa && (
+        <span class="tut-pausado" aria-hidden="true">
+          <IcoPausa />
+        </span>
+      )}
     </div>
   );
 }

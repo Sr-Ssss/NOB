@@ -90,7 +90,7 @@ function Identidade({ sala, v, eu, p, aberta = false }: { sala: VistaSala; v: Vi
 
 /** mini-cartazes de todos os jogadores; `escolher` = toque num vivo (o mesmo aspeto para todos os papéis).
  *  Colunas e altura das filas pelo nº de jogadores, para caber em 360×640 sem scroll. */
-function Pergaminho({ sala, v, sel, escolher, ninguem = false, alt }: { sala: VistaSala; v: VistaPirata; sel: string | null | undefined; escolher?: (id: string | null) => void; ninguem?: boolean; alt: number }) {
+function Pergaminho({ sala, v, sel, escolher, ninguem = false, alt, proibidos = [] }: { sala: VistaSala; v: VistaPirata; sel: string | null | undefined; escolher?: (id: string | null) => void; ninguem?: boolean; alt: number; proibidos?: (string | null | undefined)[] }) {
   const n = v.participantes.length + (ninguem ? 1 : 0);
   const cols = n <= 6 ? 2 : n <= 12 ? 3 : 4;
   const filas = Math.ceil(n / cols);
@@ -99,7 +99,7 @@ function Pergaminho({ sala, v, sel, escolher, ninguem = false, alt }: { sala: Vi
       {v.participantes.map((id, k) => {
         const vivo = v.vivos.includes(id);
         return (
-          <button key={id} class={'pr-mini' + (sel === id ? ' on' : '')} style={{ '--rot': [-2, 1.5, 1, -1.5, -1, 2][k % 6] + 'deg' }} disabled={!vivo || !escolher} onClick={() => escolher?.(id)}>
+          <button key={id} class={'pr-mini' + (sel === id ? ' on' : '')} style={{ '--rot': [-2, 1.5, 1, -1.5, -1, 2][k % 6] + 'deg' }} disabled={!vivo || !escolher || proibidos.includes(id)} onClick={() => escolher?.(id)}>
             <Avatar n={avatarDe(sala, id)} tam={60} />
             <span>{nomeDe(sala, id)}</span>
           </button>
@@ -225,7 +225,9 @@ function Espera({ texto, semTv = false, children }: { texto: string; semTv?: boo
   );
 }
 
-function Escolher({ sala, v, enviada, tipo, ninguem = false, enviar }: { sala: VistaSala; v: VistaPirata; enviada: string | null | undefined; tipo: 'pr_noite' | 'pr_votar' | 'pr_levar' | 'pr_voto_fantasma'; ninguem?: boolean; enviar: Enviar }) {
+/** `proibidos`: quem as regras recusam (o próprio; o Médico não repete a noite anterior): ficam esbatidos.
+ *  Antes dava para os escolher e o "Confirmar" era recusado em silêncio (o voto ficava por decidir, 17/12). */
+function Escolher({ sala, v, enviada, tipo, ninguem = false, proibidos, enviar }: { sala: VistaSala; v: VistaPirata; enviada: string | null | undefined; tipo: 'pr_noite' | 'pr_votar' | 'pr_levar' | 'pr_voto_fantasma'; ninguem?: boolean; proibidos?: (string | null | undefined)[]; enviar: Enviar }) {
   const [sel, setSel] = useState<string | null | undefined>(undefined);
   // depois de confirmar não fica nada destacado: quem espreita o ecrã não vê a escolha (sigilo)
   const atual = sel;
@@ -234,7 +236,7 @@ function Escolher({ sala, v, enviada, tipo, ninguem = false, enviar }: { sala: V
   return (
     <>
       {/* altura livre para a grelha: a votação tem mais uma linha de aviso; o Artilheiro, uma frase de 2 linhas */}
-      <Pergaminho sala={sala} v={v} sel={atual} escolher={setSel} ninguem={ninguem} alt={ninguem ? 300 : tipo === 'pr_levar' ? 330 : 370} />
+      <Pergaminho sala={sala} v={v} sel={atual} escolher={setSel} ninguem={ninguem} proibidos={proibidos} alt={ninguem ? 300 : tipo === 'pr_levar' ? 330 : 370} />
       {feito ? (
         <p class="centro pr-ok">{t('prConfirmado')}</p>
       ) : (
@@ -363,7 +365,7 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: s
       return (
         <>
           <Frase texto={t('prNoiteTel')} />
-          <Escolher key={'n' + v.noite} sala={sala} v={v} enviada={p?.escolha ?? undefined} tipo="pr_noite" enviar={enviar} />
+          <Escolher key={'n' + v.noite} sala={sala} v={v} enviada={p?.escolha ?? undefined} tipo="pr_noite" proibidos={p?.papel === 'medico' ? [p.bloqueado] : [eu]} enviar={enviar} />
         </>
       );
     case 'amanhecer': {
@@ -384,7 +386,7 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: s
         <>
           <Frase texto={t('prVotar')} />
           <p class="centro mini">{t('prVotoFixo')}</p>
-          <Escolher key={'v' + v.noite} sala={sala} v={v} enviada={p && 'voto' in p ? p.voto : undefined} tipo="pr_votar" ninguem enviar={enviar} />
+          <Escolher key={'v' + v.noite} sala={sala} v={v} enviada={p && 'voto' in p ? p.voto : undefined} tipo="pr_votar" ninguem proibidos={[eu]} enviar={enviar} />
         </>
       );
     case 'discussao':

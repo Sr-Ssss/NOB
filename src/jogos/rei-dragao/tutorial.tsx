@@ -1,4 +1,4 @@
-import { useContext } from 'preact/hooks';
+import { useContext, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { Jogador, Tam, Tutorial, tx, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoTrofeu, type Rosto } from '../../tutorial/icones';
@@ -241,11 +241,22 @@ function Cena9() {
 function Cena10() {
   const b = useLado(0.17);
   const t = useContext(Tam);
-  /* distância entre os dois lugares vazios, em px (cqmin dentro de var() falha em browsers mais velhos) */
+  /* distância entre os dois lugares vazios, em px: medida no ecrã (a conta à mão falhava com o ecrã deitado e os
+     bonecos ficavam no meio, fora das salas — 17/12); a conta só serve até à 1.ª medição */
   const cq = Math.min(t.w, t.h) / 100;
-  const d = b + (t.w * 3 >= t.h * 4 ? 22 : 6) * cq + 8 * cq;
+  const [d, setD] = useState(b + (t.w * 3 >= t.h * 4 ? 22 : 6) * cq + 8 * cq);
+  const raiz = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const v = raiz.current?.querySelectorAll<HTMLElement>('.trd-vaga');
+    if (!v || v.length < 2) return;
+    const a = v[0].getBoundingClientRect();
+    const z = v[1].getBoundingClientRect();
+    // a cena pode estar encolhida (miniatura, TV desenhada): volta a px sem escala
+    const k = v[0].offsetWidth ? a.width / v[0].offsetWidth : 1;
+    if (k > 0) setD((z.left - a.left) / k);
+  }, [b, t.w, t.h]);
   return (
-    <div class="trd-c10" style={{ '--b': b + 'px', '--d': d + 'px' }}>
+    <div ref={raiz} class="trd-c10" style={{ '--b': b + 'px', '--d': d + 'px' }}>
       <Sala k={0} class="trd-meia">
         <Jogador cor={CINZA} rosto="normal" tam={b} />
         <div class="trd-vaga">
