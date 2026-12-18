@@ -5,7 +5,7 @@ import { Avatar, Temporizador } from '../../ui/comuns';
 import { Quadro } from '../../ui/tela';
 import type { Traco } from '../../ui/tracos';
 import { avatarDe, nomeDe } from '../5050/tv';
-import { VALOR_NOTA, type LinhaRanking, type VistaIdeias } from './regras';
+import { type LinhaRanking, type VistaIdeias } from './regras';
 import './ideias.css';
 
 /** Visual "Pedido de Patente" (info/jogos/invencoes-inuteis.md → Design novo) */
@@ -91,11 +91,13 @@ function Inventor({ sala, id, tam }: { sala: VistaSala; id: string; tam: number 
   );
 }
 
-/** pilha de moedas (1 moeda = 100 €) */
-export function Moedas({ n }: { n: number }) {
+/** pilha de moedas (1 moeda = 100 €); com muitas, a pilha mais alta fica com PILHA_MAX e as outras à proporção */
+const PILHA_MAX = 12;
+export function Moedas({ n, max = n, pilha = PILHA_MAX }: { n: number; max?: number; pilha?: number }) {
+  const k = max > pilha ? Math.max(n > 0 ? 1 : 0, Math.round((n * pilha) / max)) : n;
   return (
     <div class="im-moedas" aria-hidden="true">
-      {Array.from({ length: n }, (_, i) => (
+      {Array.from({ length: k }, (_, i) => (
         <span key={i} class="im-moeda" style={{ animationDelay: `${i * 0.12}s` }} />
       ))}
     </div>
@@ -104,15 +106,39 @@ export function Moedas({ n }: { n: number }) {
 
 /** revelar: uma ficha por invenção com a pilha de moedas por cima */
 export function Fichas({ sala, linhas, compacto = false }: { sala: VistaSala; linhas: LinhaRanking[]; compacto?: boolean }) {
+  const max = Math.max(0, ...linhas.map((l) => l.moedas));
+  // sem TV (18/12): uma por linha, boneco + nome à esquerda e as moedas deitadas ao lado
+  if (compacto)
+    return (
+      <div class={'im-linhas' + (linhas.length > 8 ? ' muitas' : '')}>
+        {linhas.map((l) => (
+          <div key={l.inventor} class={'im-linha' + (l.vencedora ? ' venc' : '')}>
+            <Avatar n={avatarDe(sala, l.inventor)} tam={36} />
+            <span class="im-linha-nome">
+              <b>{nomeDe(sala, l.inventor)}</b>
+              <small>{l.nome}</small>
+            </span>
+            <span class="im-deitadas" aria-label={`${l.moedas}`}>
+              {/* até 8 deitadas; com mais, à proporção da que tem mais */}
+              {Array.from({ length: max > 8 ? Math.max(l.moedas > 0 ? 1 : 0, Math.round((l.moedas * 8) / max)) : l.moedas }, (_, i) => (
+                <span key={i} class="nota" />
+              ))}
+            </span>
+            <b class="im-euros">{l.moedas}</b>
+          </div>
+        ))}
+      </div>
+    );
   return (
-    <div class={'im-fichas' + (compacto ? ' compacto' : '')}>
+    <div class={'im-fichas' + (linhas.length > 8 ? ' duas' : '')}>
       {linhas.map((l, i) => (
         <div key={l.inventor} class="im-col">
-          <Moedas n={Math.round(l.euros / VALOR_NOTA)} />
+          <Moedas n={l.moedas} max={max} pilha={linhas.length > 8 ? 5 : PILHA_MAX} />
           <Ficha class="im-mini" estilo={rot(i)}>
-            {!compacto && l.tracos.length > 0 && <Planta tracos={l.tracos} />}
+            {l.tracos.length > 0 && <Planta tracos={l.tracos} />}
             <b class="im-mini-nome">{l.nome}</b>
-            <Inventor sala={sala} id={l.inventor} tam={compacto ? 22 : 36} />
+            {l.slogan && <i class="im-mini-slogan">“{l.slogan}”</i>}
+            <Inventor sala={sala} id={l.inventor} tam={36} />
             <b class="im-euros">{l.euros} €</b>
             {l.vencedora && <Carimbo txt={t('imPatenteado')} cor="verm" />}
           </Ficha>
@@ -131,10 +157,10 @@ function FichaPatente({ sala, v, compacto }: { sala: VistaSala; v: VistaIdeias; 
       <div class="im-campo">{p.problema}</div>
       <label>{t('imCampoInvencao')}</label>
       <div class="im-campo im-nome">{p.nome ?? '…'}</div>
-      {!compacto && p.slogan && <div class="im-campo im-slogan">“{p.slogan}”</div>}
+      {p.slogan && <div class="im-campo im-slogan">“{p.slogan}”</div>}
       {/* sem TV não há título com o nome do inventor */}
       {compacto && sala.semTv && <Inventor sala={sala} id={p.inventor} tam={28} />}
-      {compacto && (
+      {compacto && v.fase === 'pitch' && (
         <div class="im-caixas">
           {ETAPAS_TXT.map((k, i) => (
             <span key={k} class={i <= v.etapa ? 'on' : ''}>
@@ -162,25 +188,19 @@ export function Palco({ sala, v, compacto = false }: Omit<PropsIdeias, 'agora'> 
       </div>
     );
   }
-  if (v.fase === 'investir') {
+  if (v.fase === 'moedas' && v.pitch) {
+    // a invenção inteira (com slogan) + quem já deu moedas
+    const p = v.pitch;
     return (
       <>
-        {/* na TV, todas as invenções numa fila (até 6) ou em duas (até 16), com as colunas a encolher para caber sem scroll */}
-        <div class={'im-jogadores im-invs' + (compacto ? ' compacto' : '')} style={{ '--por-linha': v.cartoes.length <= 6 ? Math.max(1, v.cartoes.length) : Math.ceil(v.cartoes.length / 2) }}>
-          {v.cartoes.map((c, i) => (
-            <div key={c.inventor} class="im-inv-col">
-              <Ficha class="im-inv" estilo={rot(i)}>
-                <b class="im-mini-nome">{c.nome}</b>
-                <Inventor sala={sala} id={c.inventor} tam={compacto ? 22 : 48} />
-              </Ficha>
-              {!compacto && c.tracos.length > 0 && <Planta tracos={c.tracos} />}
-            </div>
-          ))}
+        <div class={'im-pitch moedas' + (compacto ? ' compacto' : '')}>
+          {p.tracos && <Planta tracos={p.tracos} presa />}
+          <FichaPatente sala={sala} v={v} compacto={compacto} />
         </div>
-        <div class="im-quem">
+        <div class={'im-quem' + (compacto ? ' compacto' : '')}>
           {v.espera.map((id) => (
             <span key={id} class={'im-quem-1' + (v.enviaram.includes(id) ? ' ok' : '')}>
-              <Avatar n={avatarDe(sala, id)} tam={compacto ? 28 : 96} />
+              <Avatar n={avatarDe(sala, id)} tam={compacto ? 28 : v.espera.length > 10 ? 84 : 110} />
               <small>{nomeDe(sala, id)}</small>
             </span>
           ))}
@@ -232,7 +252,8 @@ export function Investimento({ sala, v }: { sala: VistaSala; v: VistaIdeias }) {
   return (
     <Ficha class="im-invest">
       <small class="im-num">{t('imInvestimento')}</small>
-      {v.ranking.map((l) => (
+      {/* só as primeiras (6; 3 com 9+ jogadores): o resto já está no placar */}
+      {v.ranking.slice(0, v.podio.length > 8 ? 3 : 6).map((l) => (
         <div key={l.inventor} class="im-invest-l">
           <Avatar n={avatarDe(sala, l.inventor)} tam={36} />
           <span class="cresce">{l.nome}</span>

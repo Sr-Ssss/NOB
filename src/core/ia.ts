@@ -16,7 +16,7 @@ import type { AcaoSevira, EstadoSevira } from '../jogos/se-vira/regras';
 import { apresentador } from '../jogos/se-vira/regras';
 import type { AcaoMona, EstadoMona } from '../jogos/mona-lixa/regras';
 import type { AcaoIdeias, EstadoIdeias } from '../jogos/ideias-mirabolantes/regras';
-import { ETAPAS, NOTAS } from '../jogos/ideias-mirabolantes/regras';
+import { ETAPAS, MOEDAS_MAX } from '../jogos/ideias-mirabolantes/regras';
 import type { AcaoPirata, EstadoPirata } from '../jogos/pirata/regras';
 import type { AcaoMaquinas, EstadoMaquinas } from '../jogos/revolucao-maquinas/regras';
 import type { AcaoRei, EstadoRei } from '../jogos/rei-dragao/regras';
@@ -135,13 +135,7 @@ export const BOT_MONA: BotJogo<EstadoMona, AcaoMona> = {
 };
 
 export const BOT_IDEIAS: BotJogo<EstadoIdeias, AcaoIdeias> = {
-  jogadas: (e, id, r) => {
-    const outros = e.ordem.filter((x) => x !== id);
-    const notas: Record<string, number> = {};
-    for (let k = 0; k < NOTAS && outros.length; k++) {
-      const x = umDe(outros, r);
-      notas[x] = (notas[x] ?? 0) + 1;
-    }
+  jogadas: (e, _id, r) => {
     return [
       // texto vazio = o problema sorteado (o que já existe)
       { tipo: 'im_problema', texto: '' },
@@ -149,10 +143,10 @@ export const BOT_IDEIAS: BotJogo<EstadoIdeias, AcaoIdeias> = {
       // na última etapa não: "muda" para a mesma e gastava a jogada do "acabei"
       ...(e.etapa < ETAPAS - 1 ? [{ tipo: 'im_etapa' as const, etapa: e.etapa + 1 }] : []),
       { tipo: 'im_acabei' },
-      { tipo: 'im_investir', notas, confirmar: true },
+      { tipo: 'im_moedas', n: 1 + int(MOEDAS_MAX, r) },
     ];
   },
-  chave: (e) => `${e.fase}:${e.terminaEm}:${e.fase === 'pitch' ? e.atual + ':' + e.etapa : ''}`,
+  chave: (e) => `${e.fase}:${e.terminaEm}:${e.fase === 'pitch' || e.fase === 'moedas' ? e.atual + ':' + e.etapa : ''}`,
 };
 
 export const BOT_PIRATA: BotJogo<EstadoPirata, AcaoPirata> = {

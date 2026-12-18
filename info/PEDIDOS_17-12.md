@@ -124,6 +124,14 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 - Entregar: botão "Entregar" (não "entregar pedido") com **voltar e editar** para quem já enviou.
 - Votação: **votar em cada apresentação** (como o Se Vira), com **moedas em vez de estrelas** (sem limite de moedas por pessoa; escolhe quantas merece). [P] confirmar regras e pontuação.
 - Sem TV, apresentação: imagem em cima, texto em baixo; slogan visível. Revelar: nome + boneco à esquerda, moedas deitadas ao lado, um por linha.
+- **Feito (18/12), tudo o que está acima** (respostas do utilizador: **1 a 5 moedas** por apresentação, +100 por moeda, sai o Investir, a plateia também dá):
+  - Regras: fase nova `moedas` (15 s, `T_MOEDAS`) a seguir a cada pitch; ação `im_moedas` (n 1–5, muda-se até ao último; o inventor não dá); os pontos entram logo (`fecharMoedas`); sai o `investir` (fica no `avancar` só para salas antigas → revelar). Plateia que saiu conta como no resto (`faltaComPlateia`). Bots (`ia.ts`) dão 1–5. Testes reescritos.
+  - "Cadê o slogan": no pitch estava; tinha saído do investir/revelar (03/12). Agora aparece nas moedas (TV e sem TV), no pitch sem TV e nas fichas do revelar na TV.
+  - TV: lápis das fichas menor (34%); moedas = desenho + ficha da patente + bonecos de quem já deu (✓); revelar com pilhas à proporção (máx. 12; 5 com 9+), 9+ invenções em 2 filas; fim com 9+ = resto do placar em 2 colunas ao lado da escada e "Investimento" só com as 3 primeiras.
+  - Tel: problema só com o campo (sorteado já escrito, placeholder "Fale um problema bizarro"), contador e Enviar (+ Confere x/x sem TV); cabeçalho sem nome do jogo nem "Invenção n de t" (T3; TV também sem a contagem); desenho com `max-height: max(22svh, 100svh − 600px)` (412×915: 378×284 em vez de 285×214); botão "Entregar" (o "Voltar e mudar" já existia); moedas = invenção + "Quantas moedas merece?" + 5 moedas (toca na n.ª = dá n); `PontosCanto` a 62 px.
+  - Sem TV: pitch com desenho em cima e ficha (com slogan) em baixo; revelar uma por linha (boneco + nome + invenção, moedas deitadas, nº).
+  - Tutorial passo 5 = "Dê 1 a 5 moedas!" (cena nova; voz regravada `24756b1a`, apagada `2088b9d9`); `info.tsx` atualizado.
+  - Demo: `#/demo-ideias?fase=problema|inventar|pitch|moedas|revelar|fim&ecra=tv|tel&n=3..16[&todos=1][&semtv=1][&eu=jN|inv]`. e2e: `tel-scroll`/`tv-scroll` com n=16, todos e sem TV; fases em `desempenho.spec.ts` (60 fps, 0 ms de tarefas longas, sem otimizações extra).
 
 ## Revolução das Máquinas
 - TV: cena de fundo um pouco mais escura (só o fundo).

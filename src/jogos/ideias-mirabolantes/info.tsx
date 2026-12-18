@@ -61,14 +61,14 @@ export const infoIdeias: InfoJogo = {
     itens: [
       { ico: <Ficha />, cor: CZ, titulo: { pt: 'Problema', en: 'Problem' }, texto: { pt: 'Cada um escreve um; vai parar a outra pessoa.', en: 'Everyone writes one; it goes to someone else.' } },
       { ico: <Planta />, cor: AZ, titulo: { pt: 'Invenção', en: 'Invention' }, texto: { pt: 'Desenho + nome + slogan. Quem não entregar não apresenta.', en: 'Drawing + name + slogan. No delivery, no pitch.' } },
-      { ico: <Moeda />, cor: AM, titulo: { pt: '3 moedas de 100 €', en: '3 coins of €100' }, texto: { pt: 'Para investir nas invenções dos outros.', en: 'To invest in other people’s inventions.' } },
+      { ico: <Moeda />, cor: AM, titulo: { pt: '1 a 5 moedas', en: '1 to 5 coins' }, texto: { pt: 'Depois de cada apresentação, para a invenção dos outros.', en: 'After each pitch, for other people’s inventions.' } },
     ],
   },
   passos: [
     { ico: <Ficha />, cor: CZ, titulo: { pt: 'Problema', en: 'Problem' }, texto: { pt: 'Escreva um problema bobo (ou fique com o sorteado).', en: 'Write a silly problem (or keep the random one).' } },
     { ico: <Planta />, cor: AZ, titulo: { pt: 'Inventar', en: 'Invent' }, texto: { pt: 'Desenhe a solução para o problema que recebeu e dê nome e slogan.', en: 'Draw a fix for the problem you got and give it a name and slogan.' } },
     { ico: <Megafone />, cor: AM, titulo: { pt: 'Pitch', en: 'Pitch' }, texto: { pt: 'Na sua vez, apresente a invenção e passe as etapas no celular.', en: 'On your turn, pitch it and move through the steps on your phone.' } },
-    { ico: <Moeda />, cor: AM, titulo: { pt: 'Investir', en: 'Invest' }, texto: { pt: 'Ponha as 3 moedas onde quiser (pode ser tudo na mesma), nunca na sua.', en: 'Put your 3 coins anywhere (even all on one), never on your own.' } },
+    { ico: <Moeda />, cor: AM, titulo: { pt: 'Moedas', en: 'Coins' }, texto: { pt: 'Depois de cada pitch, dê de 1 a 5 moedas à invenção (nunca à sua).', en: 'After each pitch, give the invention 1 to 5 coins (never your own).' } },
   ],
   fim: [
     { ico: <Moeda />, cor: AM, titulo: { pt: 'Inventor', en: 'Inventor' }, texto: { pt: '+100 pontos por moeda recebida.', en: '+100 points per coin received.' } },

@@ -9,17 +9,17 @@ Problemas parvos → invenções desenhadas → pitch → a sala investe.
 | Inventar | 90 · 120 · 180 s | 120 s |
 | Pitch | 30 · 45 · 60 s | 45 s |
 | Quem apresenta | Todos · 8 sorteados | ≤8: todos; >8: sorteados |
-- Fixos: problema 45 s, investir 30 s.
+- Fixos: problema 45 s, moedas 15 s (por apresentação).
 
 ## Fluxo
 1. **Problema**: sorteado por defeito, editável. Enviar + caixinha ✅/❌. Quem não enviar fica com o sorteado.
 2. **Inventar**: cada apresentador recebe o problema de outra pessoa (derangement) e faz desenho (canvas dos Rabiscos) + nome (≤40) + slogan (≤80). Quem não enviar não apresenta: aos 15 s do fim o telemóvel avisa "Faltam 15 s!".
 3. **Pitch**: problema → desenho → nome + slogan; o inventor passa as etapas no telemóvel.
-4. **Investir**: 3 notas de 100 € para as invenções dos outros (pode pôr todas na mesma; não pode investir na sua).
+4. **Moedas** (18/12, substitui o Investir): a seguir a cada pitch, cada um (jogadores e plateia, menos o inventor) dá **1 a 5 moedas** de 100 € a essa invenção; pode mudar até o último dar; quem não dá não conta.
 5. **Revelar**: ranking com barras de dinheiro.
 
 ## Pontos
-- Inventor: +100 por moeda recebida (€ × 1). A mais financiada leva o carimbo PATENTEADO. **Sem bónus** (11/12, pedido do utilizador: saíram o +1000 da vencedora e o +500 do autor do problema).
+- Inventor: +100 por moeda recebida (€ × 1), somados logo a seguir às moedas da sua invenção. A mais financiada leva o carimbo PATENTEADO. **Sem bónus** (11/12, pedido do utilizador: saíram o +1000 da vencedora e o +500 do autor do problema).
 - Investidores: 0.
 
 ## Visual — "planta de inventor"

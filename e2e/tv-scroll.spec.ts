@@ -8,7 +8,7 @@ const DEMOS: Record<string, string[]> = {
   wifi: ['palavras', 'afastar', 'cripto', 'resposta', 'descodificar', 'revelar', 'fim'].flatMap((f) => [f, f + '&n=16']),
   sevira: ['preparar', 'tema', 'apresentar', 'nota', 'fim'],
   mona: ['desenhar', 'inventar', 'escolher', 'revelar', 'placar', 'fim'].flatMap((f) => [f, f + '&n=16']),
-  ideias: ['problema', 'inventar', 'pitch', 'investir', 'revelar', 'fim'],
+  ideias: ['problema', 'inventar', 'pitch', 'moedas', 'revelar', 'fim'].flatMap((f) => [f, f + '&n=16', f + '&n=16&todos=1']),
   pirata: ['carta', 'noite', 'amanhecer', 'artilheiro', 'disparo', 'discussao', 'votar', 'resultado', 'fim'],
   maquinas: ['carta', 'nomear', 'votar', 'votos', 'comandante', 'piloto', 'poder', 'ver', 'discussao', 'fim'],
   rei: ['ir', 'carta', 'lider', 'ronda', 'refens', 'batata', 'votar', 'troca', 'aposta', 'fim'],

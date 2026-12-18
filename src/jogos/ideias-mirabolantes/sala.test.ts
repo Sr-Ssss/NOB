@@ -49,9 +49,12 @@ describe('Ideias Mirabolantes na sala', () => {
     let agora: number;
     s = reduzSala(s, { tipo: 'tick' }, s.ideias!.terminaEm);
     expect(s.ideias!.fase).toBe('pitch');
-    while (s.ideias!.fase === 'pitch') s = reduzSala(s, { tipo: 'tick' }, s.ideias!.terminaEm);
-    expect(s.ideias!.fase).toBe('investir');
-    como('bot-1', { tipo: 'im_investir', notas: { 'bot-2': 3 }, confirmar: true });
+    // moedas depois de cada pitch: o bot-1 dá 3 ao bot-2
+    while (s.ideias!.fase === 'pitch' || s.ideias!.fase === 'moedas') {
+      const i = s.ideias!;
+      if (i.fase === 'moedas' && i.ordem[i.atual] === 'bot-2') como('bot-1', { tipo: 'im_moedas', n: 3 });
+      if (s.ideias!.fase === i.fase && s.ideias!.atual === i.atual) s = reduzSala(s, { tipo: 'tick' }, s.ideias!.terminaEm);
+    }
     agora = s.ideias!.terminaEm;
     while (s.ideias!.fase !== 'fim') s =reduzSala(s, { tipo: 'tick' }, (agora = s.ideias!.terminaEm));
     expect(s.ideias!.pontos['bot-2']).toBe(300);

@@ -22,13 +22,15 @@ export const MAX_PROBLEMA = 80;
 export const MAX_NOME = 40;
 export const MAX_SLOGAN = 80;
 export const T_PROBLEMA = 45;
-export const T_INVESTIR = 30;
+/** moedas a seguir a cada pitch (18/12): cada um dá 1 a 5 moedas à invenção que acabou de ver */
+export const T_MOEDAS = 15;
 export const T_REVELAR = 12;
-export const NOTAS = 3;
-export const VALOR_NOTA = 100; // €
+export const MOEDAS_MIN = 1;
+export const MOEDAS_MAX = 5;
+export const VALOR_NOTA = 100; // € por moeda
 export const PONTOS_POR_EURO = 1; // 1 moeda de 100 € = +100; sem bónus extra (11/12)
 export const ETAPAS = 3; // problema → desenho → nome + slogan
-export const TIPOS_IDEIAS = ['im_problema', 'im_invencao', 'im_etapa', 'im_acabei', 'im_investir', 'im_desfazer'];
+export const TIPOS_IDEIAS = ['im_problema', 'im_invencao', 'im_etapa', 'im_acabei', 'im_moedas', 'im_desfazer'];
 
 export interface Problema {
   id: string;
@@ -42,7 +44,8 @@ export interface Invencao {
   slogan: string;
 }
 
-export type FaseIdeias = 'problema' | 'inventar' | 'pitch' | 'investir' | 'revelar' | 'fim';
+/** 'investir' só para salas antigas (saiu a 18/12: passa logo ao revelar) */
+export type FaseIdeias = 'problema' | 'inventar' | 'pitch' | 'moedas' | 'investir' | 'revelar' | 'fim';
 
 export interface EstadoIdeias {
   def: DefIdeias;
@@ -66,9 +69,8 @@ export interface EstadoIdeias {
   ordem: string[];
   atual: number;
   etapa: number;
-  /** investidor → (inventor → nº de notas) */
-  investimentos: Record<string, Record<string, number>>;
-  confirmados: string[];
+  /** inventor → (quem deu → nº de moedas, 1 a 5) */
+  moedas: Record<string, Record<string, number>>;
   pontos: Record<string, number>;
   usadas: string[];
   conteudo: Problema[];
@@ -79,8 +81,9 @@ export type AcaoIdeias =
   | { tipo: 'im_invencao'; id: string; tracos: Traco[]; nome: string; slogan: string }
   | { tipo: 'im_etapa'; id: string; etapa: number }
   | { tipo: 'im_acabei'; id: string }
-  | { tipo: 'im_investir'; id: string; notas: Record<string, number>; confirmar?: boolean }
-  /** voltar atrás enquanto falta alguém: tira o problema / a invenção enviada, ou a confirmação das notas */
+  /** moedas para a invenção que acabou de ser apresentada (pode mudar enquanto falta alguém) */
+  | { tipo: 'im_moedas'; id: string; n: number }
+  /** voltar atrás enquanto falta alguém: tira o problema / a invenção enviada */
   | { tipo: 'im_desfazer'; id: string }
   | { tipo: 'ligados'; ids: string[] }
   | { tipo: 'tick' };
@@ -123,8 +126,7 @@ export function novoIdeias(ids: string[], def: Partial<DefIdeias>, agora: number
       ordem: [],
       atual: 0,
       etapa: 0,
-      investimentos: {},
-      confirmados: [],
+      moedas: {},
       pontos: Object.fromEntries(participantes.map((id) => [id, 0])),
       usadas: [...usadas, ...Object.values(sorteados).map((p) => p.id).filter((x, i, a) => a.indexOf(x) === i && !usadas.includes(x))],
       conteudo,
@@ -145,33 +147,20 @@ export function problemaDe(e: EstadoIdeias, autor: string): string {
 
 export const inventorAtual = (e: EstadoIdeias): string | undefined => e.ordem[e.atual];
 
-/** quem pode investir: ligados (jogadores e audiência) com pelo menos uma invenção que não é sua */
-export function investidores(e: EstadoIdeias): string[] {
-  return todos(e).filter((id) => e.ligados.includes(id) && e.ordem.some((x) => x !== id));
+/** quem dá moedas à invenção atual: ligados (jogadores e plateia), menos o inventor */
+export function votantes(e: EstadoIdeias): string[] {
+  const inv = inventorAtual(e);
+  return todos(e).filter((id) => e.ligados.includes(id) && id !== inv);
 }
 
-/** valida as notas: só em invenções dos outros, inteiras, no máximo 3 no total */
-export function notasValidas(e: EstadoIdeias, id: string, notas: Record<string, number>): Record<string, number> | null {
-  const out: Record<string, number> = {};
-  let soma = 0;
-  for (const [inv, n] of Object.entries(notas ?? {})) {
-    const k = Math.floor(Number(n) || 0);
-    if (k <= 0) continue;
-    if (inv === id || !e.ordem.includes(inv)) return null;
-    out[inv] = k;
-    soma += k;
-  }
-  return soma <= NOTAS ? out : null;
+/** nº de moedas recebidas por uma invenção */
+export function moedasDe(e: EstadoIdeias, inv: string): number {
+  return Object.entries(e.moedas[inv] ?? {}).reduce((s, [id, n]) => s + (id !== inv && todos(e).includes(id) ? n : 0), 0);
 }
 
-/** € recebidos por cada invenção */
+/** € recebidos por cada invenção (1 moeda = 100 €) */
 export function dinheiro(e: EstadoIdeias): Record<string, number> {
-  const d: Record<string, number> = Object.fromEntries(e.ordem.map((id) => [id, 0]));
-  for (const [inv, notas] of Object.entries(e.investimentos)) {
-    if (!todos(e).includes(inv)) continue;
-    for (const [alvo, n] of Object.entries(notas)) if (alvo in d) d[alvo] += n * VALOR_NOTA;
-  }
-  return d;
+  return Object.fromEntries(e.ordem.map((id) => [id, moedasDe(e, id) * VALOR_NOTA]));
 }
 
 /** as mais financiadas (empatadas, todas); nenhuma se ninguém investiu */
@@ -192,6 +181,9 @@ export function pontuar(e: EstadoIdeias): Record<string, number> {
   return g;
 }
 
+/** pontos de uma invenção (somam-se logo a seguir às moedas dela) */
+const pontosDe = (e: EstadoIdeias, inv: string) => moedasDe(e, inv) * VALOR_NOTA * PONTOS_POR_EURO;
+
 function fecharProblema(e: EstadoIdeias, agora: number): EstadoIdeias {
   return irPara(e, 'inventar', e.def.inventar, agora);
 }
@@ -207,18 +199,27 @@ function fecharInventar(e: EstadoIdeias, agora: number): EstadoIdeias {
   return irPara(s, 'pitch', e.def.pitch, agora);
 }
 
+/** os pontos já entraram depois de cada pitch (fecharMoedas) */
 function irParaRevelar(e: EstadoIdeias, agora: number): EstadoIdeias {
-  const g = pontuar(e);
-  const pontos = { ...e.pontos };
-  for (const [id, n] of Object.entries(g)) pontos[id] = (pontos[id] ?? 0) + n;
-  return irPara({ ...e, pontos }, 'revelar', T_REVELAR, agora);
+  return irPara(e, 'revelar', T_REVELAR, agora);
 }
 
 function proximoPitch(e: EstadoIdeias, agora: number): EstadoIdeias {
   const i = e.atual + 1;
   if (i < e.ordem.length) return irPara({ ...e, atual: i, etapa: 0 }, 'pitch', e.def.pitch, agora);
-  // investir só faz sentido se alguém puder investir
-  return irPara({ ...e, investimentos: {}, confirmados: [] }, 'investir', T_INVESTIR, agora);
+  return irParaRevelar(e, agora);
+}
+
+/** fim do pitch: moedas para esta invenção (se houver quem dê) */
+function fecharPitch(e: EstadoIdeias, agora: number): EstadoIdeias {
+  return votantes(e).length ? irPara(e, 'moedas', T_MOEDAS, agora) : proximoPitch(e, agora);
+}
+
+function fecharMoedas(e: EstadoIdeias, agora: number): EstadoIdeias {
+  const inv = inventorAtual(e);
+  const pontos = { ...e.pontos };
+  if (inv && inv in pontos) pontos[inv] += pontosDe(e, inv);
+  return proximoPitch({ ...e, pontos }, agora);
 }
 
 function avancar(e: EstadoIdeias, agora: number): EstadoIdeias {
@@ -228,7 +229,9 @@ function avancar(e: EstadoIdeias, agora: number): EstadoIdeias {
     case 'inventar':
       return fecharInventar(e, agora);
     case 'pitch':
-      return proximoPitch(e, agora);
+      return fecharPitch(e, agora);
+    case 'moedas':
+      return fecharMoedas(e, agora);
     case 'investir':
       return irParaRevelar(e, agora);
     case 'revelar':
@@ -247,10 +250,11 @@ function todosResponderam(e: EstadoIdeias): boolean {
     const l = e.apresentadores.filter((id) => e.ligados.includes(id));
     return l.length > 0 && l.every((id) => e.invencoes[id]);
   }
-  if (e.fase === 'investir') {
+  if (e.fase === 'moedas') {
     // (18/12) a plateia que saiu também conta: espera por ela até ao fim do tempo
-    const l = [...investidores(e), ...e.audiencia.filter((id) => !e.ligados.includes(id))];
-    return investidores(e).length > 0 && l.every((id) => e.confirmados.includes(id));
+    const dadas = e.moedas[inventorAtual(e) ?? ''] ?? {};
+    const l = [...votantes(e), ...e.audiencia.filter((id) => !e.ligados.includes(id))];
+    return votantes(e).length > 0 && l.every((id) => dadas[id] !== undefined);
   }
   return false;
 }
@@ -292,15 +296,15 @@ export function reduzIdeias(e: EstadoIdeias, acao: AcaoIdeias, agora: number): E
     }
     case 'im_acabei': {
       if (e.fase !== 'pitch' || pausadoIdeias(e) || inventorAtual(e) !== acao.id || e.etapa < ETAPAS - 1) return e;
-      return proximoPitch(e, agora);
+      return fecharPitch(e, agora);
     }
-    case 'im_investir': {
-      if (e.fase !== 'investir' || pausadoIdeias(e) || !investidores(e).includes(acao.id) || e.confirmados.includes(acao.id)) return e;
-      const notas = notasValidas(e, acao.id, acao.notas);
-      if (!notas) return e;
-      const soma = Object.values(notas).reduce((a, b) => a + b, 0);
-      const confirmar = !!acao.confirmar && soma === NOTAS;
-      const s = { ...e, investimentos: { ...e.investimentos, [acao.id]: notas }, confirmados: confirmar ? [...e.confirmados, acao.id] : e.confirmados };
+    case 'im_moedas': {
+      if (e.fase !== 'moedas' || pausadoIdeias(e) || !votantes(e).includes(acao.id)) return e;
+      const n = Math.floor(Number(acao.n));
+      if (!(n >= MOEDAS_MIN && n <= MOEDAS_MAX)) return e;
+      const inv = inventorAtual(e)!;
+      // pode mudar enquanto falta alguém (a última fecha a fase)
+      const s = { ...e, moedas: { ...e.moedas, [inv]: { ...e.moedas[inv], [acao.id]: n } } };
       return todosResponderam(s) ? avancar(s, agora) : s;
     }
     case 'im_desfazer': {
@@ -312,8 +316,6 @@ export function reduzIdeias(e: EstadoIdeias, acao: AcaoIdeias, agora: number): E
       };
       if (e.fase === 'problema' && e.problemas[acao.id] !== undefined) return { ...e, problemas: sem(e.problemas) };
       if (e.fase === 'inventar' && e.invencoes[acao.id]) return { ...e, invencoes: sem(e.invencoes) };
-      // as notas ficam onde estavam; só deixa de estar confirmado
-      if (e.fase === 'investir' && e.confirmados.includes(acao.id)) return { ...e, confirmados: e.confirmados.filter((x) => x !== acao.id) };
       return e;
     }
     case 'tick':
@@ -337,6 +339,7 @@ export interface CartaoInvencao {
 }
 
 export interface LinhaRanking extends CartaoInvencao {
+  moedas: number;
   euros: number;
   vencedora: boolean;
   /** autor do problema */
@@ -361,10 +364,8 @@ export interface VistaIdeias {
   atual: number;
   total: number;
   etapa: number;
-  /** pitch: a invenção em palco, até à etapa atual */
+  /** pitch: a invenção em palco, até à etapa atual (nas moedas, inteira) */
   pitch: { inventor: string; problema: string; tracos: Traco[] | null; nome: string | null; slogan: string | null } | null;
-  /** investir: cartões das invenções */
-  cartoes: CartaoInvencao[];
   /** revelar e fim: ranking por € */
   ranking: LinhaRanking[];
   pontos: Record<string, number>;
@@ -382,9 +383,9 @@ export function vistaIdeias(e: EstadoIdeias, tagDe: (id: string) => string | und
   } else if (e.fase === 'inventar') {
     espera = e.apresentadores;
     enviaram = Object.keys(e.invencoes);
-  } else if (e.fase === 'investir') {
-    espera = investidores(e);
-    enviaram = e.confirmados;
+  } else if (e.fase === 'moedas') {
+    espera = votantes(e);
+    enviaram = Object.keys(e.moedas[inventorAtual(e) ?? ''] ?? {});
   }
   const inv = inventorAtual(e);
   const cartao = (id: string): CartaoInvencao => ({ inventor: id, nome: e.invencoes[id].nome, slogan: e.invencoes[id].slogan, problema: problemaDe(e, e.recebeu[id]), tracos: e.invencoes[id].tracos });
@@ -406,20 +407,19 @@ export function vistaIdeias(e: EstadoIdeias, tagDe: (id: string) => string | und
     total: e.ordem.length,
     etapa: e.etapa,
     pitch:
-      e.fase === 'pitch' && inv
+      (e.fase === 'pitch' || e.fase === 'moedas') && inv && e.invencoes[inv]
         ? {
             inventor: inv,
             problema: problemaDe(e, e.recebeu[inv]),
-            tracos: e.etapa >= 1 ? e.invencoes[inv].tracos : null,
-            nome: e.etapa >= 2 ? e.invencoes[inv].nome : null,
-            slogan: e.etapa >= 2 ? e.invencoes[inv].slogan : null,
+            tracos: e.etapa >= 1 || e.fase === 'moedas' ? e.invencoes[inv].tracos : null,
+            nome: e.etapa >= 2 || e.fase === 'moedas' ? e.invencoes[inv].nome : null,
+            slogan: e.etapa >= 2 || e.fase === 'moedas' ? e.invencoes[inv].slogan : null,
           }
         : null,
-    cartoes: e.fase === 'investir' ? e.ordem.map(cartao) : [],
     ranking:
       e.fase === 'revelar' || e.fase === 'fim'
         ? e.ordem
-            .map((id) => ({ ...cartao(id), euros: d[id] ?? 0, vencedora: venc.includes(id), autor: e.recebeu[id] }))
+            .map((id) => ({ ...cartao(id), moedas: (d[id] ?? 0) / VALOR_NOTA, euros: d[id] ?? 0, vencedora: venc.includes(id), autor: e.recebeu[id] }))
             .sort((x, y) => y.euros - x.euros)
         : [],
     pontos: e.pontos,

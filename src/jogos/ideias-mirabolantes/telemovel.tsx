@@ -9,7 +9,8 @@ import { useEnviarNoFim } from '../../ui/enviarNoFim';
 import { Tela } from '../../ui/tela';
 import type { Traco } from '../../ui/tracos';
 import { avatarDe, nomeDe } from '../5050/tv';
-import { ETAPAS, MAX_NOME, MAX_PROBLEMA, MAX_SLOGAN, NOTAS, VALOR_NOTA, type Problema } from './regras';
+import { ETAPAS, MAX_NOME, MAX_PROBLEMA, MAX_SLOGAN, MOEDAS_MAX, type Problema } from './regras';
+import { PontosCanto } from '../../ui/pontosCanto';
 import { ETAPAS_TXT, Ficha, Palco, PlantaEnrolada, type PropsIdeias } from './comuns';
 import { PodioEscada } from '../../ui/podio';
 import { Espera, Progresso } from '../../ui/ecraunico';
@@ -34,14 +35,12 @@ function EscreverProblema({ sorteado, idioma, enviar, grupo, fim, fixo = false }
   });
   return (
     <div class="im-tel">
+      {/* (18/12) só o problema (já vem um sorteado), o contador e Enviar */}
       <Ficha class="im-patente">
-        <small class="im-num">{t('imPatente')}</small>
-        <label>{t('imProblema')}</label>
-        <input value={texto} maxLength={MAX_PROBLEMA} readOnly={fixo} onInput={(e) => setTexto(e.currentTarget.value)} />
+        <input value={texto} maxLength={MAX_PROBLEMA} readOnly={fixo} placeholder={t('imProblemaPh')} aria-label={t('imProblemaPh')} onInput={(e) => setTexto(e.currentTarget.value)} />
         <div class="mini direita">
           {texto.length}/{MAX_PROBLEMA}
         </div>
-        <p class="mini">{t('imAlguem')}</p>
       </Ficha>
       <PlantaEnrolada />
       <button class="botao grande" onClick={() => jogo(enviar, { tipo: 'im_problema', texto: texto.trim() || original })}>
@@ -127,60 +126,37 @@ function Comando({ etapa, enviar, semTv }: { etapa: number; enviar: Enviar; semT
   );
 }
 
-/** 3 notas de 100 € nas invenções dos outros */
-function Investir({ sala, v, eu, enviar }: Omit<PropsIdeias, 'agora'> & { eu: string; enviar: Enviar }) {
-  // rascunho: depois de "Voltar e mudar" as notas continuam onde estavam
-  const [notas, setNotas] = useRascunho<Record<string, number>>(`${sala.codigo}:ideias:n`, 'notas', {});
-  const usadas = Object.values(notas).reduce((a, b) => a + b, 0);
-  const mudar = (inv: string, d: number) => {
-    const n = Math.max(0, (notas[inv] ?? 0) + d);
-    if (d > 0 && usadas >= NOTAS) return;
-    const novo = { ...notas, [inv]: n };
-    setNotas(novo);
-    jogo(enviar, { tipo: 'im_investir', notas: novo });
-  };
+/** moedas para a invenção que acabou de ser apresentada: toca na moeda n = dá n (pode mudar enquanto falta alguém) */
+function DarMoedas({ sala, v, enviar }: Omit<PropsIdeias, 'agora'> & { enviar: Enviar }) {
+  const p = v.pitch;
+  const [n, setN] = useRascunho(`${sala.codigo}:ideias:m${v.atual}`, 'n', 0);
+  if (!p) return null;
   return (
-    <div class="im-tel">
-      <h2 class="centro">{t('imInvestir')}</h2>
-      <div class="notas">
-        {Array.from({ length: NOTAS }, (_, i) => (
-          <span key={i} class={'nota' + (i < usadas ? ' usada' : '')} />
+    <div class="im-tel im-dar">
+      <Ficha class="im-dar-inv">
+        <b class="im-mini-nome">{p.nome}</b>
+        {p.slogan && <i>“{p.slogan}”</i>}
+        <span class="im-inventor">
+          <Avatar n={avatarDe(sala, p.inventor)} tam={32} /> {nomeDe(sala, p.inventor)}
+        </span>
+      </Ficha>
+      <h2 class="centro">{t('imQuantas')}</h2>
+      <div class="im-dar-moedas" role="radiogroup" aria-label={t('imQuantas')}>
+        {Array.from({ length: MOEDAS_MAX }, (_, i) => (
+          <button
+            key={i}
+            role="radio"
+            aria-checked={n === i + 1}
+            aria-label={String(i + 1)}
+            class={'nota' + (i < n ? '' : ' usada')}
+            onClick={() => {
+              setN(i + 1);
+              jogo(enviar, { tipo: 'im_moedas', n: i + 1 });
+            }}
+          />
         ))}
       </div>
-      {v.cartoes.map((c) => {
-        const minha = c.inventor === eu;
-        const n = notas[c.inventor] ?? 0;
-        return (
-          <div key={c.inventor} class={'investe im-ficha' + (minha ? ' minha' : '')}>
-            <b>
-              {c.nome}
-              {minha && <small> ({t('imSua')})</small>}
-            </b>
-            {c.slogan && <i class="mini">“{c.slogan}”</i>}
-            <span class="mini">
-              <Avatar n={avatarDe(sala, c.inventor)} tam={20} /> {nomeDe(sala, c.inventor)}
-            </span>
-            {!minha && (
-              <div class="investe-linha">
-                <button class="botao sec" aria-label="−100 €" disabled={!n} onClick={() => mudar(c.inventor, -1)}>
-                  −
-                </button>
-                <span class="investe-moedas" aria-label={`${n * VALOR_NOTA} €`}>
-                  {Array.from({ length: n }, (_, i) => (
-                    <span key={i} class="nota" />
-                  ))}
-                </span>
-                <button class="botao sec" aria-label="+100 €" disabled={usadas >= NOTAS} onClick={() => mudar(c.inventor, 1)}>
-                  +
-                </button>
-              </div>
-            )}
-          </div>
-        );
-      })}
-      <button class="botao grande" disabled={usadas !== NOTAS} onClick={() => jogo(enviar, { tipo: 'im_investir', notas, confirmar: true })}>
-        {t('imConfirmar')}
-      </button>
+      <b class="im-dar-n centro">{n || ''}</b>
     </div>
   );
 }
@@ -228,14 +204,16 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsIdeias & { eu: string; tag
     if (v.pitch.inventor === eu) return <><Comando key={v.atual} etapa={v.etapa} enviar={enviar} semTv={sala.semTv} />{sala.semTv && palco}</>;
     return espero(t('imOuvir', { nome: nomeDe(sala, v.pitch.inventor) }));
   }
-  if (v.fase === 'investir') {
-    if (v.enviaram.includes(eu)) return enviado(t('imConfirmado'));
+  if (v.fase === 'moedas') {
+    if (v.pitch?.inventor === eu) return espero(t('imRecebendo'));
     if (!v.espera.includes(eu)) return espero(t('mlEspera'));
     return (
       <>
         {!participa && <p class="centro mini">{t('imPlateia')}</p>}
-        <Investir sala={sala} v={v} eu={eu} enviar={enviar} />
-        {progresso}
+        <DarMoedas key={v.atual} sala={sala} v={v} enviar={enviar} />
+        <p class="progresso-tel" role="status">
+          <Icone n="feito" /> {v.enviaram.length}/{v.espera.length}
+        </p>
       </>
     );
   }
@@ -267,8 +245,8 @@ export function TelemovelIdeias({ sala, v, agora, eu, tag, enviar }: PropsIdeias
       ? `${sala.codigo}:ideias:p`
       : v.fase === 'inventar' && v.apresentadores.includes(eu)
         ? `${sala.codigo}:ideias:i`
-        : v.fase === 'investir'
-          ? `${sala.codigo}:ideias:n`
+        : v.fase === 'moedas'
+          ? `${sala.codigo}:ideias:m${v.atual}`
           : null,
   );
   const escreve = !v.enviaram.includes(eu);
@@ -279,13 +257,13 @@ export function TelemovelIdeias({ sala, v, agora, eu, tag, enviar }: PropsIdeias
         eu={eu}
         enviar={enviar}
         info={infoIdeias}
-        segredo={olhoFase(v.fase, ['problema', 'inventar', 'investir'], ['pitch', 'revelar'])}
+        segredo={olhoFase(v.fase, ['problema', 'inventar', 'moedas'], ['pitch', 'revelar'])}
         tempo={!fim && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-        linha={<span>{v.fase === 'pitch' && v.total ? t('imInvencao', { n: v.atual + 1, t: v.total }) : t('imOpcoesNome')}</span>}
         pausa={v.restante !== null}
       />
       {/* quem não envia a invenção não apresenta: avisar nos últimos 15 s */}
       {v.fase === 'inventar' && escreve && v.apresentadores.includes(eu) && v.restante === null && <AvisoFim terminaEm={v.terminaEm} agora={agora} />}
+      {!fim && v.participantes.includes(eu) && <PontosCanto pontos={v.pontos[eu] ?? 0} />}
       {fim ? (
         <>
           <h1 class="pergunta">{t('fim')}</h1>

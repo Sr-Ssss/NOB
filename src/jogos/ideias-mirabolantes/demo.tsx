@@ -7,8 +7,9 @@ import { novoIdeias, reduzIdeias, vistaIdeias, type AcaoIdeias, type EstadoIdeia
 import { TelemovelIdeias } from './telemovel';
 import { TvIdeias } from './tv';
 
-/** só em dev: `#/demo-ideias?fase=problema|inventar|pitch|investir|revelar|fim&ecra=tv|tel[&etapa=0..2][&semtv=1][&zoom=…][&eu=j1]` (capturas) */
+/** só em dev: `#/demo-ideias?fase=problema|inventar|pitch|moedas|revelar|fim&ecra=tv|tel[&etapa=0..2][&n=3..16][&todos=1][&eu=jN|inv][&semtv=1][&zoom=…][&eu=j1]` (capturas) */
 const NOMES = ['Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê'];
+const nomes = (n: number) => Array.from({ length: n }, (_, i) => NOMES[i] ?? `Jog ${i + 1}`);
 const INV = [
   ['Meiômetro 3000', 'Nenhuma meia fica para trás'],
   ['Sofá-ímã', 'O controle volta sozinho'],
@@ -32,24 +33,24 @@ function rabisco(k: number): Traco[] {
   ];
 }
 
-function estado(fase: string, etapa: number): EstadoIdeias {
-  const ids = NOMES.map((_, i) => `j${i + 1}`);
+function estado(fase: string, etapa: number, n: number, todos: boolean): EstadoIdeias {
+  const ids = nomes(n).map((_, i) => `j${i + 1}`);
   const T = 1_700_000_000_000;
-  let e = novoIdeias(ids, {}, T, conteudoIdeias());
+  let e = novoIdeias(ids, todos ? { quem: 'todos' } : {}, T, conteudoIdeias());
   const ap = (a: AcaoIdeias[]) => (e = a.reduce((s, x) => reduzIdeias(s, x, T), e));
   if (fase === 'problema') return ap([{ tipo: 'im_problema', id: 'j2', texto: '' }, { tipo: 'im_problema', id: 'j4', texto: '' }]);
   ap(ids.map((id) => ({ tipo: 'im_problema' as const, id, texto: '' })));
   if (fase === 'inventar') return ap(['j2', 'j3', 'j5'].map((id, i) => ({ tipo: 'im_invencao' as const, id, tracos: rabisco(i), nome: INV[i][0], slogan: INV[i][1] })));
-  ap(ids.map((id, i) => ({ tipo: 'im_invencao' as const, id, tracos: rabisco(i), nome: INV[i][0], slogan: INV[i][1] })));
+  ap(ids.map((id, i) => ({ tipo: 'im_invencao' as const, id, tracos: rabisco(i % 6), nome: INV[i % 6][0], slogan: INV[i % 6][1] })));
   if (fase === 'pitch') return ap([{ tipo: 'im_etapa', id: e.ordem[0], etapa }]);
-  while (e.fase === 'pitch') e = reduzIdeias(e, { tipo: 'tick' }, e.terminaEm);
-  const alvos = e.ordem;
-  const notas = (id: string, k: number) => {
-    const outros = alvos.filter((x) => x !== id);
-    return k % 3 === 0 ? { [outros[0]]: 3 } : { [outros[0]]: 1, [outros[1 + (k % 2)]]: 2 };
-  };
-  if (fase === 'investir') return ap([{ tipo: 'im_investir', id: 'j2', notas: notas('j2', 1), confirmar: true }]);
-  ap(ids.map((id, k) => ({ tipo: 'im_investir' as const, id, notas: notas(id, k), confirmar: true })));
+  // moedas: no 1.º pitch, metade já deu; depois, cada um dá 1 a 5 a cada invenção
+  e = reduzIdeias(e, { tipo: 'tick' }, e.terminaEm);
+  const votos = () => ids.filter((id) => id !== e.ordem[e.atual]).map((id, k) => ({ tipo: 'im_moedas' as const, id, n: Math.max(1, 5 - e.atual - (k % 2)) }));
+  if (fase === 'moedas') return ap(votos().filter((_, k) => k % 2 === 0));
+  while (e.fase === 'moedas' || e.fase === 'pitch') {
+    if (e.fase === 'moedas') ap(votos());
+    if (e.fase === 'pitch') e = reduzIdeias(e, { tipo: 'tick' }, e.terminaEm);
+  }
   if (fase === 'revelar') return e;
   return reduzIdeias(e, { tipo: 'tick' }, e.terminaEm);
 }
@@ -60,11 +61,12 @@ export function DemoIdeias() {
   usarIdioma('pt-BR');
   (window as unknown as { nobSemAnimacao?: boolean }).nobSemAnimacao = true;
   document.documentElement.classList.add('sem-anim');
-  const e = { ...estado(fase, Number(p.get('etapa') ?? 2)), terminaEm: Date.now() + 32_000 };
+  const n = Math.min(16, Math.max(3, Number(p.get('n') ?? 6) || 6));
+  const e = { ...estado(fase, Number(p.get('etapa') ?? 2), n, p.get('todos') === '1'), terminaEm: Date.now() + 32_000 };
   const sala: VistaSala = {
     codigo: 'ABCD',
     idioma: 'pt-BR',
-    jogadores: NOMES.map((nome, i) => ({ id: `j${i + 1}`, nome, avatar: i * 3, ligado: true, desligadoEm: null, pronto: false })),
+    jogadores: nomes(n).map((nome, i) => ({ id: `j${i + 1}`, nome, avatar: i * 3, ligado: true, desligadoEm: null, pronto: false })),
     vipId: 'j1',
     def: { rondas: 3, escrever: 60, votar: 15, mostrarVotos: true, temas: [] },
     jogo: null,
@@ -78,6 +80,8 @@ export function DemoIdeias() {
   const nada = () => {};
   const zoom = Number(p.get('zoom') ?? 1);
   if (zoom !== 1) (document.documentElement.style as unknown as { zoom: string }).zoom = String(zoom);
-  const eu = p.get('eu') ?? (fase === 'pitch' ? e.ordem[0] : 'j1');
+  // moedas: por defeito, alguém que ainda não deu
+  // eu=inv: o inventor da vez (moedas: à espera)
+  const eu = p.get('eu') === 'inv' ? (v.pitch?.inventor ?? 'j1') : p.get('eu') ?? (fase === 'pitch' ? e.ordem[0] : fase === 'moedas' ? (v.espera.find((x) => !v.enviaram.includes(x)) ?? 'j1') : 'j1');
   return p.get('ecra') === 'tel' ? <TelemovelIdeias sala={sala} v={v} agora={Date.now} eu={eu} tag={'tag-' + eu} enviar={nada} /> : <TvIdeias sala={sala} v={v} agora={Date.now} onOutraVez={nada} onMenu={nada} />;
 }

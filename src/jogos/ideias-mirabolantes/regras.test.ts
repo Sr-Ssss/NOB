@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { conteudoIdeias } from './conteudo';
 import {
   MAX_NOME,
-  T_INVESTIR,
+  T_MOEDAS,
   T_PROBLEMA,
-  investidores,
+  votantes,
   novoIdeias,
   podioIdeias,
   reduzIdeias,
@@ -19,12 +19,23 @@ const ids = (n: number) => Array.from({ length: n }, (_, i) => `j${i + 1}`);
 const ap = (e: EstadoIdeias, a: AcaoIdeias[], t = 0) => a.reduce((s, x) => reduzIdeias(s, x, t), e);
 const fim = (e: EstadoIdeias) => reduzIdeias(e, { tipo: 'tick' }, e.terminaEm);
 
-/** até ao investir: todos enviam problema e invenção; os pitches passam pelo tempo */
-function ateInvestir(n: number) {
+/** até às moedas do 1.º pitch: todos enviam problema e invenção; o pitch acaba pelo tempo */
+function ateMoedas(n: number) {
   let e = novoIdeias(ids(n), {}, 0, P);
   e = ap(e, e.participantes.map((id) => ({ tipo: 'im_problema' as const, id, texto: '' })));
   e = ap(e, e.apresentadores.map((id) => ({ tipo: 'im_invencao' as const, id, tracos: TR, nome: 'Inv ' + id, slogan: 's' })));
-  while (e.fase === 'pitch') e = fim(e);
+  return fim(e);
+}
+
+/** dá as moedas da invenção atual (quem: n) e fecha pelo tempo se faltar alguém */
+function moedas(e: EstadoIdeias, dar: Record<string, number>) {
+  e = ap(e, Object.entries(dar).map(([id, n]) => ({ tipo: 'im_moedas' as const, id, n })));
+  return e.fase === 'moedas' ? fim(e) : e;
+}
+
+/** passa os pitches que faltam (pelo tempo), com as moedas dadas por `dar(inventor)` */
+function ateRevelar(e: EstadoIdeias, dar: (inv: string) => Record<string, number> = () => ({})) {
+  while (e.fase === 'pitch' || e.fase === 'moedas') e = e.fase === 'pitch' ? fim(e) : moedas(e, dar(e.ordem[e.atual]));
   return e;
 }
 
@@ -53,7 +64,7 @@ describe('Ideias Mirabolantes', () => {
     expect(novoIdeias(ids(8), {}, 9, P).apresentadores).toHaveLength(8);
   });
 
-  it('voltar atrás (enquanto falta alguém): problema, invenção e confirmação das notas', () => {
+  it('voltar atrás (enquanto falta alguém): problema e invenção; as moedas mudam-se até ao último', () => {
     let e = novoIdeias(ids(3), {}, 0, P);
     e = ap(e, [
       { tipo: 'im_problema', id: 'j1', texto: 'um' },
@@ -73,17 +84,19 @@ describe('Ideias Mirabolantes', () => {
     expect(e.invencoes[a]).toBeUndefined();
     e = ap(e, [{ tipo: 'im_invencao', id: b, tracos: TR, nome: 'Y', slogan: '' }]);
     expect(e.fase).toBe('inventar');
-    let i = ateInvestir(3);
-    const [x, y] = i.participantes;
-    const outro = (id: string) => i.apresentadores.find((p) => p !== id)!;
+    let i = ateMoedas(3);
+    const inv = i.ordem[0];
+    const [x, y] = i.participantes.filter((p) => p !== inv);
     i = ap(i, [
-      { tipo: 'im_investir', id: x, notas: { [outro(x)]: 3 }, confirmar: true },
-      { tipo: 'im_desfazer', id: x },
+      { tipo: 'im_moedas', id: x, n: 2 },
+      { tipo: 'im_moedas', id: x, n: 5 },
     ]);
-    expect(i.confirmados).not.toContain(x);
-    expect(i.investimentos[x]).toEqual({ [outro(x)]: 3 });
-    i = ap(i, [{ tipo: 'im_investir', id: y, notas: { [outro(y)]: 3 }, confirmar: true }]);
-    expect(i.fase).toBe('investir');
+    expect(i.moedas[inv]).toEqual({ [x]: 5 });
+    expect(i.fase).toBe('moedas');
+    i = ap(i, [{ tipo: 'im_moedas', id: y, n: 1 }]);
+    expect(i.fase).toBe('pitch');
+    expect(i.atual).toBe(1);
+    expect(i.pontos[inv]).toBe(600);
   });
 
   it('problema: editado vale; quem não envia fica com o sorteado; acaba quando todos enviam', () => {
@@ -137,74 +150,68 @@ describe('Ideias Mirabolantes', () => {
     e = ap(e, [{ tipo: 'im_etapa', id: inv, etapa: 9 }]);
     expect(e.etapa).toBe(2);
     e = ap(e, [{ tipo: 'im_acabei', id: inv }], 500);
+    expect(e.fase).toBe('moedas');
+    expect(e.terminaEm).toBe(500 + T_MOEDAS * 1000);
+    expect(vistaIdeias(e, (id) => id).pitch!.slogan).toBe('S');
+    e = moedas(e, {});
     expect(e.atual).toBe(1);
     expect(e.etapa).toBe(0);
-    expect(e.terminaEm).toBe(500 + 45_000);
+    expect(e.fase).toBe('pitch');
   });
 
-  it('investir: não na própria, no máximo 3 notas; todas na mesma vale; confirmar só com as 3', () => {
-    let e = ateInvestir(3);
-    expect(e.fase).toBe('investir');
-    expect(fim(ap(e, [], 0)).fase).toBe('revelar');
-    expect(T_INVESTIR).toBe(30);
-    expect(ap(e, [{ tipo: 'im_investir', id: 'j1', notas: { j1: 1 } }]).investimentos.j1).toBeUndefined();
-    expect(ap(e, [{ tipo: 'im_investir', id: 'j1', notas: { j2: 2, j3: 2 } }]).investimentos.j1).toBeUndefined();
-    e = ap(e, [{ tipo: 'im_investir', id: 'j1', notas: { j2: 2 }, confirmar: true }]);
-    expect(e.investimentos.j1).toEqual({ j2: 2 });
-    expect(e.confirmados).toEqual([]);
-    e = ap(e, [
-      { tipo: 'im_investir', id: 'j1', notas: { j2: 3 }, confirmar: true },
-      { tipo: 'im_investir', id: 'j2', notas: { j1: 1, j3: 2 }, confirmar: true },
-    ]);
-    expect(e.confirmados).toEqual(['j1', 'j2']);
-    expect(vistaIdeias(e, (id) => id).ranking).toEqual([]);
-    e = ap(e, [{ tipo: 'im_investir', id: 'j3', notas: { j1: 1, j2: 2 }, confirmar: true }]);
-    expect(e.fase).toBe('revelar');
+  it('moedas: 1 a 5, não na própria; acaba quando todos dão ou pelo tempo', () => {
+    let e = ateMoedas(3);
+    const inv = e.ordem[0];
+    const [x, y] = e.participantes.filter((p) => p !== inv);
+    expect(e.fase).toBe('moedas');
+    expect(votantes(e)).toEqual([x, y]);
+    expect(ap(e, [{ tipo: 'im_moedas', id: inv, n: 3 }]).moedas[inv]).toBeUndefined();
+    expect(ap(e, [{ tipo: 'im_moedas', id: x, n: 0 }]).moedas[inv]).toBeUndefined();
+    expect(ap(e, [{ tipo: 'im_moedas', id: x, n: 6 }]).moedas[inv]).toBeUndefined();
+    expect(vistaIdeias(ap(e, [{ tipo: 'im_moedas', id: x, n: 4 }]), (id) => id).enviaram).toEqual([x]);
+    // tempo esgotado: conta o que foi dado
+    e = moedas(e, { [x]: 4 });
+    expect(e.pontos[inv]).toBe(400);
+    expect(e.fase).toBe('pitch');
   });
 
-  it('pontos: +100 por moeda recebida; sem bónus; investidores 0', () => {
-    let e = ateInvestir(3);
-    e = ap(e, [
-      { tipo: 'im_investir', id: 'j1', notas: { j2: 3 }, confirmar: true },
-      { tipo: 'im_investir', id: 'j2', notas: { j3: 1 }, confirmar: false },
-      { tipo: 'im_investir', id: 'j3', notas: { j2: 1, j1: 2 }, confirmar: true },
-    ]);
-    e = fim(e); // tempo esgotado: as notas não confirmadas contam
+  it('pontos: +100 por moeda, somados a seguir a cada pitch; ranking por moedas', () => {
+    let e = ateMoedas(3);
+    const dar: Record<string, number> = { j1: 1, j2: 3, j3: 2 };
+    // cada inventor recebe dar[inv] de cada um dos outros 2
+    e = ateRevelar(e, (inv) => Object.fromEntries(e.participantes.filter((p) => p !== inv).map((p) => [p, dar[inv]])));
     expect(e.fase).toBe('revelar');
-    const esperado: Record<string, number> = { j1: 200, j2: 400, j3: 100 };
-    expect(e.pontos).toEqual(esperado);
+    expect(e.pontos).toEqual({ j1: 200, j2: 600, j3: 400 });
     const r = vistaIdeias(e, (id) => id).ranking;
-    expect(r.map((x) => x.inventor)).toEqual(['j2', 'j1', 'j3']);
+    expect(r.map((l) => l.inventor)).toEqual(['j2', 'j3', 'j1']);
+    expect(r[0].moedas).toBe(6);
+    expect(r[0].euros).toBe(600);
     expect(r[0].vencedora).toBe(true);
     expect(r[0].tracos).toEqual(TR);
-    expect(r[1].tracos).toEqual(TR);
+    expect(r[0].slogan).toBe('s');
   });
 
   it('empate: os empatados ficam com os mesmos pontos', () => {
-    let e = ateInvestir(4);
-    e = ap(e, [
-      { tipo: 'im_investir', id: 'j1', notas: { j2: 3 } },
-      { tipo: 'im_investir', id: 'j2', notas: { j1: 3 } },
-    ]);
-    e = fim(e);
+    const e = ateRevelar(ateMoedas(4), (inv): Record<string, number> => (inv === 'j1' || inv === 'j2' ? { j3: 3 } : {}));
     const ganhos: Record<string, number> = { j1: 300, j2: 300, j3: 0, j4: 0 };
     expect(e.pontos).toEqual(ganhos);
+    expect(vistaIdeias(e, (id) => id).ranking.filter((l) => l.vencedora)).toHaveLength(2);
     const empatados = podioIdeias({ participantes: ['a', 'b', 'c'], pontos: { a: 5, b: 5, c: 1 } });
     expect(empatados.map((p) => p.lugar)).toEqual([1, 1, 3]);
   });
 
-  it('ninguém investe: sem bónus', () => {
-    const e = fim(ateInvestir(3));
+  it('ninguém dá moedas: 0 pontos, sem vencedora', () => {
+    const e = ateRevelar(ateMoedas(3));
     expect(Object.values(e.pontos).every((x) => x === 0)).toBe(true);
+    expect(vistaIdeias(e, (id) => id).ranking.some((l) => l.vencedora)).toBe(false);
   });
 
-  it('a audiência investe (conta para o inventor) mas não ganha pontos', () => {
-    let e = ateInvestir(17);
-    expect(investidores(e)).toContain('j17');
+  it('a audiência dá moedas (contam para o inventor) mas não ganha pontos', () => {
+    let e = ateMoedas(17);
+    expect(votantes(e)).toContain('j17');
     const alvo = e.ordem[0];
-    e = ap(e, [{ tipo: 'im_investir', id: 'j17', notas: { [alvo]: 3 }, confirmar: true }]);
-    e = fim(e);
-    expect(e.pontos[alvo]).toBeGreaterThanOrEqual(300);
+    e = moedas(e, { j17: 5 });
+    expect(e.pontos[alvo]).toBe(500);
     expect(e.pontos.j17).toBeUndefined();
   });
 
@@ -231,14 +238,15 @@ describe('Ideias Mirabolantes', () => {
     expect(e.fase).toBe('inventar');
   });
 
-  it('a vista não mostra investimentos nem invenções antes da hora', () => {
+  it('a vista não mostra as moedas de cada um nem invenções antes da hora', () => {
     let e = novoIdeias(ids(3), {}, 0, P);
     const v = vistaIdeias(e, (id) => 't' + id);
     expect(Object.keys(v.sorteados).sort()).toEqual(['tj1', 'tj2', 'tj3']);
-    expect(JSON.stringify(v)).not.toContain('investimentos');
-    e = ateInvestir(3);
-    const vi = vistaIdeias(e, (id) => id);
-    expect(vi.cartoes).toHaveLength(3);
-    expect(JSON.stringify(vi.cartoes.map((c) => ({ ...c, tracos: [] })))).not.toContain('"p"');
+    expect(v.pitch).toBeNull();
+    e = ateMoedas(3);
+    e = ap(e, [{ tipo: 'im_moedas', id: e.participantes.find((p) => p !== e.ordem[0])!, n: 4 }]);
+    const vm = vistaIdeias(e, (id) => id);
+    expect(JSON.stringify(vm)).not.toContain('"n":4');
+    expect(vm.ranking).toEqual([]);
   });
 });

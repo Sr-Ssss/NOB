@@ -8,8 +8,9 @@ function cabeca({ sala, v }: Omit<PropsIdeias, 'agora'>): [string, string] {
   const passo = (n: number) => t('imPasso', { n });
   if (v.fase === 'problema') return [passo(1), t('imProblemaTv')];
   if (v.fase === 'inventar') return [passo(2), t('imInventarTv')];
-  if (v.fase === 'pitch') return [t('imInvencao', { n: v.atual + 1, t: v.total }), v.pitch ? t('imPitchDe', { nome: nomeDe(sala, v.pitch.inventor) }) : ''];
-  if (v.fase === 'investir') return [passo(4), t('imInvestirTv')];
+  // sem contagem (T3, 18/12)
+  if (v.fase === 'pitch') return [t('imPatente'), v.pitch ? t('imPitchDe', { nome: nomeDe(sala, v.pitch.inventor) }) : ''];
+  if (v.fase === 'moedas') return [t('imQuantas'), v.pitch ? t('imMoedasPara', { nome: nomeDe(sala, v.pitch.inventor) }) : ''];
   if (v.fase === 'revelar') return [passo(5), t('imRanking')];
   const l = v.ranking.find((x) => x.vencedora);
   return [t('imConcedida'), l ? t('imVenceu', { nome: nomeDe(sala, l.inventor) }) : t('fim')];

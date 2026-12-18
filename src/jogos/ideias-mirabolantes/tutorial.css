@@ -80,6 +80,11 @@
   border: 0.4cqmin solid #6b4a0c; box-shadow: inset 0 0 0 0.6cqmin #d9a52e, inset 0 0 0 0.8cqmin #8a6114, 0.2cqmin 0.4cqmin 0 rgba(0, 0, 0, 0.35); }
 .tim-nota::after { content: '€'; font: 900 4.2cqmin/1 sans-serif; color: #9a6c10; text-shadow: 0.2cqmin 0.2cqmin 0 #ffe9a0, -0.2cqmin -0.2cqmin 0 #7a540c; }
 .tim-usa { animation: tim-usa 0.3s both; }
+/* 5. moedas: acendem-se uma a uma; a última fica apagada */
+.tim-acende { animation: tim-acende 0.3s both; }
+@keyframes tim-acende { from { filter: grayscale(1); opacity: 0.45; transform: none; } to { filter: none; opacity: 1; transform: translateY(-0.8cqmin); } }
+.tim-apagada { filter: grayscale(1); opacity: 0.45; }
+.tim-dar { justify-content: center; }
 @keyframes tim-usa { to { filter: grayscale(1); opacity: 0.45; } }
 .tim-investe { display: flex; align-items: center; justify-content: space-between; gap: 1.4cqmin; padding: 1cqmin 1.6cqmin; font-size: 5.4cqmin; min-height: 13cqmin; }
 .tim-investe.minha { opacity: 0.55; }
@@ -144,7 +149,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .tim-traco, .tim-antes, .tim-depois, .tim-escreve, .tim-voa, .tim-usa, .tim-cai, .tim-moeda, .tim-bate, .tim-depois-de, .tim-confetes i { animation: none; }
+  .tim-traco, .tim-antes, .tim-depois, .tim-escreve, .tim-voa, .tim-usa, .tim-acende, .tim-cai, .tim-moeda, .tim-bate, .tim-depois-de, .tim-confetes i { animation: none; }
   .tim-antes { opacity: 0; }
   .tim-voa { translate: var(--dx) var(--dy); }
 }

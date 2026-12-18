@@ -84,7 +84,7 @@ describe('IA dos bots', () => {
     wifi: { 'palavras/prontas': 1, 'pistas/pistas': 1, 'responder/resposta': 3, 'responder/confirmar': 1 },
     sevira: { 'preparar/sv_enviar': 3, 'apresentar/sv_slide': 3, 'apresentar/sv_terminar': 3, 'nota/sv_nota': 3 },
     mona: { 'desenhar/ml_desenho': 3, 'inventar/ml_falso': 9, 'escolher/ml_escolher': 9 },
-    ideias: { 'problema/im_problema': 3, 'inventar/im_invencao': 3, 'pitch/im_etapa': 6, 'pitch/im_acabei': 3, 'investir/im_investir': 3 },
+    ideias: { 'problema/im_problema': 3, 'inventar/im_invencao': 3, 'pitch/im_etapa': 6, 'pitch/im_acabei': 3, 'moedas/im_moedas': 6 },
     pirata: { 'noite/pr_noite': 1, 'votar/pr_votar': 1 },
     maquinas: { 'nomear/rm_piloto': 1, 'votar/rm_votar': 4, 'comandante/rm_descartar': 1, 'piloto/rm_escolher': 1 },
     rei: { 'ronda/rd_refens': 1, 'troca/rd_cheguei': 1 },

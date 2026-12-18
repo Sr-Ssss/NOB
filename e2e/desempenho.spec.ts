@@ -12,6 +12,7 @@ const DEMOS: Record<string, string[]> = {
   wifi: ['palavras', 'afastar', 'cripto', 'resposta', 'descodificar', 'revelar', 'fim'],
   sevira: ['preparar', 'tema', 'apresentar', 'nota', 'fim'],
   mona: ['desenhar', 'inventar', 'escolher', 'revelar', 'fim'],
+  ideias: ['problema', 'inventar', 'pitch', 'moedas', 'revelar', 'fim'],
 };
 const ECRAS = [
   { ecra: 'tv', viewport: { width: 1920, height: 1080 } },

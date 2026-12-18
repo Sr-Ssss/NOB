@@ -84,11 +84,6 @@ function Carimbo({ txt, cor = 'verde', class: c = '' }: { txt: string; cor?: 've
   return <span class={'tim-carimbo ' + cor + ' ' + c}>{txt}</span>;
 }
 
-/** moeda do jogo (dourada com € gravado); `usa` = fica cinzenta aos `t` s */
-function Nota({ usa }: { usa?: number }) {
-  return <span class={'tim-nota' + (usa !== undefined ? ' tim-usa' : '')} style={usa !== undefined ? { animationDelay: usa + 's' } : undefined} />;
-}
-
 /* 1. a vermelha escreve o problema na ficha de patente (o texto escreve-se uma vez) */
 function Cena1() {
   return (
@@ -203,49 +198,22 @@ function Cena4() {
   );
 }
 
-/* 5. como no jogo: 3 moedas em cima; cada uma vai para uma invenção dos outros; a sua não dá */
-const INVESTE: { nome: string; en: string; n: number; minha?: boolean }[] = [
-  { nome: 'Chapéu-Chuva', en: 'Rain Hat', n: 2 },
-  { nome: 'Meia-Ímã', en: 'Sock Magnet', n: 0, minha: true },
-  { nome: 'Garfo-Leque', en: 'Fan Fork', n: 1 },
-];
+/* 5. como no jogo (18/12): a seguir a cada pitch, a invenção + 5 moedas; acendem-se 4, uma a uma (= dar 4) */
 function Cena5() {
-  /* a k-ésima moeda sai de cima aos 1 + k × 0,8 s e cai numa ficha */
-  const quando = [1, 1.8, 2.6];
-  let k = 0;
+  const quando = [1, 1.5, 2, 2.5];
   return (
     <div class="tim-lado">
       <Troca cor={VM} antes="pensa" depois="contente" tam={useLado(useDeitado() ? 0.42 : 0.28)} t={3.2} />
       <Cel>
-        <b class="tim-h2">{tx('Invista as suas 3 moedas', 'Invest your 3 coins')}</b>
+        <div class="tim-ficha tim-investe tim-dar">
+          <b class="tim-inv-nome">{tx('Chapéu-Chuva', 'Rain Hat')}</b>
+        </div>
+        <b class="tim-h2">{tx('Quantas moedas merece?', 'How many coins is it worth?')}</b>
         <div class="tim-notas">
-          {quando.map((t) => (
-            <Nota key={t} usa={t} />
+          {[...quando, null].map((t, i) => (
+            <span key={i} class={'tim-nota' + (t === null ? ' tim-apagada' : ' tim-acende')} style={t === null ? undefined : { animationDelay: t + 's' }} />
           ))}
         </div>
-        {INVESTE.map((c) => (
-          <div key={c.nome} class={'tim-ficha tim-investe' + (c.minha ? ' minha' : '')}>
-            <b class="tim-inv-nome">
-              {tx(c.nome, c.en)}
-              {c.minha && <small> (sua)</small>}
-            </b>
-            {!c.minha && (
-              <div class="tim-inv-linha">
-                <span class="tim-mini-bot">−</span>
-                <span class="tim-inv-moedas">
-                  {Array.from({ length: c.n }, () => {
-                    const t = quando[k++];
-                    return <span key={t} class="tim-cai" style={{ animationDelay: t + 's' }}><Nota /></span>;
-                  })}
-                </span>
-                <span class="tim-mini-bot">+</span>
-              </div>
-            )}
-          </div>
-        ))}
-        <span class="tim-botao tim-depois-de" style={{ animationDelay: '3s' }}>
-          Confirmar
-        </span>
       </Cel>
     </div>
   );
@@ -332,7 +300,7 @@ const PASSOS: Passo[] = [
     voz: 'Sua vez: apresente a invenção! Passe as etapas no celular: problema, desenho, nome e slogan.',
     en: { frase: <><Ic><Megafone /></Ic>{' '}Your turn: pitch it!</>, voz: 'Your turn: pitch your invention! Go through the steps on your phone: problem, drawing, name and slogan.' }, cena: <Cena4 />,
   },
-  { frase: <>Invista 3 {M}!</>, voz: 'Invista as suas 3 moedas de 100 euros! Pode pôr todas na mesma. Na sua, não.', en: { frase: <>Invest 3 {M}!</>, voz: 'Invest your 3 coins of 100 euros! You can put them all on the same one. Not on your own.' }, cena: <Cena5 /> },
+  { frase: <>Dê 1 a 5 {M}!</>, voz: 'Depois de cada apresentação, dê de 1 a 5 moedas. Na sua, não.', en: { frase: <>Give 1 to 5 {M}!</>, voz: 'After each pitch, give 1 to 5 coins. Not to your own.' }, cena: <Cena5 /> },
   { frase: <>Mais {M}, mais pontos!</>, voz: 'Mais moedas, mais pontos! Cada moeda que a sua invenção recebe vale 100 pontos.', en: { frase: <>More {M}, more points!</>, voz: 'More coins, more points! Each coin your invention gets is worth 100 points.' }, cena: <Cena6 /> },
   { frase: <>Ganha quem tiver mais pontos!</>, voz: 'Ganha quem tiver mais pontos! A invenção mais financiada leva o carimbo de patenteada.', en: { frase: <>Most points wins!</>, voz: 'Whoever has the most points wins! The most funded invention gets the patented stamp.' }, cena: <Cena7 /> },
 ];
