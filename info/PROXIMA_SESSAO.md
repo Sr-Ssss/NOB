@@ -495,7 +495,7 @@ Falta:
 - Um a um, pela ordem de PLANO_JOGOS.md: SVG em src/ui/icones/<id>.svg, aparece sozinho (src/ui/IconeJogo.tsx) no menu TV e telemóvel.
 - Feito: pensa (A, cérebro de giz), wifi (B, router), sevira (C, slide ?), mona (A, retrato), ideias (B, lâmpada c/ hélice), pirata (B, navio ao luar), maquinas (D, traidor no meio), rei (livro iluminado + dragão; estilo manuscrito medieval pedido pelo utilizador). ragerob (croc vs rino, robôs reais do jogo). semjuizo (A, martelo e pato). duelo (varinha de madeira + raposa a meio). 5050 (A, meio a meio). TODOS os ícones feitos. Ficheiro = id do registo.
 - Menu TV: 1 coluna com scroll, letra maior (estilo.css .tv-lobby/.lista-jogos).
-- Montra (só dev): `npm run dev` → `localhost:5173/#/montra?jogo=<id>&n=6&semtv=0`. Joga sozinho com bots (motor de ia.test.ts) e mostra TV + 3 telemóveis em cada fase. src/montra/Montra.tsx. Usar para rever designs sem gastar tokens.
+- Montra (só dev): `npm run dev` → `localhost:5173/#/montra?jogo=<id>&n=6&semtv=0`. Joga sozinho com bots (motor de ia.test.ts) e mostra TV + 3 telemóveis em cada fase. src/montra/Montra.tsx. Usar para rever designs sem gastar tokens. 18/12: `VOLTAS` força as fases que os bots não alcançam (Máquinas veto, Sem Juízo provas/objecao/testemunha/juri com 2 humanos parados h-1/h-2, Ragerob montar numa 2.ª volta em modo Pilotos, Duelo lobo); teste `src/montra/montra.test.ts`.
 
 ## Telemóvel sem scroll (360×640) — feito (27/11)
 - Regra: em 360×640 o fundo do conteúdo (sem o padding do `.pag` nem o que é fixo) ≤ 600 px; em Pirata, Máquinas e Rei acaba antes do botão fixo (Identidade / Mostrar, ~530 px).
