@@ -33,6 +33,7 @@ Um jogador de cada vez apresenta na TV slides que nunca viu; os outros dão nota
 - TV: "foto" = imagem grande + legenda por baixo; os outros = imagem à esquerda (42%) e texto à direita. Cabe em 16:9 (720p e 1080p) sem scroll.
 
 ## Imagens (só links, nada guardado na app)
+- (18/12) Chave GIPHY beta = 100 pedidos/hora para todos (email de limite). Por isso: imagens sorteadas vêm da Pixabay/Pexels (GIPHY só se não houver chave delas; a GIPHY fica para a pesquisa à mão); pesquisas guardadas no aparelho 12 h (`guardado` em `imagens.ts`, `localStorage` `nob-img|…`, vazio não se guarda); testes Playwright com `--mode e2e` (`.env.e2e` sem chaves). Por fazer: só a TV pesquisar e mandar o link pelo canal.
 - GIPHY e Pexels: pesquisados pela API e mostrados pelo link direto. As que o jogo sorteia usam classificação **G**. O selo "Powered by GIPHY" tem de aparecer.
 - Link colado pelo jogador: usado tal como está, sem filtro.
 - Galeria: reduzida no telemóvel para WebP de 800 px (≤100 KB) e enviada pelo canal da sala diretamente para a TV. Não fica guardada em lado nenhum.

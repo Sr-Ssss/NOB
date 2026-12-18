@@ -2,7 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 
 import type { Chave } from '../../core/i18n';
 
-/** imagens do Se Vira! (e das provas do Sem Juízo): só links (GIPHY/Pixabay/Pexels) ou WebP da galeria pelo canal; nada fica guardado */
+/** imagens do Se Vira! (e das provas do Sem Juízo): só links (GIPHY/Pixabay/Pexels) ou WebP da galeria pelo canal; no servidor nada fica guardado (no aparelho, só os resultados das pesquisas, 12 h) */
 
 const GIPHY = import.meta.env.VITE_GIPHY_KEY as string | undefined;
 const PIXABAY = import.meta.env.VITE_PIXABAY_KEY as string | undefined;
@@ -23,19 +23,56 @@ export function creditoDe(url: string): Chave | null {
   return null;
 }
 
+/** pesquisas guardadas no aparelho por 12 h (a GIPHY beta só dá 100 pedidos/hora; os links da Pixabay duram 24 h) */
+const PREFIXO = 'nob-img|';
+const VALIDADE = 12 * 3600_000;
+export async function guardado(k: string, buscar: () => Promise<string[]>): Promise<string[]> {
+  const chave = PREFIXO + k;
+  try {
+    const v = localStorage.getItem(chave);
+    if (v) {
+      const { t, l } = JSON.parse(v) as { t: number; l: string[] };
+      if (Date.now() - t < VALIDADE && Array.isArray(l) && l.length) return l;
+      localStorage.removeItem(chave);
+    }
+  } catch {
+    /* sem localStorage ou lixo: pesquisa na mesma */
+  }
+  const l = await buscar();
+  // vazio pode ser limite de pedidos: não se guarda
+  if (l.length)
+    try {
+      localStorage.setItem(chave, JSON.stringify({ t: Date.now(), l }));
+    } catch {
+      // cheio: limpa as pesquisas guardadas (só as nossas)
+      try {
+        for (const x of Object.keys(localStorage)) if (x.startsWith(PREFIXO)) localStorage.removeItem(x);
+      } catch {
+        /* nada */
+      }
+    }
+  return l;
+}
+
 /** Pixabay: só fotos, filtro de família ligado; o `webformatURL` (≤640 px) dura 24 h, chega para uma partida */
-async function buscarPixabay(q: string): Promise<string[]> {
-  if (!PIXABAY) return [];
-  const r = await fetch(`https://pixabay.com/api/?key=${encodeURIComponent(PIXABAY)}&q=${encodeURIComponent(q)}&image_type=photo&safesearch=true&per_page=20`);
+function buscarPixabay(q: string): Promise<string[]> {
+  if (!PIXABAY) return Promise.resolve([]);
+  return guardado('pixabay|' + q, () => fetchPixabay(q));
+}
+async function fetchPixabay(q: string): Promise<string[]> {
+  const r = await fetch(`https://pixabay.com/api/?key=${encodeURIComponent(PIXABAY ?? '')}&q=${encodeURIComponent(q)}&image_type=photo&safesearch=true&per_page=20`);
   if (!r.ok) return [];
   const j = (await r.json()) as { hits?: { webformatURL?: string }[] };
   return (j.hits ?? []).map((h) => h.webformatURL ?? '').filter(Boolean);
 }
 
 /** GIPHY com classificação G (família) */
-export async function buscarGiphy(q: string, limite = 24): Promise<string[]> {
-  if (!GIPHY || !q.trim()) return [];
-  const u = `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(GIPHY)}&q=${encodeURIComponent(q.trim())}&limit=${limite}&rating=g`;
+export function buscarGiphy(q: string, limite = 24): Promise<string[]> {
+  if (!GIPHY || !q.trim()) return Promise.resolve([]);
+  return guardado(`giphy|${limite}|${q.trim().toLowerCase()}`, () => fetchGiphy(q, limite));
+}
+async function fetchGiphy(q: string, limite: number): Promise<string[]> {
+  const u = `https://api.giphy.com/v1/gifs/search?api_key=${encodeURIComponent(GIPHY ?? '')}&q=${encodeURIComponent(q.trim())}&limit=${limite}&rating=g`;
   const r = await fetch(u);
   if (!r.ok) return [];
   const j = (await r.json()) as { data?: { images?: { downsized_medium?: { url?: string }; fixed_height?: { url?: string } } }[] };
@@ -76,7 +113,9 @@ export function fotoPara(busca: string, chave: string): Promise<Resultado | null
   const k = busca + '|' + chave;
   if (!cache.has(k)) {
     const h = hash(k);
-    const fontes: Resultado['fonte'][] = [...(GIPHY ? ['giphy' as const] : []), ...(PIXABAY ? ['pixabay' as const] : []), ...(PEXELS ? ['pexels' as const] : [])];
+    // fotos (Pixabay/Pexels) primeiro; a GIPHY só se não houver chave delas (poupa os 100 pedidos/hora para quem pesquisa à mão)
+    const fotos: Resultado['fonte'][] = [...(PIXABAY ? ['pixabay' as const] : []), ...(PEXELS ? ['pexels' as const] : [])];
+    const fontes: Resultado['fonte'][] = fotos.length ? fotos : GIPHY ? ['giphy'] : [];
     const p = (async (): Promise<Resultado | null> => {
       if (!fontes.length) return null;
       const ordem = [...fontes.slice(h % fontes.length), ...fontes.slice(0, h % fontes.length)];
