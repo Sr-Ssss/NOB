@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   calcularPontos,
+  cartazDe,
   autorAtual,
   novoJogo,
   podio,
@@ -26,16 +27,24 @@ function todosEnviam(e: Estado5050, agora: number, quem = e.participantes): Esta
   );
 }
 
-/** joga um dilema: tick de mostrar → votar, votos dados por `lados` */
+/** joga um dilema (já em votar), votos dados por `lados` */
 function votarDilema(e: Estado5050, agora: number, lado: (id: string, i: number) => 'a' | 'b'): Estado5050 {
-  let s = reduz5050(e, { tipo: 'tick' }, e.terminaEm); // mostrar → votar
+  let s = e;
   expect(s.fase).toBe('votar');
-  const autor = autorAtual(s);
-  const vs = s.participantes.filter((id) => id !== autor && s.ligados.includes(id));
-  // o autor também carrega (vê o mesmo ecrã), mas não conta
-  s = aplicar(s, [{ tipo: 'votar', id: autor!, lado: 'a' }, ...vs.map((id, i) => ({ tipo: 'votar' as const, id, lado: lado(id, i) }))], agora);
+  // todos votam, o autor incluído (o voto dele conta)
+  s = aplicar(s, votantes(s).map((id, i) => ({ tipo: 'votar' as const, id, lado: lado(id, i) })), agora);
   return s;
 }
+
+describe('cartaz do revelar', () => {
+  const r = (a: number, b: number) => ({ votosA: Array(a).fill('x'), votosB: Array(b).fill('y'), perfeito: Math.abs(a - b) <= 1 && a + b > 0 });
+  it('perfeita, todos iguais, quase e torto', () => {
+    expect(cartazDe(r(3, 2))).toBe('perfeito');
+    expect(cartazDe(r(4, 0))).toBe('iguais');
+    expect(cartazDe(r(4, 2))).toBe('quase');
+    expect(cartazDe(r(6, 1))).toBe('torto');
+  });
+});
 
 describe('pontos', () => {
   it('divisão perfeita dá 1000 + 500', () => {
@@ -59,47 +68,41 @@ describe('50/50 com 3 jogadores', () => {
   it('ronda completa: todos enviam, votam e o autor pontua', () => {
     let e = novoJogo(ids(3), { rondas: 2 }, 0);
     e = todosEnviam(e, 1000);
-    expect(e.fase).toBe('mostrar');
+    expect(e.fase).toBe('votar'); // sem pausa "prepare-se"
     expect(e.fila).toHaveLength(3);
     for (let k = 0; k < 3; k++) {
-      e = votarDilema(e, e.terminaEm, (_, i) => (i === 0 ? 'a' : 'b')); // 1-1 com 2 votantes
+      e = votarDilema(e, e.terminaEm, (_, i) => (i === 0 ? 'a' : 'b')); // 1-2 com 3 votantes (o autor vota)
       expect(e.fase).toBe('revelar');
-      expect(e.resultados.at(-1)!.pontos).toBe(1500);
+      expect(e.resultados.at(-1)!.pontos).toBe(1167);
       e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
     }
-    expect(e.fase).toBe('placar');
-    expect(Object.values(e.pontos)).toEqual([1500, 1500, 1500]);
-    e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
+    // sem placar entre rondas: só no fim
+    expect(Object.values(e.pontos)).toEqual([1167, 1167, 1167]);
     expect(e.fase).toBe('escrever');
     expect(e.ronda).toBe(2);
   });
 
-  it('o autor carrega como os outros (anónimo), mas o voto dele não conta', () => {
+  it('o autor vota como os outros (anónimo) e o voto dele conta', () => {
     let e = todosEnviam(novoJogo(ids(3), {}, 0), 0);
-    e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
     const autor = autorAtual(e)!;
-    // na vista o autor aparece a votar como os outros
     expect(vista5050(e, () => '').votantes).toContain(autor);
     e = reduz5050(e, { tipo: 'votar', id: autor, lado: 'a' }, e.terminaEm - 1);
     expect(vista5050(e, () => '').votaram).toContain(autor);
-    const vs = votantes(e);
-    expect(vs).not.toContain(autor);
-    e = aplicar(e, vs.map((id) => ({ tipo: 'votar', id, lado: 'b' }) as Acao5050), e.terminaEm - 1);
+    const outros = votantes(e).filter((id) => id !== autor);
+    e = aplicar(e, outros.map((id) => ({ tipo: 'votar', id, lado: 'b' }) as Acao5050), e.terminaEm - 1);
     expect(e.fase).toBe('revelar');
-    expect(e.resultados[0].votosA).toEqual([]);
+    expect(e.resultados[0].votosA).toEqual([autor]);
   });
 
   it('se o autor não carregar, a votação acaba no tempo', () => {
     let e = todosEnviam(novoJogo(ids(3), {}, 0), 0);
-    e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
-    e = aplicar(e, votantes(e).map((id) => ({ tipo: 'votar', id, lado: 'b' }) as Acao5050), e.terminaEm - 1);
+    e = aplicar(e, votantes(e).filter((id) => id !== autorAtual(e)).map((id) => ({ tipo: 'votar', id, lado: 'b' }) as Acao5050), e.terminaEm - 1);
     expect(e.fase).toBe('votar');
     expect(reduz5050(e, { tipo: 'tick' }, e.terminaEm).fase).toBe('revelar');
   });
 
   it('pode mudar o voto enquanto falta alguém (o ecrã não o promete)', () => {
     let e = todosEnviam(novoJogo(ids(3), {}, 0), 0);
-    e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
     const v = e.participantes.find((id) => id !== autorAtual(e))!;
     e = reduz5050(e, { tipo: 'votar', id: v, lado: 'a' }, e.terminaEm - 5000);
     e = reduz5050(e, { tipo: 'votar', id: v, lado: 'b' }, e.terminaEm - 4000);
@@ -109,7 +112,7 @@ describe('50/50 com 3 jogadores', () => {
 
 describe('50/50 com 4 jogadores', () => {
   it('voto ímpar (3 votantes, 2-1) é divisão perfeita', () => {
-    let e = todosEnviam(novoJogo(ids(4), {}, 0), 0);
+    let e = todosEnviam(novoJogo(ids(3), {}, 0), 0);
     e = votarDilema(e, e.terminaEm, (_, i) => (i < 2 ? 'a' : 'b'));
     const r = e.resultados[0];
     expect(r.votosA.length + r.votosB.length).toBe(3);
@@ -125,7 +128,6 @@ describe('50/50 com 4 jogadores', () => {
         e = votarDilema(e, e.terminaEm, () => 'a'); // unanimidade
         e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
       }
-      e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
     }
     expect(e.fase).toBe('fim');
     expect(podio(e).every((p) => p.lugar === 1)).toBe(true); // empate partilha o lugar
@@ -134,7 +136,7 @@ describe('50/50 com 4 jogadores', () => {
 });
 
 describe('50/50 com 8 jogadores', () => {
-  it('7 votantes, 4-3: perfeito', () => {
+  it('8 votantes (com o autor), 4-4: perfeito', () => {
     let e = todosEnviam(novoJogo(ids(8), {}, 0), 0);
     expect(e.fila).toHaveLength(8);
     e = votarDilema(e, e.terminaEm, (_, i) => (i < 4 ? 'a' : 'b'));
@@ -161,19 +163,21 @@ describe('tempo esgotado', () => {
     e = todosEnviam(e, 1000, ['j1', 'j2']);
     expect(e.fase).toBe('escrever');
     e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
-    expect(e.fase).toBe('mostrar');
+    expect(e.fase).toBe('votar');
     expect(e.fila.sort()).toEqual(['j1', 'j2']);
   });
 
-  it('ninguém enviou: salta para o placar', () => {
-    let e = novoJogo(ids(3), {}, 0);
+  it('ninguém enviou: passa à ronda seguinte (na última, ao fim)', () => {
+    let e = novoJogo(ids(3), { rondas: 2 }, 0);
     e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
-    expect(e.fase).toBe('placar');
+    expect(e.fase).toBe('escrever');
+    expect(e.ronda).toBe(2);
+    e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
+    expect(e.fase).toBe('fim');
   });
 
   it('votação a acabar sem votos dá 0 pontos', () => {
-    let e = todosEnviam(novoJogo(ids(3), {}, 0), 0);
-    e = reduz5050(e, { tipo: 'tick' }, e.terminaEm); // votar
+    let e = todosEnviam(novoJogo(ids(3), {}, 0), 0); // votar
     e = reduz5050(e, { tipo: 'tick' }, e.terminaEm); // tempo esgotado
     expect(e.fase).toBe('revelar');
     expect(e.resultados[0].pontos).toBe(0);
@@ -196,8 +200,7 @@ describe('tempo esgotado', () => {
 
 describe('desligar', () => {
   it('votante que desliga não conta para n', () => {
-    let e = todosEnviam(novoJogo(ids(5), {}, 0), 0);
-    e = reduz5050(e, { tipo: 'tick' }, e.terminaEm); // votar
+    let e = todosEnviam(novoJogo(ids(5), {}, 0), 0); // votar
     const autor = autorAtual(e)!;
     const vs = e.participantes.filter((id) => id !== autor);
     e = reduz5050(e, { tipo: 'votar', id: vs[0], lado: 'a' }, e.terminaEm - 1000);
@@ -205,7 +208,7 @@ describe('desligar', () => {
     e = aplicar(e, [autor, ...vs.slice(1)].map((id, i) => ({ tipo: 'votar', id, lado: i > 0 && i < 3 ? 'a' : 'b' }) as Acao5050), e.terminaEm - 500);
     expect(e.fase).toBe('revelar');
     const r = e.resultados[0];
-    expect(r.votosA.length + r.votosB.length).toBe(3);
+    expect(r.votosA.length + r.votosB.length).toBe(4); // 5 menos o que desligou
     expect(r.votosA).not.toContain(vs[0]);
   });
 
@@ -213,7 +216,7 @@ describe('desligar', () => {
     let e = novoJogo(ids(4), {}, 0);
     e = reduz5050(e, { tipo: 'ligados', ids: ['j1', 'j2', 'j3'] }, 10);
     e = todosEnviam(e, 20, ['j1', 'j2', 'j3']);
-    expect(e.fase).toBe('mostrar');
+    expect(e.fase).toBe('votar');
   });
 
   it('menos de 3 ligados pausa e retoma com o tempo que faltava', () => {
@@ -237,7 +240,6 @@ describe('vista pública', () => {
     expect(v.dilema?.autorTag).toBe(`tag-${autorAtual(e)}`);
     expect(JSON.stringify(v.dilema)).not.toContain(`"${autorAtual(e)}"`);
     e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
-    e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
     expect(vista5050(e, () => undefined).resultado?.autor).toBe(autorAtual(e));
   });
 
@@ -245,7 +247,7 @@ describe('vista pública', () => {
     let e = todosEnviam(novoJogo(ids(4), { mostrarVotos: false }, 0), 0);
     e = votarDilema(e, e.terminaEm, (_, i) => (i < 2 ? 'a' : 'b'));
     const r = vista5050(e, () => undefined).resultado!;
-    expect(r.votosA.length + r.votosB.length).toBe(3);
+    expect(r.votosA.length + r.votosB.length).toBe(4);
     expect([...r.votosA, ...r.votosB].every((x) => x === '')).toBe(true);
     expect(e.resultados[0].votosA.every((x) => x !== '')).toBe(true);
   });
@@ -266,7 +268,6 @@ describe('voltar atrás e mudar (enquanto falta alguém)', () => {
 
   it('o voto pode trocar até todos votarem', () => {
     let e = todosEnviam(novoJogo(ids(4), {}, 0), 1000);
-    e = reduz5050(e, { tipo: 'tick' }, e.terminaEm);
     expect(e.fase).toBe('votar');
     const [x] = votantes(e);
     e = reduz5050(e, { tipo: 'votar', id: x, lado: 'a' }, e.terminaEm - 1);

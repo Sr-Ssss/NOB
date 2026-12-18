@@ -36,6 +36,17 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 - Revelar: em vez de "Pergunta de X +1500…" → **boneco do autor (nome por baixo) + pontos** + cartaz em baixo ("Divisão perfeita!" etc.) com cartazes de cores diferentes e frases (**[M] mostrar opções**).
 - Revelar: em vez de outra balança dentro da balança → boneco do dono da pergunta.
 - T1/T2 (placar uma vez, pontos no canto).
+- **Feito (18/12), tudo o que está acima:**
+  - [V] ronda 2: **não é bug**. A montra só guarda 2 fotos por fase, por isso o votar/revelar da ronda 2 não aparece lá; no jogo há votação.
+  - Escrever (tel): depois de enviar, grelha de todos (`Estado`: visto / pontinhos) + "Voltar e mudar".
+  - Regras: tiradas as fases `mostrar` (sem "Prepare-se") e `placar` entre rondas; placar só no `fim`. `proximaRonda()` em `regras.ts`; ninguém enviou → ronda seguinte (ou fim).
+  - Design escolhido **A**: pergunta em cartaz creme no topo (`.cartaz-pergunta` na TV; `.pergunta-tel` 26px no tel); nomes das opções maiores e coloridos nos pratos; botões de voto maiores. Balança igual.
+  - Bonecos no prato maiores (92, pirâmide 4/3, `lugarNoPrato`).
+  - Tel a votar: só "✓ x/x" (24px); saíram "Vote!"/"Voto registrado".
+  - Revelar: boneco do autor no eixo da balança; por baixo `Revelado` = boneco + nome + pontos + cartaz (`cartazDe`): Divisão perfeita! (amarelo) · Todos iguais! (vermelho) · Quase! (verde, dif. ≤ 1/3) · Torto! (azul).
+  - Pedido extra (18/12): opções (e contagens) **paradas por baixo da balança** (não mexem com os pratos; `opcao()` em `Balanca`, viewBox 1000×690), cor forte com contorno claro (`.texto-prato.a/.b`).
+  - Pedido extra (18/12): o autor também vota e **o voto conta** (`votantes()` inclui o autor; `aVotar` = `votantes`).
+  - T2: `PontosCanto` no tel (no 50/50 a `top: 62px`, porque o canto sup. direito tapa o relógio do `CabecalhoJogo`; **avisar a sessão transversal** para os outros jogos).
 
 ## Pensa-Dores
 - TV com muitos jogadores: tudo visível sem scroll (T5).

@@ -441,12 +441,31 @@ details summary { cursor: pointer; min-height: 32px; }
 .relogio { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 62px; fill: var(--tinta); }
 .cair { animation: cair 0.5s cubic-bezier(.4, 0, .6, 1.4) both; }
 @keyframes cair { from { transform: translateY(-420px); opacity: 0; } 60% { opacity: 1; } to { transform: translateY(0); } }
-.autor-revelado { font-size: 1.1em; font-weight: 700; }
+/* 17/12: pergunta num cartaz creme no topo (proposta A) */
+.cartaz-pergunta { background: var(--creme); color: var(--tinta); border: 4px solid #1d1b26; border-radius: 22px; padding: 0.25em 0.8em; box-shadow: 0 6px 0 rgba(0, 0, 0, 0.35); font-size: clamp(36px, 4.6cqw, 72px); line-height: 1.12; text-align: center; max-width: 92%; align-self: center; }
+/* revelar: autor (boneco + pontos) e cartaz colorido */
+.revelado { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.revelado-autor { display: flex; align-items: center; gap: 14px; }
+.tv .revelado .boneco { width: clamp(110px, 14cqw, 200px); }
+.revelado-pontos { font-size: clamp(28px, 3.4cqw, 52px); font-weight: 800; color: var(--coral); }
+.cartaz-5050 { font-weight: 800; font-size: clamp(26px, 3.2cqw, 48px); padding: 0.1em 0.9em; border-radius: 16px; border: 4px solid #1d1b26; box-shadow: 0 5px 0 rgba(0, 0, 0, 0.35); animation: cartaz-entra 0.45s cubic-bezier(.3, 1.5, .5, 1) both; }
+.cartaz-perfeito { background: #f5c542; color: #412402; }
+.cartaz-quase { background: #7fd1a0; color: #04342c; }
+.cartaz-torto { background: #8fb0ff; color: #042c53; }
+.cartaz-iguais { background: var(--nao); color: #fff; }
+@keyframes cartaz-entra { from { transform: scale(0.4) rotate(-6deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.tel-5050 .revelado-pontos { font-size: 28px; }
+.tel-5050 .cartaz-5050 { font-size: 24px; }
+.tel-5050 .progresso-tel { font-size: 24px; }
+/* o canto sup. direito é do relógio do cabeçalho: os pontos ficam logo por baixo */
+.tel-5050 .pontos-canto { top: 62px; }
 .lado.sim { background: var(--sim); color: #fff; box-shadow: 0 4px 0 #2a479f; }
 .lado.nao { background: var(--nao); color: #fff; box-shadow: 0 4px 0 #a83236; }
 
 /* 50/50 — telemóvel */
 .tel-5050 .topo > .topo { flex: 1; }
+.texto-prato.a { fill: var(--sim); stroke: #a9c1ff; stroke-width: 10px; paint-order: stroke; stroke-linejoin: round; }
+.texto-prato.b { fill: var(--nao); stroke: #ffb3b3; stroke-width: 10px; paint-order: stroke; stroke-linejoin: round; }
 /* centralização (src/ui/centralizar.ts): topo em cima, o resto ao meio do espaço visível (com teclado: do que sobra); não cabe → encosta em cima */
 /* adapta-se ao aparelho: tudo cresce/encolhe com --esc (telemóvel pequeno → tablet); a altura volta a ser a do ecrã */
 /* vale para todos os jogos: o telemóvel de cada jogo é montado dentro de .tel-jogo (Jogar.tsx, Montra.tsx, demos em main.tsx) */
@@ -472,8 +491,8 @@ input.resposta { font-size: 22px; }
 .formulario { display: flex; flex-direction: column; gap: 6px; }
 .enviar { margin-top: auto; }
 .votar { display: grid; grid-template-rows: auto 1fr 1fr; gap: 12px; height: clamp(380px, calc(100cqh - 250px), 640px); }
-.pergunta-tel { font-size: 22px; font-weight: 800; text-align: center; }
-.gigante { min-height: 0; border-radius: 26px; color: #fff; font-size: clamp(24px, 8cqw, 34px); font-weight: 800; position: relative; border: 6px solid transparent; overflow-wrap: anywhere; padding: 8px 14px; }
+.pergunta-tel { font-size: 26px; font-weight: 800; text-align: center; line-height: 1.15; }
+.gigante { min-height: 0; border-radius: 26px; color: #fff; font-size: clamp(28px, 10cqw, 44px); font-weight: 800; position: relative; border: 6px solid transparent; overflow-wrap: anywhere; padding: 8px 14px; }
 .gigante.sim { background: var(--sim); }
 .gigante.nao { background: var(--nao); }
 .gigante.escolhido { border-color: #fff; }

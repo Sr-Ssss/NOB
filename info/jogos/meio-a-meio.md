@@ -25,7 +25,7 @@ O autor escreve uma pergunta com 2 respostas e tenta dividir a sala exatamente a
 - **Não enviou = não conta**: o dilema não vai a votos e o autor faz 0 pontos. Sem preenchimento automático.
 
 ## Votar (por dilema, por ordem aleatória)
-- Mostrar → votar (todos menos o autor; fecha quando todos votam, por isso o ecrã não promete mudar o voto; caixinha ✅/❌) → revelar (barra, autor e, se a opção estiver ligada, os avatares de cada lado).
+- Votar, sem pausa "mostrar" (todos, **o autor também, e o voto dele conta** (18/12); fecha quando todos votam, por isso o ecrã não promete mudar o voto; caixinha ✅/❌) → revelar (barra, autor e, se a opção estiver ligada, os avatares de cada lado).
 - O autor fica anónimo até à revelação.
 - **Quem vota não ganha pontos.**
 

@@ -81,7 +81,7 @@ export const info5050: InfoJogo = {
   },
   passos: [
     { ico: <Lapis />, cor: AM, titulo: { pt: 'Escrever', en: 'Write' }, texto: { pt: 'Todos escrevem uma pergunta ao mesmo tempo e enviam. Quem não enviar não conta.', en: "Everyone writes a question at once and sends it. Not sent = doesn't count." } },
-    { ico: <SimNao />, cor: TEAL, titulo: { pt: 'Votar', en: 'Vote' }, texto: { pt: 'Uma pergunta de cada vez: todos menos o autor escolhem um lado.', en: 'One question at a time: everyone but the author picks a side.' } },
+    { ico: <SimNao />, cor: TEAL, titulo: { pt: 'Votar', en: 'Vote' }, texto: { pt: 'Uma pergunta de cada vez: todos escolhem um lado, até o autor.', en: 'One question at a time: everyone picks a side, the author too.' } },
     { ico: <Barra />, cor: RX, titulo: { pt: 'Revelar', en: 'Reveal' }, texto: { pt: 'A barra mostra como a sala se dividiu e de quem era a pergunta.', en: 'The bar shows how the room split and whose question it was.' } },
   ],
   fim: [

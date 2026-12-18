@@ -4,7 +4,7 @@ import { t } from '../../core/i18n';
 import { infinito } from '../../core/jogo';
 import { Avatar, Boneco, COR_NAO, COR_SIM, CORAL, Feito, Temporizador } from '../../ui/comuns';
 import { PodioEscada } from '../../ui/podio';
-import { T_REVELAR, type Resultado, type Vista5050 } from './regras';
+import { T_REVELAR, cartazDe, type Resultado, type Vista5050 } from './regras';
 import { Icone, type NomeIcone } from './icones';
 
 export interface PropsJogo {
@@ -92,6 +92,21 @@ export function Premios({ sala, v }: { sala: VistaSala; v: Vista5050 }) {
   );
 }
 
+/** revelar: boneco do autor (nome por baixo) + pontos, e o cartaz colorido do resultado */
+export function Revelado({ sala, r, tam }: { sala: VistaSala; r: Resultado; tam?: number }) {
+  const j = sala.jogadores.find((x) => x.id === r.autor);
+  const c = cartazDe(r);
+  return (
+    <div class="revelado">
+      <div class="revelado-autor">
+        {j && <Boneco j={j} tam={tam} />}
+        <b class="revelado-pontos">+{r.pontos}</b>
+      </div>
+      <div class={'cartaz-5050 cartaz-' + c}>{t(`cartaz_${c}` as const)}</div>
+    </div>
+  );
+}
+
 export function Lados({ a, b }: { a: string; b: string }) {
   return (
     <div class="lados">
@@ -105,6 +120,21 @@ const PIVO_X = 500;
 const PIVO_Y = 150;
 const BRACO = 360;
 const MAX_GRAUS = 14;
+/** bonecos no prato (17/12: maiores; sobrepõem-se um pouco) */
+const TAM_B = 92;
+const PASSO_B = 74;
+
+/** fila (0 = em baixo), coluna e largura da fila: filas de 4 e 3 alternadas, em pirâmide */
+export function lugarNoPrato(i: number): { lin: number; col: number; larg: number } {
+  let lin = 0;
+  let k = i;
+  for (;;) {
+    const larg = lin % 2 ? 3 : 4;
+    if (k < larg) return { lin, col: k, larg };
+    k -= larg;
+    lin++;
+  }
+}
 
 /** votos por ordem de queda, alternando os lados (a balança vai pendendo) */
 function ordemQueda(r: Resultado): { id: string; lado: 'a' | 'b' }[] {
@@ -132,6 +162,8 @@ export function Balanca({
   r?: Resultado;
   mostrarVotos: boolean;
 }) {
+  // no revelar, o eixo mostra o boneco do dono da pergunta (em vez de outra balança)
+  const autor = r && sala.jogadores.find((j) => j.id === r.autor);
   const queda = r ? ordemQueda(r) : [];
   const [caidos, setCaidos] = useState(0);
   const chave = r ? `${r.autor}:${r.ronda}` : '';
@@ -169,38 +201,42 @@ export function Balanca({
         <ellipse cx={x} cy={PIVO_Y + 205} rx="160" ry="24" fill="url(#b5-lat)" stroke="#1d1b26" stroke-width="6" />
         <ellipse cx={x} cy={PIVO_Y + 207} rx="140" ry="14" fill={cor} />
         <ellipse cx={x} cy={PIVO_Y + 207} rx="140" ry="14" fill="#000" opacity="0.3" />
-        {/* bonecos sentados no prato (filas de 4, de baixo para cima) */}
+        {/* bonecos sentados no prato, grandes e apertados: pirâmide de filas 4/3 (de baixo para cima) */}
         {caiu.map((v, i) => {
-          const col = i % 4;
-          const lin = Math.floor(i / 4);
+          const { lin, col, larg } = lugarNoPrato(i);
           return (
-            <g key={v.id} transform={`translate(${x - 128 + col * 64 + (lin % 2) * 16} ${PIVO_Y + 150 - lin * 46})`}>
+            <g key={v.id} transform={`translate(${x - (larg * PASSO_B) / 2 - (TAM_B - PASSO_B) / 2 + col * PASSO_B} ${PIVO_Y + 210 - TAM_B - lin * 56})`}>
               <g class="cair">
                 {mostrarVotos ? (
-                  <foreignObject width="68" height="68">
-                    <Avatar n={avatarDe(sala, v.id)} tam={68} />
+                  <foreignObject width={TAM_B} height={TAM_B}>
+                    <Avatar n={avatarDe(sala, v.id)} tam={TAM_B} />
                   </foreignObject>
                 ) : (
-                  <circle cx="34" cy="34" r="24" fill="#F1EFE8" stroke="#1d1b26" stroke-width="5" />
+                  <circle cx={TAM_B / 2} cy={TAM_B / 2} r={TAM_B / 2 - 10} fill="#F1EFE8" stroke="#1d1b26" stroke-width="5" />
                 )}
               </g>
             </g>
           );
         })}
-        <text x={x} y={PIVO_Y + 272} text-anchor="middle" class="texto-prato">
-          {texto.length > 18 ? texto.slice(0, 17) + '…' : texto}
-        </text>
-        {r && caidos >= queda.length && (
-          <text x={x} y={PIVO_Y + 318} text-anchor="middle" class="conta-prato">
-            {lado === 'a' ? r.votosA.length : r.votosB.length}
-          </text>
-        )}
       </g>
     );
   };
 
+  const opcao = (lado: 'a' | 'b', x: number, texto: string) => (
+    <g>
+      <text x={x} y={625} text-anchor="middle" class={'texto-prato ' + lado} style={{ fontSize: texto.length <= 10 ? 64 : texto.length <= 14 ? 50 : 40 }}>
+        {texto.length > 18 ? texto.slice(0, 17) + '…' : texto}
+      </text>
+      {r && caidos >= queda.length && (
+        <text x={x} y={676} text-anchor="middle" class="conta-prato">
+          {lado === 'a' ? r.votosA.length : r.votosB.length}
+        </text>
+      )}
+    </g>
+  );
+
   return (
-    <svg class="balanca" viewBox="0 0 1000 560" role="img" aria-label={`${a} / ${b}`}>
+    <svg class="balanca" viewBox="0 0 1000 690" role="img" aria-label={`${a} / ${b}`}>
       <defs>
         <linearGradient id="b5-mad" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#f0bf86" /><stop offset=".45" stop-color="#d4945a" /><stop offset="1" stop-color="#9c6533" /></linearGradient>
         <linearGradient id="b5-madV" x1="0" x2="1"><stop offset="0" stop-color="#a86d38" /><stop offset=".35" stop-color="#e3a86c" /><stop offset=".6" stop-color="#d0904f" /><stop offset="1" stop-color="#8f5a2b" /></linearGradient>
@@ -232,13 +268,20 @@ export function Balanca({
       <circle cx={PIVO_X} cy={PIVO_Y} r="72" fill="url(#b5-mad)" stroke="#1d1b26" stroke-width="7" />
       <path d={`M${PIVO_X} ${PIVO_Y - 64} v10 M${PIVO_X} ${PIVO_Y + 54} v10 M${PIVO_X - 64} ${PIVO_Y} h10 M${PIVO_X + 54} ${PIVO_Y} h10`} stroke="#1d1b26" stroke-width="4" stroke-linecap="round" />
       <circle cx={PIVO_X} cy={PIVO_Y} r="52" fill={segundos !== null && segundos <= 5 ? CORAL : 'url(#b5-mostr)'} stroke="#1d1b26" stroke-width="5" />
-      {segundos === null ? (
+      {segundos === null && autor ? (
+        <foreignObject x={PIVO_X - 50} y={PIVO_Y - 50} width="100" height="100">
+          <Avatar n={autor.avatar} tam={100} />
+        </foreignObject>
+      ) : segundos === null ? (
         <Icone n="balanca" tam={70} x={PIVO_X - 35} y={PIVO_Y - 35} />
       ) : (
         <text x={PIVO_X} y={PIVO_Y + 22} text-anchor="middle" class="relogio">
           {segundos === Infinity ? '∞' : segundos}
         </text>
       )}
+      {/* 18/12: as opções ficam paradas por baixo da balança (não mexem com os pratos), cor forte com contorno claro */}
+      {opcao('a', PIVO_X - BRACO, a)}
+      {opcao('b', PIVO_X + BRACO, b)}
     </svg>
   );
 }
@@ -255,7 +298,7 @@ export function Tv5050({
   const segundos = useSegundos(v.terminaEm, v.restante, agora);
   return (
     <div class="pag tv jogo-5050">
-      <Cabecalho v={v} agora={agora} comTempo={v.fase === 'escrever' || v.fase === 'placar'} />
+      <Cabecalho v={v} agora={agora} comTempo={v.fase === 'escrever'} />
       {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
 
@@ -272,31 +315,19 @@ export function Tv5050({
         </div>
       )}
 
-      {(v.fase === 'mostrar' || v.fase === 'votar') && v.dilema && (
+      {v.fase === 'votar' && v.dilema && (
         <>
-          <h1 class="pergunta">{v.dilema.texto}</h1>
+          <h1 class="pergunta cartaz-pergunta">{v.dilema.texto}</h1>
           <Balanca sala={sala} a={v.dilema.a} b={v.dilema.b} segundos={segundos} mostrarVotos={v.def.mostrarVotos} />
-          {v.fase === 'votar' ? <Estado sala={sala} ids={v.votantes} feitos={v.votaram} tam={64} /> : <p class="centro">{t('fMostrar')}</p>}
+          <Estado sala={sala} ids={v.votantes} feitos={v.votaram} tam={64} />
         </>
       )}
 
       {v.fase === 'revelar' && r && (
         <>
-          <h1 class="pergunta">{r.texto}</h1>
+          <h1 class="pergunta cartaz-pergunta">{r.texto}</h1>
           <Balanca sala={sala} a={r.a} b={r.b} segundos={null} r={r} mostrarVotos={v.def.mostrarVotos} />
-          <div class="cartao centro autor-revelado">
-            <span>{t('autor', { nome: nomeDe(sala, r.autor) })}</span>
-            <b style={{ color: '#c4573a' }}> +{r.pontos}</b>
-            {r.perfeito && <span> · {t('perfeito')}</span>}
-          </div>
-        </>
-      )}
-
-      {v.fase === 'placar' && (
-        <>
-          <h1 class="pergunta">{t('placar')}</h1>
-          {v.enviaram.length === 0 && <p class="centro">{t('semDilemas')}</p>}
-          <Placar sala={sala} v={v} tv />
+          <Revelado sala={sala} r={r} tam={84} />
         </>
       )}
 

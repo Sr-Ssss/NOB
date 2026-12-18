@@ -5,7 +5,7 @@ import { aVotar, novoJogo, reduz5050, vista5050, type Acao5050, type Estado5050,
 import { Telemovel5050 } from './telemovel';
 import { Tv5050 } from './tv';
 
-/** só em dev: `#/demo-5050?fase=escrever|mostrar|votar|revelar|placar|fim&ecra=tv|tel[&eu=j1][&n=3..16][&semtv=1]` (capturas e testes) */
+/** só em dev: `#/demo-5050?fase=escrever|votar|revelar|fim&ecra=tv|tel[&eu=j1][&n=3..16][&semtv=1]` (capturas e testes) */
 const NOMES = ['Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê', 'Gabi', 'Hugo', 'Iris', 'João', 'Kim', 'Lia', 'Max', 'Nina', 'Olga', 'Pipo'];
 const DILEMAS: [string, string, string][] = [
   ['Praia ou campo nas férias?', 'Praia', 'Campo'],

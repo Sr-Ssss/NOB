@@ -4,7 +4,8 @@ import { t } from '../../core/i18n';
 import { conteudoDe, textoEm, type Item } from '../../core/conteudo';
 import reserva from './conteudo.json';
 import { MAX_RESPOSTA, MAX_TEXTO, type Lado } from './regras';
-import { Balanca, Placar, Premios, nomeDe, type PropsJogo } from './tv';
+import { Balanca, Estado, Placar, Premios, Revelado, type PropsJogo } from './tv';
+import { PontosCanto } from '../../ui/pontosCanto';
 import { Progresso } from '../../ui/ecraunico';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
 import { info5050 } from './info';
@@ -218,7 +219,7 @@ export function Telemovel5050({
         eu={eu}
         enviar={enviar}
         info={info5050}
-        segredo={olhoFase(v.fase, ['escrever', 'votar'], ['mostrar', 'revelar'])}
+        segredo={olhoFase(v.fase, ['escrever', 'votar'], ['revelar'])}
         tempo={v.fase !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
         linha={
           <span>
@@ -228,13 +229,15 @@ export function Telemovel5050({
         }
         pausa={v.restante !== null}
       />
+      {participa && v.fase !== 'fim' && <PontosCanto pontos={v.pontos[eu] ?? 0} />}
 
       {v.fase === 'escrever' &&
         (!participa ? (
           <p class="centro">{t('audiencia')}</p>
         ) : v.enviaram.includes(eu) ? (
+          // 17/12: em vez de "Enviado!", todos os jogadores: visto em quem enviou, pontinhos em quem falta
           <div class="cartao centro">
-            <Icone n="feito" /> {t('enviado')}
+            <Estado sala={sala} ids={v.participantes} feitos={v.enviaram} tam={64} />
             <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => enviar({ tipo: 'jogo', acao: { tipo: 'desfazer', id: '' } })} />
           </div>
         ) : (
@@ -249,19 +252,16 @@ export function Telemovel5050({
         <>
           <div class="cartao pergunta-tel">{v.resultado.texto}</div>
           <Balanca sala={sala} a={v.resultado.a} b={v.resultado.b} segundos={null} r={v.resultado} mostrarVotos={v.def.mostrarVotos} />
-          <div class="cartao centro">
-            {t('autor', { nome: nomeDe(sala, v.resultado.autor) })} <b>+{v.resultado.pontos}</b>
-            {v.resultado.perfeito && <span> · {t('perfeito')}</span>}
-          </div>
+          <Revelado sala={sala} r={v.resultado} tam={56} />
         </>
       )}
 
-      {(v.fase === 'mostrar' || v.fase === 'votar' || (v.fase === 'revelar' && !sala.semTv)) &&
+      {(v.fase === 'votar' || (v.fase === 'revelar' && !sala.semTv)) &&
         dil && (
-          // o autor vê o mesmo ecrã (o voto dele não conta), para não se denunciar
+          // o autor vê o mesmo ecrã e vota como os outros (o voto conta)
           <>
             <Votar texto={dil.texto} a={dil.a} b={dil.b} voto={voto} ativo={v.fase === 'votar'} aoVotar={votar} />
-            <p class="centro mini">{v.fase === 'votar' ? (voto ? t('votoFeito') : t('fVotar')) : v.fase === 'mostrar' ? t('fMostrar') : t('olhaTv')}</p>
+            {v.fase === 'revelar' && <p class="centro mini">{t('olhaTv')}</p>}
             {eAutor && (
               <p class="centro mini">
                 <Icone n="trevo" /> {t('esTuAutor')}
@@ -271,12 +271,12 @@ export function Telemovel5050({
           </>
         )}
 
-      {(v.fase === 'placar' || v.fase === 'fim') && (
+      {v.fase === 'fim' && (
         <>
-          {v.fase === 'fim' && <h1 class="pergunta">{t('fim')}</h1>}
+          <h1 class="pergunta">{t('fim')}</h1>
           <Placar sala={sala} v={v} />
-          {v.fase === 'fim' && <Premios sala={sala} v={v} />}
-          {v.fase === 'fim' && lider && (
+          <Premios sala={sala} v={v} />
+          {lider && (
             <div class="linha">
               <button class="botao cresce" onClick={() => enviar({ tipo: 'outra_vez', id: '' })}>
                 {t('jogarOutraVez')}
@@ -286,7 +286,6 @@ export function Telemovel5050({
               </button>
             </div>
           )}
-          {v.fase === 'placar' && <p class="centro mini">{t('esperaFim')}</p>}
         </>
       )}
     </div>

@@ -19,9 +19,7 @@ export const OPCOES = {
   escrever: [30, 60, 90, 120, SEM_FIM_S],
   votar: [10, 15, 30, SEM_FIM_S],
 };
-export const T_MOSTRAR = 6;
 export const T_REVELAR = 6;
-export const T_PLACAR = 8;
 export const MAX_TEXTO = 150;
 export const MAX_RESPOSTA = 40;
 export const MAX_JOGADORES = 16;
@@ -50,7 +48,8 @@ export interface Resultado {
   ronda: number;
 }
 
-export type Fase = 'escrever' | 'mostrar' | 'votar' | 'revelar' | 'placar' | 'fim';
+/** 17/12: sem "prepare-se" (mostrar) nem placar entre rondas: o placar só sai no fim */
+export type Fase = 'escrever' | 'votar' | 'revelar' | 'fim';
 
 export interface Estado5050 {
   def: Def5050;
@@ -112,30 +111,34 @@ export function calcularPontos(a: number, b: number, ultimaRonda: boolean): { po
   return { pontos: p, perfeito };
 }
 
+/** cartaz do revelar: perfeita (diferença ≤ 1) · todos iguais (2+ votos, um lado vazio) · quase (diferença ≤ 1/3) · torto */
+export type Cartaz = 'perfeito' | 'iguais' | 'quase' | 'torto';
+
+export function cartazDe(r: Pick<Resultado, 'votosA' | 'votosB' | 'perfeito'>): Cartaz {
+  const a = r.votosA.length;
+  const b = r.votosB.length;
+  if (r.perfeito) return 'perfeito';
+  if (a + b >= 2 && (a === 0 || b === 0)) return 'iguais';
+  return Math.abs(a - b) <= (a + b) / 3 ? 'quase' : 'torto';
+}
+
 export function autorAtual(e: Estado5050): string | undefined {
   return e.fila[e.atual];
 }
 
-/** quem pode votar no dilema atual: ligado e não autor */
+/** quem vota no dilema atual: todos os ligados, o autor incluído (18/12: o voto do autor conta) */
 export function votantes(e: Estado5050): string[] {
-  const autor = autorAtual(e);
-  return [...e.participantes, ...e.audiencia].filter((id) => id !== autor && e.ligados.includes(id));
+  return [...e.participantes, ...e.audiencia].filter((id) => e.ligados.includes(id));
 }
 
-/**
- * quem aparece a votar (caixinhas sim/não): os votantes + o autor, que vê o mesmo ecrã e "vota" sem contar;
- * assim ninguém descobre o autor por ser o único sem caixinha
- */
-export function aVotar(e: Estado5050): string[] {
-  const autor = autorAtual(e);
-  return [...e.participantes, ...e.audiencia].filter((id) => e.ligados.includes(id) && (id !== autor || e.participantes.includes(id)));
-}
+/** quem aparece a votar (caixinhas sim/não): os mesmos que votam */
+export const aVotar = votantes;
 
 function fecharEscrever(e: Estado5050, agora: number): Estado5050 {
   const autores = e.participantes.filter((id) => e.enviados[id]);
   const fila = baralhar(autores, agora + e.ronda);
   const s = { ...e, fila, atual: 0, votos: {} };
-  return fila.length ? irPara(s, 'mostrar', T_MOSTRAR, agora) : irPara(s, 'placar', T_PLACAR, agora);
+  return fila.length ? irPara(s, 'votar', e.def.votar, agora) : proximaRonda(s, agora);
 }
 
 function fecharVotar(e: Estado5050, agora: number): Estado5050 {
@@ -165,21 +168,21 @@ function fecharVotar(e: Estado5050, agora: number): Estado5050 {
   );
 }
 
+function proximaRonda(e: Estado5050, agora: number): Estado5050 {
+  if (e.ronda >= e.def.rondas) return irPara(e, 'fim', 0, agora);
+  return irPara({ ...e, ronda: e.ronda + 1, enviados: {}, fila: [], atual: 0, votos: {} }, 'escrever', e.def.escrever, agora);
+}
+
 function avancar(e: Estado5050, agora: number): Estado5050 {
   switch (e.fase) {
     case 'escrever':
       return fecharEscrever(e, agora);
-    case 'mostrar':
-      return irPara({ ...e, votos: {} }, 'votar', e.def.votar, agora);
     case 'votar':
       return fecharVotar(e, agora);
     case 'revelar':
       return e.atual + 1 < e.fila.length
-        ? irPara({ ...e, atual: e.atual + 1, votos: {} }, 'mostrar', T_MOSTRAR, agora)
-        : irPara(e, 'placar', T_PLACAR, agora);
-    case 'placar':
-      if (e.ronda >= e.def.rondas) return irPara(e, 'fim', 0, agora);
-      return irPara({ ...e, ronda: e.ronda + 1, enviados: {}, fila: [], atual: 0, votos: {} }, 'escrever', e.def.escrever, agora);
+        ? irPara({ ...e, atual: e.atual + 1, votos: {} }, 'votar', e.def.votar, agora)
+        : proximaRonda(e, agora);
     default:
       return e;
   }
@@ -234,7 +237,7 @@ export function reduz5050(e: Estado5050, acao: Acao5050, agora: number): Estado5
       return { ...e, enviados };
     }
     case 'votar': {
-      // o autor também "vota" (não conta: fecharVotar só soma os votantes)
+      // o autor também vota, e conta
       if (e.fase !== 'votar' || pausado(e) || !aVotar(e).includes(acao.id)) return e;
       const s = { ...e, votos: { ...e.votos, [acao.id]: acao.lado } };
       return todosResponderam(s) ? avancar(s, agora) : s;
@@ -301,7 +304,7 @@ export function vista5050(e: Estado5050, tagDe: (id: string) => string | undefin
   const autor = autorAtual(e);
   const mv = e.def.mostrarVotos;
   const ultimo = e.resultados[e.resultados.length - 1];
-  const dil = autor && ['mostrar', 'votar', 'revelar'].includes(e.fase) ? e.enviados[autor] : undefined;
+  const dil = autor && (e.fase === 'votar' || e.fase === 'revelar') ? e.enviados[autor] : undefined;
   return {
     def: e.def,
     fase: e.fase,
