@@ -16,6 +16,7 @@ import { SvgCafe, SvgComando, SvgCoroa, SvgLapis, SvgOlho, SvgPlay, SvgRobo, Svg
 import { EcraAbertura } from '../ui/abertura';
 import { PlacarTorneio, Roleta, Votacao, textosDoModo } from '../ui/modos';
 import { nomeBoneco } from '../ui/bonecos';
+import { BotaoDesenhar } from '../ui/desenharPlateia';
 import { vibrar } from '../ui/acessibilidade';
 import { tx } from '../ui/ligacaoTextos';
 import { esquecerParty, marcarParty } from '../core/partyAtual';
@@ -383,7 +384,8 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
 
       {/* em baixo, perto do polegar: Pronto; o líder tem ainda "Escolher jogo" (grande) e o comando da TV (só ícone) */}
       <div class="lobby-base">
-        {/* a plateia não tem "Pronto" (18/12) */}
+        {/* a plateia não tem "Pronto" (18/12); em vez disso pode desenhar o seu boneco */}
+        <BotaoDesenhar vista={vista} eu={eu} enviar={enviar} />
         {!meu?.plateia && (
           <button class={'botao' + (souLider ? ' sec pronto-lider' : ' grande') + (meu?.pronto && !souLider ? ' sec' : '')} onClick={() => enviar({ tipo: 'pronto', id: '', pronto: !meu?.pronto })}>
             {meu?.pronto ? t('prontoOk') : t('pronto')}
@@ -589,11 +591,14 @@ export function EcraJogador(p: PropsEcra) {
         <VeuPausa sala={vista} eu={eu} enviar={enviar} />
       </>
     ) : null;
+  // plateia: "Desenhar" preso ao canto, em jogo e no tutorial (some nas votações)
+  const desenhar = emJogo ? <BotaoDesenhar vista={vista} eu={eu} enviar={enviar} flutua /> : null;
   if (!emJogo || !temBots)
     return (
       <CtxGerir.Provider value={{ vista, eu, enviar }}>
         {avisos}
         <Ecra {...p} />
+        {desenhar}
       </CtxGerir.Provider>
     );
   const bot = vista.jogadores.find((j) => j.id === como && j.bot && !j.ia);
@@ -613,6 +618,7 @@ export function EcraJogador(p: PropsEcra) {
       <TrocaJogador vista={vista} eu={eu} como={bot ? bot.id : null} trocar={setComo} />
       {avisos}
       {ecra}
+      {desenhar}
     </CtxGerir.Provider>
   );
 }

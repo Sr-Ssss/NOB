@@ -6,6 +6,8 @@ import { idAleatorio } from './ids';
 import { baralharR, hashTexto, sorteDe } from './ia';
 import { TOLERANCIA, calcularAusentes, espectadores, jogoDe, seguirSem, trocarJogador, type Ausente } from './saidas';
 import { barrar, expulsar, expulso, fecharParty, porta } from './membros';
+import { MAX_DESENHO, emVotacao, registarDesenhos } from './desenhoPlateia';
+import { limparTracos, type Traco } from '../ui/tracos';
 import { MAX_VOTACAO, N_TORNEIO, T_ROLETA, pontosPorLugar, registarJogo, somarPontos, sortear, vencedorVotacao, type Roleta, type Torneio, type Votacao } from './modos';
 
 export const ID_TV = 'tv';
@@ -53,6 +55,9 @@ export interface Jogador {
   plateia?: boolean;
   /** café com leite (17/12): joga normal, mas o jogo tira-lhe o que é difícil (src/core/cafe.ts) */
   cafe?: boolean;
+  /** desenho da plateia (18/12, src/core/desenhoPlateia.ts): o `avatar` passa a N_AVATARES + k e o boneco de antes fica livre */
+  desenho?: Traco[];
+  avatarAntes?: number;
 }
 
 /** os campos de cada jogo (`jogo`, `pensa`… e `def`, `defPensa`…) vêm do registo (src/core/registo.ts) */
@@ -127,6 +132,8 @@ export type AcaoSala =
   /** o líder marca (ou desmarca) um jogador como plateia ou café com leite; só fora de jogo */
   | { tipo: 'marcar'; id: string; alvo: string; marca: 'plateia' | 'cafe'; valor: boolean }
   | { tipo: 'plateia_novos'; id: string; valor: boolean }
+  /** a plateia desenha o seu boneco (null = volta a um dos 18); nunca durante votações */
+  | { tipo: 'desenho'; id: string; tracos: Traco[] | null }
   | { tipo: 'outra_vez'; id: string }
   | { tipo: 'menu'; id: string }
   /** o líder salta o tutorial: o jogo começa já */
@@ -171,6 +178,16 @@ export function novaSala(codigo: string, idioma: Idioma): EstadoSala {
 
 export function ligados(s: EstadoSala): string[] {
   return s.jogadores.filter((j) => j.ligado).map((j) => j.id);
+}
+
+/** tira o desenho da plateia: volta ao boneco de antes, ou ao primeiro livre se entretanto foi escolhido */
+function semDesenho(s: EstadoSala, id: string): EstadoSala {
+  const eu = s.jogadores.find((j) => j.id === id);
+  if (!eu?.desenho) return s;
+  const ocupados = new Set(s.jogadores.filter((j) => j.id !== id).map((j) => j.avatar));
+  const antes = eu.avatarAntes ?? 0;
+  const avatar = ocupados.has(antes) ? (Array.from({ length: N_AVATARES }, (_, i) => i).find((i) => !ocupados.has(i)) ?? antes) : antes;
+  return { ...s, jogadores: s.jogadores.map((j) => (j.id === id ? { ...j, avatar, desenho: undefined, avatarAntes: undefined } : j)) };
 }
 
 /** os ligados que jogam (sem a plateia) */
@@ -463,17 +480,20 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       // cada boneco só uma vez por party: se já está escolhido, fica o primeiro livre
       // (a plateia nova pode repetir bonecos: o nome é que não se repete)
       const novaPlateia = !!s.plateiaNovos && !s.jogadores.some((j) => j.id === a.id);
-      const ocupados = new Set(s.jogadores.filter((j) => j.id !== a.id).map((j) => j.avatar));
-      if (!novaPlateia && ocupados.has(avatar) && ocupados.size < N_AVATARES) {
+      const existe = s.jogadores.find((j) => j.id === a.id);
+      // desenho da plateia: voltar a entrar (recarregar) mantém-no; escolher outro boneco tira-o
+      const manterDesenho = !!existe?.desenho && (a.avatar >= N_AVATARES || Math.floor(a.avatar) === existe.avatarAntes);
+      const ocupados = new Set(s.jogadores.filter((j) => j.id !== a.id && j.avatar < N_AVATARES).map((j) => j.avatar));
+      if (manterDesenho) avatar = existe!.avatar;
+      else if (!novaPlateia && ocupados.has(avatar) && ocupados.size < N_AVATARES) {
         avatar = Array.from({ length: N_AVATARES }, (_, i) => i).find((i) => !ocupados.has(i))!;
       }
-      const existe = s.jogadores.find((j) => j.id === a.id);
       let r: EstadoSala;
       if (existe) {
         r = {
           ...s,
           jogadores: s.jogadores.map((j) =>
-            j.id === a.id ? { ...j, nome, avatar, tag: a.tag, ligado: true, desligadoEm: null } : j,
+            j.id === a.id ? { ...j, nome, avatar, tag: a.tag, ligado: true, desligadoEm: null, ...(manterDesenho ? {} : { desenho: undefined, avatarAntes: undefined }) } : j,
           ),
         };
       } else {
@@ -566,10 +586,22 @@ function reduzBase(s: EstadoSala, acao: AcaoSala, agora: number): EstadoSala {
       const alvo = s.jogadores.find((j) => j.id === a.alvo);
       if (!manda(s, a.id) || !alvo || jogoAtivo(s) || s.tutorial) return s;
       if (alvo[a.marca] === a.valor || (!alvo[a.marca] && !a.valor)) return s;
-      return { ...s, jogadores: s.jogadores.map((j) => (j.id === a.alvo ? { ...j, [a.marca]: a.valor || undefined } : j)) };
+      const r = { ...s, jogadores: s.jogadores.map((j) => (j.id === a.alvo ? { ...j, [a.marca]: a.valor || undefined } : j)) };
+      // saiu da plateia: o desenho dá lugar a um boneco
+      return a.marca === 'plateia' && !a.valor ? semDesenho(r, a.alvo) : r;
     }
     case 'plateia_novos':
       return manda(s, a.id) && !!s.plateiaNovos !== a.valor ? { ...s, plateiaNovos: a.valor } : s;
+    case 'desenho': {
+      const eu = s.jogadores.find((j) => j.id === a.id);
+      if (!eu?.plateia || emVotacao(s)) return s;
+      const tracos = a.tracos ? limparTracos(a.tracos, MAX_DESENHO) : [];
+      if (!tracos.length) return semDesenho(s, a.id);
+      // número próprio a partir de N_AVATARES (o desenho não ocupa nenhum dos 18)
+      const usados = new Set(s.jogadores.map((j) => j.avatar));
+      const avatar = eu.desenho ? eu.avatar : Array.from({ length: usados.size + 1 }, (_, i) => N_AVATARES + i).find((n) => !usados.has(n))!;
+      return { ...s, jogadores: s.jogadores.map((j) => (j.id === a.id ? { ...j, desenho: tracos, avatar, avatarAntes: j.desenho ? j.avatarAntes : j.avatar } : j)) };
+    }
     case 'outra_vez': {
       const j = jogoAtivo(s);
       if (!manda(s, a.id) || j?.fase !== 'fim') return s;
@@ -752,10 +784,12 @@ export function vistaSala(s: EstadoSala): VistaSala {
   const porId = new Map(s.jogadores.map((j) => [j.id, j.tag]));
   // a tag nunca sai: só a marca dela neste contexto; ids sem tag (ex.: '#verdadeiro') levam uma marca falsa
   const tags = { get: (id: string) => marca(porId.get(id) || segredo + '|' + id, ctx) };
+  // os desenhos da plateia ficam à mão do Boneco18 (TV e telemóvel sem TV)
+  registarDesenhos(s.jogadores);
   return {
     codigo: s.codigo,
     idioma: s.idioma,
-    jogadores: s.jogadores.map(({ id, nome, avatar, ligado, desligadoEm, pronto, bot, ia, plateia, cafe }) => ({ id, nome, avatar, ligado, desligadoEm, pronto, ...(bot ? { bot, ia: !!ia } : {}), ...(plateia ? { plateia } : {}), ...(cafe ? { cafe } : {}) })),
+    jogadores: s.jogadores.map(({ id, nome, avatar, ligado, desligadoEm, pronto, bot, ia, plateia, cafe, desenho }) => ({ id, nome, avatar, ligado, desligadoEm, pronto, ...(bot ? { bot, ia: !!ia } : {}), ...(plateia ? { plateia } : {}), ...(cafe ? { cafe } : {}), ...(desenho ? { desenho } : {}) })),
     vipId: s.vipId,
     // cada jogo: as opções e a sua vista pública (null = não está a ser jogado)
     ...(Object.fromEntries(

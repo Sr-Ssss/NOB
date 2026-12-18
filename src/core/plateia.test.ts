@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { novaSala, reduzSala, type AcaoSala, type EstadoSala } from './sala';
+import { N_AVATARES, novaSala, reduzSala, vistaSala, type AcaoSala, type EstadoSala } from './sala';
+import { desenhoDoAvatar } from './desenhoPlateia';
 
 function com(n: number): EstadoSala {
   let s = novaSala('ABCD', 'pt-BR');
@@ -38,6 +39,48 @@ describe('plateia e café com leite', () => {
     expect(x.plateia).toBe(true);
     expect(x.avatar).toBe(1);
     expect(x.nome).not.toBe('Nome1');
+  });
+});
+
+describe('desenho da plateia (18/12)', () => {
+  const rabisco = [{ c: 1, g: 0, p: [10, 10, 50, 60] }];
+  const j = (s: EstadoSala, id: string) => s.jogadores.find((x) => x.id === id)!;
+
+  it('só a plateia desenha; o desenho tem número próprio e liberta o boneco', () => {
+    let s = com(3);
+    expect(r(s, { tipo: 'desenho', id: 'j3', tracos: rabisco })).toBe(s);
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j3', marca: 'plateia', valor: true });
+    s = r(s, { tipo: 'desenho', id: 'j3', tracos: rabisco });
+    expect(j(s, 'j3').avatar).toBe(N_AVATARES);
+    expect(j(s, 'j3').avatarAntes).toBe(3);
+    expect(vistaSala(s).jogadores[2].desenho).toEqual(rabisco);
+    expect(desenhoDoAvatar(N_AVATARES)).toEqual(rabisco);
+    // o boneco 3 fica livre para quem entra
+    s = r(s, { tipo: 'entrar', id: 'j4', nome: 'Nome4', avatar: 3, tag: 't4' });
+    expect(j(s, 'j4').avatar).toBe(3);
+    // voltar ao boneco: o 3 está ocupado, fica o primeiro livre
+    s = r(s, { tipo: 'desenho', id: 'j3', tracos: null });
+    expect(j(s, 'j3').desenho).toBeUndefined();
+    expect(j(s, 'j3').avatar).toBe(0);
+  });
+
+  it('recarregar mantém o desenho; sair da plateia tira-o', () => {
+    let s = com(3);
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j3', marca: 'plateia', valor: true });
+    s = r(s, { tipo: 'desenho', id: 'j3', tracos: rabisco });
+    s = r(s, { tipo: 'entrar', id: 'j3', nome: 'Nome3', avatar: N_AVATARES, tag: 't3' });
+    expect(j(s, 'j3').desenho).toEqual(rabisco);
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j3', marca: 'plateia', valor: false });
+    expect(j(s, 'j3').desenho).toBeUndefined();
+    expect(j(s, 'j3').avatar).toBe(3);
+  });
+
+  it('não desenha durante votações', () => {
+    let s = com(5);
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j3', marca: 'plateia', valor: true });
+    s = r(s, { tipo: 'votacao', id: 'j1', jogos: ['5050'] });
+    expect(s.votacao).toBeTruthy();
+    expect(r(s, { tipo: 'desenho', id: 'j3', tracos: rabisco })).toBe(s);
   });
 });
 

@@ -6,6 +6,8 @@
 import { render, type JSX } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
 import { t } from '../core/i18n';
+import { desenhoDoAvatar } from '../core/desenhoPlateia';
+import { DesenhoBoneco } from './desenhoBoneco';
 
 interface Def {
   /** nome interno (PT); o que se mostra/anuncia vem de `nomeBoneco` (i18n) */
@@ -208,8 +210,14 @@ function imagens(i: number): Promise<Imagens> {
   })());
 }
 
-/** boneco n (0–17): mostra o SVG até a imagem guardada estar pronta; pisca em src/ui/piscar.ts */
+/** boneco n (0–17), ou (n ≥ 18) o desenho de alguém da plateia (src/core/desenhoPlateia.ts) */
 export function Boneco18({ n, tam = 64 }: { n: number; tam?: number }) {
+  const d = n >= N_BONECOS ? desenhoDoAvatar(n) : undefined;
+  return d ? <DesenhoBoneco tracos={d} tam={tam} /> : <BonecoFeito n={n} tam={tam} />;
+}
+
+/** mostra o SVG até a imagem guardada estar pronta; pisca em src/ui/piscar.ts */
+function BonecoFeito({ n, tam }: { n: number; tam: number }) {
   const i = ((n % N_BONECOS) + N_BONECOS) % N_BONECOS;
   const [, setPronto] = useState(0);
   useEffect(() => {

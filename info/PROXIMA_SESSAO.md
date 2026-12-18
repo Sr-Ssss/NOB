@@ -1,5 +1,12 @@
 ﻿# Próxima sessão
 
+## 18/12/2026 — Plateia desenha o boneco (FEITO; sem commit)
+- Botão "Desenhar" para a plateia: no lobby (no lugar do Pronto) e em jogo/tutorial preso ao canto de baixo; some em votações (fases `votar`/`escolher`/`investir`/`nota`/`juri` e votação de jogos) e fecha a tela guardando o rascunho. `src/ui/desenharPlateia.tsx`.
+- Ação `desenho` (`src/core/sala.ts`; null = voltar ao boneco). O desenho ganha avatar ≥ 18 (`N_AVATARES + k`) e liberta o boneco de antes (`avatarAntes`); todo `<Avatar>`/`Boneco18` mostra o desenho pelo registo de `src/core/desenhoPlateia.ts` (preenchido em `vistaSala` e na vista recebida). Máx. 8 KB, sem balde.
+- Visual: autocolante como no Duelo (envolvente branca + sombra de cartão; `envolvente` passou para `src/ui/tracos.ts`), `src/ui/desenhoBoneco.tsx`. Balança no lobby como o boneco; não pisca.
+- Sair da plateia ou escolher outro boneco tira o desenho. Testes em `src/core/plateia.test.ts`.
+- Não testado no browser (precisa de 2 clientes).
+
 ## 17/12/2026 — Tutoriais, menu de jogos para todos (FEITO; sem commit)
 - Leitor de tutoriais (`src/tutorial/Tutorial.tsx`, `ToquesTutorial`): como as histórias do Instagram — terço esquerdo recua, direito avança, meio: segurar pausa enquanto segura, toque curto liga/desliga pausa. Botões redondos saíram do leitor (`NavTutorial` continua no comando do líder com tutorial na TV, `src/ui/abertura.tsx`).
 - Rei e o Dragão, cena 10 (troca de sala): distância `--d` agora medida no ecrã (a conta falhava com o ecrã deitado: bonecos paravam entre as salas).

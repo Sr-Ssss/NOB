@@ -1,6 +1,6 @@
 import type { JSX } from 'preact';
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { CORES, GROSSURAS, type Traco } from '../../ui/tracos';
+import { CORES, GROSSURAS, envolvente, type Traco } from '../../ui/tracos';
 import { ICONES_CLASSE, MARCAS } from './artes/icones';
 import { Riscos, type Camada } from './artes/lapis';
 import { MOLDES } from './artes/moldes';
@@ -26,23 +26,6 @@ export function Sinal({ i, tam = 24 }: { i: number; tam?: number }) {
       <path d={FORMAS[i]} fill={CORES_MAGO[i]} stroke="#fff" stroke-width="2.5" />
     </svg>
   );
-}
-
-/** envolvente convexa (fundo do autocolante, sem buracos) */
-function envolvente(l: [number, number][]): string {
-  const p = [...l].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
-  if (p.length < 3) return p.length ? `M${p[0][0]} ${p[0][1]}l.1 0` : '';
-  const vira = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
-  const meia = (q: [number, number][]) => {
-    const h: [number, number][] = [];
-    for (const x of q) {
-      while (h.length >= 2 && vira(h[h.length - 2], h[h.length - 1], x) <= 0) h.pop();
-      h.push(x);
-    }
-    return h.slice(0, -1);
-  };
-  const h = [...meia(p), ...meia([...p].reverse())];
-  return h.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('') + 'Z';
 }
 
 /** pontos de um caminho (só os comandos absolutos M L Q C; os arcos dos olhos ficam dentro) */

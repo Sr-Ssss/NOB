@@ -186,8 +186,8 @@ function IconeBalde({ cor }: { cor: string }) {
   );
 }
 
-/** editor do telemóvel: tela branca 4:3, 12 cores, 2 grossuras, balde, borracha, desfazer e lupa */
-export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar: (t: Traco[]) => void; planta?: boolean }) {
+/** editor do telemóvel: tela branca 4:3, 12 cores, 2 grossuras, balde, borracha, desfazer e lupa; `max` = bytes; `semBalde` tira o balde (desenho recortado da plateia) */
+export function Tela({ tracos, mudar, planta = false, max = MAX_BYTES, semBalde = false }: { tracos: Traco[]; mudar: (t: Traco[]) => void; planta?: boolean; max?: number; semBalde?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [cor, setCor] = useState(0);
   const [g, setG] = useState(0);
@@ -198,7 +198,7 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
   lista.current = tracos;
   /** o que já está desenhado (com os baldes feitos), para não repetir o enchimento a cada movimento */
   const base = useRef<HTMLCanvasElement | null>(null);
-  const cheio = bytesTracos(tracos) > MAX_BYTES - 400;
+  const cheio = bytesTracos(tracos) > max - 400;
   /** lupa (liga/desliga, fica lembrada): círculo por cima do dedo com o que está por baixo dele ampliado */
   const [lupa, setLupa] = useState(() => lerLupa());
   const lupaRef = useRef<HTMLCanvasElement>(null);
@@ -283,7 +283,7 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
     e.preventDefault();
     if (balde) {
       const novo = [...lista.current, { c: cor, g: 0, p: ponto(e), b: 1 as const }];
-      if (bytesTracos(novo) <= MAX_BYTES) mudar(novo);
+      if (bytesTracos(novo) <= max) mudar(novo);
       return;
     }
     ref.current!.setPointerCapture?.(e.pointerId);
@@ -308,7 +308,7 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
     verLupa(null);
     if (!a) return;
     const novo = [...lista.current, { ...a, p: simplificar(a.p) }];
-    if (bytesTracos(novo) <= MAX_BYTES) mudar(novo);
+    if (bytesTracos(novo) <= max) mudar(novo);
     else pintar(ref.current!, lista.current, Infinity, planta);
   };
 
@@ -339,9 +339,11 @@ export function Tela({ tracos, mudar, planta = false }: { tracos: Traco[]; mudar
               <span class="ponta" style={{ width: `${6 + i * 12}px`, height: `${6 + i * 12}px`, background: corDe(cor, planta) }} />
             </button>
           ))}
-          <button class={'ferr' + (balde ? ' on' : '')} aria-label={textoBalde()} aria-pressed={balde} onClick={() => (setBalde(true), setBorracha(false))}>
-            <IconeBalde cor={corDe(cor, planta)} />
-          </button>
+          {!semBalde && (
+            <button class={'ferr' + (balde ? ' on' : '')} aria-label={textoBalde()} aria-pressed={balde} onClick={() => (setBalde(true), setBorracha(false))}>
+              <IconeBalde cor={corDe(cor, planta)} />
+            </button>
+          )}
           <button class="ferr" aria-label={t('telaDesfazer')} disabled={!tracos.length} onClick={() => mudar(tracos.slice(0, -1))}>
             ↶
           </button>

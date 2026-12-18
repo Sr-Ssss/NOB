@@ -5,6 +5,7 @@ import { codigoSala, definirSal, novoSal, obterSal, paramsHash } from './ids';
 import { BATIMENTO, CHAVE_ESTADO, CHAVE_SEQ, COPIA_MAX, ESPERA_HERDEIRO, INTERVALO_COPIA, escolherHerdeiro, gravarEstado, guardarAssumir, horaRetoma, lerEstado, rotaCom, tirarAssumir } from './passagem';
 import { privadosPorAparelho } from './privado';
 import { PASSA_JA, ProtocoloCliente, ProtocoloHost, publicas, type ChavesPublicasHost, type CopiaHost, type MsgPedir, type Passagem } from './protocolo';
+import { registarDesenhos } from './desenhoPlateia';
 import { ID_TV, assumirSemTv, comandoValido, novaSala, privadoSala, reduzSala, semFotos, virarTv, vistaSala, type AcaoSala, type EstadoSala, type Idioma, type Tecla, type VistaSala } from './sala';
 
 /** quanto o anfitrião tenta passar a party à TV escolhida antes de desistir (ms) */
@@ -483,6 +484,8 @@ export function useCliente(codigo: string, eu: string, entrada: Entrada | null, 
       if (m.trocou || (copia && m.prox !== impressaoChave(copia.chaves.assina.pub))) copia = null;
       desvio.current = m.agora - Date.now();
       recebeu = true;
+      // desenhos da plateia (src/core/desenhoPlateia.ts): antes de mostrar a vista
+      registarDesenhos(m.vista.jogadores ?? []);
       setVista(m.vista);
       setEstado('ok');
       const real = m.vista.aliases[eu] ?? eu;

@@ -272,6 +272,16 @@ details summary { cursor: pointer; min-height: 32px; }
 .selo-eu { position: absolute; right: -6px; bottom: 4px; width: 44px; height: 44px; border-radius: 50%; background: var(--creme); display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 0 #0003; }
 .selo-eu svg.ico { width: 30px; height: 30px; }
 .selo-txt { margin: 0; opacity: 0.8; }
+/* plateia: "Desenhar" o seu boneco (18/12, src/ui/desenharPlateia.tsx); em jogo fica preso ao canto de baixo */
+.desenhar-plateia { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.desenhar-plateia svg { width: 22px; height: 22px; }
+.desenhar-plateia.flutua { position: fixed; left: 12px; bottom: calc(12px + env(safe-area-inset-bottom)); z-index: 15; box-shadow: 0 4px 12px #0006; }
+.popup-desenho { max-height: 94svh; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; }
+.popup-desenho .desenho-topo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.popup-desenho h3 { margin: 0; }
+.desenho-botoes { flex-wrap: wrap; gap: 8px; }
+.desenho-boneco { overflow: visible; }
+.popup-desenho .desenho-boneco { flex: none; transform-origin: 50% 100%; animation: palco-balanca 2.4s ease-in-out infinite; }
 .tv-lobby { position: relative; }
 .tv-deixar { position: absolute; top: 10px; right: 14px; z-index: 5; display: inline-flex; align-items: center; gap: 8px; background: #ffffff1f; border: 2px solid #ffffff55; border-radius: 999px; box-shadow: none; color: inherit; opacity: 0.8; font: inherit; font-weight: 700; font-size: clamp(16px, 1.7cqw, 30px); padding: 0.45em 1em; cursor: pointer; }
 .tv-deixar svg { width: 1.3em; height: 1.3em; }

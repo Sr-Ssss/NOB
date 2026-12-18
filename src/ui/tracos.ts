@@ -68,8 +68,8 @@ export function simplificar(p: number[], tol = 1.2): number[] {
   return out;
 }
 
-/** valida o que veio do telemóvel: limita valores e corta o que passar de MAX_BYTES */
-export function limparTracos(t: unknown): Traco[] {
+/** valida o que veio do telemóvel: limita valores e corta o que passar de `max` (MAX_BYTES) */
+export function limparTracos(t: unknown, max = MAX_BYTES): Traco[] {
   if (!Array.isArray(t)) return [];
   const out: Traco[] = [];
   let bytes = 2;
@@ -84,11 +84,28 @@ export function limparTracos(t: unknown): Traco[] {
     if (balde) tr.b = 1;
     else if ((x as Traco).e === 1) tr.e = 1;
     const b = JSON.stringify(tr).length + 1;
-    if (bytes + b > MAX_BYTES) break;
+    if (bytes + b > max) break;
     bytes += b;
     out.push(tr);
   }
   return out;
+}
+
+/** envolvente convexa de pontos, como caminho SVG (fundo do autocolante, sem buracos) */
+export function envolvente(l: [number, number][]): string {
+  const p = [...l].sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+  if (p.length < 3) return p.length ? `M${p[0][0]} ${p[0][1]}l.1 0` : '';
+  const vira = (o: number[], a: number[], b: number[]) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]);
+  const meia = (q: [number, number][]) => {
+    const h: [number, number][] = [];
+    for (const x of q) {
+      while (h.length >= 2 && vira(h[h.length - 2], h[h.length - 1], x) <= 0) h.pop();
+      h.push(x);
+    }
+    return h.slice(0, -1);
+  };
+  const h = [...meia(p), ...meia([...p].reverse())];
+  return h.map(([x, y], i) => `${i ? 'L' : 'M'}${x} ${y}`).join('') + 'Z';
 }
 
 /** nº total de pontos (para animar) */
