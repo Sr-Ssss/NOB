@@ -16,7 +16,14 @@ const F: Record<string, string[]> = {
 };
 const EXTRA: Record<string, string[]> = {
   '5050': ['n=16&fase=votar', 'n=16&fase=fim', 'n=16&fase=placar'],
-  sevira: ['papel=apresentador&fase=apresentar', 'semtv=1&papel=apresentador&fase=apresentar', 'semtv=1&papel=plateia&fase=apresentar'],
+  sevira: [
+    'papel=apresentador&fase=apresentar',
+    'semtv=1&papel=apresentador&fase=apresentar',
+    'semtv=1&papel=plateia&fase=apresentar',
+    'n=16&fase=preparar',
+    'n=16&fase=nota',
+    ...['tipo=pergunta', 'semtv=1&tipo=pergunta&maos=8', 'semtv=1&tipo=equipa', 'semtv=1&tipo=tempo', 'semtv=1&tipo=fluxo', 'semtv=1&tipo=antesdepois', 'semtv=1&tipo=numero', 'semtv=1&tipo=citajog'].map((x) => `fase=apresentar&${x}`),
+  ],
   // todos os papéis (votante, guarda, juntar-se, Criptógrafo longe, à espera), com e sem TV
   wifi: ['descodificar', 'resposta', 'afastar'].flatMap((f) => [1, 2, 3, 4, 5, 6, 7, 8].flatMap((j) => [`n=8&eu=j${j}&fase=${f}`, `semtv=1&n=8&eu=j${j}&fase=${f}`])),
   ideias: ['eu=j3&fase=investir'],

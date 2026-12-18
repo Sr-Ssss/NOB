@@ -89,21 +89,48 @@ export function fotoPara(busca: string, chave: string): Promise<Resultado | null
       return null;
     })();
     cache.set(k, p);
+    void p.then((x) => resolvidos.set(k, x));
   }
   return cache.get(k)!;
 }
 
-export function useFoto(busca: string, chave: string): Resultado | null {
-  const [r, setR] = useState<Resultado | null>(null);
+/** pesquisas já resolvidas (para o slide aparecer logo com a imagem, sem passar pelo desenho) */
+const resolvidos = new Map<string, Resultado | null>();
+/** imagens já pedidas ao browser (guardadas para o descarregamento não ser cancelado) */
+const pedidas = new Map<string, HTMLImageElement>();
+
+/**
+ * (18/12) pré-carrega as imagens dos slides que vêm a seguir: pesquisa + descarrega o GIF/foto,
+ * para não aparecer o desenho de reserva antes do GIF
+ */
+export function preCarregar(busca: string, chave: string): void {
+  void fotoPara(busca, chave).then((r) => {
+    if (!r || pedidas.has(r.url)) return;
+    if (pedidas.size > 40) pedidas.clear();
+    const img = new Image();
+    img.referrerPolicy = 'no-referrer';
+    img.src = r.url;
+    pedidas.set(r.url, img);
+  });
+}
+
+/** `undefined` = ainda a procurar; `null` = não há (fica o desenho) */
+export function useFoto(busca: string, chave: string): Resultado | null | undefined {
+  const k = busca + '|' + chave;
+  const [r, setR] = useState<{ k: string; r: Resultado | null } | null>(() => (resolvidos.has(k) ? { k, r: resolvidos.get(k)! } : null));
   useEffect(() => {
     let vivo = true;
-    setR(null);
-    void fotoPara(busca, chave).then((x) => vivo && setR(x));
+    if (resolvidos.has(k)) setR({ k, r: resolvidos.get(k)! });
+    else
+      void fotoPara(busca, chave).then((x) => {
+        resolvidos.set(k, x);
+        if (vivo) setR({ k, r: x });
+      });
     return () => {
       vivo = false;
     };
-  }, [busca, chave]);
-  return r;
+  }, [k]);
+  return r?.k === k ? r.r : resolvidos.has(k) ? resolvidos.get(k)! : undefined;
 }
 
 /** reduz uma foto da galeria para WebP de 800 px, ≤100 KB */

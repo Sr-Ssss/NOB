@@ -88,6 +88,14 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 - Preparar slides com muitos jogadores: sem scroll (T5); fundo TV com textura + foco de luz (T6).
 - Apresentar: às vezes aparece emoji/desenho antes do gif → **pré-carregar** o gif.
 - **[P] Mais variedade** de slides (hoje sempre imagem + texto). Pesquisar o jogo original e fazer proposta ao utilizador.
+- **Feito (18/12), tudo o que está acima** (resposta do utilizador: os 8 tipos propostos **e** os antigos, todos no sorteio):
+  - T5: preparar com 16 na TV sem scroll nem cortes (`minmax(0,1fr)`, mini-slides 16:9 e bonecos/nomes escalam com `--lin`/`--col`).
+  - T6: textura (já estava) + **foco de luz** fixo no topo (`radial-gradient` por cima de `var(--fundo)` em `.sv-proj`, sem animação).
+  - GIF antes do desenho: as imagens automáticas do deck da vez (e, na nota, do seguinte) são pré-carregadas (`aCarregar` → `preCarregar`/`usePreCarregar`); enquanto não chegam, moldura vazia; o desenho só se não houver imagem.
+  - Slides novos: só imagem, antes/depois, número gigante, linha do tempo, "A nossa equipe" (bonecos da sala + cargos), fluxograma, pergunta à plateia (mão no ar no tel, `sv_mao`), citação assinada por um jogador. Tipos diferentes em cada deck; imagens do jogador só em slides com imagem. Regras em `info/jogos/apresentacao-surpresa.md`.
+  - Fim com 16 na TV: o resto do placar em 2 colunas ao lado da escada (cabia só encolhendo o palco).
+  - Desempenho: fases do Se Vira em `desempenho.spec.ts`, verdes (TV e tel, CPU 4×, 16 jogadores), sem otimizações extra.
+  - Demo: `#/demo-sevira?...&n=3..16&tipo=imagem|antesdepois|numero|tempo|equipa|fluxo|pergunta|citajog[&maos=n]`. e2e: casos novos em `tel-scroll`/`tv-scroll` (16 jogadores, todos os tipos) e fases em `desempenho.spec.ts`.
 
 ## Mona Lixa
 - Desenhar (TV, muitos jogadores): sem scroll (T5). Quem não escreveu: pontinhos a pular (T7).

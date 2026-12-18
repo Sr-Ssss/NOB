@@ -17,7 +17,11 @@ const DEMOS: Record<string, string[]> = {
   duelo: ['mago', 'exercito', 'desenhar', 'rodar', 'vez', 'batalha', 'lobo', 'fim'],
 };
 const EXTRA: Record<string, string[]> = {
-  sevira: ['fase=apresentar&slide=1', 'fase=apresentar&slide=2', 'fase=apresentar&slide=3', 'fase=apresentar&slide=4', 'fase=apresentar&slide=5'],
+  sevira: [
+    ...[1, 2, 3, 4, 5].map((s) => `fase=apresentar&slide=${s}`),
+    ...['imagem', 'antesdepois', 'numero', 'tempo', 'equipa', 'fluxo', 'pergunta&maos=15', 'citajog'].map((x) => `fase=apresentar&n=16&tipo=${x}`),
+    ...['preparar', 'tema', 'nota', 'fim'].map((f) => `fase=${f}&n=16`),
+  ],
   ragerob: ['fase=montar&modo=pilotos', 'fase=combate&modo=pilotos'],
 };
 const TAMANHOS = [

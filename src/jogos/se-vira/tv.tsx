@@ -1,7 +1,7 @@
 import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { nomeDe } from '../5050/tv';
-import { Circulo, PlacarSevira, Relogio, SlideBranco, fraseSevira } from './comuns';
+import { Circulo, PlacarSevira, Relogio, SlideBranco, fraseSevira, usePreCarregar } from './comuns';
 import type { Reacao, VistaSevira } from './regras';
 import { Icone, eIcone } from './icones';
 import { dimGrelhaTV, tamGrelhaTV } from '../../ui/grelhaTV';
@@ -41,6 +41,7 @@ export function TvSevira({
   const grade = dimGrelhaTV(v.participantes.length);
   const votantes = ligados([...v.participantes, ...v.audiencia].filter((id) => id !== a));
   const tamVotante = tamGrelhaTV(votantes.length, { alt: 330, max: 124 });
+  usePreCarregar(v);
   return (
     <div class="pag tv jogo-sevira sv-proj">
       <Relogio v={v} agora={agora} />
@@ -50,7 +51,7 @@ export function TvSevira({
       {v.fase === 'preparar' && (
         <div class="sv-ecra">
           <h1 class="sv-letra">{t('svPreparar')}</h1>
-          <div class="sv-decks" style={{ gridTemplateColumns: `repeat(${grade.colunas}, 1fr)`, '--lin': grade.linhas }}>
+          <div class="sv-decks" style={{ gridTemplateColumns: `repeat(${grade.colunas}, minmax(0, 1fr))`, '--lin': grade.linhas, '--col': grade.colunas }}>
             {v.participantes.map((id) => {
               const ok = v.enviaram.includes(id);
               return (
@@ -91,7 +92,7 @@ export function TvSevira({
       {v.fase === 'apresentar' && v.slideAtual && (
         <div class="sv-palco">
           <div class="sv-ecra-slide">
-            <SlideBranco sala={sala} titulo={v.titulo ?? ''} s={v.slideAtual} imagem={extra.imagem} n={v.slide + 1} total={v.nSlides} chave={`${a}:${v.slide}`} />
+            <SlideBranco sala={sala} titulo={v.titulo ?? ''} s={v.slideAtual} imagem={extra.imagem} n={v.slide + 1} total={v.nSlides} chave={`${a}:${v.slide}`} maos={v.maos} />
             {a && (
               <span class="sv-orador-canto">
                 <Circulo sala={sala} id={a} tam={120} />

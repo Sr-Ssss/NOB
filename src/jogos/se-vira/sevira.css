@@ -20,7 +20,8 @@
 .sv-agora { margin: 0; color: #f0a830; font-weight: 800; font-size: clamp(20px, 2.8cqw, 52px); text-align: center; }
 
 /* TV: fundo escuro com brilho de projetor */
-.pag.tv.sv-proj { padding: clamp(10px, 2cqh, 28px) clamp(14px, 3cqw, 48px); background: var(--fundo); position: relative; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
+/* (18/12) textura dos menus + foco de luz por cima (fixo, sem animação) */
+.pag.tv.sv-proj { padding: clamp(10px, 2cqh, 28px) clamp(14px, 3cqw, 48px); background: radial-gradient(ellipse 55% 75% at 50% -8%, rgba(255, 248, 196, 0.2), rgba(255, 248, 196, 0.06) 55%, transparent 80%), var(--fundo); position: relative; display: flex; flex-direction: column; justify-content: center; overflow: hidden; }
 .sv-relogio { position: absolute; top: clamp(8px, 1.6cqh, 20px); right: clamp(8px, 1.4cqw, 24px); z-index: 3; background: #fbf7ea; color: #b23a2a; border: 4px solid #000; border-radius: 50%; width: clamp(52px, 4.6cqw, 92px); aspect-ratio: 1; display: grid; place-items: center; font-weight: 800; font-size: clamp(20px, 2cqw, 40px); }
 .sv-relogio > * { background: none !important; color: inherit !important; box-shadow: none !important; border: 0 !important; padding: 0 !important; min-width: 0 !important; font-size: inherit !important; }
 .sv-ecra { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: clamp(10px, 2.6cqh, 32px); flex: 1; }
@@ -41,8 +42,17 @@
 .sv-mini-l:first-of-type { grid-row: 2; }
 .sv-mini-l.curta { grid-row: 3; width: 70%; }
 .sv-mini .sv-ok { width: auto; height: clamp(30px, 3cqw, 54px); top: -18px; right: -18px; }
-.sv-deck-nome { display: flex; align-items: center; gap: 10px; margin: -26px 0 0 -12px; align-self: flex-start; color: #fff; font-weight: 800; font-size: clamp(20px, 2.4cqw, 44px); }
-.sv-deck-nome > span:last-child { margin-top: 22px; text-shadow: 0 3px 0 #000; }
+.sv-deck-nome { display: flex; align-items: center; gap: 10px; margin: -26px 0 0 -12px; align-self: flex-start; color: #fff; font-weight: 800; font-size: clamp(20px, 2.4cqw, 44px); max-width: 100%; min-width: 0; }
+.sv-deck-nome > span:last-child { margin-top: 22px; text-shadow: 0 3px 0 #000; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* (18/12) muitos jogadores: com 3+ linhas o boneco e o nome encolhem com a célula (16 cabem sem scroll) */
+.sv-decks { width: min(100%, 1760px); padding-left: 16px; box-sizing: border-box; }
+.sv-decks .sv-mini { width: min(100%, calc((62cqh / var(--lin) - 8cqh) * 16 / 9)); max-height: none; }
+.sv-decks .sv-mini-l { aspect-ratio: auto; height: calc(4.5cqh / var(--lin)); min-width: 0; }
+.sv-decks .sv-deck-nome { margin-left: -14px; }
+.sv-decks .sv-deck-nome .sv-circulo { width: min(110px, calc(26cqh / var(--lin))) !important; height: auto !important; aspect-ratio: 1; }
+.sv-decks .sv-deck-nome .sv-circulo svg { width: 76%; height: auto; }
+.sv-decks .sv-deck-nome { font-size: min(clamp(20px, 2.4cqw, 44px), calc(9cqh / var(--lin)), calc(14cqw / var(--col, 1))); margin-top: min(-12px, calc(-6cqh / var(--lin))); }
+.sv-decks .sv-deck-nome > span:last-child { margin-top: calc(5cqh / var(--lin)); }
 
 /* apresentar: o slide quase em ecrã cheio, com auréola suave */
 .sv-palco { position: relative; flex: 1; display: flex; align-items: center; justify-content: center; }
@@ -58,6 +68,12 @@
 .sv-votantes { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(12px, 2cqw, 36px); }
 .sv-fim .linha { justify-content: center; }
 .tv .sv-fim .podio { color: #fff; }
+/* (18/12) 16 jogadores: o resto em 2 colunas ao lado da escada, para caber sem encolher o palco */
+.tv .sv-fim .podio:has(.podio-resto.muitos) { flex-direction: row; justify-content: center; gap: 4cqw; }
+.tv .sv-fim .podio:has(.podio-resto.muitos) .podio-escada { width: auto; flex: 0 1 52%; }
+.tv .sv-fim .podio-resto.muitos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; max-width: 720px; flex: 1 1 40%; }
+.tv .sv-fim .podio-resto.muitos li { min-width: 0; white-space: nowrap; }
+.tv .sv-fim .podio-resto.muitos .cresce { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 
 /* telemóvel: espera com o projetor */
 .sv-espera { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; flex: 1; padding: 8px 0; }
@@ -130,6 +146,50 @@
 .sv-duo .sv-citacao { margin: 0 2%; font-size: clamp(22px, 2.6cqw, 50px); }
 .sv-duo .sv-lista { font-size: clamp(26px, 3.4cqw, 66px); }
 .sv-duo .sv-conclusao { font-size: clamp(44px, 6.5cqw, 140px); }
+
+/* (18/12) slides novos: só imagem, antes/depois, número, linha do tempo, equipa, fluxograma, pergunta; citação assinada.
+   Letra em cqw × --k (TV: cqw do ecrã, o slide ocupa ~88%; tel: cqw do próprio slide) */
+.sv-slide { --k: 1; }
+.sv-centro { align-items: center; justify-content: center; text-align: center; padding: 2% 4%; gap: 4%; }
+.sv-ad { flex-direction: row; gap: 1.2%; background: #26215c; }
+.sv-ad > div { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.sv-ad > div > span { flex: none; text-align: center; color: #fff; font-size: calc(var(--k) * 2.6cqw); line-height: 1.3; }
+.sv-ad > div:last-child > span { color: #f0a830; }
+.sv-ad .sv-emoji { font-size: calc(var(--k) * 9cqw); }
+.sv-num b { font-size: calc(var(--k) * 15cqw); line-height: 0.9; color: #e5484d; font-weight: 900; }
+.sv-num span { font-size: calc(var(--k) * 3.2cqw); line-height: 1.15; max-width: 90%; }
+.sv-tempo { list-style: none; margin: 0; padding: 0; width: 92%; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: calc(var(--k) * 0.5cqw) solid #26215c; }
+.sv-tempo li { position: relative; padding-top: calc(var(--k) * 2.4cqw); display: flex; flex-direction: column; gap: 0.2em; }
+.sv-tempo li::before { content: ''; position: absolute; top: calc(var(--k) * -1.4cqw); left: 50%; translate: -50%; width: calc(var(--k) * 2.2cqw); aspect-ratio: 1; border-radius: 50%; background: #f0a830; border: calc(var(--k) * 0.35cqw) solid #26215c; }
+.sv-tempo b { font-size: calc(var(--k) * 4.4cqw); line-height: 1.05; color: #e5484d; }
+.sv-tempo span { font-size: calc(var(--k) * 3.2cqw); line-height: 1.15; }
+/* o boneco do orador tapa o canto de baixo à direita: o crédito da 2.ª imagem vai para cima */
+.sv-ad > div:last-child .sv-giphy { bottom: auto; top: 6px; }
+.sv-sub { margin: 0; font-size: calc(var(--k) * 3.4cqw); color: #26215c; }
+.sv-gente { display: flex; justify-content: center; gap: 5%; width: 100%; }
+.sv-pessoa { flex: 0 1 30%; min-width: 0; display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
+.sv-pessoa-rosto { position: relative; width: calc(var(--k) * 10cqw); }
+.sv-pessoa .sv-circulo, .sv-autor .sv-circulo { width: 100% !important; height: auto !important; aspect-ratio: 1; border-width: calc(var(--k) * 0.3cqw); }
+.sv-pessoa .sv-circulo svg, .sv-autor .sv-circulo svg { width: 76%; height: auto; }
+.sv-pessoa b { font-size: calc(var(--k) * 2.6cqw); margin-top: 0.2em; overflow-wrap: anywhere; }
+.sv-pessoa > span:last-child { font-size: calc(var(--k) * 2cqw); color: #e5484d; }
+.sv-fluxo { display: flex; align-items: center; justify-content: center; gap: 2%; width: 96%; }
+.sv-fluxo span { flex: 1 1 0; min-width: 0; background: #eeedfe; border: calc(var(--k) * 0.4cqw) solid #26215c; padding: 4% 2%; font-size: calc(var(--k) * 3cqw); line-height: 1.1; overflow-wrap: anywhere; }
+.sv-fluxo span:last-child { background: #f0a830; }
+.sv-fluxo i { font-style: normal; font-size: calc(var(--k) * 4.5cqw); color: #e5484d; }
+.sv-perg h2 { margin: 0; font-size: calc(var(--k) * 4.2cqw); line-height: 1.1; }
+.sv-maos-n { margin: 0; font-size: calc(var(--k) * 2.6cqw); display: flex; align-items: center; gap: 0.3em; color: #e5484d; }
+.sv-maos-n .sv-mao { width: 1.2em; height: auto; }
+.sv-maos { gap: 1.5%; }
+.sv-maos .sv-pessoa { flex: 0 1 11%; }
+.sv-maos .sv-pessoa-rosto { width: calc(var(--k) * 6.5cqw); }
+.sv-maos .sv-pessoa b { font-size: calc(var(--k) * 1.6cqw); }
+.sv-pessoa-rosto .sv-mao { position: absolute; right: -22%; top: -24%; width: 48%; height: auto; }
+.sv-autor { display: flex; align-items: center; justify-content: center; gap: 0.3em; margin-top: 0.5em; font-size: 0.6em; color: #e5484d; }
+.sv-autor .sv-circulo { width: 1.8em !important; flex: none; }
+.sv-levantar { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: 24px; margin-bottom: 8px; }
+.sv-levantar .sv-mao { width: 40px; height: auto; }
+.sv-tel-slide .sv-slide { --k: 1.14; }
 
 /* reações a voar por baixo */
 .sv-reacoes { position: absolute; left: 0; right: 0; bottom: -90px; height: 190px; pointer-events: none; overflow: hidden; }

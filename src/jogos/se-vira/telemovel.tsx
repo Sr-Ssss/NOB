@@ -3,7 +3,7 @@ import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Temporizador } from '../../ui/comuns';
 import { nomeDe } from '../5050/tv';
-import { Circulo, PlacarSevira, Projetor, SlideBranco, fraseSevira, txt } from './comuns';
+import { Circulo, Mao, PlacarSevira, Projetor, SlideBranco, fraseSevira, txt, usePreCarregar } from './comuns';
 import { buscarGiphy, reduzirGaleria, temGiphy } from './imagens';
 import { MAX_IMAGENS, MAX_LINK, MAX_TITULO, REACOES, type Imagem, type PrivadoSevira } from './regras';
 import { Reacoes, type PropsSevira } from './tv';
@@ -282,7 +282,7 @@ function SlideTel({ sala, v, privado }: Pick<PropsSevira, 'sala' | 'v'> & { priv
   const chave = `${v.apresentador}:${v.slide}`;
   return (
     <div class="sv-tel-slide">
-      <SlideBranco sala={sala} titulo={v.titulo ?? ''} s={v.slideAtual} imagem={privado?.chave === chave ? privado.imagem : null} n={v.slide + 1} total={v.nSlides} chave={chave} />
+      <SlideBranco sala={sala} titulo={v.titulo ?? ''} s={v.slideAtual} imagem={privado?.chave === chave ? privado.imagem : null} n={v.slide + 1} total={v.nSlides} chave={chave} maos={v.maos} />
       <Reacoes lista={v.reacoes} />
     </div>
   );
@@ -295,6 +295,9 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
   // o rascunho fica depois de enviar: "Voltar e mudar" volta às mesmas imagens e título
   useSoRascunho(v.fase === 'preparar' && v.participantes.includes(eu) ? `${sala.codigo}:sevira:p` : null);
   const lider = sala.vipId === eu;
+  // sem TV, os slides aparecem aqui: pré-carregar as imagens
+  usePreCarregar(semTv ? v : { aCarregar: [] });
+  const maoNoAr = v.maos.includes(eu);
   return (
     <div class="pag tel-sevira jogo-sevira">
       <CabecalhoJogo
@@ -357,6 +360,12 @@ export function TelemovelSevira({ sala, v, agora, eu, tag, enviar, privado = nul
           </div>
         ) : (
           <>
+            {v.slideAtual?.tipo === 'pergunta' && (
+              <button class={'botao sv-levantar' + (maoNoAr ? ' sec' : '')} onClick={() => jogo(enviar, { tipo: 'sv_mao', id: '' })}>
+                <Mao />
+                {t(maoNoAr ? 'svBaixarMao' : 'svLevantarMao')}
+              </button>
+            )}
             <h2 class="sv-letra centro">{t('svReaja')}</h2>
             <div class={'sv-reagir' + (semTv ? ' sem-tv' : '')}>
               {REACOES.map((r) => (

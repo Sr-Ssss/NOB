@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  COM_IMAGEM,
+  CORPO,
   T_CONTA_REACAO,
   T_ENTRE_REACOES,
   T_NOTA,
@@ -25,7 +27,10 @@ import {
 import { conteudoSevira } from './conteudo';
 
 const txt = (p: string, n: number): Txt[] => Array.from({ length: n }, (_, i) => ({ id: `${p}${i}`, pt: `${p}-pt-${i}`, en: `${p}-en-${i}` }));
-const C: Conteudo = { titulos: txt('t', 30), legendas: txt('l', 30), topicos: txt('o', 30), citacoes: txt('c', 30), rotulos: txt('r', 30), conclusoes: txt('f', 10) };
+const C: Conteudo = { titulos: txt('t', 30), legendas: txt('l', 30), topicos: txt('o', 30), citacoes: txt('c', 30), rotulos: txt('r', 30), conclusoes: txt('f', 10),
+  numeros: txt('n', 10), quandos: txt('q', 10), momentos: txt('m', 10), cargos: txt('g', 10), fluxos: txt('x', 10), perguntas: txt('p', 10) };
+const ANTIGO: Conteudo = { titulos: C.titulos, legendas: C.legendas, topicos: C.topicos, citacoes: C.citacoes, rotulos: C.rotulos, conclusoes: C.conclusoes };
+const GENTE = ['j1', 'j2', 'j3', 'j4'];
 const T = 1_000_000;
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `j${i + 1}`);
 const ap = (e: EstadoSevira, as: AcaoSevira[], agora = T) => as.reduce((s, a) => reduzSevira(s, a, agora), e);
@@ -150,30 +155,59 @@ describe('Se Vira! — slides', () => {
     expect(new Set(buscas).size).toBe(8);
   });
 
-  it('pelo menos 1 de cada tipo (com 4 slides: conclusão + 3 diferentes); o resto varia', () => {
-    const todos = ['foto', 'grafico', 'citacao', 'lista', 'conclusao'];
+  it('tipos diferentes no mesmo deck, conclusão só no fim; saem todos (antigos e novos) e a ordem varia', () => {
     const vistos = new Set<string>();
-    for (let seed = 1; seed < 40; seed++) {
-      for (const n of [5, 6, 8]) {
-        const tipos = gerarSlides(n, [GIF], C, new Set(), seed).map((x) => x.tipo);
-        expect(new Set(tipos)).toEqual(new Set(todos));
-        expect(tipos.filter((t) => t === 'conclusao')).toHaveLength(1);
+    const tiposVistos = new Set<string>();
+    for (let seed = 1; seed < 60; seed++) {
+      for (const n of [4, 6, 8]) {
+        const tipos = gerarSlides(n, [GIF], C, new Set(), seed, GENTE).map((x) => x.tipo);
+        expect(new Set(tipos).size).toBe(n);
+        expect(tipos.indexOf('conclusao')).toBe(n - 1);
+        tipos.forEach((t) => tiposVistos.add(t));
         vistos.add(tipos.join());
       }
-      const quatro = gerarSlides(4, [], C, new Set(), seed).map((x) => x.tipo);
-      expect(new Set(quatro).size).toBe(4);
-      expect(quatro[3]).toBe('conclusao');
     }
-    expect(vistos.size).toBeGreaterThan(20);
+    expect([...tiposVistos].sort()).toEqual([...CORPO, 'conclusao'].sort());
+    expect(vistos.size).toBeGreaterThan(40);
   });
 
-  it('lista tem 1 tópico; gráfico tem valores', () => {
-    for (let seed = 1; seed < 10; seed++) {
-      const s = gerarSlides(8, [], C, new Set(), seed);
-      const lista = s.find((x) => x.tipo === 'lista');
-      expect(lista?.tipo === 'lista' && lista.itens).toHaveLength(1);
-      const g = s.find((x) => x.tipo === 'grafico');
-      expect(g?.tipo === 'grafico' && g.valores.every((v) => v > 0)).toBe(true);
+  it('as imagens do jogador só vão para slides que mostram imagem', () => {
+    for (let seed = 1; seed < 60; seed++) {
+      const s = gerarSlides(4, [GIF, GIF, GIF], C, new Set(), seed, GENTE);
+      expect(s.filter((x) => x.visual.tipo === 'jogador')).toHaveLength(3);
+      for (const x of s) if (x.visual.tipo === 'jogador') expect(COM_IMAGEM).toContain(x.tipo);
+    }
+  });
+
+  it('sala antiga (sem conteúdo novo) e sem gente: só os tipos que dá para fazer', () => {
+    for (let seed = 1; seed < 30; seed++) {
+      const tipos = gerarSlides(8, [], ANTIGO, new Set(), seed).map((x) => x.tipo);
+      expect(tipos.every((t) => ['foto', 'grafico', 'citacao', 'lista', 'conclusao', 'imagem', 'antesdepois'].includes(t))).toBe(true);
+    }
+  });
+
+  it('cada tipo vem com o que precisa', () => {
+    for (let seed = 1; seed < 40; seed++) {
+      for (const x of gerarSlides(8, [], C, new Set(), seed, GENTE)) {
+        if (x.tipo === 'lista') expect(x.itens).toHaveLength(1);
+        if (x.tipo === 'grafico') expect(x.valores.every((v) => v > 0)).toBe(true);
+        if (x.tipo === 'tempo') {
+          expect(x.quando).toHaveLength(3);
+          expect(x.textos).toHaveLength(3);
+          // pela ordem da lista (do mais antigo ao mais futuro)
+          const i = x.quando.map((q) => C.quandos!.indexOf(q));
+          expect([...i].sort((a, b) => a - b)).toEqual(i);
+        }
+        if (x.tipo === 'equipa') {
+          expect(x.membros).toHaveLength(3);
+          expect(x.cargos).toHaveLength(3);
+          x.membros.forEach((m) => expect(GENTE).toContain(m));
+        }
+        if (x.tipo === 'fluxo') expect(x.caixas).toHaveLength(3);
+        if (x.tipo === 'numero') expect(x.valor).toBeGreaterThan(0);
+        if (x.tipo === 'antesdepois') expect(x.depois.tipo).toBe('auto');
+        if (x.tipo === 'citacao' && x.autor) expect(GENTE).toContain(x.autor);
+      }
     }
   });
 });
@@ -228,6 +262,22 @@ describe('Se Vira! — apresentar', () => {
     expect(e.contaReacoes[a]).toBe(3);
     // as reações vão no canal (sem TV aparecem nos telemóveis, Fase 10), mas sem quem reagiu
     expect(vistaSevira(e, () => undefined).reacoes.every((r) => !('id' in r))).toBe(true);
+  });
+
+  it('mãos no ar: só no slide-pergunta, só a plateia; levanta e baixa; ao mudar de slide recomeça', () => {
+    let e = tick(preparado(3));
+    const a = apresentador(e)!;
+    const [x, y] = e.participantes.filter((i) => i !== a);
+    const pergunta = { visual: { tipo: 'auto' as const, busca: 'cat', desenho: 'gato' }, tipo: 'pergunta' as const, texto: C.perguntas![0] };
+    const foto = { visual: pergunta.visual, tipo: 'foto' as const, legenda: C.legendas[0] };
+    e = { ...e, decks: { ...e.decks, [a]: { ...e.decks[a], slides: [foto, pergunta, foto] } } };
+    // slide 0 não é pergunta: recusa
+    expect(reduzSevira(e, { tipo: 'sv_mao', id: x }, T)).toBe(e);
+    e = ap(e, [{ tipo: 'sv_slide', id: a, dir: 1 }]);
+    e = ap(e, [{ tipo: 'sv_mao', id: a }, { tipo: 'sv_mao', id: x }, { tipo: 'sv_mao', id: y }, { tipo: 'sv_mao', id: y }]);
+    expect(vistaSevira(e, () => undefined).maos).toEqual([x]);
+    e = ap(e, [{ tipo: 'sv_slide', id: a, dir: 1 }]);
+    expect(vistaSevira(e, () => undefined).maos).toEqual([]);
   });
 
   it('a galeria não vai no canal, só para a TV', () => {

@@ -10,6 +10,7 @@ import { expect, test, type Page } from '@playwright/test';
  */
 const DEMOS: Record<string, string[]> = {
   wifi: ['palavras', 'afastar', 'cripto', 'resposta', 'descodificar', 'revelar', 'fim'],
+  sevira: ['preparar', 'tema', 'apresentar', 'nota', 'fim'],
 };
 const ECRAS = [
   { ecra: 'tv', viewport: { width: 1920, height: 1080 } },

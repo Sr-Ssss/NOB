@@ -25,10 +25,11 @@ Um jogador de cada vez apresenta na TV slides que nunca viu; os outros dão nota
 3. Pódio.
 
 ## Slides (feedback de 20/11: nada de slides só de texto)
-- **Todos os slides têm imagem** + um texto. Combinações: imagem + legenda absurda ("foto"), imagem + gráfico absurdo, imagem + citação inventada, imagem + **1 tópico**, imagem + conclusão (1 palavra gigante).
-- A imagem é a do jogador (até 3, obrigatórias, em posições sorteadas fora da conclusão) ou uma automática (GIPHY; Pexels se houver chave), com um termo diferente em cada slide do deck.
+- Tipos com imagem + texto: legenda absurda ("foto"), gráfico absurdo, citação inventada (metade das vezes assinada por um jogador da sala: boneco + "— Nome"), **1 tópico**, conclusão (1 palavra gigante).
+- **Tipos novos (18/12)**: só imagem (sem texto), antes/depois (2 imagens), número gigante ("87% dos patos…"), linha do tempo (3 datas absurdas por ordem + frase), "A nossa equipe" (3 bonecos da sala com cargos absurdos), fluxograma (3 caixas com setas), pergunta à plateia (a plateia levanta/baixa a mão no telemóvel, `sv_mao`; a TV mostra quantas e quem). Textos em `conteudo.ts`; salas antigas sem esse conteúdo só sorteiam os tipos possíveis.
+- A imagem é a do jogador (até 3, obrigatórias, em posições sorteadas **só nos slides que mostram imagem**, nunca na conclusão) ou uma automática (GIPHY; Pexels se houver chave), com um termo diferente em cada slide do deck. As automáticas do deck da vez são **pré-carregadas** (`aCarregar` na vista → `preCarregar`); enquanto a pesquisa não chega, moldura vazia (o desenho de reserva só se não houver imagem).
 - Se a pesquisa não der nada: a outra fonte, depois outro termo ("funny", "office"); só no fim o emoji grande. Uma imagem que não carrega também cai no emoji.
-- Cada apresentação tem **pelo menos 1 de cada tipo**; o resto é sorteado (`baralhar`, com o sal). Com 4 slides não cabem os 5: conclusão + 3 tipos diferentes sorteados. O último é sempre a conclusão.
+- Cada apresentação sorteia tipos **diferentes entre si** de entre os 11 do corpo (`CORPO`; `baralhar`, com o sal), com slides de imagem suficientes para as do jogador. O último é sempre a conclusão.
 - TV: "foto" = imagem grande + legenda por baixo; os outros = imagem à esquerda (42%) e texto à direita. Cabe em 16:9 (720p e 1080p) sem scroll.
 
 ## Imagens (só links, nada guardado na app)

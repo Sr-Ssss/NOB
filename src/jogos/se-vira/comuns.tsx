@@ -1,10 +1,11 @@
-import { useState } from 'preact/hooks';
+import { Fragment } from 'preact';
+import { useEffect, useState } from 'preact/hooks';
 import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { Avatar, Temporizador } from '../../ui/comuns';
 import { PodioEscada } from '../../ui/podio';
 import { avatarDe, nomeDe } from '../5050/tv';
-import { creditoDe, useFoto } from './imagens';
+import { creditoDe, preCarregar, useFoto } from './imagens';
 import { Icone, eIcone } from './icones';
 import type { Slide, Txt, Visual, VistaSevira } from './regras';
 import './sevira.css';
@@ -33,6 +34,8 @@ function FotoGerada({ busca, desenho, chave }: { busca: string; desenho: string;
   // a imagem que não carrega também cai no desenho
   const [falhou, setFalhou] = useState<string | null>(null);
   if (r && falhou !== r.url) return <Foto url={r.url} aoFalhar={() => setFalhou(r.url)} />;
+  // ainda a procurar: moldura vazia (o desenho só se não houver imagem; antes aparecia o desenho e depois o GIF)
+  if (r === undefined) return <div class="sv-foto" />;
   return <div class="sv-foto sv-emoji">{eIcone(desenho) && <Icone n={desenho} />}</div>;
 }
 
@@ -85,8 +88,145 @@ function Grafico({ s, sala }: { s: Extract<Slide, { tipo: 'grafico' }>; sala: Vi
   );
 }
 
+/** mão levantada (desenho; nada de emojis) */
+export function Mao() {
+  return (
+    <svg class="sv-mao" viewBox="0 0 40 48" aria-hidden="true">
+      <path
+        d="M10 26 V9 a3 3 0 0 1 6 0 V22 V5 a3 3 0 0 1 6 0 V22 V7 a3 3 0 0 1 6 0 V23 V12 a3 3 0 0 1 6 0 V30 c0 9 -6 15 -14 15 c-6 0 -9 -3 -12 -8 l-6 -9 a3 3 0 0 1 5 -3 z"
+        fill="#ffd9a8"
+        stroke="#000"
+        stroke-width="2.5"
+        stroke-linejoin="round"
+      />
+    </svg>
+  );
+}
+
+/** boneco + nome (+ texto por baixo) dentro do slide: tamanho pelo CSS (`.sv-pessoa`) */
+function Pessoa({ sala, id, sub, mao }: { sala: VistaSala; id: string; sub?: string; mao?: boolean }) {
+  return (
+    <div class="sv-pessoa">
+      <span class="sv-pessoa-rosto">
+        <Circulo sala={sala} id={id} tam={100} />
+        {mao && <Mao />}
+      </span>
+      <b>{nomeDe(sala, id)}</b>
+      {sub && <span>{sub}</span>}
+    </div>
+  );
+}
+
+/** os slides sem imagem (só texto/desenho) e os de imagem sem texto */
+function CorpoNovo({ sala, s, imagem, chave, maos }: { sala: VistaSala; s: Slide; imagem?: string | null; chave: string; maos: string[] }) {
+  switch (s.tipo) {
+    case 'imagem':
+      return (
+        <div class="sv-slide-corpo">
+          <ImagemSlide v={s.visual} imagem={imagem} chave={chave} />
+        </div>
+      );
+    case 'antesdepois':
+      return (
+        <div class="sv-slide-corpo sv-ad">
+          <div>
+            <ImagemSlide v={s.visual} imagem={imagem} chave={chave} />
+            <span>{t('svAntes')}</span>
+          </div>
+          <div>
+            <ImagemSlide v={s.depois} chave={chave + ':d'} />
+            <span>{t('svDepois')}</span>
+          </div>
+        </div>
+      );
+    case 'numero':
+      return (
+        <div class="sv-slide-corpo sv-centro sv-num">
+          <b>
+            {s.valor}
+            {s.unidade}
+          </b>
+          <span>{txt(s.rotulo, sala)}</span>
+        </div>
+      );
+    case 'tempo':
+      return (
+        <div class="sv-slide-corpo sv-centro">
+          <ol class="sv-tempo">
+            {s.quando.map((q, i) => (
+              <li key={q.id}>
+                <b>{txt(q, sala)}</b>
+                <span>{txt(s.textos[i], sala)}</span>
+              </li>
+            ))}
+          </ol>
+        </div>
+      );
+    case 'equipa':
+      return (
+        <div class="sv-slide-corpo sv-centro">
+          <h2 class="sv-sub">{t('svEquipa')}</h2>
+          <div class="sv-gente">
+            {s.membros.map((id, i) => (
+              <Pessoa key={id} sala={sala} id={id} sub={txt(s.cargos[i], sala)} />
+            ))}
+          </div>
+        </div>
+      );
+    case 'fluxo':
+      return (
+        <div class="sv-slide-corpo sv-centro">
+          <div class="sv-fluxo">
+            {s.caixas.map((c, i) => (
+              <Fragment key={c.id}>
+                {i > 0 && <i aria-hidden="true">→</i>}
+                <span>{txt(c, sala)}</span>
+              </Fragment>
+            ))}
+          </div>
+        </div>
+      );
+    case 'pergunta':
+      return (
+        <div class="sv-slide-corpo sv-centro sv-perg">
+          <h2>{txt(s.texto, sala)}</h2>
+          <p class="sv-maos-n">
+            <Mao /> {t('svMaos', { n: maos.length })}
+          </p>
+          <div class="sv-gente sv-maos">
+            {maos.slice(0, 8).map((id) => (
+              <Pessoa key={id} sala={sala} id={id} mao />
+            ))}
+          </div>
+        </div>
+      );
+    default:
+      return null;
+  }
+}
+
+const NOVOS = new Set<Slide['tipo']>(['imagem', 'antesdepois', 'numero', 'tempo', 'equipa', 'fluxo', 'pergunta']);
+
 /** um slide branco (cantos retos, letra limpa; cabeçalho azul-noite) */
-export function SlideBranco({ sala, titulo, s, imagem, n, total, chave }: { sala: VistaSala; titulo: string; s: Slide; imagem?: string | null; n: number; total: number; chave: string }) {
+export function SlideBranco({
+  sala,
+  titulo,
+  s,
+  imagem,
+  n,
+  total,
+  chave,
+  maos = [],
+}: {
+  sala: VistaSala;
+  titulo: string;
+  s: Slide;
+  imagem?: string | null;
+  n: number;
+  total: number;
+  chave: string;
+  maos?: string[];
+}) {
   return (
     <div class="sv-slide">
       <div class="sv-slide-cab">
@@ -95,7 +235,9 @@ export function SlideBranco({ sala, titulo, s, imagem, n, total, chave }: { sala
           {n}/{total}
         </span>
       </div>
-      {s.tipo === 'foto' ? (
+      {NOVOS.has(s.tipo) ? (
+        <CorpoNovo sala={sala} s={s} imagem={imagem} chave={chave} maos={maos} />
+      ) : s.tipo === 'foto' ? (
         <div class="sv-slide-corpo">
           <ImagemSlide v={s.visual} imagem={imagem} chave={chave} />
           <p class="sv-legenda-foto">{txt(s.legenda, sala)}</p>
@@ -106,7 +248,16 @@ export function SlideBranco({ sala, titulo, s, imagem, n, total, chave }: { sala
           <ImagemSlide v={s.visual} imagem={imagem} chave={chave} />
           <div class={`sv-texto t-${s.tipo}`}>
             {s.tipo === 'grafico' && <Grafico s={s} sala={sala} />}
-            {s.tipo === 'citacao' && <blockquote class="sv-citacao">{txt(s.texto, sala)}</blockquote>}
+            {s.tipo === 'citacao' && (
+              <blockquote class="sv-citacao">
+                {txt(s.texto, sala)}
+                {s.autor && (
+                  <footer class="sv-autor">
+                    <Circulo sala={sala} id={s.autor} tam={100} />— {nomeDe(sala, s.autor)}
+                  </footer>
+                )}
+              </blockquote>
+            )}
             {s.tipo === 'lista' && (
               <ul class="sv-lista">
                 {s.itens.map((x) => (
@@ -140,6 +291,14 @@ export function Circulo({ sala, id, tam, ok }: { sala: VistaSala; id: string; ta
       {ok && <i class="sv-ok">✓</i>}
     </span>
   );
+}
+
+/** pré-carrega as imagens automáticas do deck da vez (e, na nota, do seguinte) */
+export function usePreCarregar(v: Pick<VistaSevira, 'aCarregar'>) {
+  const k = v.aCarregar.map((x) => x.chave + x.busca).join();
+  useEffect(() => {
+    v.aCarregar.forEach((x) => preCarregar(x.busca, x.chave));
+  }, [k]);
 }
 
 /** relógio redondo (canto da TV) */

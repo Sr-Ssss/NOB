@@ -52,13 +52,24 @@ export interface Imagem {
 /** a imagem de cada slide: a do jogador, ou uma gerada pelo jogo (GIPHY/Pexels; se a pesquisa falhar, um desenho de icones.tsx) */
 export type Visual = { tipo: 'jogador'; img: Imagem } | { tipo: 'auto'; busca: string; desenho: string };
 
-/** todos os slides têm imagem (`visual`) + um texto: legenda, gráfico, citação, tópico ou conclusão */
+/**
+ * todos os slides levam `visual`, mas só os de `COM_IMAGEM` o mostram (os outros são só texto/desenho).
+ * Antigos: foto, gráfico, citação, tópico, conclusão. Novos (18/12): só imagem, antes/depois, número gigante,
+ * linha do tempo, a nossa equipa (bonecos da sala), fluxograma, pergunta à plateia; a citação pode vir assinada por um jogador
+ */
 export type Slide = { visual: Visual } & (
   | { tipo: 'foto'; legenda: Txt }
   | { tipo: 'grafico'; rotulo: Txt; forma: 'barras' | 'pizza'; valores: number[] }
-  | { tipo: 'citacao'; texto: Txt }
+  | { tipo: 'citacao'; texto: Txt; autor?: string }
   | { tipo: 'lista'; itens: Txt[] } // 1 tópico
   | { tipo: 'conclusao'; palavra: Txt }
+  | { tipo: 'imagem' }
+  | { tipo: 'antesdepois'; depois: Visual }
+  | { tipo: 'numero'; valor: number; unidade: '%' | 'x'; rotulo: Txt }
+  | { tipo: 'tempo'; quando: Txt[]; textos: Txt[] }
+  | { tipo: 'equipa'; membros: string[]; cargos: Txt[] }
+  | { tipo: 'fluxo'; caixas: Txt[] }
+  | { tipo: 'pergunta'; texto: Txt }
 );
 
 export type TipoSlide = Slide['tipo'];
@@ -76,6 +87,13 @@ export interface Conteudo {
   citacoes: Txt[];
   rotulos: Txt[];
   conclusoes: Txt[];
+  /** (18/12) dos slides novos; opcionais: salas antigas não os têm e esses tipos não saem */
+  numeros?: Txt[];
+  quandos?: Txt[];
+  momentos?: Txt[];
+  cargos?: Txt[];
+  fluxos?: Txt[];
+  perguntas?: Txt[];
 }
 
 export type FaseSevira = 'preparar' | 'tema' | 'apresentar' | 'nota' | 'fim';
@@ -109,6 +127,8 @@ export interface EstadoSevira {
   atual: number;
   slide: number;
   reacoes: Reacao[];
+  /** quem levantou a mão no slide-pergunta atual */
+  maos?: string[];
   nReacao: number;
   contaReacoes: Record<string, number>;
   ultimaReacao: Record<string, number>;
@@ -128,13 +148,15 @@ export type AcaoSevira =
   /** o apresentador, no último slide, acaba antes do tempo */
   | { tipo: 'sv_terminar'; id: string }
   | { tipo: 'sv_reagir'; id: string; r: string }
+  /** slide-pergunta: a plateia levanta (ou baixa) a mão */
+  | { tipo: 'sv_mao'; id: string }
   | { tipo: 'sv_nota'; id: string; estrelas: number }
   /** voltar atrás no preparar (enquanto falta alguém): deixa de estar enviado e pode mexer outra vez */
   | { tipo: 'sv_desfazer'; id: string }
   | { tipo: 'ligados'; ids: string[] }
   | { tipo: 'tick' };
 
-export const TIPOS_SEVIRA = ['sv_imagem', 'sv_enviar', 'sv_slide', 'sv_terminar', 'sv_reagir', 'sv_nota', 'sv_desfazer'];
+export const TIPOS_SEVIRA = ['sv_imagem', 'sv_enviar', 'sv_slide', 'sv_terminar', 'sv_reagir', 'sv_mao', 'sv_nota', 'sv_desfazer'];
 
 const prox = (s: number) => (s * 1664525 + 1013904223) >>> 0;
 
@@ -175,24 +197,63 @@ export const BUSCAS = [
 ];
 
 /** tipos do corpo (a conclusão é sempre o último) */
-const CORPO: TipoSlide[] = ['foto', 'grafico', 'citacao', 'lista'];
+export const CORPO: TipoSlide[] = ['foto', 'grafico', 'citacao', 'lista', 'imagem', 'antesdepois', 'numero', 'tempo', 'equipa', 'fluxo', 'pergunta'];
+/** os que mostram a imagem principal (só nestes entram as imagens do jogador) */
+export const COM_IMAGEM: TipoSlide[] = ['foto', 'grafico', 'citacao', 'lista', 'conclusao', 'imagem', 'antesdepois'];
 
-/** os tipos do corpo: 1 de cada (os que couberem) e o resto sorteado, tudo por ordem sorteada */
-export function sortearTipos(corpo: number, seed: number): TipoSlide[] {
-  const obrig = baralhar(CORPO, seed).slice(0, corpo);
-  const resto = Array.from({ length: corpo - obrig.length }, (_, i) => baralhar(CORPO, seed + 11 + i)[0]);
-  return baralhar([...obrig, ...resto], seed + 5);
+/** tipos que dá para fazer com este conteúdo e estas pessoas (salas antigas não têm o conteúdo novo) */
+function tiposPossiveis(c: Conteudo, pessoas: number): TipoSlide[] {
+  const tem = (l?: Txt[]) => !!l?.length;
+  return CORPO.filter(
+    (t) =>
+      (t !== 'numero' || tem(c.numeros)) &&
+      (t !== 'tempo' || (tem(c.quandos) && tem(c.momentos))) &&
+      (t !== 'equipa' || (tem(c.cargos) && pessoas >= 2)) &&
+      (t !== 'fluxo' || tem(c.fluxos)) &&
+      (t !== 'pergunta' || tem(c.perguntas)),
+  );
 }
 
 /**
- * gera os slides: todos com imagem (a do jogador em posições sorteadas do corpo; nos outros, automática),
- * pelo menos 1 de cada tipo (com 4 slides não cabem os 5: fica a conclusão + 3 sorteados); o último é sempre a conclusão
+ * os tipos do corpo: diferentes entre si (enquanto houver), por ordem sorteada; pelo menos `comImagem` deles
+ * mostram imagem (para as do jogador caberem)
  */
-export function gerarSlides(n: number, imagens: Imagem[], c: Conteudo, usadas: Set<string>, seed: number): Slide[] {
+export function sortearTipos(corpo: number, seed: number, comImagem = 0, possiveis: TipoSlide[] = CORPO): TipoSlide[] {
+  const obrig = baralhar(possiveis, seed).slice(0, corpo);
+  const resto = Array.from({ length: corpo - obrig.length }, (_, i) => baralhar(possiveis, seed + 11 + i)[0]);
+  const tipos = [...obrig, ...resto];
+  const livres = baralhar(
+    COM_IMAGEM.filter((t) => t !== 'conclusao' && !tipos.includes(t)),
+    seed + 3,
+  );
+  const quantos = () => tipos.filter((t) => COM_IMAGEM.includes(t)).length;
+  for (let i = tipos.length - 1; i >= 0 && quantos() < Math.min(comImagem, corpo); i--) {
+    if (!COM_IMAGEM.includes(tipos[i])) tipos[i] = livres.shift() ?? 'foto';
+  }
+  return baralhar(tipos, seed + 5);
+}
+
+/** os 3 "quando" da linha do tempo, pela ordem da lista (do mais antigo ao mais futuro) */
+function tresQuandos(lista: Txt[], seed: number): Txt[] {
+  const idx = baralhar(
+    lista.map((_, i) => i),
+    seed,
+  )
+    .slice(0, 3)
+    .sort((a, b) => a - b);
+  return idx.map((i) => lista[i]);
+}
+
+/**
+ * gera os slides (o último é sempre a conclusão): as imagens do jogador em posições sorteadas dos slides que mostram
+ * imagem; nos outros, automáticas. `pessoas`: os jogadores da sala (equipa e citação assinada)
+ */
+export function gerarSlides(n: number, imagens: Imagem[], c: Conteudo, usadas: Set<string>, seed: number, pessoas: string[] = []): Slide[] {
   const corpo = n - 1;
   const imgs = imagens.slice(0, Math.min(MAX_IMAGENS, corpo));
-  const posicoes = baralhar(Array.from({ length: corpo }, (_, i) => i), seed).slice(0, imgs.length);
-  const tipos: TipoSlide[] = [...sortearTipos(corpo, seed + 1), 'conclusao'];
+  const tipos: TipoSlide[] = [...sortearTipos(corpo, seed + 1, imgs.length, tiposPossiveis(c, pessoas.length)), 'conclusao'];
+  const comImg = tipos.map((t, i) => (i < corpo && COM_IMAGEM.includes(t) ? i : -1)).filter((i) => i >= 0);
+  const posicoes = baralhar(comImg, seed).slice(0, imgs.length);
   const buscas = baralhar(BUSCAS, seed + 2);
   const reservas = baralhar(RESERVAS, seed + 3);
   const slides: Slide[] = [];
@@ -206,8 +267,22 @@ export function gerarSlides(n: number, imagens: Imagem[], c: Conteudo, usadas: S
     else if (t === 'grafico') {
       const valores = Array.from({ length: 4 }, (_, q) => 5 + (prox(s + q) % 96));
       slides.push({ visual, tipo: 'grafico', rotulo: tirar(c.rotulos, 1, usadas, s)[0], forma: s % 3 === 0 ? 'pizza' : 'barras', valores });
-    } else if (t === 'citacao') slides.push({ visual, tipo: 'citacao', texto: tirar(c.citacoes, 1, usadas, s)[0] });
-    else if (t === 'lista') slides.push({ visual, tipo: 'lista', itens: tirar(c.topicos, 1, usadas, s) });
+    } else if (t === 'citacao') {
+      // metade das vezes assinada por alguém da sala
+      const autor = pessoas.length && s % 2 ? pessoas[s % pessoas.length] : undefined;
+      slides.push({ visual, tipo: 'citacao', texto: tirar(c.citacoes, 1, usadas, s)[0], ...(autor ? { autor } : {}) });
+    } else if (t === 'lista') slides.push({ visual, tipo: 'lista', itens: tirar(c.topicos, 1, usadas, s) });
+    else if (t === 'imagem') slides.push({ visual, tipo: 'imagem' });
+    else if (t === 'antesdepois') slides.push({ visual, tipo: 'antesdepois', depois: { tipo: 'auto', busca: buscas[(i + n) % buscas.length], desenho: reservas[(i + 5) % reservas.length] } });
+    else if (t === 'numero') {
+      const vezes = s % 4 === 0;
+      slides.push({ visual, tipo: 'numero', valor: vezes ? 2 + (s % 19) : 3 + (s % 97), unidade: vezes ? 'x' : '%', rotulo: tirar(c.numeros!, 1, usadas, s)[0] });
+    } else if (t === 'tempo') slides.push({ visual, tipo: 'tempo', quando: tresQuandos(c.quandos!, s), textos: tirar(c.momentos!, 3, usadas, s) });
+    else if (t === 'equipa') {
+      const membros = baralhar(pessoas, s).slice(0, 3);
+      slides.push({ visual, tipo: 'equipa', membros, cargos: tirar(c.cargos!, membros.length, usadas, s) });
+    } else if (t === 'fluxo') slides.push({ visual, tipo: 'fluxo', caixas: tirar(c.fluxos!, 3, usadas, s) });
+    else if (t === 'pergunta') slides.push({ visual, tipo: 'pergunta', texto: tirar(c.perguntas!, 1, usadas, s)[0] });
     else slides.push({ visual, tipo: 'conclusao', palavra: tirar(c.conclusoes, 1, usadas, s)[0] });
   }
   return slides;
@@ -280,7 +355,7 @@ function montarDecks(e: EstadoSevira): EstadoSevira {
     const enviou = e.enviaram.includes(autor);
     const tema = e.temas[autor];
     const titulo = (enviou && e.titulos[autor]?.trim()) || (e.idioma === 'en' ? tema.en : tema.pt);
-    decks[a] = { autor, titulo, slides: gerarSlides(e.def.slides, enviou ? imagensDe(e, autor) : [], e.conteudo, usadas, s) };
+    decks[a] = { autor, titulo, slides: gerarSlides(e.def.slides, enviou ? imagensDe(e, autor) : [], e.conteudo, usadas, s, e.participantes) };
   }
   return { ...e, decks, usadas: [...usadas] };
 }
@@ -297,7 +372,7 @@ function fecharNota(e: EstadoSevira, agora: number): EstadoSevira {
   const p = pontosDe(e.notas[a] ?? {}, e.contaReacoes[a] ?? 0);
   const r = { ...e, pontos: { ...e.pontos, [a]: (e.pontos[a] ?? 0) + p } };
   if (e.atual + 1 >= e.apresentadores.length) return { ...r, fase: 'fim', terminaEm: 0 };
-  return irPara({ ...r, atual: e.atual + 1, slide: 0, reacoes: [] }, 'tema', T_TEMA, agora);
+  return irPara({ ...r, atual: e.atual + 1, slide: 0, reacoes: [], maos: [] }, 'tema', T_TEMA, agora);
 }
 
 function avancar(e: EstadoSevira, agora: number): EstadoSevira {
@@ -371,7 +446,7 @@ export function reduzSevira(e: EstadoSevira, acao: AcaoSevira, agora: number): E
       if (e.fase !== 'apresentar' || pausadoSevira(e) || apresentador(e) !== acao.id) return e;
       const n = e.decks[acao.id]?.slides.length ?? 1;
       const slide = Math.max(0, Math.min(n - 1, e.slide + (acao.dir > 0 ? 1 : -1)));
-      return slide === e.slide ? e : { ...e, slide };
+      return slide === e.slide ? e : { ...e, slide, maos: [] };
     }
     case 'sv_terminar': {
       if (e.fase !== 'apresentar' || pausadoSevira(e) || apresentador(e) !== acao.id) return e;
@@ -391,6 +466,13 @@ export function reduzSevira(e: EstadoSevira, acao: AcaoSevira, agora: number): E
         ultimaReacao: { ...e.ultimaReacao, [acao.id]: agora },
         ...(conta ? { contaReacoes: { ...e.contaReacoes, [a]: (e.contaReacoes[a] ?? 0) + 1 }, contadas: { ...e.contadas, [acao.id]: agora } } : {}),
       };
+    }
+    case 'sv_mao': {
+      if (e.fase !== 'apresentar' || pausadoSevira(e) || !plateia(e).includes(acao.id)) return e;
+      const a = apresentador(e)!;
+      if (e.decks[a]?.slides[e.slide]?.tipo !== 'pergunta') return e;
+      const maos = e.maos ?? [];
+      return { ...e, maos: maos.includes(acao.id) ? maos.filter((x) => x !== acao.id) : [...maos, acao.id] };
     }
     case 'sv_nota': {
       if (e.fase !== 'nota' || pausadoSevira(e) || !plateia(e).includes(acao.id)) return e;
@@ -442,6 +524,20 @@ export interface VistaSevira {
   podio: PodioSevira[];
   /** as reações a voar, sem quem reagiu (sem TV, aparecem nos telemóveis por cima do slide) */
   reacoes: Pick<Reacao, 'n' | 'r'>[];
+  /** slide-pergunta: quem levantou a mão */
+  maos: string[];
+  /** imagens automáticas a pré-carregar (deck da vez; na nota, o do seguinte): `chave` igual à do slide */
+  aCarregar: { busca: string; chave: string }[];
+}
+
+/** as imagens automáticas do deck de `a` (a chave é a do `SlideBranco`: `a:i`, e `a:i:d` para o "depois") */
+export function buscasDe(e: EstadoSevira, a: string | undefined): { busca: string; chave: string }[] {
+  const deck = a ? e.decks[a] : undefined;
+  if (!deck) return [];
+  return deck.slides.flatMap((s, i) => [
+    ...(s.visual.tipo === 'auto' ? [{ busca: s.visual.busca, chave: `${a}:${i}` }] : []),
+    ...(s.tipo === 'antesdepois' && s.depois.tipo === 'auto' ? [{ busca: s.depois.busca, chave: `${a}:${i}:d` }] : []),
+  ]);
 }
 
 const semDados = (s: Slide): Slide => (s.visual.tipo === 'jogador' && s.visual.img.tipo === 'galeria' ? { ...s, visual: { tipo: 'jogador', img: { tipo: 'galeria', url: '' } } } : s);
@@ -471,6 +567,8 @@ export function vistaSevira(e: EstadoSevira, tagDe: (id: string) => string | und
     podio: e.fase === 'fim' ? podioSevira(e) : [],
     // sem quem reagiu
     reacoes: e.fase === 'apresentar' ? e.reacoes.map((r) => ({ n: r.n, r: r.r })) : [],
+    maos: e.fase === 'apresentar' ? (e.maos ?? []) : [],
+    aCarregar: e.fase === 'tema' || e.fase === 'apresentar' ? buscasDe(e, a ?? undefined) : e.fase === 'nota' ? buscasDe(e, e.apresentadores[e.atual + 1]) : [],
   };
 }
 
@@ -509,5 +607,5 @@ export function sairSevira(e: EstadoSevira, id: string, agora: number): EstadoSe
   if (e.fase === 'preparar' || i > e.atual) return { ...e, apresentadores };
   if (i < e.atual) return { ...e, apresentadores, atual: e.atual - 1 };
   if (e.atual >= apresentadores.length) return { ...e, apresentadores, fase: 'fim', terminaEm: 0 };
-  return irPara({ ...e, apresentadores, slide: 0, reacoes: [] }, 'tema', T_TEMA, agora);
+  return irPara({ ...e, apresentadores, slide: 0, reacoes: [], maos: [] }, 'tema', T_TEMA, agora);
 }
