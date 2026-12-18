@@ -270,47 +270,56 @@ export function iconeNarra(v: VistaMaquinas): IconeNome | null {
   return null;
 }
 
-/** fases em que os medidores interessam (conversar/votar/carta a entrar); nas outras ficam numa barra fina */
-const MEDIDORES_GRANDES: VistaMaquinas['fase'][] = ['nomear', 'votar', 'votos', 'entrou', 'discussao', 'fim'];
+/** de quem fala a narração (pedido 17/12: o rosto ao lado da frase): Comandante; + Piloto no governo; ejetado/eleito na discussão */
+export function rostosNarra(v: VistaMaquinas): string[] {
+  if (['nomear', 'poder', 'ver'].includes(v.fase)) return v.comandante ? [v.comandante] : [];
+  if (['votar', 'votos', 'comandante', 'piloto', 'veto', 'entrou'].includes(v.fase)) return [v.comandante, v.piloto].filter((id): id is string => !!id);
+  if (v.fase === 'discussao' && (v.poder === 'ejetar' || v.poder === 'eleger') && v.alvoPoder) return [v.alvoPoder];
+  return [];
+}
 
-/** medidores em ponto pequeno: 3 barras de lado (Update · falhas · Vírus) */
-function PainelFino({ v }: { v: VistaMaquinas }) {
-  const barra = (n: number, max: number, cls: string, icone: IconeNome, rotulo: string) => (
-    <div class={'rm-fino ' + cls} role="img" aria-label={`${rotulo} ${n}/${max}`}>
-      <Icone nome={icone} />
-      <div class="rm-fino-trilho">
-        <div style={{ width: (n / max) * 100 + '%' }} />
-      </div>
-      <b>
-        {n}/{max}
-      </b>
-    </div>
-  );
+/** os rostos da narração: robô num monitor pequeno com a medalha do cargo (estrela / volante), como na fila de robôs */
+export function Rostos({ sala, v }: { sala: VistaSala; v: VistaMaquinas }) {
+  const ids = rostosNarra(v);
+  if (!ids.length) return null;
   return (
-    <div class="rm-painel fino">
-      {barra(v.reparacoes, REP_VENCE, 'rep', 'update', t('rmReparacao'))}
-      {barra(v.falhas, 3, 'fal', 'bateria', t('rmFalhas'))}
-      {barra(v.sabotagens, SAB_VENCE, 'sab', 'virus', t('rmSabotagem'))}
+    <div class="rm-rostos">
+      {ids.map((id) => (
+        <div key={id} class={'rm-posto' + (id === v.comandante ? ' cmd' : id === v.piloto ? ' pil' : '')}>
+          {(id === v.comandante || id === v.piloto) && (
+            <span class="rm-cargo-ic">
+              <Icone nome={id === v.comandante ? 'estrela' : 'volante'} />
+            </span>
+          )}
+          <Monitor n={avatarDe(sala, id)} nome={nomeDe(sala, id)} tam={96} />
+        </div>
+      ))}
     </div>
   );
 }
 
-/** a narração com o seu ícone (TV e consola sem TV) */
+/** a narração com o seu ícone e os rostos de quem se fala (TV e consola sem TV) */
 export const Narra = ({ sala, v }: { sala: VistaSala; v: VistaMaquinas }) => {
   const ic = iconeNarra(v);
   return (
-    <h1 class="rm-narra">
-      {ic && <Icone nome={ic} />} {narracao(sala, v)}
-    </h1>
+    <>
+      <Rostos sala={sala} v={v} />
+      <h1 class="rm-narra">
+        {ic && <Icone nome={ic} />} {narracao(sala, v)}
+      </h1>
+    </>
   );
 };
 
-/** a consola da nave (TV, ou o "Painel" sem TV): narração na janela, medidores no tampo, robôs por baixo */
+/** a consola da nave (o "Painel" sem TV): narração (ou só os rostos) em cima, medidores no tampo, robôs por baixo.
+ *  Medidores sempre os mesmos em todas as fases (antes trocavam por barras finas com outros ícones: bug 17/12) */
 export function Consola({ sala, v, compacto = false, semNarra = false }: { sala: VistaSala; v: VistaMaquinas; compacto?: boolean; semNarra?: boolean }) {
   return (
     <div class={'rm-consola' + (compacto ? ' compacto' : '')}>
-      <div class="rm-zona-janela">{!semNarra && <Narra sala={sala} v={v} />}</div>
-      <div class="rm-zona-tampo">{MEDIDORES_GRANDES.includes(v.fase) ? <Medidores v={v} /> : <PainelFino v={v} />}</div>
+      <div class="rm-zona-janela">{semNarra ? <Rostos sala={sala} v={v} /> : <Narra sala={sala} v={v} />}</div>
+      <div class="rm-zona-tampo">
+        <Medidores v={v} />
+      </div>
       <Postos sala={sala} v={v} compacto={compacto} />
     </div>
   );

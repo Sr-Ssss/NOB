@@ -9,7 +9,7 @@ const F: Record<string, string[]> = {
   mona: ['desenhar', 'inventar', 'escolher', 'revelar', 'placar', 'fim'].flatMap((f) => [f, f + '&n=16']),
   ideias: ['problema', 'inventar', 'pitch', 'moedas', 'revelar', 'fim'].flatMap((f) => [f, f + '&n=16']),
   pirata: ['carta', 'noite', 'amanhecer', 'artilheiro', 'disparo', 'discussao', 'votar', 'resultado', 'fim'],
-  maquinas: ['carta', 'nomear', 'votar', 'votos', 'comandante', 'piloto', 'poder', 'ver', 'discussao', 'fim'],
+  maquinas: ['carta', 'nomear', 'votar', 'votos', 'comandante', 'piloto', 'entrou', 'poder', 'ver', 'discussao', 'fim'].flatMap((f) => [f, f + '&n=10']),
   rei: ['ir', 'carta', 'lider', 'ronda', 'refens', 'batata', 'votar', 'troca', 'aposta', 'fim'],
   semjuizo: ['caso', 'provas', 'escolher', 'explicar', 'objecao', 'objecao_res', 'testemunha', 'juri', 'desempate', 'revelar', 'fim'],
   duelo: ['mago', 'exercito', 'desenhar', 'rodar', 'vez', 'batalha', 'lobo', 'fim'],
@@ -31,7 +31,8 @@ const EXTRA: Record<string, string[]> = {
   // sem TV: o quadro maior (18/12) tem de caber com as placas
   mona: ['inventar', 'escolher', 'revelar'].flatMap((f) => [`semtv=1&fase=${f}`, `semtv=1&n=16&fase=${f}`]),
   pirata: ['id=1&fase=noite', 'eu=j3&fase=noite'],
-  maquinas: ['eu=j2&fase=comandante', 'eu=j3&fase=piloto'],
+  // Comandante e Piloto com as cartas + firewall (17/12), com e sem TV, 10 jogadores
+  maquinas: ['eu=j2&fase=comandante', 'eu=j3&fase=piloto', ...['eu=j1&fase=comandante', 'eu=j2&fase=piloto'].flatMap((q) => [q + '&n=10', q + '&n=10&semtv=1'])],
   rei: ['eu=j3&fase=refens', 'eu=j5&fase=votar'],
   semjuizo: ['papel=juiz&fase=caso', 'papel=juiz&fase=objecao', 'papel=juiz&fase=desempate', 'papel=reu&fase=explicar', 'papel=juri&fase=explicar', 'papel=juri&fase=juri', 'papel=juri&fase=provas', 'papel=acusador&fase=escolher&n=10', 'semtv=1&papel=juri&fase=revelar&n=10'],
 };

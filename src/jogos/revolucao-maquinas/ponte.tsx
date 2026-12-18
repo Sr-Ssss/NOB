@@ -58,7 +58,7 @@ const camada = (cls: string, filhos: JSX.Element, extra?: JSX.Element) => (
 
 /** 1. o espaço: céu, poucas estrelas, planeta (rachas e luz de alarme se os Hackers ganham; estrelas a passar se a Tripulação ganha) */
 export function Espaco({ modo = 'jogo' }: { modo?: ModoPonte }) {
-  const ceu = modo === 'alarme' ? ['#2a0710', '#5a1630'] : modo === 'calma' ? ['#06132e', '#123a6a'] : ['#070b22', '#1b1f4f'];
+  const ceu = modo === 'alarme' ? ['#2a0710', '#5a1630'] : modo === 'calma' ? ['#06132e', '#123a6a'] : ['#03051a', '#10133a']; // jogo: um pouco mais escuro (pedido 17/12)
   return camada(
     'rm-espaco ' + modo,
     <>
@@ -124,7 +124,7 @@ export function Parede() {
           <stop offset="1" stop-color="#2e3546" />
         </linearGradient>
       </defs>
-      <rect y="600" width="1600" height="300" fill="#262b38" />
+      <rect y="600" width="1600" height="300" fill="#1c202b" />
       <g stroke="#161b26" stroke-width="3" opacity="0.7">
         {[300, 500, 700, 900, 1100, 1300].map((x) => (
           <line key={x} x1={x} y1="640" x2={x} y2="900" />

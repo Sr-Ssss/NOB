@@ -28,14 +28,6 @@
 .rm-corpo { display: flex; flex-direction: column; gap: 0.8cqh; padding: 1cqh 0.8cqw; background: #1a1f2b; border: 0.3cqw solid #000; border-radius: 1cqw; width: clamp(60px, 8cqw, 160px); box-sizing: border-box; }
 .rm-celula { height: clamp(22px, 4.6cqh, 60px); border-radius: 6px; background: #2e3546; border: 3px solid #000; transition: background 0.5s; }
 .rm-celula.on { background: #ff8a5c; box-shadow: 0 0 1.2cqw rgba(255, 138, 92, 0.6); }
-/* fora das fases de conversar/votar: medidores numa barra fina */
-.rm-painel.fino { grid-template-columns: repeat(3, 1fr); align-items: center; padding: 1cqh 2cqw; background: #1a1f2b; border: 4px solid #000; border-radius: 14px; gap: 2cqw; }
-.rm-fino { display: flex; align-items: center; gap: 6px; color: var(--creme); font-size: clamp(14px, 1.8cqw, 32px); white-space: nowrap; }
-.rm-fino-trilho { flex: 1; min-width: 30px; height: 0.7em; background: #0e1526; border: 2px solid #000; border-radius: 999px; overflow: hidden; }
-.rm-fino-trilho > div { height: 100%; transition: width 0.8s; }
-.rm-fino.rep .rm-fino-trilho > div { background: #4fb0ff; }
-.rm-fino.fal .rm-fino-trilho > div { background: #ff8a5c; }
-.rm-fino.sab .rm-fino-trilho > div { background: #ff5a48; }
 
 /* ---------- robôs em monitores ---------- */
 .rm-postos { --mon: min(11cqw, calc(94cqw / var(--n, 6) - 0.9cqw), 17cqh); display: flex; flex-wrap: wrap; justify-content: center; align-content: flex-start; gap: 0 0.8cqw; width: 96cqw; padding-top: 5.5cqh; box-sizing: border-box; }
@@ -165,7 +157,6 @@
 /* telemóvel sem TV: consola pequena por baixo (sem scroll a 360×640) */
 .compacto .rm-zona-janela:empty { display: none; }
 .compacto .rm-painel { width: 100%; box-sizing: border-box; padding: 4px 8px; gap: 4px; background: linear-gradient(#7a8399, #4a5163); border: 3px solid #000; border-radius: 12px; }
-.compacto .rm-painel.fino { background: #1a1f2b; }
 .compacto .rm-manometro { font-size: 0.75em; gap: 2px; }
 .compacto .rm-manometro b { padding: 0 4px; border-width: 2px; border-radius: 6px; }
 .compacto .rm-bateria { font-size: 0.75em; }
@@ -185,7 +176,7 @@
 .jogo-maquinas.tel .rm-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 0; }
 .jogo-maquinas.tel .rm-linha { min-height: 40px; padding: 2px 8px; font-size: 1em; gap: 6px; }
 .jogo-maquinas.tel .rm-linha svg { width: 28px; height: 28px; }
-.jogo-maquinas.tel .palco-tel .rm-manometro > svg { height: 44px; }
+.jogo-maquinas.tel .palco-tel .rm-manometro > svg { height: 74px; } /* rodinhas quase o dobro (17/12; eram 44; mais não cabe a 360×640 com os rostos) */
 .jogo-maquinas.tel .palco-tel .rm-postos.compacto { flex-wrap: nowrap; }
 .jogo-maquinas.tel .topo > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .jogo-maquinas.tel .botao.grande { padding: 8px; }
@@ -231,7 +222,6 @@
 .jogo-maquinas.tel .rm-votaram, .jogo-maquinas.tel .rm-votar p { font-size: 20px; }
 .jogo-maquinas.tel .podio-nome { font-size: 18px; }
 .jogo-maquinas.tel .podio-resto li { font-size: 18px; }
-.jogo-maquinas.tel .rm-fino { font-size: 16px; }
 .jogo-maquinas.tel .compacto .rm-mon-nome { font-size: 13px; }
 .jogo-maquinas.tel .compacto .rm-voto { font-size: 12px; }
 .jogo-maquinas.tel .compacto .rm-fita { font-size: 11px; }
@@ -366,3 +356,35 @@
 .tv .rm-ranhura .rm-cartao { font-size: 7cqh; }
 .tv .rm-ranhura .rm-cartao small { font-size: 2.1cqh; }
 .tv .rm-postos { --mon: min(13.5cqw, calc(90cqw / var(--n, 6) - 0.9cqw), 21cqh); padding-top: 5cqh; }
+
+/* ---------- pedidos 17/12 ---------- */
+/* núcleo dos Vírus todo a vermelho (anel, segmentos apagados, luz por trás); antes herdava o azul do holograma */
+.rm-ck-r { --h: #ff5a48; }
+/* rostos de quem a narração fala (Comandante, Piloto, ejetado/eleito): monitor pequeno com a medalha do cargo */
+.rm-rostos { display: flex; gap: 1.2cqw; flex: none; }
+.rm-rostos .rm-posto { width: 17cqh; }
+.tv .rm-tv-janela:has(.rm-rostos) { padding-bottom: 6cqh; } /* os núcleos sobem para a janela: os rostos ficam por cima deles */
+.rm-rostos .rm-mon-nome { font-size: clamp(12px, 1.3cqw, 26px); }
+.tv .rm-rostos .rm-cargo-ic { font-size: clamp(12px, 1.5cqw, 30px); }
+.compacto .rm-rostos { gap: 6px; }
+.compacto .rm-rostos .rm-posto { width: 44px; flex: none; }
+.compacto .rm-rostos .rm-mon-nome { font-size: 11px; }
+.jogo-maquinas.tel .palco-tel .rm-rostos { padding-top: 6px; }
+.rm-consola.compacto { gap: 6px; } /* sem TV: os rostos ocupam uma linha; o espaço sai dos intervalos */
+/* telemóvel: "Entrou um Vírus" a vermelho */
+.jogo-maquinas.tel .rm-frase.verm { color: #ff8a7c; text-shadow: 0 0 10px #ff5a48; }
+.jogo-maquinas.tel .rm-frase.verm .rm-ic { color: #ff5a48; }
+/* "Bloqueie uma": firewall por baixo das cartas; ao Confirmar a carta marcada cai e arde (só transform/opacity/filter numa carta) */
+.rm-firewall { position: relative; z-index: 1; display: block; width: 150px; height: auto; margin: -18px auto 6px; }
+.rm-firewall .tm-chamas path { transform-box: fill-box; transform-origin: 50% 100%; animation: rm-labareda 0.5s ease-in-out infinite alternate; }
+.rm-firewall .tm-chamas path:nth-child(2n) { animation-delay: -0.25s; }
+@keyframes rm-labareda { to { transform: scaleY(0.8) scaleX(1.08); } }
+.rm-cartas.queima .rm-cartao:disabled { opacity: 1; }
+.rm-cartas.queima .rm-cartao.on { animation: rm-queima 0.9s ease-in forwards; }
+@keyframes rm-queima {
+  0% { transform: translateY(-10px) scale(1.06); }
+  55% { transform: translateY(70px) scale(0.75); filter: sepia(1) saturate(4) hue-rotate(-20deg) brightness(0.8); opacity: 1; }
+  100% { transform: translateY(110px) scale(0.4); filter: brightness(0.2); opacity: 0; }
+}
+.sem-anim .rm-firewall .tm-chamas path { animation: none; }
+@media (prefers-reduced-motion: reduce) { .rm-firewall .tm-chamas path, .rm-cartas.queima .rm-cartao.on { animation: none; } }

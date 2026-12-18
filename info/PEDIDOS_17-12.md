@@ -142,6 +142,11 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 - Sem TV: contadores update/vírus (rodinhas) **quase o dobro**.
 - Tirar "Mudou de ideia? Toque em…" (texto desnecessário).
 - Bug: no ecrã comandante/piloto os ícones de vírus/updates/falhas mudam; devem manter-se.
+- **Feito (18/12), tudo o que está acima** (respostas do utilizador: Comandante e Piloto os dois com "Bloqueie uma"; a carta queima **ao Confirmar**; **sem** pontos no canto, porque os pontos estão escondidos até ao fim de propósito; rosto = monitor pequeno com a medalha ao lado da frase):
+  - [V] Firewall: só existia no tutorial. Passou para `icones.tsx` (`Firewall`, usada pelo tutorial e pelo jogo). [V] Bug dos ícones: sem TV, fora de nomear/votar/votos/entrou/discussão/fim a consola trocava os núcleos por barras finas (falhas com bateria em vez de raio). Agora são sempre os mesmos `Medidores` (saiu o `PainelFino`).
+  - TV: céu e parede mais escuros (`ponte.tsx`); núcleo dos Vírus todo vermelho (`.rm-ck-r { --h }`); topo sem o nome do jogo (T3). `Rostos` (`comuns.tsx`, `rostosNarra`): Comandante em nomear/poder/ver; Comandante + Piloto em votar/votos/comandante/piloto/veto/entrou; o ejetado/eleito na discussão. Na TV ao lado da narração, sem TV no topo da consola.
+  - Tel: "Bloqueie uma" (`rmDescarta`/`rmEscolhe`); firewall por baixo das cartas; Confirmar → a carta cai e arde 0,9 s (`T_QUEIMA`) e só depois segue; o Piloto toca na que bloqueia (envia-se a outra em `rm_escolher`, regras iguais). "Entrou um Vírus" a vermelho. Sem "Mudou de ideia? Toque em…". Cabeçalho sem nome do jogo (T3). Sem TV: rodinhas 44 → 74 px (com os rostos, mais não cabe a 360×640; intervalos da consola a 6 px).
+  - T1 já estava (sem placar entre rondas). T2 não se aplica (pontos escondidos). Jogo vai **até 10 jogadores**: demo com `n=5..10` e fase nova `entrou`. e2e: `maquinas.spec` (medidores iguais, rostos, Bloqueie uma), `tel-scroll`/`tv-scroll` com n=10 e sem TV, fases em `desempenho.spec.ts` (61 fps, 0 ms de tarefas longas; medido também com as animações ligadas, que a demo desliga: igual; sem otimizações extra). Correr o desempenho com `--workers=1` (em paralelo o "carregar" passa dos 8 s só por causa do Vite).
 
 ## Rei e Dragão
 - Ferramenta de ecrãs: **faltam muitos ecrãs** (T8; o utilizador está à espera para avaliar o resto).

@@ -17,7 +17,6 @@ export function TvMaquinas({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: P
       <Parede />
       <Mesa v={v} />
       <div class="topo">
-        <span>{t('rmNome')}</span>
         {!fim && v.fase !== 'carta' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
       </div>
       {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}

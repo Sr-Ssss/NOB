@@ -2,16 +2,18 @@ import { paramsHash } from '../../core/ids';
 import { usarIdioma } from '../../core/i18n';
 import { useState } from 'preact/hooks';
 import type { AcaoSala, VistaSala } from '../../core/sala';
-import { elegiveis, novoMaquinas, privadoMaquinas, reduzMaquinas, vistaMaquinas, type AcaoMaquinas, type EstadoMaquinas, type PapelM } from './regras';
+import { elegiveis, novoMaquinas, privadoMaquinas, reduzMaquinas, vistaMaquinas, MAX_JOGADORES, MIN_JOGADORES, type AcaoMaquinas, type EstadoMaquinas, type PapelM } from './regras';
 import { TelemovelMaquinas } from './telemovel';
 import { TvMaquinas } from './tv';
 
-/** só em dev: `#/demo-maquinas?fase=carta|nomear|votar|votos|comandante|piloto|poder|ver|discussao|fim&ecra=tv|tel[&eu=j1][&id=1][&semtv=1][&zoom=…]` */
-const NOMES = ['Rita', 'Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê'];
-const PAPEIS: PapelM[] = ['tripulacao', 'amotinado', 'tripulacao', 'ia', 'tripulacao', 'amotinado', 'tripulacao'];
+/** só em dev: `#/demo-maquinas?fase=carta|nomear|votar|votos|comandante|piloto|entrou|poder|ver|discussao|fim&ecra=tv|tel[&eu=j1][&id=1][&semtv=1][&n=5..10][&zoom=…]` */
+const TODOS = ['Rita', 'Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê', 'Gabi', 'Hugo', 'Iara'];
+const PAPEIS: PapelM[] = ['tripulacao', 'amotinado', 'tripulacao', 'ia', 'tripulacao', 'amotinado', 'tripulacao', 'tripulacao', 'amotinado', 'tripulacao'];
+/** n.º de jogadores da demo (`n`, 5–10; o jogo vai até 10) */
+const nomes = () => TODOS.slice(0, Math.min(MAX_JOGADORES, Math.max(MIN_JOGADORES, Number(paramsHash().get('n') ?? 7))));
 
 function estado(fase: string): EstadoMaquinas {
-  const ids = NOMES.map((_, i) => `j${i + 1}`);
+  const ids = nomes().map((_, i) => `j${i + 1}`);
   const T = 1_700_000_000_000;
   let e = novoMaquinas(ids, {}, T);
   e = { ...e, participantes: ids, comandante: 'j1', rotacao: 0, papeis: Object.fromEntries(ids.map((id, i) => [id, PAPEIS[i]])), reparacoes: 2, sabotagens: 1, falhas: 1 };
@@ -30,6 +32,7 @@ function estado(fase: string): EstadoMaquinas {
   ap({ tipo: 'rm_descartar', id: 'j1', i: 0 });
   if (fase === 'piloto') return e;
   ap({ tipo: 'rm_escolher', id: 'j2', i: 0 }); // 2.ª Sabotagem com 7 → Investigar
+  if (fase === 'entrou') return e;
   tick();
   if (fase === 'poder') return e;
   ap({ tipo: 'rm_poder', id: 'j1', alvo: 'j4' });
@@ -55,7 +58,7 @@ export function DemoMaquinas() {
   const sala: VistaSala = {
     codigo: 'ABCD',
     idioma: 'pt-BR',
-    jogadores: NOMES.map((nome, i) => ({ id: `j${i + 1}`, nome, avatar: i * 2, ligado: true, desligadoEm: null, pronto: false })),
+    jogadores: nomes().map((nome, i) => ({ id: `j${i + 1}`, nome, avatar: i * 2, ligado: true, desligadoEm: null, pronto: false })),
     vipId: 'j1',
     def: { rondas: 3, escrever: 60, votar: 15, mostrarVotos: true, temas: [] },
     jogo: null,

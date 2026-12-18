@@ -107,3 +107,28 @@ export function Icone({ nome, tam = '1.1em', x, y, class: cls }: { nome: IconeNo
     </svg>
   );
 }
+
+/** firewall: muro de tijolos com chamas por cima (onde se queimam as cartas) */
+export function Firewall({ class: cls }: { class?: string }) {
+  return (
+    <svg class={cls} viewBox="0 0 120 70" aria-hidden="true" stroke="#000" stroke-width="3" stroke-linejoin="round">
+      <g class="tm-chamas">
+        <path d="M18 36c-6-10 2-16 0-28 10 6 14 16 12 28Z" fill="#ff9f1c" />
+        <path d="M44 36c-8-12 4-20 2-34 12 8 16 22 12 34Z" fill="#ff9f1c" />
+        <path d="M72 36c-6-12 4-18 2-30 12 8 14 20 10 30Z" fill="#ff9f1c" />
+        <path d="M96 36c-5-9 2-15 1-24 9 6 12 15 9 24Z" fill="#ff9f1c" />
+        <path d="M48 36c-3-7 3-11 2-18 6 5 8 12 5 18Z" fill="#ffe066" stroke-width="2" />
+        <path d="M76 36c-3-6 2-10 2-16 6 5 7 11 4 16Z" fill="#ffe066" stroke-width="2" />
+      </g>
+      <defs>
+        <linearGradient id="tm-fogo" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#ffe066" />
+          <stop offset="0.45" stop-color="#ff9f1c" />
+          <stop offset="1" stop-color="#e8452c" />
+        </linearGradient>
+      </defs>
+      <rect x="6" y="36" width="108" height="30" rx="3" fill="url(#tm-fogo)" />
+      <path d="M6 51h108M30 36v15M58 36v15M86 36v15M18 51v15M44 51v15M72 51v15M100 51v15" fill="none" stroke-width="2.4" />
+    </svg>
+  );
+}

@@ -6,7 +6,7 @@ import { PodioEscada } from '../../ui/podio';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { equipaDe, type Carta, type PrivadoMaquinas, type VistaMaquinas } from './regras';
 import { Consola, ICONE_PAPEL, NaveHolo, Postos, Segurar, iconeNarra, nomePapel, narracao, type PropsMaquinas } from './comuns';
-import { Icone, type IconeNome } from './icones';
+import { Firewall, Icone, type IconeNome } from './icones';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
 import { infoMaquinas } from './info';
 import { chaveSegurar } from '../../ui/acessibilidade';
@@ -15,16 +15,16 @@ import { olhoFase } from '../../ui/olhoSegredo';
 type Enviar = (a: AcaoSala) => void;
 const jogo = (enviar: Enviar, acao: Record<string, unknown>) => enviar({ tipo: 'jogo', acao: { id: '', ...acao } as never });
 
-const Frase = ({ texto, icone }: { texto: string; icone?: IconeNome | null }) => (
-  <h2 class="rm-frase">
+const Frase = ({ texto, icone, verm }: { texto: string; icone?: IconeNome | null; verm?: boolean }) => (
+  <h2 class={'rm-frase' + (verm ? ' verm' : '')}>
     {icone && <Icone nome={icone} />} {texto}
   </h2>
 );
 
-/** ecrã de espera: a frase + uma nave holográfica a flutuar (sem TV a consola já ocupa o resto do ecrã) */
-const Espera = ({ texto, icone, semTv }: { texto: string; icone?: IconeNome | null; semTv: boolean }) => (
+/** ecrã de espera: a frase + uma nave holográfica a flutuar (sem TV a consola já ocupa o resto do ecrã); `verm` = "Entrou um Vírus" a vermelho */
+const Espera = ({ texto, icone, semTv, verm }: { texto: string; icone?: IconeNome | null; semTv: boolean; verm?: boolean }) => (
   <>
-    <Frase texto={texto} icone={icone} />
+    <Frase texto={texto} icone={icone} verm={verm} />
     {!semTv && <NaveHolo />}
   </>
 );
@@ -53,19 +53,34 @@ function Escolher({ sala, v, podem, tipo, enviar }: { sala: VistaSala; v: VistaM
   );
 }
 
+/** tempo da carta a cair e a arder na firewall antes de seguir (pedido 17/12: "Bloqueie uma" + firewall a queimar) */
+const T_QUEIMA = 900;
+
+/** Comandante (3 cartas) e Piloto (2): toca na carta a bloquear; ao Confirmar ela cai na firewall e arde.
+ *  O Piloto bloqueia uma e a outra entra (rm_escolher recebe a que entra). */
 function Cartas({ mao, tipo, enviar }: { mao: Carta[]; tipo: 'rm_descartar' | 'rm_escolher'; enviar: Enviar }) {
   const [sel, setSel] = useState<number | null>(null);
+  const [queima, setQueima] = useState(false);
+  const confirmar = () => {
+    if (sel === null || queima) return;
+    const i = tipo === 'rm_escolher' ? mao.findIndex((_, k) => k !== sel) : sel;
+    const seguir = () => jogo(enviar, { tipo, i });
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return seguir();
+    setQueima(true);
+    window.setTimeout(seguir, T_QUEIMA);
+  };
   return (
     <>
-      <div class="rm-cartas">
+      <div class={'rm-cartas' + (queima ? ' queima' : '')}>
         {mao.map((c, i) => (
-          <button key={i} class={'rm-cartao ' + (c === 'R' ? 'rep' : 'sab') + (sel === i ? ' on' : '')} onClick={() => setSel(i)}>
+          <button key={i} class={'rm-cartao ' + (c === 'R' ? 'rep' : 'sab') + (sel === i ? ' on' : '')} disabled={queima} onClick={() => setSel(i)}>
             <IconeCarta c={c} />
             <small>{c === 'R' ? t('rmReparacao') : t('rmSabotagem')}</small>
           </button>
         ))}
       </div>
-      <button class="botao grande" disabled={sel === null} onClick={() => jogo(enviar, { tipo, i: sel })}>
+      <Firewall class="rm-firewall" />
+      <button class="botao grande" disabled={sel === null || queima} onClick={confirmar}>
         {t('rmConfirmar')}
       </button>
     </>
@@ -108,7 +123,6 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
               {t('rmNao')}
             </button>
           </div>
-          {voto !== undefined && <p class="centro mini">{t('podeMudarToque')}</p>}
           <p class="centro rm-votaram">
             {t('rmVotaram', { n: v.votaram.length, t: vivos })}
             <span class="rm-leds">
@@ -208,6 +222,8 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaMaquinas; eu:
           )}
         </>
       );
+    case 'entrou':
+      return <Espera texto={narracao(sala, v)} icone={iconeNarra(v)} semTv={sala.semTv} verm={v.entrou?.carta === 'S'} />;
     default:
       return espera(narracao(sala, v), iconeNarra(v));
   }
@@ -316,7 +332,6 @@ export function TelemovelMaquinas({ sala, v, agora, eu, privado, enviar, idAbert
         segredo={olhoFase(v.fase, ['carta', 'votar', 'comandante', 'piloto', 'veto', 'ver'], ['nomear', 'votos', 'entrou', 'poder', 'discussao'])}
         // 'carta' não tem tempo: espera que todos vejam a identidade
         tempo={!fim && v.fase !== 'carta' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-        linha={<span>{t('rmNome')}</span>}
         pausa={v.restante !== null}
       />
       {fim ? (

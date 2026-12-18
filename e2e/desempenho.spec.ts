@@ -13,6 +13,7 @@ const DEMOS: Record<string, string[]> = {
   sevira: ['preparar', 'tema', 'apresentar', 'nota', 'fim'],
   mona: ['desenhar', 'inventar', 'escolher', 'revelar', 'fim'],
   ideias: ['problema', 'inventar', 'pitch', 'moedas', 'revelar', 'fim'],
+  maquinas: ['carta', 'nomear', 'votar', 'votos', 'comandante', 'piloto', 'entrou', 'poder', 'ver', 'discussao', 'fim'],
 };
 const ECRAS = [
   { ecra: 'tv', viewport: { width: 1920, height: 1080 } },

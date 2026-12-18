@@ -1,7 +1,7 @@
 import { useContext } from 'preact/hooks';
 import { Jogador, Seta, Tam, Tutorial, tx, type Passo, type PropsTutorial } from '../../tutorial/Tutorial';
 import { IcoTrofeu, type Rosto } from '../../tutorial/icones';
-import { Icone, type IconeNome } from './icones';
+import { Firewall, Icone, type IconeNome } from './icones';
 import './tutorial.css';
 
 /* cores iguais às do jogo: Tripulação azul, Hacker vermelho, IA roxa */
@@ -70,31 +70,6 @@ function Carta({ virus, estado, atraso = 0 }: { virus?: boolean; estado?: 'queim
         <Icone nome={virus ? 'virus' : 'update'} />
       </span>
     </span>
-  );
-}
-
-/** firewall: muro de tijolos com chamas por cima (onde se queimam as cartas) */
-function Firewall() {
-  return (
-    <svg class="tm-firewall" viewBox="0 0 120 70" aria-hidden="true" stroke="#000" stroke-width="3" stroke-linejoin="round">
-      <g class="tm-chamas">
-        <path d="M18 36c-6-10 2-16 0-28 10 6 14 16 12 28Z" fill="#ff9f1c" />
-        <path d="M44 36c-8-12 4-20 2-34 12 8 16 22 12 34Z" fill="#ff9f1c" />
-        <path d="M72 36c-6-12 4-18 2-30 12 8 14 20 10 30Z" fill="#ff9f1c" />
-        <path d="M96 36c-5-9 2-15 1-24 9 6 12 15 9 24Z" fill="#ff9f1c" />
-        <path d="M48 36c-3-7 3-11 2-18 6 5 8 12 5 18Z" fill="#ffe066" stroke-width="2" />
-        <path d="M76 36c-3-6 2-10 2-16 6 5 7 11 4 16Z" fill="#ffe066" stroke-width="2" />
-      </g>
-      <defs>
-        <linearGradient id="tm-fogo" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stop-color="#ffe066" />
-          <stop offset="0.45" stop-color="#ff9f1c" />
-          <stop offset="1" stop-color="#e8452c" />
-        </linearGradient>
-      </defs>
-      <rect x="6" y="36" width="108" height="30" rx="3" fill="url(#tm-fogo)" />
-      <path d="M6 51h108M30 36v15M58 36v15M86 36v15M18 51v15M44 51v15M72 51v15M100 51v15" fill="none" stroke-width="2.4" />
-    </svg>
   );
 }
 
@@ -181,7 +156,7 @@ function Cena5() {
           <Carta estado="queima" atraso={0.2} />
           <Carta virus atraso={0.4} />
         </div>
-        <Firewall />
+        <Firewall class="tm-firewall" />
       </div>
     </div>
   );
@@ -197,7 +172,7 @@ function Cena6() {
           <Carta virus estado="queima" />
           <Carta estado="entra" atraso={0.2} />
         </div>
-        <Firewall />
+        <Firewall class="tm-firewall" />
       </div>
     </div>
   );
