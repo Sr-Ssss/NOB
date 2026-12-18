@@ -4,10 +4,10 @@ import { useHost } from '../core/ligacao';
 import { t, usarIdioma } from '../core/i18n';
 import { Icone } from '../ui/icones';
 import { CATALOGO, descricao, motivo, nome, nomeTipo, ordenarMenu, type InfoJogo } from '../core/jogos';
-import { jogoAtivo, ligados, podeComecar, vistaSala, type Idioma, type Tecla } from '../core/sala';
+import { jogam, jogoAtivo, ligados, podeComecar, vistaSala, type Idioma, type Tecla } from '../core/sala';
 import { Boneco } from '../ui/comuns';
 import { IconeJogo } from '../ui/IconeJogo';
-import { SvgAlerta, SvgPessoas, SvgPlay, marcaJogador, SvgRelogio, SvgTv } from '../ui/iconesMenu';
+import { SvgAlerta, SvgPessoas, SvgPlay, marcaJogador, SvgPlateiaJogo, SvgRelogio, SvgTv } from '../ui/iconesMenu';
 import { emCurso } from '../jogos/ecras';
 import { AvisoSaidasTv } from '../ui/saidas';
 import { VeuPausa } from '../ui/acabarPartida';
@@ -16,8 +16,8 @@ import { EcraAbertura } from '../ui/abertura';
 import { PlacarTorneio, Roleta, Votacao, textosDoModo } from '../ui/modos';
 import { PalcoTv } from '../ui/palco';
 
-export function textoMotivo(j: InfoJogo, n: number, semTv = false): string {
-  const m = motivo(j, n, semTv);
+export function textoMotivo(j: InfoJogo, n: number, semTv = false, plateia = 0): string {
+  const m = motivo(j, n, semTv, plateia);
   if (!m) return '';
   if (m.tipo === 'em_breve') return t('porqueEmBreve');
   if (m.tipo === 'tv') return t('porqueTv');
@@ -49,18 +49,20 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
   usarIdioma(s.idioma);
   textosDoModo(s);
 
-  const n = ligados(s).length;
+  // quem joga e a plateia (18/12: a plateia conta para o mínimo nos jogos de votação)
+  const n = jogam(s).length;
+  const p = ligados(s).length - n;
   // sons da TV: entrou alguém (fora do jogo), revelação e placar (pela fase do jogo)
   const faseJogo = jogoAtivo(s)?.fase;
   useSomAoSubir('entrar', s.jogadores.length, !faseJogo);
   useSomFase(faseJogo);
   // sem filtros (20/11): os que dão primeiro, por duração; os que não dão no fim
-  const lista = ordenarMenu(CATALOGO, n);
+  const lista = ordenarMenu(CATALOGO, n, false, p);
   const atual = lista[Math.min(sel, lista.length - 1)];
 
   // OK no comando: o mesmo "Jogar" do telemóvel (espera que todos estejam prontos; sem tutorial)
   const lancar = (j: InfoJogo | undefined) => {
-    if (j && !motivo(j, n) && podeComecar(s)) acao({ tipo: 'jogar', id: '', jogo: j.id });
+    if (j && !motivo(j, n, false, p) && podeComecar(s)) acao({ tipo: 'jogar', id: '', jogo: j.id });
   };
 
   tecla.current = (k) => {
@@ -196,7 +198,7 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
                   <SvgPessoas /> {atual.min}–{atual.max}
                 </span>
                 <span class="chip trailer-tempo">
-                  <SvgRelogio /> {atual.minutos} min
+                  <SvgPlateiaJogo tem={!!atual.plateia} titulo={t(atual.plateia ? 'comPlateia' : 'semPlateia')} /> <SvgRelogio /> {atual.minutos} min
                 </span>
                 {atual.precisaTv && (
                   <span class="chip">
@@ -207,12 +209,12 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
               {/* resumo por cima do trailer, em baixo (o trailer fica com mais ecrã) */}
               <p class="desc trailer-desc">{descricao(atual, s.idioma)}</p>
             </div>
-            {motivo(atual, n) && (
+            {motivo(atual, n, false, p) && (
               <span class="placa-alerta" role="status">
-                <SvgAlerta /> {textoMotivo(atual, n)} <SvgAlerta />
+                <SvgAlerta /> {textoMotivo(atual, n, false, p)} <SvgAlerta />
               </span>
             )}
-            {!motivo(atual, n) && (
+            {!motivo(atual, n, false, p) && (
               <button class="botao grande" onClick={() => lancar(atual)} disabled={!podeComecar(s)}>
                 <SvgPlay /> {t('jogar')} · OK
               </button>
@@ -227,7 +229,7 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
         <ol>
           {lista.map((j, i) => {
             const d = distRoda(i, sel, lista.length);
-            const m = textoMotivo(j, n);
+            const m = textoMotivo(j, n, false, p);
             return (
               <li key={j.id} class={Math.abs(d) > 3 ? 'longe' : undefined} style={{ '--d': d, '--a': Math.abs(d) }}>
                 <button

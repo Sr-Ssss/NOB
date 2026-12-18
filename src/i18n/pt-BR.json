@@ -219,6 +219,8 @@
   "porqueMuitos": "Máximo {n} jogadores (têm {t})",
   "jogadoresN": "{a}–{b} jogadores",
   "minutosN": "~{m} min",
+  "comPlateia": "A plateia participa (vota e conta para o mínimo)",
+  "semPlateia": "A plateia só assiste",
   "okParaComecar": "Aperte OK para começar",
   "videoEmBreve": "vídeo de como se joga (em breve)",
   "entraNoCelular": "Entre pelo celular: app NOB ou QR code",

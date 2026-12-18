@@ -5,6 +5,7 @@
  * A ordem daqui é a ordem das opções no lobby do líder.
  */
 import type { Idioma } from './sala';
+import { MIN_JOGAM_PLATEIA } from './jogo';
 import { DEF_PADRAO, MIN_LIGADOS, novoJogo, reduz5050, vista5050 } from '../jogos/5050/regras';
 import { DEF_PADRAO_PENSA, MIN_JOGADORES as MIN_PENSA, novoPensa, reduzPensa, vistaPensa } from '../jogos/pensa-dores/regras';
 import { perguntasPensa } from '../jogos/pensa-dores/conteudo';
@@ -134,6 +135,11 @@ export interface DefJogo<I extends string, C extends string, CD extends string, 
   definir: T;
   padrao: D;
   min: number;
+  /**
+   * jogos de votação (18/12): a plateia conta para o `min` (2 crianças a jogar + 2 pais na plateia = 4);
+   * `minJogam` é o mínimo dos que jogam mesmo. Sem isto, só quem joga conta.
+   */
+  minJogam?: number;
   max?: number;
   /** só com TV (info/arquitetura.md → Modo sem TV) */
   soTv?: boolean;
@@ -165,6 +171,7 @@ export const JOGOS = [
     definir: 'definir',
     padrao: DEF_PADRAO,
     min: MIN_LIGADOS,
+    minJogam: MIN_JOGAM_PLATEIA,
     novo: (ids, def, agora, usadas) => novoJogo(ids, def, agora, usadas),
     reduz: reduz5050,
     // o "votar" do 50/50 leva um lado (o do Pensa-Dores leva um autor)
@@ -179,6 +186,7 @@ export const JOGOS = [
     definir: 'definir_pensa',
     padrao: DEF_PADRAO_PENSA,
     min: MIN_PENSA,
+    minJogam: MIN_JOGAM_PLATEIA,
     novo: (ids, def, agora, usadas) => novoPensa(ids, def, agora, perguntasPensa(), usadas),
     reduz: reduzPensa,
     aceita: (a) => a.tipo === 'responder' || (a.tipo === 'votar' && !('lado' in a)),
@@ -208,6 +216,7 @@ export const JOGOS = [
     definir: 'definir_sevira',
     padrao: DEF_PADRAO_SEVIRA,
     min: MIN_SEVIRA,
+    minJogam: MIN_JOGAM_PLATEIA,
     novo: (ids, def, agora, usadas, idioma) => novoSevira(ids, def, agora, conteudoSevira(), idioma, usadas),
     reduz: reduzSevira,
     aceita: de(TIPOS_SEVIRA),
@@ -223,6 +232,7 @@ export const JOGOS = [
     definir: 'definir_mona',
     padrao: DEF_PADRAO_MONA,
     min: MIN_MONA,
+    minJogam: MIN_JOGAM_PLATEIA,
     novo: (ids, def, agora, usadas, idioma) => novoMona(ids, def, agora, conteudoMona(), idioma, usadas),
     reduz: reduzMona,
     aceita: de(TIPOS_MONA),
@@ -236,6 +246,7 @@ export const JOGOS = [
     definir: 'definir_ideias',
     padrao: DEF_PADRAO_IDEIAS,
     min: MIN_IDEIAS,
+    minJogam: MIN_JOGAM_PLATEIA,
     novo: (ids, def, agora, usadas, idioma) => novoIdeias(ids, def, agora, conteudoIdeias(), idioma, usadas),
     reduz: reduzIdeias,
     aceita: de(TIPOS_IDEIAS),

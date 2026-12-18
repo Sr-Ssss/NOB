@@ -1,5 +1,5 @@
 import { baralhar } from '../../core/ids';
-import { irPara, pausaPorFalta, podio, quantosLigados, type Podio, SEM_FIM_S } from '../../core/jogo';
+import { irPara, pausaPorFalta, podio, type Podio, SEM_FIM_S, faltaComPlateia } from '../../core/jogo';
 import type { Idioma } from '../../core/sala';
 import { limparTracos, type Traco } from '../../ui/tracos';
 
@@ -268,8 +268,8 @@ export function reduzIdeias(e: EstadoIdeias, acao: AcaoIdeias, agora: number): E
     case 'ligados': {
       const s: EstadoIdeias = { ...e, ligados: acao.ids };
       if (s.fase === 'fim') return s;
-      // só os participantes contam (a audiência não segura o jogo)
-      return pausaPorFalta(s, quantosLigados(s.participantes, acao.ids) < MIN_LIGADOS, agora);
+      // a plateia conta (18/12), mas há de haver 2 a jogar mesmo
+      return pausaPorFalta(s, faltaComPlateia(s, acao.ids, MIN_LIGADOS), agora);
     }
     case 'im_problema': {
       if (e.fase !== 'problema' || pausadoIdeias(e) || !e.participantes.includes(acao.id)) return e;

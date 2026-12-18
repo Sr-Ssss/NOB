@@ -47,7 +47,8 @@ function Moldura({ titulo, fechar, children }: { titulo: string; fechar: () => v
 
 /** os jogos que dão agora; os de teste não vêm marcados (dá para os marcar à mão) */
 function useMarcados(vista: VistaSala, n: number, inicio: 'todos' | 'nenhum') {
-  const dao = CATALOGO.filter((j) => !motivo(j, n, vista.semTv));
+  const p = vista.jogadores.filter((j) => j.ligado && j.plateia).length;
+  const dao = CATALOGO.filter((j) => !motivo(j, n, vista.semTv, p));
   const todos = dao.filter((j) => !j.teste).map((j) => j.id);
   const [marcados, setMarcados] = useState<string[]>(inicio === 'todos' ? todos : []);
   const ids = marcados.filter((id) => dao.some((j) => j.id === id));

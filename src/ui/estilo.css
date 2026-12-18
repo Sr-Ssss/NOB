@@ -447,6 +447,8 @@ details summary { cursor: pointer; min-height: 32px; }
 .braco { transform-box: view-box; transform-origin: 500px 150px; transition: transform 0.55s cubic-bezier(.3, 1.4, .5, 1); }
 .prato { transition: transform 0.55s cubic-bezier(.3, 1.4, .5, 1); }
 .texto-prato { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 40px; fill: #fff; }
+.texto-prato.a { fill: var(--sim); stroke: #a9c1ff; stroke-width: 10px; paint-order: stroke; stroke-linejoin: round; }
+.texto-prato.b { fill: var(--nao); stroke: #ffb3b3; stroke-width: 10px; paint-order: stroke; stroke-linejoin: round; }
 .conta-prato { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 34px; fill: #fff; }
 .relogio { font-family: 'Baloo 2', sans-serif; font-weight: 800; font-size: 62px; fill: var(--tinta); }
 .cair { animation: cair 0.5s cubic-bezier(.4, 0, .6, 1.4) both; }
@@ -474,8 +476,6 @@ details summary { cursor: pointer; min-height: 32px; }
 
 /* 50/50 — telemóvel */
 .tel-5050 .topo > .topo { flex: 1; }
-.texto-prato.a { fill: var(--sim); stroke: #a9c1ff; stroke-width: 10px; paint-order: stroke; stroke-linejoin: round; }
-.texto-prato.b { fill: var(--nao); stroke: #ffb3b3; stroke-width: 10px; paint-order: stroke; stroke-linejoin: round; }
 /* centralização (src/ui/centralizar.ts): topo em cima, o resto ao meio do espaço visível (com teclado: do que sobra); não cabe → encosta em cima */
 /* adapta-se ao aparelho: tudo cresce/encolhe com --esc (telemóvel pequeno → tablet); a altura volta a ser a do ecrã */
 /* vale para todos os jogos: o telemóvel de cada jogo é montado dentro de .tel-jogo (Jogar.tsx, Montra.tsx, demos em main.tsx) */
@@ -638,8 +638,8 @@ html.texto-grande { zoom: 1.2; }
 .popup-codigo .partilhar { margin-top: 10px; width: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; }
 /* ligação: sala não encontrada (código + 2 botões), faixa "a religar", aviso de versão nova */
 .codigo-falhado { font-size: 20px; font-weight: 800; letter-spacing: 2px; margin: 4px 0 12px; }
-.botoes-falhou { display: flex; flex-direction: column; gap: 10px; width: min(320px, 90vw); }
-.botoes-falhou .botao { width: 100%; text-align: center; }
+.botoes-falhou { display: flex; flex-direction: column; align-items: stretch; gap: 10px; width: min(320px, 90vw); margin: 0 auto; align-self: center; }
+.botoes-falhou .botao { box-sizing: border-box; width: 100%; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center; }
 .faixa-religar { position: fixed; top: 0; left: 0; right: 0; z-index: 900; background: #ffd25a; color: var(--tinta); text-align: center; font-weight: 800; padding: calc(6px + env(safe-area-inset-top)) 12px 6px; box-shadow: 0 2px 6px #0003; }
 .aviso-versao { position: fixed; left: 50%; bottom: calc(76px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 950; width: min(420px, 92vw); display: flex; align-items: center; gap: 10px; justify-content: space-between; background: #fff; color: var(--tinta); border-radius: 14px; padding: 10px 12px; box-shadow: 0 4px 14px #0004; font-weight: 700; }
 .aviso-versao .botao { padding: 8px 14px; font-size: 16px; flex: none; }

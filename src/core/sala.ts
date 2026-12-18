@@ -316,11 +316,15 @@ export function jogoAtivo(s: EstadoSala | VistaSala): JogoComum | null {
   return jogoEmCurso(s)?.g ?? null;
 }
 
+/** chega gente para `j` (`n` = os que jogam)? Jogos de votação (18/12): a plateia conta para o mínimo, mas há de haver `minJogam` a jogar mesmo */
+const chegaGente = (s: EstadoSala, j: JogoQualquer, n: number): boolean =>
+  j.minJogam !== undefined ? n >= j.minJogam && ligados(s).length >= j.min : n >= j.min;
+
 /** começa `j` com os ligados (respeitando os mínimos/máximos e "só com TV" do registo) */
 function comecar(s: EstadoSala, j: JogoQualquer, agora: number, usadas: string[]): EstadoSala {
   const ids = jogam(s);
   const n = ids.length;
-  if ((j.soTv && s.semTv) || n < j.min || (j.max !== undefined && n > j.max)) return s;
+  if ((j.soTv && s.semTv) || !chegaGente(s, j, n) || (j.max !== undefined && n > j.max)) return s;
   const g = j.novo(ids, opcoesDe(s, j), agora, usadas, s.idioma, s.jogadores.filter((x) => x.cafe && ids.includes(x.id)).map((x) => x.id));
   // a plateia vota em todos os jogos: entra na audiência, ao lado dos que passaram do máximo
   const plateia = ligados(s).filter((id) => !ids.includes(id));
@@ -367,7 +371,7 @@ const jogarJa = (s: EstadoSala, jogo: string, ver: boolean, agora: number): Esta
 function daAgora(s: EstadoSala, id: string): boolean {
   const j = jogoPorId(id);
   const n = jogam(s).length;
-  return !!j && podeJogar(s, id) && n >= j.min && (j.max === undefined || n <= j.max);
+  return !!j && podeJogar(s, id) && chegaGente(s, j, n) && (j.max === undefined || n <= j.max);
 }
 
 /** gira a roleta entre os `jogos` que dão (do torneio: os ainda não jogados); null = nenhum dá */

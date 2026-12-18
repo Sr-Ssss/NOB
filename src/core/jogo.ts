@@ -50,6 +50,13 @@ export function pausaPorFalta<E extends ComPausa>(e: E, falta: boolean, agora: n
 /** quantos de `ids` estão em `ligados` */
 export const quantosLigados = (ids: string[], ligados: string[]): number => ids.filter((id) => ligados.includes(id)).length;
 
+/** jogos de votação (18/12): com a plateia a completar o mínimo, bastam estes a jogar mesmo */
+export const MIN_JOGAM_PLATEIA = 2;
+
+/** falta gente nos jogos de votação: menos de `min` ligados contando a plateia, ou menos de 2 a jogar mesmo */
+export const faltaComPlateia = (e: { participantes: string[]; audiencia: string[] }, ligados: string[], min: number): boolean =>
+  quantosLigados(e.participantes, ligados) < MIN_JOGAM_PLATEIA || quantosLigados([...e.participantes, ...e.audiencia], ligados) < min;
+
 /** sem acentos, minúsculas, só letras/números separados por um espaço */
 export function normalizar(s: string): string {
   return s

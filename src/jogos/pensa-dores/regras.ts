@@ -1,5 +1,5 @@
 import { baralhar } from '../../core/ids';
-import { irPara, pausaPorFalta, podio, quantosLigados, type Podio, SEM_FIM_S } from '../../core/jogo';
+import { irPara, pausaPorFalta, podio, type Podio, SEM_FIM_S, faltaComPlateia } from '../../core/jogo';
 
 /** Pensa-Dores: regras em info/jogos/respostas-rapidas.md (todos contra todos, 3 perguntas por ronda) */
 
@@ -274,7 +274,7 @@ export function reduzPensa(e: EstadoPensa, acao: AcaoPensa, agora: number): Esta
     case 'ligados': {
       const s: EstadoPensa = { ...e, ligados: acao.ids };
       if (s.fase === 'fim') return s;
-      return pausaPorFalta(s, quantosLigados(todos(s), acao.ids) < MIN_LIGADOS, agora);
+      return pausaPorFalta(s, faltaComPlateia(s, acao.ids, MIN_LIGADOS), agora);
     }
     case 'responder': {
       if (pausadoPensa(e) || e.fase !== 'escrever' || !valida(acao.q) || !e.participantes.includes(acao.id)) return e;

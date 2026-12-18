@@ -1,5 +1,5 @@
 import { baralhar } from '../../core/ids';
-import { pausaPorFalta, podio, type Podio } from '../../core/jogo';
+import { pausaPorFalta, podio, type Podio, faltaComPlateia } from '../../core/jogo';
 
 /** Se Vira!: regras em info/jogos/apresentacao-surpresa.md */
 
@@ -408,7 +408,7 @@ function todosFeito(e: EstadoSevira): boolean {
 }
 
 function faltaGente(e: EstadoSevira): boolean {
-  return e.fase !== 'fim' && ligadosDe(e, e.participantes).length < MIN_JOGADORES;
+  return e.fase !== 'fim' && faltaComPlateia(e, e.ligados, MIN_JOGADORES);
 }
 
 function validaImagem(img: Imagem, links: boolean): boolean {

@@ -10,7 +10,7 @@ import { COM_ECRAS, acaoDefinir, opcoesNaVista } from '../jogos/ecras';
 import { Boneco, Pensando } from '../ui/comuns';
 import { PopupIndecisos, PopupTorneio } from '../ui/modos';
 import { IconeJogo } from '../ui/IconeJogo';
-import { SvgDado, SvgPessoas, SvgPlay, SvgRelogio, SvgTaca } from '../ui/iconesMenu';
+import { SvgDado, SvgPessoas, SvgPlateiaJogo, SvgPlay, SvgRelogio, SvgTaca } from '../ui/iconesMenu';
 import { CorpoInfo } from '../ui/infoJogo';
 import { infoDe } from '../ui/ComoJogar';
 
@@ -23,7 +23,8 @@ export function MenuJogos({ vista, enviar, fechar, lider = true }: { vista: Vist
   const [aberto, setAberto] = useState<string | null>(null);
   const [modos, setModos] = useState<'indecisos' | 'torneio' | null>(null);
   const n = vista.jogadores.filter((j) => j.ligado && !j.plateia).length;
-  const lista = ordenarMenu(CATALOGO, n, vista.semTv);
+  const p = vista.jogadores.filter((j) => j.ligado && j.plateia).length;
+  const lista = ordenarMenu(CATALOGO, n, vista.semTv, p);
   const jogo = lista.find((j) => j.id === aberto);
 
   return (
@@ -49,14 +50,15 @@ export function MenuJogos({ vista, enviar, fechar, lider = true }: { vista: Vist
       )}
       <ol class="lista-tel">
         {lista.map((j) => {
-          const m = motivo(j, n, vista.semTv);
+          const m = motivo(j, n, vista.semTv, p);
           return (
             <li key={j.id}>
-              <button class={'cartao item-tel' + (m ? ' esbatido' : '')} onClick={() => setAberto(j.id)} title={m ? textoMotivo(j, n, vista.semTv) : undefined}>
+              <button class={'cartao item-tel' + (m ? ' esbatido' : '')} onClick={() => setAberto(j.id)} title={m ? textoMotivo(j, n, vista.semTv, p) : undefined}>
                 {/* 17/12: lista larga — arte à esquerda; tempo e jogadores no canto de cima à direita; todos os tipos em baixo */}
                 <IconeJogo id={j.id} />
                 <span class="item-tel-texto">
                   <small class="canto-tel">
+                    <SvgPlateiaJogo tem={!!j.plateia} titulo={t(j.plateia ? 'comPlateia' : 'semPlateia')} />
                     <SvgRelogio /> {j.minutos}
                     <SvgPessoas /> {j.min}–{j.max}
                   </small>
@@ -94,7 +96,8 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar, lider }: { j: InfoJog
   const [tutorial, setTutorial] = useState(false);
   const [verTut, setVerTut] = useState(false);
   const Tut = TUTORIAIS[j.id];
-  const m = motivo(j, n, vista.semTv);
+  const p = vista.jogadores.filter((x) => x.ligado && x.plateia).length;
+  const m = motivo(j, n, vista.semTv, p);
   const info = infoDe(j.id);
   // opções do jogo (sem TV não há as dos jogos "só com TV"); só o líder as muda
   const reg = lider ? COM_ECRAS.find((x) => x.id === j.id && !(x.soTv && vista.semTv)) : undefined;
@@ -144,11 +147,11 @@ function PopupJogo({ j, vista, n, enviar, fechar, aoJogar, lider }: { j: InfoJog
           </p>
           <p class="desc">{descricao(j, vista.idioma)}</p>
           <p class="mini">
-            <Icone n="relogio" /> {t('minutosN', { m: j.minutos })} · <Icone n="pessoas" /> {t('jogadoresN', { a: j.min, b: j.max })}
+            <SvgPlateiaJogo tem={!!j.plateia} titulo={t(j.plateia ? 'comPlateia' : 'semPlateia')} /> <Icone n="relogio" /> {t('minutosN', { m: j.minutos })} · <Icone n="pessoas" /> {t('jogadoresN', { a: j.min, b: j.max })}
           </p>
           {m ? (
             <p class="porque">
-              <Icone n="aviso" /> {textoMotivo(j, n, vista.semTv)}
+              <Icone n="aviso" /> {textoMotivo(j, n, vista.semTv, p)}
             </p>
           ) : !lider ? (
             <p class="porque">

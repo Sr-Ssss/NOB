@@ -31,6 +31,21 @@ describe('plateia e café com leite', () => {
     }
   });
 
+  it('jogos de votação (18/12): 2 a jogar + 2 na plateia chega; 1 a jogar não; jogos sem votação contam só quem joga', () => {
+    let s = com(4);
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j3', marca: 'plateia', valor: true });
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j4', marca: 'plateia', valor: true });
+    for (const [jogo, chave] of [['5050', 'jogo'], ['pensa', 'pensa'], ['mona', 'mona'], ['ideias', 'ideias'], ['sevira', 'sevira']] as const) {
+      const c = r(s, { tipo: 'comecar', id: 'j1', jogo }) as unknown as Record<string, { participantes: string[]; audiencia: string[]; pausaRestante: number | null } | null>;
+      expect(c[chave]?.participantes, jogo).toEqual(['j1', 'j2']);
+      expect(c[chave]?.audiencia, jogo).toEqual(['j3', 'j4']);
+      expect(c[chave]?.pausaRestante, jogo).toBeNull();
+    }
+    expect(r(s, { tipo: 'comecar', id: 'j1', jogo: 'semjuizo' }).semjuizo).toBeFalsy();
+    const um = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j2', marca: 'plateia', valor: true });
+    expect(r(um, { tipo: 'comecar', id: 'j1', jogo: '5050' }).jogo).toBeFalsy();
+  });
+
   it('quem entra com a opção ligada é plateia e pode repetir o boneco, mas não o nome', () => {
     let s = com(3);
     s = r(s, { tipo: 'plateia_novos', id: 'j1', valor: true });

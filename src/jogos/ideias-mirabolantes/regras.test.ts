@@ -226,9 +226,10 @@ describe('Ideias Mirabolantes', () => {
     expect(e.terminaEm).toBe(85_000);
   });
 
-  it('a audiência não conta para a pausa', () => {
+  it('a plateia conta para a pausa (18/12): 2 jogadores + 1 audiência seguem; 1 jogador + 2 audiência pausam', () => {
     const e = { ...novoIdeias(ids(3), {}, 0, P), audiencia: ['a1'] };
-    expect(reduzIdeias(e, { tipo: 'ligados', ids: ['j1', 'j2', 'a1'] }, 10_000).pausaRestante).toBe(35_000);
+    expect(reduzIdeias(e, { tipo: 'ligados', ids: ['j1', 'j2', 'a1'] }, 10_000).pausaRestante).toBeNull();
+    expect(reduzIdeias({ ...e, audiencia: ['a1', 'a2'] }, { tipo: 'ligados', ids: ['j1', 'a1', 'a2'] }, 10_000).pausaRestante).toBe(35_000);
   });
 
   it('desligado não trava: a fase acaba quando os ligados enviam', () => {

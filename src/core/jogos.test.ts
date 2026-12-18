@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CATALOGO, motivo, ordenarMenu } from './jogos';
+import { LISTA } from './registo';
 
 const j = (id: string) => CATALOGO.find((x) => x.id === id)!;
 /** sem o jogo de teste "Desenho no Ar" (5 min, ficaria à frente de todos) */
@@ -17,6 +18,16 @@ describe('menu de jogos', () => {
     for (const x of CATALOGO.filter((y) => y.max >= 8)) expect(motivo(x, 8, true)).toBeNull();
     expect(motivo(j('duelo'), 8, true)).toEqual({ tipo: 'muitos', max: 4, tem: 8 });
     expect(CATALOGO.some((x) => x.precisaTv)).toBe(false);
+  });
+
+  it('plateia (18/12): conta para o mínimo nos jogos de votação; o catálogo bate com o registo', () => {
+    expect(motivo(j('5050'), 2, false, 1)).toBeNull();
+    expect(motivo(j('pensa'), 2, false, 2)).toBeNull();
+    expect(motivo(j('pensa'), 2, false, 1)).toEqual({ tipo: 'poucos', precisa: 4, tem: 3 });
+    expect(motivo(j('5050'), 1, false, 5)?.tipo).toBe('poucos');
+    expect(motivo(j('pirata'), 3, false, 5)?.tipo).toBe('poucos');
+    for (const x of LISTA) expect(j(x.id).minJogam, x.id).toBe(x.minJogam);
+    for (const x of CATALOGO) if (x.minJogam) expect(x.plateia, x.id).toBe(true);
   });
 
   it('ordem do menu: os que dão primeiro, por duração; os que não dão no fim', () => {

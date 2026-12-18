@@ -1,5 +1,5 @@
 import { baralhar } from '../../core/ids';
-import { irPara, pausaPorFalta, podio as podioComum, quantosLigados, type Podio, SEM_FIM_S } from '../../core/jogo';
+import { irPara, pausaPorFalta, podio as podioComum, type Podio, SEM_FIM_S, faltaComPlateia } from '../../core/jogo';
 
 export type Lado = 'a' | 'b';
 
@@ -211,7 +211,7 @@ export function reduz5050(e: Estado5050, acao: Acao5050, agora: number): Estado5
     case 'ligados': {
       const s: Estado5050 = { ...e, ligados: acao.ids };
       if (s.fase === 'fim') return s;
-      return pausaPorFalta(s, quantosLigados([...s.participantes, ...s.audiencia], acao.ids) < MIN_LIGADOS, agora);
+      return pausaPorFalta(s, faltaComPlateia(s, acao.ids, MIN_LIGADOS), agora);
     }
     case 'enviar': {
       if (e.fase !== 'escrever' || pausado(e) || !e.participantes.includes(acao.id)) return e;

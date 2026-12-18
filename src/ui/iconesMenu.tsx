@@ -8,6 +8,16 @@ export const SvgRelogio = () => (
   </svg>
 );
 
+/** menu de jogos (18/12), à esquerda do tempo: olho = a plateia participa (vota); olho com risco vermelho = não participa */
+export const SvgPlateiaJogo = ({ tem, titulo }: { tem: boolean; titulo: string }) => (
+  <svg {...svgP} class="ico" aria-hidden={undefined} role="img">
+    <title>{titulo}</title>
+    <path d="M2 12c2.5-4.5 6-6.5 10-6.5s7.5 2 10 6.5c-2.5 4.5-6 6.5-10 6.5S4.5 16.5 2 12z" />
+    <circle cx="12" cy="12" r="2.8" />
+    {!tem && <path d="M4 20 20 4" stroke="#e5484d" stroke-width="3" />}
+  </svg>
+);
+
 export const SvgPessoas = () => (
   <svg {...svgP} class="ico">
     <circle cx="9" cy="8" r="3.5" />

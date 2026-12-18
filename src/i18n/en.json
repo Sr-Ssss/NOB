@@ -219,6 +219,8 @@
   "porqueMuitos": "Max {n} players (you have {t})",
   "jogadoresN": "{a}–{b} players",
   "minutosN": "~{m} min",
+  "comPlateia": "The audience takes part (votes and counts toward the minimum)",
+  "semPlateia": "The audience only watches",
   "okParaComecar": "Press OK to start",
   "videoEmBreve": "how-to-play video (coming soon)",
   "entraNoCelular": "Join on your phone: NOB app or QR code",
