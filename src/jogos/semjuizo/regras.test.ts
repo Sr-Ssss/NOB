@@ -240,6 +240,9 @@ describe('Sem Juízo: veredito e pontos', () => {
     expect([e.fase, e.resultado!.culpado, e.resultado!.desempate]).toEqual(['revelar', false, true]);
     // réu: 3/5 de 100 + 50; acusador: 2/5
     expect(e.resultado!.pontos).toEqual({ reu: 110, acusador: 40 });
+    // (18/12) jurado que acertou no veredito +50; o juiz +50 sempre
+    expect(e.juri.map((id) => e.pontos[id])).toEqual([0, 0, 50]);
+    expect(e.pontos[e.juiz!]).toBe(50);
     expect(tempo(e).fase).toBe('fim');
   });
 

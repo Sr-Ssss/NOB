@@ -1,6 +1,6 @@
 import { t } from '../../core/i18n';
-import { nomeDe } from '../5050/tv';
-import { Barra, Carimbo, Circ, Coluna, FimJulgamento, FolhaCaso, Fr, Juri, Letra, Poderes, ProvaGrande, Reacoes, Votos, ladoAgora, narrar, txt, type PropsSemJuizo } from './comuns';
+import { Pensando } from '../../ui/comuns';
+import { Barra, Carimbo, Circ, Coluna, FimJulgamento, Fr, Juri, Letra, Poderes, ProvaGrande, Reacoes, Votos, ladoAgora, narrar, txt, type PropsSemJuizo } from './comuns';
 import { Icone } from './icones';
 
 /** TV = o monitor de provas na parede do tribunal: acusação à esquerda (vermelho), defesa à direita (azul), juiz em cima, júri em baixo */
@@ -37,12 +37,8 @@ export function TvSemJuizo({
         {f !== 'caso' && f !== 'fim' && <p class="sj-caso">{txt(v.caso, sala)}</p>}
 
         <div class="sj-palco">
-          {f === 'caso' && (
-            <>
-              <FolhaCaso sala={sala} caso={v.caso} />
-              <Letra cls="sj-acusa">{t('sjAcusa', { a: nomeDe(sala, v.acusador), r: nomeDe(sala, v.reu) })}</Letra>
-            </>
-          )}
+          {/* (18/12) o caso só aparece depois de o juiz o aprovar ou escrever */}
+          {f === 'caso' && <Pensando />}
           {(f === 'provas' || f === 'escolher') && (ultima >= 0 ? <ProvaGrande v={v} i={ultima} fotos={fotos} /> : <div class="sj-grande vazio">?</div>)}
           {comProva && (
             <ProvaGrande v={v} i={f.startsWith('objecao') && v.objecao ? v.objecao.i : ultima} fotos={fotos}>

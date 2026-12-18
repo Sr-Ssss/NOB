@@ -16,6 +16,8 @@ const DEMOS: Record<string, string[]> = {
   pirata: ['carta', 'noite', 'amanhecer', 'artilheiro', 'disparo', 'discussao', 'votar', 'resultado', 'assombrar', 'fim', 'discussao&eu=j3', 'resultado&eu=j3&semtv=1'],
   maquinas: ['carta', 'nomear', 'votar', 'votos', 'comandante', 'piloto', 'entrou', 'poder', 'ver', 'discussao', 'fim'],
   rei: ['ir', 'carta', 'lider', 'ronda', 'refens', 'batata', 'votar', 'troca', 'aposta', 'fim', 'troca&eu=j13', 'lider&semtv=1'].map((f) => f + '&n=24'),
+  // máx. 10 jogadores (o n=16 da demo fica nos 10)
+  semjuizo: ['caso', 'provas&papel=juri', 'escolher', 'explicar&papel=juri', 'objecao&papel=juiz', 'objecao_res', 'testemunha', 'juri&papel=juri', 'desempate&papel=juiz', 'revelar', 'fim', 'explicar&papel=juri&semtv=1'],
 };
 const ECRAS = [
   { ecra: 'tv', viewport: { width: 1920, height: 1080 } },

@@ -14,7 +14,7 @@ import { extrasRei, telsRei, type ExtraFoto } from '../jogos/rei-dragao/montra';
 /**
  * Só em dev: `#/montra?jogo=pensa&n=6&semtv=0`. Joga o jogo sozinho com bots (o mesmo motor de src/core/ia.test.ts)
  * e guarda cada fase (entrada e fim, até 2 vezes cada); mostra a TV e 3 telemóveis (o líder parado + 2 bots).
- * Fases que os bots sozinhos não alcançam (Máquinas "veto", Sem Juízo "provas"/"objecao"/"testemunha"/"juri", Ragerob "montar", Duelo "lobo"): ver `VOLTAS`.
+ * Fases que os bots sozinhos não alcançam (Máquinas "veto", Sem Juízo "provas"/"objecao"/"testemunha"/"juri" (saem com n ≥ 4), Ragerob "montar", Duelo "lobo"): ver `VOLTAS`.
  * Para ver os ecrãs todos sem jogar e sem gastar tokens: o utilizador abre e navega sozinho.
  */
 interface Foto {

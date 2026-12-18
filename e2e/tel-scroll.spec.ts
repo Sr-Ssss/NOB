@@ -36,7 +36,7 @@ const EXTRA: Record<string, string[]> = {
   maquinas: ['eu=j2&fase=comandante', 'eu=j3&fase=piloto', ...['eu=j1&fase=comandante', 'eu=j2&fase=piloto'].flatMap((q) => [q + '&n=10', q + '&n=10&semtv=1'])],
   // 18/12: quem muda de sala (j13) e quem fica, o líder com 24, sem TV os líderes sorteados
   rei: ['eu=j3&fase=refens', 'eu=j5&fase=votar', ...['eu=j13&fase=troca', 'eu=j9&fase=troca', 'eu=j3&fase=ronda', 'eu=j3&fase=refens', 'eu=j1&fase=batata', 'eu=j4&fase=lider'].flatMap((q) => [q + '&n=24', q + '&n=24&semtv=1'])],
-  semjuizo: ['papel=juiz&fase=caso', 'papel=juiz&fase=objecao', 'papel=juiz&fase=desempate', 'papel=reu&fase=explicar', 'papel=juri&fase=explicar', 'papel=juri&fase=juri', 'papel=juri&fase=provas', 'papel=acusador&fase=escolher&n=10', 'semtv=1&papel=juri&fase=revelar&n=10'],
+  semjuizo: ['papel=juiz&fase=caso', 'papel=juiz&fase=objecao', 'papel=juiz&fase=desempate', 'papel=reu&fase=explicar', 'papel=juri&fase=explicar', 'papel=juri&fase=juri', 'papel=juri&fase=provas', 'papel=acusador&fase=escolher&n=10', 'semtv=1&papel=juri&fase=revelar&n=10', 'semtv=1&papel=juri&fase=explicar', 'semtv=1&papel=juiz&fase=objecao'],
 };
 
 /** fundo do conteúdo (sem o padding do `.pag` nem o que é fixo); acaba antes do código da sala e dos botões fixos (Identidade, Mostrar) */

@@ -5,7 +5,7 @@ import { Temporizador } from '../../ui/comuns';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
 import { infoSemJuizo } from './info';
 import { nomeDe } from '../5050/tv';
-import { Carimbo, Circ, FimJulgamento, FolhaCaso, FotoProva, Fr, Letra, ProvaGrande, REACOES, Saco, Selo, Votos, ladoAgora, narrar, type Frase, type PropsSemJuizo } from './comuns';
+import { Carimbo, Circ, FimJulgamento, FolhaCaso, FotoProva, Fr, Letra, ProvaGrande, REACOES, Saco, Selo, Votos, ladoAgora, narrar, txt, type Frase, type PropsSemJuizo } from './comuns';
 import { Martelo } from './desenhos';
 import { Icone, type NomeIcone } from './icones';
 import { MinhasProvas } from './galeria';
@@ -262,15 +262,8 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
   // o que este telemóvel mostra no meio
   let meio;
   let frase = narrar(sala, v);
-  if (f === 'caso')
-    meio = juiz ? (
-      <Caso key={v.caso.id} {...props} />
-    ) : (
-      <>
-        <FolhaCaso sala={sala} caso={v.caso} />
-        {lado && <MinhasProvas privado={privado} jogar={jogar} />}
-      </>
-    );
+  // (18/12) o caso só aparece aos outros depois de o juiz o aprovar
+  if (f === 'caso') meio = juiz ? <Caso key={v.caso.id} {...props} /> : lado ? <MinhasProvas privado={privado} jogar={jogar} /> : <Selo />;
   else if (f === 'provas') meio = jurado && privado.oferta.length > 0 && !v.feitos.includes(eu) ? <Dar {...props} /> : <Selo />;
   else if (f === 'escolher' && lado === vez) {
     frase = { txt: t('sjEscolha') };
@@ -279,7 +272,7 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
     frase = { ic: 'martelo', txt: t('sjDecida', { nome: nomeDe(sala, v.objecao?.quem === 'reu' ? v.reu : v.acusador) }) };
     meio = (
       <>
-        <ProvaGrande v={v} i={ultima} fotos={privado.fotos} />
+        {semTv && <ProvaGrande v={v} i={ultima} fotos={privado.fotos} />}
         <div class="sj-acoes">
           <button class="sj-acao grande" onClick={() => jogar({ tipo: 'sj_decidir', id: '', aceite: true })}>
             <Icone n="ok" />
@@ -297,7 +290,8 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
     meio = <Selo />;
   } else if (fala) {
     if (f === 'explicar' && lado === vez) frase = { ic: 'fala', txt: t('sjExplique') };
-    const prova = (semTv || lado === vez || juiz) && v.mesa[ultima] ? <ProvaGrande v={v} i={ultima} fotos={privado.fotos} /> : null;
+    // (18/12) com TV a prova só aparece na TV; sem TV, no telemóvel de todos
+    const prova = semTv && v.mesa[ultima] ? <ProvaGrande v={v} i={ultima} fotos={privado.fotos} /> : null;
     meio = (
       <>
         {prova}
@@ -314,7 +308,7 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
       <>
         <Carimbo culpado={v.resultado.culpado} />
         {semTv && <Votos sala={sala} v={v} tam={44} />}
-        {lado && <Letra cls="sj-papel">+{v.resultado.pontos[lado]}</Letra>}
+        {(lado || juiz || jurado) && <Letra cls="sj-papel">+{v.pontos[eu] ?? 0}</Letra>}
       </>
     );
   } else if (f === 'fim') {
@@ -344,7 +338,6 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
         info={infoSemJuizo}
         segredo={olhoFase(v.fase, ['provas', 'escolher', 'objecao', 'juri', 'desempate'], ['caso', 'explicar', 'objecao_res', 'testemunha', 'revelar'])}
         tempo={f !== 'fim' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-        linha={<span>{t('sjNome')}</span>}
         pausa={v.restante !== null}
       />
       {f !== 'fim' && (
@@ -357,7 +350,7 @@ export function TelemovelSemJuizo({ sala, v, agora, eu, enviar, privado: pr }: P
           <Fr f={frase} />
         </p>
       )}
-      {f === 'caso' && !juiz && <p class="sj-sub">{t('sjAcusa', { a: nomeDe(sala, v.acusador), r: nomeDe(sala, v.reu) })}</p>}
+      {semTv && f !== 'caso' && f !== 'fim' && <p class="sj-caso">{txt(v.caso, sala)}</p>}
       {meio}
     </div>
   );

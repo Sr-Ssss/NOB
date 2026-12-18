@@ -33,6 +33,10 @@ export const T_DESEMPATE = 15;
 export const T_REVELAR = 12;
 export const PONTOS_VOTOS = 100;
 export const PONTOS_VEREDITO = 50;
+/** (18/12) jurado que votou como o veredito final; a plateia vota mas não pontua */
+export const PONTOS_JURI = 50;
+/** (18/12) o juiz ganha sempre: conduziu o julgamento */
+export const PONTOS_JUIZ = 50;
 /** caso escrito pelo juiz */
 export const MAX_CASO = 90;
 /** reações do júri: quantas guardar e intervalo mínimo por pessoa */
@@ -382,6 +386,8 @@ function revelar(e: EstadoSemJuizo, agora: number): EstadoSemJuizo {
     acusador: PONTOS_VOTOS - parteReu + (culpado ? PONTOS_VEREDITO : 0),
   };
   const pontos = { ...e.pontos, [e.reu]: pontosJ.reu, [e.acusador]: pontosJ.acusador };
+  for (const id of e.juri) pontos[id] = e.votos[id] === culpado ? PONTOS_JURI : 0;
+  if (e.juiz) pontos[e.juiz] = PONTOS_JUIZ;
   const resultado: Resultado = { culpado, votos: e.votos, desempate: idJuiz(e) in e.votos, pontos: pontosJ };
   return irPara({ ...e, pontos, resultado }, 'revelar', T_REVELAR, agora);
 }

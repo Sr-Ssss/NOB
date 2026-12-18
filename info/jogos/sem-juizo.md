@@ -81,7 +81,7 @@ Pedidos do utilizador: tirar a ⭐; mais interação júri ↔ partes; o juiz de
 - Reações anónimas do júri na TV (😮 🤔 😂 👎).
 - 🔨 **Veredito** (mudado 09/12 a pedido do utilizador): júri vota em segredo; depois o **juiz vota sempre, por último**, vendo os votos do júri (fase interna `desempate`). O voto do juiz vale 2 se júri + juiz for par (nunca há empate), senão 1. Juiz sem voto a tempo: segue a maioria do júri; empate ou sem júri, à sorte. Os pontos (100) dividem-se pelos votos ponderados. Sem juiz humano (só testes com bots): júri decide, empate à sorte.
 - Revelação: CULPADO/INOCENTE + votos + pontos (sem sentença).
-- Pontos: 100 pelos votos do júri + 50 a quem ganha; juiz e júri sem pontos.
+- Pontos: 100 pelos votos do júri + 50 a quem ganha; ~~juiz e júri sem pontos~~ (18/12: jurado que vota como o veredito +50, juiz +50 sempre; plateia sem pontos).
 - Saem: ⭐ estrela, ⚡ Contradição, sentença parva, voto do juiz ×2, vários julgamentos.
 - Estado atual capturado: `prints-montra/juizo-atual-tv.png`, `juizo-atual-tel.png` (`node prints-montra/prints-juizo.mjs tv|tel [fases]`).
 

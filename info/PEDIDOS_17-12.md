@@ -193,6 +193,14 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 - **[P] Repensar a pontuação** (afeta o total no torneio; o júri não faz nada nem ganha pontos): planear com o utilizador.
 - Telemóvel com TV: não mostrar o caso aos outros antes de o juiz aprovar; acusador/acusado idem; tirar "opcional, enquanto o juiz escolhe…"; **a prova não aparece no telemóvel** (só na TV) — sem TV, a prova aparece no telemóvel de todos durante a explicação.
 - Montra: faltam as fases `provas`, `objecao`, `objecao_res`, `testemunha`, `juri` (bots não chegam lá).
+- **Feito (18/12):**
+  - TV: na fase `caso` só o juiz + balão "a pensar" (sem caso nem "A acusa B"); depois o caso num cartão branco grande (2.6cqw, até 2 linhas).
+  - O lado que não fala escurece todo (coluna com boneco/provas e fichas do canto), não só o fundo.
+  - Pontuação (escolha do utilizador): jurado que votou como o veredito +50; juiz +50 sempre; acusador/réu como antes (100 pelos votos + 50); plateia vota sem pontos. `PONTOS_JURI`/`PONTOS_JUIZ` em `regras.ts` + teste.
+  - Telemóvel: na fase `caso` os outros não veem o caso nem "A acusa B" (lados: só as suas provas; resto: selo); aviso da galeria sem "Opcional, enquanto o juiz…"; com TV a prova não aparece em nenhum telemóvel (nem do lado que explica nem do juiz na objeção); sem TV aparece a todos + caso no topo; na revelação juiz e jurados também veem os seus +pontos.
+  - T3: tirado "Sem Juízo" do cabeçalho do telemóvel (a TV não tinha). T1/T2 não fazem falta (1 julgamento, pontos só no fim).
+  - Montra: [V] já chega a todas as fases (`VOLTAS` com juiz/júri humanos, objeção e testemunha), com e sem TV, n=6.
+  - e2e: `semjuizo` no `desempenho.spec.ts` (12 fases, tel+TV) + 2 casos sem TV no `tel-scroll`; tel/tv-scroll/desempenho 79/79 verdes. Com animações ligadas (CPU 6×): 60 fps e 0 tarefas longas em todas as fases → nada a otimizar.
 
 ### Ragerob
 - TV (leilão): nomes dos equipamentos, personagens e dinheiro **maiores**. Aposta e instalar: robôs, nomes dos robôs, personagens e nomes **maiores** (tem de caber em qualquer TV).
