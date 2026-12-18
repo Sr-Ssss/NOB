@@ -431,7 +431,8 @@ function todosFeito(e: EstadoSemJuizo): boolean {
     const l = e.juri.filter((id) => e.ligados.includes(id));
     return l.length > 0 && l.every((id) => juradoAcabou(e, id));
   }
-  const ids = aVotar(e).filter((id) => e.ligados.includes(id));
+  // (18/12) a plateia que saiu também conta: o veredito espera por ela até ao fim do tempo
+  const ids = aVotar(e).filter((id) => e.ligados.includes(id) || e.audiencia.includes(id));
   return ids.length > 0 && ids.every((id) => id in e.votos);
 }
 

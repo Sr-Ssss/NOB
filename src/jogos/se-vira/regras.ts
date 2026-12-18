@@ -324,9 +324,10 @@ function todosFeito(e: EstadoSevira): boolean {
     return l.length > 0 && l.every((id) => e.enviaram.includes(id));
   }
   if (e.fase === 'nota') {
-    const l = ligadosDe(e, plateia(e));
+    // (18/12) a plateia (audiência) que saiu também conta: espera por ela até ao fim do tempo
+    const l = [...ligadosDe(e, plateia(e)), ...e.audiencia.filter((id) => !e.ligados.includes(id))];
     const n = e.notas[e.apresentadores[e.atual]] ?? {};
-    return l.length > 0 && l.every((id) => id in n);
+    return ligadosDe(e, plateia(e)).length > 0 && l.every((id) => id in n);
   }
   return false;
 }

@@ -304,7 +304,9 @@ function comecar(s: EstadoSala, j: JogoQualquer, agora: number, usadas: string[]
   const g = j.novo(ids, opcoesDe(s, j), agora, usadas, s.idioma, s.jogadores.filter((x) => x.cafe && ids.includes(x.id)).map((x) => x.id));
   // a plateia vota em todos os jogos: entra na audiência, ao lado dos que passaram do máximo
   const plateia = ligados(s).filter((id) => !ids.includes(id));
-  return com(s, j.chave, plateia.length ? { ...g, audiencia: [...g.audiencia, ...plateia] } : g);
+  if (!plateia.length) return com(s, j.chave, g);
+  // o jogo passa a saber que a plateia está ligada (senão as votações esperavam por ela como se tivesse saído)
+  return passarAoJogo(com(s, j.chave, { ...g, audiencia: [...g.audiencia, ...plateia] }), { tipo: 'ligados', ids: ligados(s) }, agora);
 }
 
 /** começa o jogo pedido (desconhecido = o 50/50) */
@@ -319,7 +321,8 @@ export function podeComecar(s: EstadoSala): boolean {
 
 /** todos os humanos ligados carregaram em "Pronto" (os bots contam como prontos) */
 export function todosProntos(s: Pick<EstadoSala, 'jogadores'>): boolean {
-  const h = s.jogadores.filter((j) => j.ligado && !j.bot);
+  // a plateia não entra no "Pronto" (18/12)
+  const h = s.jogadores.filter((j) => j.ligado && !j.bot && !j.plateia);
   return h.length > 0 && h.every((j) => j.pronto);
 }
 

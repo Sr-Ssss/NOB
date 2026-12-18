@@ -135,12 +135,41 @@ export function Miniatura({ Tut }: { Tut: (p: PropsTutorial) => preact.JSX.Eleme
   );
 }
 
+/** dicas dos toques (18/12): cada bolinha some quando a pessoa usa esse toque; guardado no aparelho */
+const CHAVE_DICAS = 'nob.dicasToques';
+type Zona = 0 | 1 | 2;
+function lerDicas(): Zona[] {
+  try {
+    const v = JSON.parse(localStorage.getItem(CHAVE_DICAS) ?? '[]');
+    return Array.isArray(v) ? v.filter((x): x is Zona => x === 0 || x === 1 || x === 2) : [];
+  } catch {
+    return [];
+  }
+}
+const TEXTO_DICA: Record<Zona, { pt: string; en: string }> = {
+  0: { pt: 'Toque aqui para voltar', en: 'Tap here to go back' },
+  1: { pt: 'Toque aqui para pausar', en: 'Tap here to pause' },
+  2: { pt: 'Toque aqui para passar', en: 'Tap here to skip' },
+};
+
 /**
  * toques como nas histórias do Instagram (pedido de 17/12): tocar no terço esquerdo recua, no direito avança;
  * no meio: segurar = pausa enquanto o dedo está em baixo; tocar = liga/desliga a pausa
  */
 function ToquesTutorial({ pausa, ant, prox, pausar }: { pausa: boolean; ant: () => void; prox: () => void; pausar: (v: boolean) => void }) {
   const toque = useRef<{ t: number; zona: number; pausaAntes: boolean } | null>(null);
+  const [aprendidas, setAprendidas] = useState<Zona[]>(lerDicas);
+  const aprendeu = (z: Zona) => {
+    if (aprendidas.includes(z)) return;
+    const n = [...aprendidas, z];
+    setAprendidas(n);
+    try {
+      localStorage.setItem(CHAVE_DICAS, JSON.stringify(n));
+    } catch {
+      /* sem armazenamento */
+    }
+  };
+  const en = idiomaAtual() === 'en';
   const zonaDe = (e: PointerEvent) => {
     const r = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const x = (e.clientX - r.left) / r.width;
@@ -156,6 +185,7 @@ function ToquesTutorial({ pausa, ant, prox, pausar }: { pausa: boolean; ant: () 
     toque.current = null;
     if (!tq) return;
     const curto = Date.now() - tq.t < 250;
+    if (curto) aprendeu(tq.zona as Zona);
     if (tq.zona === 0) {
       if (curto) ant();
     } else if (tq.zona === 2) {
@@ -172,9 +202,18 @@ function ToquesTutorial({ pausa, ant, prox, pausar }: { pausa: boolean; ant: () 
   // teclado (detail 0 = Enter/Espaço): os botões fazem o mesmo que o toque
   return (
     <div class="tut-toques" onPointerDown={baixo} onPointerUp={cima} onPointerCancel={cancelar} onContextMenu={(e) => e.preventDefault()}>
-      <button class="tut-zona" aria-label="Anterior" onClick={(e) => e.detail === 0 && ant()} />
-      <button class="tut-zona" aria-label={pausa ? 'Continuar' : 'Pausar'} onClick={(e) => e.detail === 0 && pausar(!pausa)} />
-      <button class="tut-zona" aria-label="Próximo" onClick={(e) => e.detail === 0 && prox()} />
+      <button class="tut-zona" aria-label="Anterior" onClick={(e) => e.detail === 0 && (aprendeu(0), ant())} />
+      <button class="tut-zona" aria-label={pausa ? 'Continuar' : 'Pausar'} onClick={(e) => e.detail === 0 && (aprendeu(1), pausar(!pausa))} />
+      <button class="tut-zona" aria-label="Próximo" onClick={(e) => e.detail === 0 && (aprendeu(2), prox())} />
+      {/* bolinhas a piscar com a dica, até a pessoa usar cada toque */}
+      {([0, 1, 2] as Zona[])
+        .filter((z) => !aprendidas.includes(z) && !(z === 1 && pausa))
+        .map((z) => (
+          <span key={z} class={'tut-dica tut-dica-' + z} aria-hidden="true">
+            <span class="tut-dica-bola" />
+            <span class="tut-dica-txt">{TEXTO_DICA[z][en ? 'en' : 'pt']}</span>
+          </span>
+        ))}
       {pausa && (
         <span class="tut-pausado" aria-hidden="true">
           <IcoPausa />

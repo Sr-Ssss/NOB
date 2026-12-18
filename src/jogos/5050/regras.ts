@@ -191,7 +191,9 @@ function todosResponderam(e: Estado5050): boolean {
     return l.length > 0 && l.every((id) => e.enviados[id]);
   }
   if (e.fase === 'votar') {
-    const v = aVotar(e);
+    // (18/12) a plateia que saiu também conta: a votação espera por ela até ao fim do tempo
+    // (com tempo ∞ não espera, senão nunca acabava)
+    const v = [...aVotar(e), ...(e.def.votar === SEM_FIM_S ? [] : e.audiencia.filter((id) => !e.ligados.includes(id)))];
     return votantes(e).length > 0 && v.every((id) => e.votos[id]);
   }
   return false;

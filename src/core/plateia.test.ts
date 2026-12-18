@@ -91,3 +91,23 @@ describe('nome "tv"', () => {
     expect(s.novaTv).toBe('a');
   });
 });
+
+describe('plateia: Pronto e ligados (18/12)', () => {
+  it('a plateia não conta para o "Pronto"', async () => {
+    const { todosProntos } = await import('./sala');
+    let s = com(3);
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j3', marca: 'plateia', valor: true });
+    s = r(s, { tipo: 'pronto', id: 'j1', pronto: true });
+    s = r(s, { tipo: 'pronto', id: 'j2', pronto: true });
+    expect(todosProntos(s)).toBe(true);
+  });
+
+  it('no início do jogo a plateia já conta como ligada', () => {
+    let s = com(4);
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j4', marca: 'plateia', valor: true });
+    s = r(s, { tipo: 'comecar', id: 'j1', jogo: '5050' });
+    const g = s.jogo as unknown as { ligados: string[]; audiencia: string[] };
+    expect(g.audiencia).toContain('j4');
+    expect(g.ligados).toContain('j4');
+  });
+});

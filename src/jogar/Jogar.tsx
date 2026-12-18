@@ -327,7 +327,8 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
           )}
           <Avatar n={meu?.avatar ?? entrada.avatar} tam={150} />
           {/* plateia / café com leite (17/12): selo no meu boneco */}
-          {(meu?.plateia || meu?.cafe) && <span class="selo-eu">{meu.plateia ? <SvgOlho /> : <SvgCafe />}</span>}
+          {/* café com leite: só o líder vê (18/12) */}
+          {(meu?.plateia || (meu?.cafe && souLider)) && <span class="selo-eu">{meu.plateia ? <SvgOlho /> : <SvgCafe />}</span>}
         </button>
         <label class="nome-lapis">
           <input
@@ -341,13 +342,13 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
           />
           <SvgLapis />
         </label>
-        {(meu?.plateia || meu?.cafe) && <p class="mini selo-txt">{meu.plateia ? t('lbPlateiaEu') : t('lbCafe')}</p>}
+        {(meu?.plateia || (meu?.cafe && souLider)) && <p class="mini selo-txt">{meu.plateia ? t('lbPlateiaEu') : t('lbCafe')}</p>}
 
         {/* a party: todos veem os outros; o líder toca para expulsar (Passar a coroa e Tornar TV: botão da coroa no topo); robô tracejado no fim */}
         <div class="fila-bonecos">
           {outros.map((j) => (
             <button key={j.id} class={'escolha-boneco' + (j.id === eu ? ' eu' : '')} disabled={!souLider} aria-label={j.id === eu ? `${j.nome} (${t('lbEu')})` : j.nome} onClick={() => setTocado(j.id)}>
-              <Boneco j={j} tam={52} marca={marcaJogador(j, vista.vipId)} />
+              <Boneco j={j} tam={52} marca={marcaJogador(j, vista.vipId, souLider)} />
             </button>
           ))}
           {souLider && (
@@ -382,9 +383,12 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
 
       {/* em baixo, perto do polegar: Pronto; o líder tem ainda "Escolher jogo" (grande) e o comando da TV (só ícone) */}
       <div class="lobby-base">
-        <button class={'botao' + (souLider ? ' sec pronto-lider' : ' grande') + (meu?.pronto && !souLider ? ' sec' : '')} onClick={() => enviar({ tipo: 'pronto', id: '', pronto: !meu?.pronto })}>
-          {meu?.pronto ? t('prontoOk') : t('pronto')}
-        </button>
+        {/* a plateia não tem "Pronto" (18/12) */}
+        {!meu?.plateia && (
+          <button class={'botao' + (souLider ? ' sec pronto-lider' : ' grande') + (meu?.pronto && !souLider ? ' sec' : '')} onClick={() => enviar({ tipo: 'pronto', id: '', pronto: !meu?.pronto })}>
+            {meu?.pronto ? t('prontoOk') : t('pronto')}
+          </button>
+        )}
         {souLider && (
           <div class="linha">
             <button class="botao escolher-jogo cresce" onClick={() => setMenu(true)}>

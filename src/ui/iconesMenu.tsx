@@ -70,11 +70,12 @@ export const SvgRobo = ({ ligado }: { ligado: boolean }) => (
 );
 
 /** marca por cima de um boneco: coroa no líder, robô nos bots (olhos conforme a IA), ✓ em quem está pronto */
-export function marcaJogador(j: { id: string; bot?: boolean; ia?: boolean; pronto?: boolean; plateia?: boolean; cafe?: boolean }, vipId: string | null | undefined) {
+/** `verCafe` (18/12): só o líder vê quem é café com leite; nem o próprio sabe (evita queixas) */
+export function marcaJogador(j: { id: string; bot?: boolean; ia?: boolean; pronto?: boolean; plateia?: boolean; cafe?: boolean }, vipId: string | null | undefined, verCafe = false) {
   if (j.id === vipId) return <SvgCoroa />;
   if (j.bot) return <SvgRobo ligado={!!j.ia} />;
   if (j.plateia) return <SvgOlho />;
-  if (j.cafe) return <SvgCafe />;
+  if (j.cafe && verCafe) return <SvgCafe />;
   return j.pronto ? '✓' : undefined;
 }
 

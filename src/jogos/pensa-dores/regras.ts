@@ -246,8 +246,10 @@ function todosAcabaram(e: EstadoPensa): boolean {
     return l.length > 0 && l.every((id) => acabouEscrever(e, id));
   }
   if (e.fase === 'votar') {
-    const v = votantes(e);
-    return v.length > 0 && v.every((id) => acabouVotar(e, id));
+    // (18/12) a plateia que saiu também conta: a votação espera por ela até ao fim do tempo
+    // (com tempo ∞ não espera, senão nunca acabava)
+    const v = [...votantes(e), ...(e.def.votar === SEM_FIM_S ? [] : e.audiencia.filter((id) => !e.ligados.includes(id)))];
+    return votantes(e).length > 0 && v.every((id) => acabouVotar(e, id));
   }
   return false;
 }

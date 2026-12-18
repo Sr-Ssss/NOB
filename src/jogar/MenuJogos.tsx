@@ -212,7 +212,8 @@ export function Preparar({ vista, eu, enviar }: { vista: VistaSala; eu: string; 
   const j = CATALOGO.find((x) => x.id === p.jogo);
   const souLider = vista.vipId === eu;
   const meu = vista.jogadores.find((x) => x.id === eu);
-  const gente = vista.jogadores.filter((x) => x.ligado && !x.bot);
+  // a plateia não entra no "Pronto" (18/12)
+  const gente = vista.jogadores.filter((x) => x.ligado && !x.bot && !x.plateia);
   const prontos = gente.filter((x) => x.pronto).length;
   return (
     <div class="popup">
@@ -226,9 +227,11 @@ export function Preparar({ vista, eu, enviar }: { vista: VistaSala; eu: string; 
             <Boneco key={x.id} j={x} tam={48} marca={x.pronto ? '✓' : <Pensando />} />
           ))}
         </div>
-        <button class={'botao grande' + (meu?.pronto ? ' sec' : '')} style={{ width: '100%' }} onClick={() => enviar({ tipo: 'pronto', id: '', pronto: !meu?.pronto })}>
-          {meu?.pronto ? t('prontoOk') : t('pronto')}
-        </button>
+        {!meu?.plateia && (
+          <button class={'botao grande' + (meu?.pronto ? ' sec' : '')} style={{ width: '100%' }} onClick={() => enviar({ tipo: 'pronto', id: '', pronto: !meu?.pronto })}>
+            {meu?.pronto ? t('prontoOk') : t('pronto')}
+          </button>
+        )}
         {souLider && (
           <div class="linha" style={{ marginTop: 10 }}>
             <button class="botao sec cresce" onClick={() => enviar({ tipo: 'preparar_cancelar', id: '' })}>

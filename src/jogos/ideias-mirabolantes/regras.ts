@@ -248,8 +248,9 @@ function todosResponderam(e: EstadoIdeias): boolean {
     return l.length > 0 && l.every((id) => e.invencoes[id]);
   }
   if (e.fase === 'investir') {
-    const l = investidores(e);
-    return l.length > 0 && l.every((id) => e.confirmados.includes(id));
+    // (18/12) a plateia que saiu também conta: espera por ela até ao fim do tempo
+    const l = [...investidores(e), ...e.audiencia.filter((id) => !e.ligados.includes(id))];
+    return investidores(e).length > 0 && l.every((id) => e.confirmados.includes(id));
   }
   return false;
 }

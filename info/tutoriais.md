@@ -240,3 +240,4 @@ A história segue **um mago azul** (`CORES_MAGO[0]` `#2f6fd0`); o rival laranja 
 - Fica de fora (pormenores): tempos; especiais de cada criatura; ferimentos e dado de ferimento; obstáculos e muralhas; quem começa a rodada; Lobo anda depois de atacar; definições (tinta 15, desenhar 60 s).
 
 - Regra (11/12): equipas/lados frente a frente escrevem-se "X vs X" (nunca "contra") na frase; na cena, o VS grande amarelo e itálico do Sem Juízo (`.tsj-c1 .tsj-vs`). A `voz` pode dizer "contra". Frases curtas: o detalhe vai na `voz`.
+- **Dicas dos toques (18/12)**: no leitor com toques, 3 bolinhas amarelas a piscar em baixo, uma por terço ("Toque aqui para voltar / pausar / passar"); cada uma some quando a pessoa usa esse toque, e fica guardado no aparelho (`localStorage` `nob.dicasToques`). Código em `ToquesTutorial` (`src/tutorial/Tutorial.tsx`), CSS `.tut-dica*`.

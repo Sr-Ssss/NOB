@@ -304,8 +304,9 @@ function todosResponderam(e: EstadoMona): boolean {
     return l.length > 0 && l.every((id) => e.falsos[id]);
   }
   if (e.fase === 'escolher') {
-    const l = escolhedores(e);
-    return l.length > 0 && l.every((id) => e.escolhas[id] !== undefined);
+    // (18/12) a plateia que saiu também conta: espera por ela até ao fim do tempo
+    const l = [...escolhedores(e), ...e.audiencia.filter((id) => !e.ligados.includes(id))];
+    return escolhedores(e).length > 0 && l.every((id) => e.escolhas[id] !== undefined);
   }
   return false;
 }

@@ -156,7 +156,9 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
       </>
     );
 
-  const prontos = s.jogadores.filter((j) => j.ligado && j.pronto).length;
+  // a plateia não entra no "Pronto" (18/12)
+  const prontos = s.jogadores.filter((j) => j.ligado && j.pronto && !j.plateia).length;
+  const aJogar = s.jogadores.filter((j) => j.ligado && !j.bot && !j.plateia).length;
   const aPreparar = s.preparar ? CATALOGO.find((x) => x.id === s.preparar!.jogo) : undefined;
   return (
     <div class="tv-lobby">
@@ -171,7 +173,7 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
           <>
             <h1>{nome(aPreparar, s.idioma)}</h1>
             <p class="desc">{t('mjPreparando', { jogo: nome(aPreparar, s.idioma) })}</p>
-            <p class="tempo">{t('prontos', { n: prontos, t: s.jogadores.filter((j) => j.ligado && !j.bot).length })}</p>
+            <p class="tempo">{t('prontos', { n: prontos, t: aJogar })}</p>
             <button class="botao sec" onClick={() => acao({ tipo: 'forcar', id: '' })}>
               <Icone n="avancar" /> {t('mjForcar')} · OK
             </button>
@@ -260,7 +262,7 @@ function EcraTv({ idioma }: { idioma: Idioma }) {
           ))}
         </div>
         <div class="faixa-info">
-          <span>{t('prontos', { n: prontos, t: n })}</span>
+          <span>{t('prontos', { n: prontos, t: aJogar })}</span>
           {n > 0 && n < 3 && <span class="mini">{t('minimo3')}</span>}
         </div>
       </footer>

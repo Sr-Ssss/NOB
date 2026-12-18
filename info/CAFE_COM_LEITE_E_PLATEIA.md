@@ -98,3 +98,11 @@ Resumo: **CL** aplica-se a 10 jogos (mudar conteúdo/papel/tempo); **PL** só en
 - Nome "tv": ao carregar em Entrar numa party sem TV aparece um aviso ("Sim, virar TV" / "Mudar o nome").
 - TV: "Deixar de ser TV" passou a pílula com contorno, ícone e texto maior (escala com a TV).
 - Visto no browser: grelha, listas, exclusão plateia/café, aviso do nome tv, passagem para TV.
+
+## Café com leite secreto (18/12)
+- Só o **líder** vê quem é café com leite (menu da coroa e selo no lobby dele). Os outros, a TV e o próprio jogador não veem nada (`marcaJogador(..., verCafe)`; `selo-eu` só mostra chávena ao líder). Os ecrãs fáceis (50/50, Ideias) não dizem que são fáceis. Nota: o campo `cafe` vai na vista pública (precisa dele o telemóvel da criança); só não aparece no ecrã.
+
+## Plateia: sem "Pronto" e votações esperam por ela (18/12)
+- `todosProntos` ignora a plateia; o botão "Pronto" some para a plateia (lobby e `Preparar`); contagens "x/y prontos" (TV e telemóvel) sem a plateia.
+- Votações só acabam antes do tempo quando também votou a plateia que saiu (ecrã bloqueado / sem rede): 50/50, Pensa-Dores, Mona (escolher), Se Vira (notas), Ideias (investir), Sem Juízo (júri). Se não voltar, acaba pelo tempo. Com tempo ∞ (50/50 e Pensa-Dores) não espera, senão nunca acabava.
+- `comecar` passa logo os `ligados` ao jogo, para a plateia não começar como "saída".
