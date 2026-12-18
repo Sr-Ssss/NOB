@@ -58,7 +58,7 @@ function EditorDesenho({ atual, obrigado, enviar, fechar }: { atual: Traco[]; ob
           <DesenhoBoneco tracos={tracos} tam={56} />
         </div>
         {obrigado && <p class="mini">{t('lbDesenharObrigado')}</p>}
-        <Tela tracos={tracos} mudar={mudar} max={MAX_DESENHO} semBalde />
+        <Tela tracos={tracos} mudar={mudar} max={MAX_DESENHO} />
         <div class="linha desenho-botoes">
           {/* a plateia tem sempre um desenho: sem ele, não há "Fechar" */}
           {!obrigado && (
@@ -66,6 +66,10 @@ function EditorDesenho({ atual, obrigado, enviar, fechar }: { atual: Traco[]; ob
               {t('fechar')}
             </button>
           )}
+          {/* apagar tudo e começar de novo */}
+          <button class="botao sec" disabled={!tracos.length} onClick={() => mudar([])}>
+            {t('telaLimpar')}
+          </button>
           <button
             class="botao cresce"
             disabled={!tracos.length}

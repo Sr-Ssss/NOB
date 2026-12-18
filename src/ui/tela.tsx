@@ -186,8 +186,8 @@ function IconeBalde({ cor }: { cor: string }) {
   );
 }
 
-/** editor do telemóvel: tela branca 4:3, 12 cores, 2 grossuras, balde, borracha, desfazer e lupa; `max` = bytes; `semBalde` tira o balde (desenho recortado da plateia) */
-export function Tela({ tracos, mudar, planta = false, max = MAX_BYTES, semBalde = false }: { tracos: Traco[]; mudar: (t: Traco[]) => void; planta?: boolean; max?: number; semBalde?: boolean }) {
+/** editor do telemóvel: tela branca 4:3, 12 cores, 2 grossuras, balde, borracha, desfazer e lupa; `max` = bytes */
+export function Tela({ tracos, mudar, planta = false, max = MAX_BYTES }: { tracos: Traco[]; mudar: (t: Traco[]) => void; planta?: boolean; max?: number }) {
   const ref = useRef<HTMLCanvasElement>(null);
   const [cor, setCor] = useState(0);
   const [g, setG] = useState(0);
@@ -339,11 +339,9 @@ export function Tela({ tracos, mudar, planta = false, max = MAX_BYTES, semBalde 
               <span class="ponta" style={{ width: `${6 + i * 12}px`, height: `${6 + i * 12}px`, background: corDe(cor, planta) }} />
             </button>
           ))}
-          {!semBalde && (
-            <button class={'ferr' + (balde ? ' on' : '')} aria-label={textoBalde()} aria-pressed={balde} onClick={() => (setBalde(true), setBorracha(false))}>
-              <IconeBalde cor={corDe(cor, planta)} />
-            </button>
-          )}
+          <button class={'ferr' + (balde ? ' on' : '')} aria-label={textoBalde()} aria-pressed={balde} onClick={() => (setBalde(true), setBorracha(false))}>
+            <IconeBalde cor={corDe(cor, planta)} />
+          </button>
           <button class="ferr" aria-label={t('telaDesfazer')} disabled={!tracos.length} onClick={() => mudar(tracos.slice(0, -1))}>
             ↶
           </button>
