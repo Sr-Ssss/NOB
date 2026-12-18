@@ -227,7 +227,7 @@ export function Cartazes({ n, children, compacto = false }: { n: number; childre
   );
 }
 
-/** "mar" (e "overboard") a azul e, com `sala`, os nomes dos jogadores a dourado (17/12).
+/** "MAR" (sempre em maiúsculas, 18/12; e "overboard") a azul e, com `sala`, os nomes dos jogadores a dourado (17/12).
  *  Os limites são por letra Unicode (o `\b` falha em nomes acabados em acento, ex. "Fê"). */
 export function realcaMar(texto: string, sala?: VistaSala): ComponentChildren {
   const nomes = (sala?.jogadores ?? [])
@@ -235,8 +235,8 @@ export function realcaMar(texto: string, sala?: VistaSala): ComponentChildren {
     .filter(Boolean)
     .sort((a, b) => b.length - a.length)
     .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-  const re = new RegExp(`(?<![\\p{L}\\d])(mar|overboard${nomes.map((n) => '|' + n).join('')})(?![\\p{L}\\d])`, 'u');
-  return texto.split(re).map((p, i) => (i % 2 ? <span key={i} class={p === 'mar' || p === 'overboard' ? 'pr-azul' : 'pr-nome'}>{p}</span> : p));
+  const re = new RegExp(`(?<![\\p{L}\\d])(MAR|overboard${nomes.map((n) => '|' + n).join('')})(?![\\p{L}\\d])`, 'u');
+  return texto.split(re).map((p, i) => (i % 2 ? <span key={i} class={p === 'MAR' || p === 'overboard' ? 'pr-azul' : 'pr-nome'}>{p}</span> : p));
 }
 
 /** página do diário de bordo pregada (amanhecer / disparo) */

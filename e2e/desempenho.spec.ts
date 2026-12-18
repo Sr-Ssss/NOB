@@ -13,6 +13,7 @@ const DEMOS: Record<string, string[]> = {
   sevira: ['preparar', 'tema', 'apresentar', 'nota', 'fim'],
   mona: ['desenhar', 'inventar', 'escolher', 'revelar', 'fim'],
   ideias: ['problema', 'inventar', 'pitch', 'moedas', 'revelar', 'fim'],
+  pirata: ['carta', 'noite', 'amanhecer', 'artilheiro', 'disparo', 'discussao', 'votar', 'resultado', 'assombrar', 'fim', 'discussao&eu=j3', 'resultado&eu=j3&semtv=1'],
   maquinas: ['carta', 'nomear', 'votar', 'votos', 'comandante', 'piloto', 'entrou', 'poder', 'ver', 'discussao', 'fim'],
 };
 const ECRAS = [

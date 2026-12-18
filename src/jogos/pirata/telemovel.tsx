@@ -148,11 +148,11 @@ function Fechado() {
 const COMO: Record<VistaPirata['fora'][number]['quando'], NomeP> = { noite: 'caveira', dia: 'urna', canhao: 'cana', saiu: 'porta' };
 
 /** ecrã do Fantasma: o ecrã todo debaixo de água (fundo fixo por trás do conteúdo) com os fantasmas de quem
- *  já caiu ao mar a flutuar (useFlutuar: ressaltam nas bordas e chocam entre si). */
+ *  já caiu ao MAR a flutuar (useFlutuar: só ressaltam nas bordas do ecrã, 18/12). */
 function NoMar({ sala, v, noite }: { sala: VistaSala; v: VistaPirata; noite: boolean }) {
   const caixa = useRef<HTMLDivElement>(null);
   const fora = v.fora.filter((f) => f.quando !== 'saiu');
-  useFlutuar(caixa, idsFantasmas(v));
+  useFlutuar(caixa, idsFantasmas(v), true);
   // de noite (17/12): água escura, a lua vista de baixo da superfície, um só raio de luar e alforrecas a brilhar
   const c = noite
     ? { m: ['#1d3a63', '#0c1f3d', '#030a18'], sup: '#3d5f8f', luz: '#dfe9ff', peixe: '#06142a', r1: '#1b2330', r2: '#222b3a', areia: '#6e6248', risca: '#5a4f38', alga: '#1f6b3a', coral: '#8a4a63' }
@@ -186,12 +186,22 @@ function NoMar({ sala, v, noite }: { sala: VistaSala; v: VistaPirata; noite: boo
           </g>
         )}
         <path d="M0 22 q30 -12 60 0 t60 0 t60 0 t60 0 t60 0 t60 0" fill="none" stroke={c.luz} stroke-width="3" opacity={noite ? '.35' : '.7'} />
-        <path d={noite ? 'M262 22 L200 600 H320Z' : 'M40 20 L-20 520 H70Z M160 20 L120 560 H220Z M290 20 L250 520 H340Z'} fill="url(#prnmr)" />
-        {/* peixes ao longe (silhuetas) */}
+        {/* de dia (18/12, proposta B): o sol no canto, como a lua de noite, e 6 feixes a sair desse ponto */}
+        {!noite && <circle cx="282" cy="6" r="22" fill="#fff7c8" opacity=".55" />}
+        <path d={noite ? 'M262 22 L200 600 H320Z' : 'M282 6 L-10 470 H24Z M282 6 L30 640 H78Z M282 6 L120 660 H160Z M282 6 L205 660 H238Z M282 6 L280 660 H306Z M282 6 L352 620 H376Z'} fill="url(#prnmr)" />
+        {/* peixes ao longe (silhuetas): passam devagar para a esquerda, com uma pausa longa entre passagens (só transform) */}
         <g fill={c.peixe} opacity=".6">
-          <path d="M250 150 q10 -7 20 0 q-10 7 -20 0Z M270 150 l7 -5 v10Z" />
-          <path d="M280 165 q8 -5 16 0 q-8 5 -16 0Z M296 165 l5 -4 v8Z" />
-          <path d="M60 380 q10 -7 20 0 q-10 7 -20 0Z M80 380 l7 -5 v10Z" />
+          <g transform="translate(0 150)">
+            <g class="pr-peixe" style={{ animationDuration: '52s', animationDelay: '-6s' }}>
+              <path d="M0 0 q10 -7 20 0 q-10 7 -20 0Z M20 0 l7 -5 v10Z" />
+              <path d="M30 15 q8 -5 16 0 q-8 5 -16 0Z M46 15 l5 -4 v8Z" />
+            </g>
+          </g>
+          <g transform="translate(0 380)">
+            <g class="pr-peixe" style={{ animationDuration: '68s', animationDelay: '-44s' }}>
+              <path d="M0 0 q10 -7 20 0 q-10 7 -20 0Z M20 0 l7 -5 v10Z" />
+            </g>
+          </g>
         </g>
         {/* de noite: alforrecas a brilhar */}
         {noite && (
@@ -229,8 +239,9 @@ function NoMar({ sala, v, noite }: { sala: VistaSala; v: VistaPirata; noite: boo
       {fora.map((f) => (
         <div key={f.id} class="pr-flutua">
           {/* como saiu: no canto de cima à direita do boneco; o nome numa placa de madeira */}
+          {/* bonecos normais, não fantasmagóricos (18/12) */}
           <span class="pr-boneco-mar">
-            <Fantasma sala={sala} id={f.id} tam={78} />
+            <Avatar n={avatarDe(sala, f.id)} tam={78} />
             <span class="pr-como">
               <IcoP nome={COMO[f.quando]} />
             </span>
@@ -405,6 +416,8 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: s
         <Escolher key={'f' + v.noite} sala={sala} v={v} enviada={p.fantasma.voto ?? undefined} tipo="pr_voto_fantasma" enviar={enviar} />
       </>
     );
+  // sem TV (18/12): quem está no MAR vê o resultado na mesma grelha dos vivos (muda só o fundo e a plaquinha)
+  if (!vivo && sala.semTv && v.fase === 'resultado') return <ResultadoTel sala={sala} v={v} />;
   if (!vivo)
     return (
       <div class="pr-espera">
@@ -426,7 +439,8 @@ function Eu({ sala, v, eu, p, enviar }: { sala: VistaSala; v: VistaPirata; eu: s
         <>
           <div class="pr-nota">
             <span class="pr-prego" />
-            {realcaMar(txt, sala)}
+            {/* num só span: num flex os espaços entre o nome e o texto perdiam-se ("Fêé pirata!") */}
+            <span>{realcaMar(txt, sala)}</span>
           </div>
         </>
       );
@@ -475,7 +489,7 @@ export function TelemovelPirata({ sala, v, agora, eu, privado, enviar, idAberta 
   // o Artilheiro, enquanto escolhe, não precisa do palco (é ele que a TV mostraria)
   // o Fantasma, enquanto assombra (noite) ou vota (dia), também não
   const fantasmaAge = !!privado?.fantasma && (v.fase === 'noite' || v.fase === 'votar');
-  const comPalco = sala.semTv && !fantasmaAge && !(v.fase === 'artilheiro' && v.artilheiro?.id === eu) && (!v.participantes.includes(eu) || !v.vivos.includes(eu) || !['carta', 'noite', 'votar', 'discussao', 'resultado'].includes(v.fase));
+  const comPalco = sala.semTv && !fantasmaAge && !(v.fase === 'artilheiro' && v.artilheiro?.id === eu) && !(v.fase === 'resultado' && v.participantes.includes(eu)) && (!v.participantes.includes(eu) || !v.vivos.includes(eu) || !['carta', 'noite', 'votar', 'discussao', 'resultado'].includes(v.fase));
   const pirata = v.papeis[eu] === 'pirata';
   const ganhei = fim && (v.vencedor === 'piratas') === pirata;
   // atirado ao mar (e não é o Pescador a escolher): o ecrã todo fica debaixo de água

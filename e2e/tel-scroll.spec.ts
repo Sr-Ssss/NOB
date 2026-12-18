@@ -8,7 +8,7 @@ const F: Record<string, string[]> = {
   sevira: ['preparar', 'tema', 'apresentar', 'nota', 'fim'],
   mona: ['desenhar', 'inventar', 'escolher', 'revelar', 'placar', 'fim'].flatMap((f) => [f, f + '&n=16']),
   ideias: ['problema', 'inventar', 'pitch', 'moedas', 'revelar', 'fim'].flatMap((f) => [f, f + '&n=16']),
-  pirata: ['carta', 'noite', 'amanhecer', 'artilheiro', 'disparo', 'discussao', 'votar', 'resultado', 'fim'],
+  pirata: ['carta', 'noite', 'amanhecer', 'artilheiro', 'disparo', 'discussao', 'votar', 'resultado', 'fim'].flatMap((f) => [f, f + '&n=16']),
   maquinas: ['carta', 'nomear', 'votar', 'votos', 'comandante', 'piloto', 'entrou', 'poder', 'ver', 'discussao', 'fim'].flatMap((f) => [f, f + '&n=10']),
   rei: ['ir', 'carta', 'lider', 'ronda', 'refens', 'batata', 'votar', 'troca', 'aposta', 'fim'],
   semjuizo: ['caso', 'provas', 'escolher', 'explicar', 'objecao', 'objecao_res', 'testemunha', 'juri', 'desempate', 'revelar', 'fim'],
@@ -30,7 +30,8 @@ const EXTRA: Record<string, string[]> = {
   ideias: ['eu=inv&fase=moedas&n=16', ...['pitch', 'moedas', 'revelar', 'problema', 'inventar'].flatMap((f) => [`semtv=1&fase=${f}`, `semtv=1&n=16&todos=1&fase=${f}`])],
   // sem TV: o quadro maior (18/12) tem de caber com as placas
   mona: ['inventar', 'escolher', 'revelar'].flatMap((f) => [`semtv=1&fase=${f}`, `semtv=1&n=16&fase=${f}`]),
-  pirata: ['id=1&fase=noite', 'eu=j3&fase=noite'],
+  // no MAR (18/12): bonecos normais; sem TV o resultado na mesma grelha dos vivos; 16 jogadores
+  pirata: ['id=1&fase=noite', 'eu=j3&fase=noite', 'eu=j3&fase=discussao', 'eu=j2&fase=amanhecer', ...['eu=j3&fase=resultado', 'eu=j2&fase=resultado', 'eu=j2&fase=discussao', 'eu=j3&fase=amanhecer'].flatMap((q) => [q + '&semtv=1', q + '&semtv=1&n=16'])],
   // Comandante e Piloto com as cartas + firewall (17/12), com e sem TV, 10 jogadores
   maquinas: ['eu=j2&fase=comandante', 'eu=j3&fase=piloto', ...['eu=j1&fase=comandante', 'eu=j2&fase=piloto'].flatMap((q) => [q + '&n=10', q + '&n=10&semtv=1'])],
   rei: ['eu=j3&fase=refens', 'eu=j5&fase=votar'],

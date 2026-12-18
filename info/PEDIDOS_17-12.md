@@ -26,6 +26,15 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 - Sem TV, resultado: quem está no mar vê a **mesma grelha** dos vivos; só muda fundo + plaquinha de fantasma (sem texto "você é um fantasma").
 - Mar: bonecos normais (não fantasmagóricos); colisão **só com as bordas do ecrã** (não com o cenário); raios de luz saem de **um ponto só** como a lua (mais feixes que de noite) — **[M] mostrar a luz antes de implementar**; peixes ao fundo a andar em frente, loop infinito, devagar, com pausa longa entre passagens.
 - Nota: há uma sessão a trabalhar no Pirata (`pirata-semtv`); não mexer em paralelo.
+- **Feito (18/12):** (a `pirata-semtv` já tinha acabado.)
+  - Amanhecer (tel): nota com texto maior (27 px) e o espaço entre o nome e o texto (num flex o espaço perdia-se: "Fêé pirata!").
+  - TV: fita do papel no diário maior (`clamp(24px, 2.6cqw, 50px)`).
+  - "MAR" em maiúsculas em todos os textos PT (`pr*`, `ajudaPirata`, `info.tsx`, frases do tutorial; as vozes não mudaram, por isso não foi preciso gerar áudio); `realcaMar` procura "MAR". EN fica "overboard".
+  - "Em segredo, escolha alguém" (EN "Secretly, pick someone").
+  - Sem TV, resultado: quem está no MAR vê a mesma grelha (`ResultadoTel`) por cima do fundo do MAR, sem "Você é um fantasma" nem o palco.
+  - Ecrã do MAR (telemóvel): bonecos normais (só aqui; TV, assombrar e fim continuam fantasminhas, escolha do utilizador); `useFlutuar(…, soBordas)` só ressalta nas bordas do ecrã (sem cenário nem choques entre eles); luz de dia = proposta B (sol no canto, 6 feixes a sair dele, como a lua); peixes passam devagar para a esquerda com pausa longa (só transform, CSS `pr-peixe`).
+  - T1 já estava (sem placar entre noites). T2 não (pontos só existem no fim; escolha do utilizador). T3: tirado o topo "Pirata · Noite N" da TV (o tempo está na tabuleta).
+  - Demo com `n=8..16`; e2e: `tv-scroll`/`tel-scroll` com `n=16`, quem está no MAR e sem TV; fases do Pirata em `desempenho.spec.ts`.
 
 ## 50/50
 - Escrever: em vez de "Enviado! Esperando os outros…" → ecrã com todos os jogadores: visto nos que enviaram, pontinhos animados nos que faltam. [V] confirmar que a ronda 2 de escrever acaba sem votação (bug ou só falta na ferramenta?).

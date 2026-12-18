@@ -30,7 +30,8 @@ export function Fantasma({ sala, id, tam = 100 }: { sala: VistaSala; id: string;
 type Corpo = { x: number; y: number; vx: number; vy: number; w: number };
 const LARG = 120;
 const RAIO = 52;
-export function useFlutuar(caixa: { current: HTMLDivElement | null }, ids: string[]) {
+/** `soBordas` (ecrã do MAR, 18/12): só ressaltam nas bordas do ecrã (nem no cenário nem uns nos outros) */
+export function useFlutuar(caixa: { current: HTMLDivElement | null }, ids: string[], soBordas = false) {
   const corpos = useRef(new Map<string, Corpo>());
   const chave = ids.join(',');
   useEffect(() => {
@@ -39,13 +40,14 @@ export function useFlutuar(caixa: { current: HTMLDivElement | null }, ids: strin
     const nos = [...el.querySelectorAll<HTMLElement>('.pr-flutua')];
     const { width: W, height: H } = el.getBoundingClientRect();
     const xMax = Math.max(1, W - LARG);
-    const [yMin, yMax] = [40, Math.max(41, H - 150)];
-    // quem chega agora entra espalhado numa grelha; velocidades lentas e diferentes
+    const [yMin, yMax] = soBordas ? [0, Math.max(1, H - (nos[0]?.offsetHeight || 110))] : [40, Math.max(41, H - 150)];
+    // quem chega agora entra espalhado numa grelha (abaixo do cabeçalho); velocidades lentas e diferentes
+    const y0 = soBordas ? Math.min(yMax, 70) : yMin;
     ids.forEach((id, k) => {
       if (corpos.current.has(id)) return;
       const ang = k * 2.39 + 0.6;
       const vel = 16 + ((k * 7) % 5) * 4;
-      corpos.current.set(id, { x: ((k % 3) + 0.2) * (xMax / 3), y: yMin + (Math.floor(k / 3) % 5) * ((yMax - yMin) / 5), vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, w: 0.6 + (k % 4) * 0.15 });
+      corpos.current.set(id, { x: ((k % 3) + 0.2) * (xMax / 3), y: y0 + (Math.floor(k / 3) % 5) * ((yMax - y0) / 5), vx: Math.cos(ang) * vel, vy: Math.sin(ang) * vel, w: 0.6 + (k % 4) * 0.15 });
     });
     const lista = ids.map((id) => corpos.current.get(id)!);
     const pinta = (t: number) =>
@@ -71,7 +73,7 @@ export function useFlutuar(caixa: { current: HTMLDivElement | null }, ids: strin
           c.y = Math.min(yMax, Math.max(yMin, c.y));
         }
       }
-      for (let i = 0; i < lista.length; i++)
+      for (let i = 0; !soBordas && i < lista.length; i++)
         for (let j = i + 1; j < lista.length; j++) {
           const a = lista[i];
           const b = lista[j];
@@ -99,7 +101,7 @@ export function useFlutuar(caixa: { current: HTMLDivElement | null }, ids: strin
       pedido = requestAnimationFrame(passo);
     });
     return () => cancelAnimationFrame(pedido);
-  }, [chave]); // só muda quando alguém novo cai ao mar
+  }, [chave, soBordas]); // só muda quando alguém novo cai ao mar
 }
 
 /** quem já caiu ao mar a jogar (quem saiu da party não fica fantasma) */

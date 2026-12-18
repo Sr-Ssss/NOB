@@ -1,13 +1,14 @@
 import { paramsHash } from '../../core/ids';
 import { usarIdioma } from '../../core/i18n';
 import type { VistaSala } from '../../core/sala';
-import { novoPirata, privadoPirata, reduzPirata, vistaPirata, type AcaoPirata, type EstadoPirata, type Papel } from './regras';
+import { MAX_JOGADORES, novoPirata, privadoPirata, reduzPirata, vistaPirata, type AcaoPirata, type EstadoPirata, type Papel } from './regras';
 import { TelemovelPirata } from './telemovel';
 import { TvPirata } from './tv';
 
-/** só em dev: `#/demo-pirata?fase=carta|noite|amanhecer|artilheiro|disparo|discussao|votar|votofantasma|resultado|assombrar|assombrado|fim&ecra=tv|tel[&eu=j1][&id=1][&semtv=1][&zoom=…]` (capturas) */
-const NOMES = ['Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê', 'Gabi', 'Hugo'];
-const PAPEIS: Papel[] = ['pirata', 'vigia', 'medico', 'artilheiro', 'marinheiro', 'pirata', 'marinheiro', 'marinheiro'];
+/** só em dev: `#/demo-pirata?fase=carta|noite|amanhecer|artilheiro|disparo|discussao|votar|votofantasma|resultado|assombrar|assombrado|fim&ecra=tv|tel[&eu=j1][&id=1][&semtv=1][&n=5..16][&zoom=…]` (capturas) */
+const TODOS = ['Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê', 'Gabi', 'Hugo', 'Iara', 'João', 'Kika', 'Léo', 'Mia', 'Nina', 'Otto', 'Pedro'];
+const NOMES = TODOS.slice(0, Math.min(MAX_JOGADORES, Math.max(8, Number(paramsHash().get('n') ?? 8))));
+const PAPEIS: Papel[] = ['pirata', 'vigia', 'medico', 'artilheiro', 'marinheiro', 'pirata', 'marinheiro', 'marinheiro', 'marinheiro', 'marinheiro', 'marinheiro', 'marinheiro', 'marinheiro', 'marinheiro', 'marinheiro', 'marinheiro'];
 
 function estado(fase: string): EstadoPirata {
   const ids = NOMES.map((_, i) => `j${i + 1}`);

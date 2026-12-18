@@ -20,12 +20,7 @@ export function TvPirata({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: Pro
   useEffect(() => falar(txt, sala.idioma), [txt, v.fase, v.noite]);
   return (
     <div class={'pag tv jogo-pirata fase-' + v.fase}>
-      <div class="topo">
-        <span>
-          {t('prNome')}
-          {v.noite > 0 && ' · ' + t('prNoiteN', { n: v.noite })}
-        </span>
-      </div>
+      {/* sem topo com o nome do jogo e a noite (18/12, T3); o tempo está na tabuleta */}
       {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
       {v.fase !== 'fim' ? (
