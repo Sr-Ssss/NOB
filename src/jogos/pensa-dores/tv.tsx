@@ -1,7 +1,7 @@
 import type { VistaSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { nomeDe } from '../5050/tv';
-import { Autor, Circulo, Numero, Nuvem, PlacarPensa, Relogio, Votos, frasePensa, textoP } from './comuns';
+import { Circulo, Numero, Nuvem, PlacarPensa, Relogio, Revelada, frasePensa, textoP } from './comuns';
 import { POR_RONDA, type VistaPensa } from './regras';
 import { dimGrelhaTV } from '../../ui/grelhaTV';
 
@@ -15,6 +15,10 @@ export interface PropsPensa {
 export function colunas(n: number): number {
   return n <= 4 ? Math.max(1, Math.min(n, 2)) : n <= 9 ? 3 : 4;
 }
+
+const linhasRev = (n: number) => Math.min(4, Math.ceil(Math.max(1, n) / colunas(n)));
+/** revelar: boneco do autor (px no palco 1920×1080) pelo nº de linhas */
+const TAM_REV = [0, 150, 124, 100, 80];
 
 /** as 3 perguntas da ronda */
 function Perguntas({ sala, v }: Pick<PropsPensa, 'sala' | 'v'>) {
@@ -33,9 +37,11 @@ function Perguntas({ sala, v }: Pick<PropsPensa, 'sala' | 'v'>) {
 function Pensadores({ sala, ids, feitos, feitas }: { sala: VistaSala; ids: string[]; feitos: string[]; feitas: Record<string, number[]> }) {
   // grelha que escala até 16+ jogadores sem sair do ecrã (src/ui/grelhaTV.ts): colunas pelo nº, boneco pela altura da linha
   const { colunas, linhas } = dimGrelhaTV(ids.length);
-  const tam = Math.max(36, Math.min(118, Math.floor(540 / linhas) - 66, Math.floor(1500 / colunas) * 0.42));
+  // 5+ colunas: boneco e letra um pouco menores, para o nome caber ao lado
+  const largas = colunas >= 5;
+  const tam = Math.max(36, Math.min(118, Math.floor(540 / linhas) - 66, Math.floor(1500 / colunas) * (largas ? 0.36 : 0.42)));
   return (
-    <div class="pd-pensadores" style={{ gridTemplateColumns: `repeat(${colunas}, 1fr)`, '--lin': linhas }}>
+    <div class={'pd-pensadores' + (largas ? ' largas' : '')} style={{ gridTemplateColumns: `repeat(${colunas}, minmax(0, 1fr))`, '--lin': linhas }}>
       {ids.map((id) => {
         const ok = feitos.includes(id);
         const n = feitas[id]?.length ?? 0;
@@ -71,26 +77,16 @@ export function TvPensa({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: Prop
       )}
 
       {r && (
-        <div class="pd-ecra">
+        <div class="pd-ecra rev">
           <Numero i={v.atual} n={POR_RONDA} />
           <h1 class="pd-letra pequena perg">{textoP(r.pergunta, sala)}</h1>
-          <div class="pd-grelha" style={{ gridTemplateColumns: `repeat(${colunas(r.opcoes.length)}, 1fr)` }}>
+          {/* até 4×4 sem sair do ecrã: as linhas repartem a altura que sobra; bonecos pelo nº de linhas */}
+          <div class="pd-grelha rev" style={{ gridTemplateColumns: `repeat(${colunas(r.opcoes.length)}, minmax(0, 1fr))` }}>
             {r.opcoes.map((o) => (
-              <Nuvem key={o.autor} class={!r.semAdversario && o.votos.length < maxVotos ? 'perdeu' : ''}>
-                {o.texto}
-                {!r.semAdversario && <Votos sala={sala} o={o} mostrar={v.def.mostrarVotos} tam={32} />}
-                <Autor sala={sala} o={o} tam={48} />
-              </Nuvem>
+              <Revelada key={o.autor} sala={sala} o={o} semAdversario={r.semAdversario} mostrar={v.def.mostrarVotos} tam={TAM_REV[linhasRev(r.opcoes.length)]} perdeu={!r.semAdversario && o.votos.length < maxVotos} />
             ))}
           </div>
           {r.semAdversario && <p class="pd-sub">{t('pdSemAdversario')}</p>}
-        </div>
-      )}
-
-      {v.fase === 'placar' && (
-        <div class="pd-ecra">
-          <h1 class="pd-letra">{t('placar')}</h1>
-          <PlacarPensa sala={sala} v={v} tv />
         </div>
       )}
 

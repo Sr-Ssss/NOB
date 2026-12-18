@@ -25,7 +25,6 @@ export const POR_RONDA = 3;
 export const MAX_RESPOSTA = 150;
 export const MAX_GRANDE = 80; // com mais de 8 jogadores
 export const T_REVELAR = 8; // por pergunta
-export const T_PLACAR = 8;
 export const BONUS_ARRASOU = 250;
 
 export interface Pergunta {
@@ -50,6 +49,7 @@ export interface ResPergunta {
   ronda: number;
 }
 
+/** 'placar' já não se usa (18/12: placar só no fim); fica só para salas antigas */
 export type FasePensa = 'escrever' | 'votar' | 'revelar' | 'placar' | 'fim';
 
 export interface EstadoPensa {
@@ -183,10 +183,15 @@ function somar(pontos: Record<string, number>, opcoes: ResOpcao[]): Record<strin
   return p;
 }
 
-/** revelar a partir da pergunta `de`, saltando as que ninguém respondeu; no fim, o placar */
+/** fim da ronda: sem placar entre rondas (18/12, placar só no fim) */
+function proximaRonda(e: EstadoPensa, agora: number): EstadoPensa {
+  return e.ronda < e.def.rondas ? prepararRonda({ ...e, ronda: e.ronda + 1 }, agora) : irPara(e, 'fim', 0, agora);
+}
+
+/** revelar a partir da pergunta `de`, saltando as que ninguém respondeu; depois, a ronda seguinte (ou o fim) */
 function irParaRevelar(e: EstadoPensa, de: number, agora: number): EstadoPensa {
   const q = e.resultados.findIndex((r, i) => i >= de && r.opcoes.length > 0);
-  if (q < 0) return irPara(e, 'placar', T_PLACAR, agora);
+  if (q < 0) return proximaRonda(e, agora);
   return irPara({ ...e, atual: q }, 'revelar', T_REVELAR, agora);
 }
 
@@ -232,9 +237,8 @@ function avancar(e: EstadoPensa, agora: number): EstadoPensa {
       return fecharVotar(e, agora);
     case 'revelar':
       return irParaRevelar(e, e.atual + 1, agora);
-    case 'placar':
-      if (e.ronda < e.def.rondas) return prepararRonda({ ...e, ronda: e.ronda + 1 }, agora);
-      return irPara(e, 'fim', 0, agora);
+    case 'placar': // salas antigas
+      return proximaRonda(e, agora);
     default:
       return e;
   }

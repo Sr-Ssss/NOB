@@ -31,7 +31,7 @@ function votarTodos(e: EstadoPensa, qual: (id: string, q: number, outros: string
 
 const tick = (e: EstadoPensa) => reduzPensa(e, { tipo: 'tick' }, e.terminaEm);
 
-/** joga a ronda inteira e devolve o estado no placar */
+/** joga a ronda inteira: devolve a ronda seguinte (ou o fim; sem placar entre rondas) */
 function jogarRonda(e: EstadoPensa): EstadoPensa {
   let s = votarTodos(responderTodos(e));
   while (s.fase === 'revelar') s = tick(s);
@@ -46,7 +46,7 @@ describe('ronda', () => {
   });
 
   it('a ronda seguinte traz perguntas novas', () => {
-    const s = tick(jogarRonda(novo(4)));
+    const s = jogarRonda(novo(4));
     expect(s.ronda).toBe(2);
     expect(s.usadas).toHaveLength(6);
   });
@@ -162,7 +162,7 @@ describe('pontos', () => {
   });
 
   it('última ronda vale ×2', () => {
-    let s = tick(jogarRonda(novo(4)));
+    let s = jogarRonda(novo(4));
     const antes = { ...s.pontos };
     s = votarTodos(responderTodos(s), (id) => (id === 'j1' ? 'j2' : 'j1'));
     expect(s.pontos.j1 - antes.j1).toBe(1500 * 3);
@@ -170,7 +170,7 @@ describe('pontos', () => {
 });
 
 describe('revelar e fim', () => {
-  it('a TV revela as 3 seguidas, depois o placar', () => {
+  it('a TV revela as 3 seguidas, depois a ronda seguinte (sem placar entre rondas)', () => {
     let s = votarTodos(responderTodos(novo(4)));
     const vistas = [];
     while (s.fase === 'revelar') {
@@ -178,26 +178,31 @@ describe('revelar e fim', () => {
       s = tick(s);
     }
     expect(vistas).toEqual([1, 2, 3]);
-    expect(s.fase).toBe('placar');
+    expect(s.fase).toBe('escrever');
+    expect(s.ronda).toBe(2);
   });
 
-  it('pergunta sem respostas salta-se na revelação; ninguém respondeu = placar', () => {
-    expect(tick(novo(4)).fase).toBe('placar');
+  it('pergunta sem respostas salta-se na revelação; ninguém respondeu = ronda seguinte', () => {
+    const vazia = tick(novo(4));
+    expect([vazia.fase, vazia.ronda]).toEqual(['escrever', 2]);
     const acoes: AcaoPensa[] = ids(4).map((id) => ({ tipo: 'responder', id, q: 2, texto: 'ok' }));
-    const s = tick(votarTodos(tick(aplicar(novo(4), acoes))));
-    expect(s.fase).toBe('placar');
+    let s = votarTodos(tick(aplicar(novo(4, { rondas: 1 }), acoes)));
+    expect(s.fase).toBe('revelar');
+    expect(s.atual).toBe(2);
+    s = tick(s);
+    expect(s.fase).toBe('fim');
   });
 
   it.each([4, 8, 9, 16])('%i jogadores chegam ao pódio sem ronda final', (n) => {
     let s = novo(n);
-    s = tick(jogarRonda(s));
-    s = tick(jogarRonda(s));
+    s = jogarRonda(s);
+    s = jogarRonda(s);
     expect(s.fase).toBe('fim');
     expect(podioPensa(s)[0].lugar).toBe(1);
   });
 
   it('1 ronda: placar → fim', () => {
-    expect(tick(jogarRonda(novo(4, { rondas: 1 }))).fase).toBe('fim');
+    expect(jogarRonda(novo(4, { rondas: 1 })).fase).toBe('fim');
   });
 });
 

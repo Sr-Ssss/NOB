@@ -6,8 +6,9 @@ import { novoPensa, reduzPensa, vistaPensa, votaveis, type AcaoPensa, type Estad
 import { TelemovelPensa } from './telemovel';
 import { TvPensa } from './tv';
 
-/** só em dev: `#/demo-pensa?fase=escrever|votar|revelar|placar|podio&ecra=tv|tel` (para as capturas) */
-const NOMES = ['Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê'];
+/** só em dev: `#/demo-pensa?fase=escrever|votar|revelar|fim&ecra=tv|tel&n=4..16` (para as capturas) */
+const TODOS = ['Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê', 'Gil', 'Hugo', 'Iris', 'Joca', 'Kika', 'Lia', 'Malu', 'Nico', 'Olga', 'Pipo'];
+const NOMES = TODOS.slice(0, Math.max(4, Math.min(16, Number(paramsHash().get('n')) || 6)));
 const RESP = ['Sr. Abraço', 'Fofinho', 'Pudim', 'Bolinha de Sabão', 'Docinho', 'Princesa Raivosa'];
 
 function estado(fase: string): EstadoPensa {
@@ -32,7 +33,7 @@ function estado(fase: string): EstadoPensa {
   if (fase === 'votar') return (votar(['j2', 'j3']), e);
   votar();
   if (fase === 'revelar') return e;
-  while (e.fase !== 'fim' && !(fase === 'placar' && e.fase === 'placar')) {
+  while (e.fase !== 'fim') {
     e = reduzPensa(e, { tipo: 'tick' }, e.terminaEm);
     if (e.fase === 'escrever') responder();
     if (e.fase === 'votar') votar();

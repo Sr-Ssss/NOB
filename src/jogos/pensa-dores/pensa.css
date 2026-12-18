@@ -36,8 +36,7 @@ button.pd-nuvem:disabled { cursor: default; }
 .pd-nuvem.escolhida .pd-nuvem-svg .tr { stroke: var(--pd-ok); }
 
 /* círculos, ✓, cabeças "?" */
-.pd-circulo { position: relative; flex: none; display: inline-grid; place-items: center; background: #fff; border: 4px solid #000; border-radius: 50%; box-sizing: border-box; }
-.pd-circulo.anel { border-width: 7px; }
+.pd-circulo { position: relative; flex: none; display: inline-grid; place-items: center; box-sizing: border-box; } /* boneco solto, sem círculo (18/12) */
 .pd-ok { position: absolute; top: -4%; right: -4%; width: 34%; aspect-ratio: 1; min-width: 20px; display: grid; place-items: center; border-radius: 50%; background: var(--pd-ok); color: #fff; border: 3px solid #fff; font-style: normal; font-weight: 800; font-size: clamp(12px, 1.4cqw, 26px); line-height: 1; box-sizing: border-box; }
 .pd-ok.grande { position: static; width: 1.1em; min-width: 0; font-size: 1em; border-width: 3px; }
 .pd-ok.canto { top: 2%; right: 6%; width: 32px; font-size: 20px; }
@@ -45,11 +44,15 @@ button.pd-nuvem:disabled { cursor: default; }
 .pd-pilula { display: inline-block; background: #fff; color: var(--pd-noite); border: 3px solid #000; border-radius: 999px; padding: 0 0.8em; font-weight: 800; }
 .pd-nome { color: #fff; font-weight: 800; }
 .pd-nuvem .pd-nome { color: inherit; }
-.pd-autor { display: flex; align-items: center; gap: 0.4em; flex-wrap: wrap; }
+.pd-autor { display: flex; align-items: center; gap: 0.3em; min-width: 0; }
+.pd-autor-txt { display: flex; flex-direction: column; align-items: flex-start; gap: 0.15em; min-width: 0; }
+.pd-autor-txt .pd-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .pd-pontos { background: #fff; color: var(--pd-noite); border: 3px solid #000; border-radius: 999px; padding: 0 0.6em; }
 .pd-pontos.ganhou { background: #ffd23f; }
 .pd-arrasou { background: var(--pd-ok); color: #fff; border: 3px solid #000; border-radius: 999px; padding: 0 0.6em; font-weight: 800; transform: rotate(-6deg); }
-.pd-votos { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.pd-votos { display: flex; align-items: center; justify-content: center; }
+.pd-votos > * + * { margin-left: calc(var(--tam, 44px) * -0.3); }
+.pd-mais { margin-left: 0.2em; color: #fff; font-size: 0.9em; font-weight: 800; }
 .pd-conta { color: #b23a2a; font-size: 1.1em; }
 .pd-bonecos { display: flex; flex-wrap: wrap; justify-content: center; gap: clamp(10px, 1.6cqw, 30px); }
 
@@ -77,7 +80,6 @@ button.pd-nuvem:disabled { cursor: default; }
 /* final: grelha de balões */
 .pd-grelha { display: grid; gap: clamp(10px, 2cqh, 26px) clamp(10px, 2cqw, 30px); width: 100%; }
 .jogo-pensa .pd-grelha .pd-nuvem { aspect-ratio: 100 / 52; font-size: clamp(16px, 2.4cqw, 46px); padding: 9% 12%; --pd-traco: 8px; }
-.jogo-pensa .pd-grelha .pd-autor { font-size: 0.7em; justify-content: center; }
 
 /* fim */
 .pd-fim .linha { justify-content: center; }
@@ -125,7 +127,6 @@ button.pd-nuvem:disabled { cursor: default; }
 .pd-res .pd-nuvem { font-size: 23px; }
 .pd-grelha.tel { grid-template-columns: 1fr 1fr; gap: 6px; }
 .pd-grelha.tel .pd-nuvem { aspect-ratio: 100 / 62; font-size: 17px; padding: 9% 13%; --pd-traco: 5px; }
-.pd-grelha.tel .pd-autor { font-size: 12px; justify-content: center; }
 .pd-contador { position: absolute; top: 0; right: 4%; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: #ffd23f; border: 3px solid #000; color: var(--pd-noite); font-size: 15px; }
 .pd-fichas { display: flex; justify-content: center; gap: 8px; }
 .pd-fichas i { width: 20px; height: 20px; border-radius: 50%; border: 3px solid #fff; box-sizing: border-box; }
@@ -144,3 +145,35 @@ button.pd-nuvem:disabled { cursor: default; }
 .jogo-pensa .pd-ficha .pd-letra { font-size: clamp(18px, 2.2cqw, 42px); }
 .pd-nuvem.perdeu { opacity: 0.6; }
 .pd-grelha.tel.um { grid-template-columns: 1fr; }
+
+/* ——— pedidos 18/12 ——— */
+/* todos os balões: sobe/desce leve (as lombas dão a volta em comuns.tsx, SMIL); `translate` não mexe no tamanho nem nas letras */
+.pd-nuvem { animation: pd-flutua 3.6s ease-in-out var(--pd-atraso, 0s) infinite alternate; }
+@keyframes pd-flutua { from { translate: 0 -3px; } to { translate: 0 4px; } }
+@media (prefers-reduced-motion: reduce) { .pd-nuvem { animation: none; } }
+
+/* pontos no canto do tel: por baixo do relógio do CabecalhoJogo (como no 50/50) */
+.tel-pensa .pontos-canto { top: 62px; }
+
+/* revelar: balão só com a resposta; autor + quem votou por baixo, maiores (TV até 4×4 sem sair do ecrã) */
+.pag.tv.jogo-pensa { height: 100cqh; }
+.pd-ecra.rev { min-height: 0; justify-content: flex-start; }
+.pd-grelha.rev { flex: 1; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+.pd-revelada { display: flex; flex-direction: column; gap: 4px; min-width: 0; min-height: 0; }
+.pd-revelada > .pd-nuvem { flex: 1; min-height: 0; width: 100%; }
+.jogo-pensa .pd-grelha.rev .pd-nuvem { aspect-ratio: auto; padding: 4% 11%; }
+.pd-revelada.perdeu > .pd-nuvem { opacity: 0.6; }
+.pd-rodape { display: flex; align-items: center; justify-content: center; gap: 0.8em; min-width: 0; font-size: calc(var(--tam) * 0.34); }
+.pd-rodape .pd-nome { color: #fff; }
+.pd-rodape .pd-conta { color: #fff; background: #b23a2a; border: 3px solid #000; border-radius: 999px; padding: 0 0.6em; font-size: 1.2em; }
+.pd-revelada.perdeu .pd-rodape { opacity: 0.75; }
+/* tel: balão com altura própria (a grelha pode crescer), rodapé maior que antes */
+.pd-grelha.tel .pd-revelada > .pd-nuvem { flex: none; }
+.pd-grelha.tel .pd-rodape { font-size: 15px; }
+.pd-grelha.tel .pd-rodape .pd-votos > * + * { margin-left: -12px; }
+/* escrever/votar na TV com até 16: a grelha fica com a altura que sobra e o balãozinho nunca passa da célula */
+.pd-ecra:has(> .pd-pensadores) { min-height: 0; }
+.pd-pensadores { flex: 0 1 auto; min-height: 0; max-height: none; }
+.pd-pensador { min-width: 0; }
+.pd-pensador .pd-nuvem.mini { width: min(13cqw, 240px, 64%); }
+.pd-pensadores.largas .pd-pensador .pd-nome { font-size: 26px; }

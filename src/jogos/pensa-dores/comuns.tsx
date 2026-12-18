@@ -4,7 +4,7 @@ import { Avatar, Temporizador } from '../../ui/comuns';
 import { PodioEscada } from '../../ui/podio';
 import { avatarDe, nomeDe } from '../5050/tv';
 import { multiplicador, type Pergunta, type ResOpcao, type VistaPensa } from './regras';
-import { useRef } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { useEncaixar } from '../../ui/encaixar';
 import '@fontsource/luckiest-guy/latin-400.css';
 import './pensa.css';
@@ -49,21 +49,32 @@ export function Relogio({ v, agora }: { v: VistaPensa; agora: () => number }) {
   );
 }
 
-/** boneco num círculo branco (+ anel de cor e ✓ opcionais) */
-export function Circulo({ sala, id, tam, ok, anel }: { sala: VistaSala; id: string; tam: number; ok?: boolean; anel?: string }) {
+/** boneco solto, do tamanho todo (18/12: já sem o círculo branco à volta) + ✓ opcional */
+export function Circulo({ sala, id, tam, ok }: { sala: VistaSala; id: string; tam: number; ok?: boolean }) {
   return (
-    <span class={'pd-circulo' + (anel ? ' anel' : '')} style={{ width: `${tam}px`, height: `${tam}px`, borderColor: anel }}>
-      <Avatar n={avatarDe(sala, id)} tam={Math.round(tam * 0.74)} />
+    <span class="pd-circulo" style={{ width: `${tam}px`, height: `${tam}px` }}>
+      <Avatar n={avatarDe(sala, id)} tam={tam} />
       {ok && <i class="pd-ok">✓</i>}
     </span>
   );
 }
 
-// nuvem: 10 círculos à volta de uma elipse (viewBox 100×60, estica com a caixa)
-const BOLAS = Array.from({ length: 10 }, (_, k) => {
-  const a = (k / 10) * Math.PI * 2;
-  return { cx: 50 + Math.cos(a) * 32, cy: 30 + Math.sin(a) * 13, r: 16 };
-});
+// nuvem: 10 lombas à volta de uma elipse (viewBox 100×60, estica com a caixa); as lombas dão a volta devagar
+// à elipse (SMIL, cada uma desfasada 1/10 da volta: à partida ficam onde estavam antes)
+const N_BOLAS = 10;
+const R_BOLA = 16;
+const ORBITA = 'M82 30A32 13 0 1 1 18 30A32 13 0 1 1 82 30';
+const VOLTA_S = 40;
+const BOLAS = Array.from({ length: N_BOLAS }, (_, k) => `${(-k * VOLTA_S) / N_BOLAS}s`);
+
+function Bola({ comeca, tr }: { comeca: string; tr?: boolean }) {
+  return (
+    <ellipse class={tr ? 'tr' : undefined} cx="0" cy="0" rx={R_BOLA} ry={R_BOLA}>
+      {/* `path` falta nos tipos do Preact: vai por spread */}
+      <animateMotion {...{ path: ORBITA }} dur={`${VOLTA_S}s`} begin={comeca} repeatCount="indefinite" />
+    </ellipse>
+  );
+}
 
 /** balão de pensamento (texto ao centro, do maior tamanho que couber: src/ui/encaixar.ts; menos no `mini`); `cauda` põe as bolinhas por baixo, à esquerda ou à direita */
 export function Nuvem({ children, class: c = '', cauda, onClick, disabled }: { children: preact.ComponentChildren; class?: string; cauda?: 'esq' | 'dir'; onClick?: () => void; disabled?: boolean }) {
@@ -74,10 +85,10 @@ export function Nuvem({ children, class: c = '', cauda, onClick, disabled }: { c
     <>
       <svg class="pd-nuvem-svg" viewBox="0 0 100 60" preserveAspectRatio="none" aria-hidden="true">
         {BOLAS.map((b, k) => (
-          <ellipse key={'t' + k} class="tr" cx={b.cx} cy={b.cy} rx={b.r} ry={b.r} />
+          <Bola key={'t' + k} comeca={b} tr />
         ))}
         {BOLAS.map((b, k) => (
-          <ellipse key={'f' + k} cx={b.cx} cy={b.cy} rx={b.r} ry={b.r} />
+          <Bola key={'f' + k} comeca={b} />
         ))}
         <ellipse cx="50" cy="30" rx="36" ry="18" />
       </svg>
@@ -90,37 +101,59 @@ export function Nuvem({ children, class: c = '', cauda, onClick, disabled }: { c
       <span class="pd-nuvem-txt" ref={txt}>{children}</span>
     </>
   );
+  // sobe/desce leve, cada balão no seu tempo (pensa.css: pd-flutua)
+  const [atraso] = useState(() => `${(-Math.random() * 4).toFixed(2)}s`);
   return onClick ? (
-    <button class={'pd-nuvem ' + c} onClick={onClick} disabled={disabled} ref={(e) => { caixa.current = e; }}>
+    <button class={'pd-nuvem ' + c} style={{ '--pd-atraso': atraso }} onClick={onClick} disabled={disabled} ref={(e) => { caixa.current = e; }}>
       {corpo}
     </button>
   ) : (
-    <div class={'pd-nuvem ' + c} ref={(e) => { caixa.current = e; }}>{corpo}</div>
+    <div class={'pd-nuvem ' + c} style={{ '--pd-atraso': atraso }} ref={(e) => { caixa.current = e; }}>{corpo}</div>
   );
 }
 
-/** quem votou: bonecos pequenos (ou só o número, se "mostrar votos" estiver desligado) */
+/** quem votou: bonecos encavalitados (até MAX_VOTOS, depois "+n"; ou só o número, se "mostrar votos" estiver desligado) */
+const MAX_VOTOS = 6;
 export function Votos({ sala, o, mostrar, tam = 44 }: { sala: VistaSala; o: ResOpcao; mostrar: boolean; tam?: number }) {
   if (!mostrar) return <span class="pd-conta">{o.votos.length}</span>;
+  const mais = o.votos.length - MAX_VOTOS;
   return (
     <span class="pd-votos">
-      {o.votos.map((id, i) => (
+      {o.votos.slice(0, mais > 0 ? MAX_VOTOS - 1 : MAX_VOTOS).map((id, i) => (
         <span key={id + i} class="cair">
           <Circulo sala={sala} id={id} tam={tam} />
         </span>
       ))}
+      {mais > 0 && <b class="pd-mais">+{mais + 1}</b>}
     </span>
   );
 }
 
-/** autor revelado: boneco com anel + nome + pontos (+ "Arrasou!") */
-export function Autor({ sala, o, tam = 56, cor }: { sala: VistaSala; o: ResOpcao; tam?: number; cor?: string }) {
+/** autor revelado: boneco + nome e pontos por baixo (+ "Arrasou!") */
+export function Autor({ sala, o, tam = 56 }: { sala: VistaSala; o: ResOpcao; tam?: number }) {
   return (
     <div class="pd-autor">
-      <Circulo sala={sala} id={o.autor} tam={tam} anel={cor} />
-      <span class="pd-nome">{nomeDe(sala, o.autor)}</span>
-      <b class={'pd-pontos' + (o.pontos > 0 ? ' ganhou' : '')}>+{o.pontos}</b>
-      {o.arrasou && <span class="pd-arrasou">{t('pdArrasou')}</span>}
+      <Circulo sala={sala} id={o.autor} tam={tam} />
+      <span class="pd-autor-txt">
+        <span class="pd-nome">{nomeDe(sala, o.autor)}</span>
+        <span>
+          <b class={'pd-pontos' + (o.pontos > 0 ? ' ganhou' : '')}>+{o.pontos}</b>
+          {o.arrasou && <span class="pd-arrasou">{t('pdArrasou')}</span>}
+        </span>
+      </span>
+    </div>
+  );
+}
+
+/** revelar (TV e tel): o balão só com a resposta; por baixo, o autor e quem votou nela (18/12: maiores, fora do balão) */
+export function Revelada({ sala, o, semAdversario, mostrar, tam, perdeu }: { sala: VistaSala; o: ResOpcao; semAdversario: boolean; mostrar: boolean; tam: number; perdeu?: boolean }) {
+  return (
+    <div class={'pd-revelada' + (perdeu ? ' perdeu' : '')} style={{ '--tam': `${tam}px` }}>
+      <Nuvem>{o.texto}</Nuvem>
+      <div class="pd-rodape">
+        <Autor sala={sala} o={o} tam={tam} />
+        {!semAdversario && <Votos sala={sala} o={o} mostrar={mostrar} tam={Math.round(tam * 0.8)} />}
+      </div>
     </div>
   );
 }

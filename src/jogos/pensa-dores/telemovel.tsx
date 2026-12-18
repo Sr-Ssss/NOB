@@ -1,7 +1,8 @@
 import { useState } from 'preact/hooks';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
-import { Autor, Circulo, Numero, Nuvem, PlacarPensa, frasePensa, textoP } from './comuns';
+import { Circulo, Numero, Nuvem, PlacarPensa, Revelada, frasePensa, textoP } from './comuns';
+import { PontosCanto } from '../../ui/pontosCanto';
 import { CabecalhoJogo } from '../../ui/cabecalhoJogo';
 import { infoPensa } from './info';
 import { Temporizador } from '../../ui/comuns';
@@ -193,6 +194,7 @@ export function TelemovelPensa({ sala, v, agora, eu, tag, enviar }: PropsPensa &
         }
         pausa={v.restante !== null}
       />
+      {participa && <PontosCanto pontos={v.pontos[eu] ?? 0} />}
 
       {v.fase === 'escrever' && (participa ? <Escrever key={v.ronda} sala={sala} v={v} agora={agora} eu={eu} enviar={enviar} /> : <Espera sala={sala} eu={eu} texto={t('audiencia')} />)}
 
@@ -204,33 +206,20 @@ export function TelemovelPensa({ sala, v, agora, eu, tag, enviar }: PropsPensa &
           <h2 class="pd-letra pequena perg">{textoP(r.pergunta, sala)}</h2>
           {/* grelha como na TV (já vem por ordem de votos) */}
           <div class={'pd-grelha tel' + (r.opcoes.length === 1 ? ' um' : '')}>
+            {/* sem TV, um só ecrã: também quem votou em quê (como na TV); com TV, só o número */}
             {r.opcoes.map((o) => (
-              <Nuvem key={o.autor}>
-                {o.texto}
-                {/* sem TV, um só ecrã: também quem votou em quê (como na TV) */}
-                {!r.semAdversario &&
-                  (sala.semTv && v.def.mostrarVotos ? (
-                    <span class="pd-votos">
-                      {o.votos.map((id, k) => (
-                        <Circulo key={id + k} sala={sala} id={id} tam={22} />
-                      ))}
-                    </span>
-                  ) : (
-                    <b class="pd-conta">{o.votos.length}</b>
-                  ))}
-                <Autor sala={sala} o={o} tam={26} />
-              </Nuvem>
+              <Revelada key={o.autor} sala={sala} o={o} semAdversario={r.semAdversario} mostrar={sala.semTv && v.def.mostrarVotos} tam={40} />
             ))}
           </div>
           {r.semAdversario && <p class="centro mini">{t('pdSemAdversario')}</p>}
         </div>
       )}
 
-      {(v.fase === 'placar' || v.fase === 'fim') && (
+      {v.fase === 'fim' && (
         <div class="pd-fim">
-          {v.fase === 'fim' && <h1 class="pd-letra">{frasePensa(sala, v)}</h1>}
+          <h1 class="pd-letra">{frasePensa(sala, v)}</h1>
           <PlacarPensa sala={sala} v={v} />
-          {v.fase === 'fim' && lider && (
+          {lider && (
             <div class="linha">
               <button class="botao cresce" onClick={() => enviar({ tipo: 'outra_vez', id: '' })}>
                 {t('jogarOutraVez')}
@@ -240,7 +229,6 @@ export function TelemovelPensa({ sala, v, agora, eu, tag, enviar }: PropsPensa &
               </button>
             </div>
           )}
-          {v.fase === 'placar' && <p class="centro mini">{t('esperaFim')}</p>}
         </div>
       )}
     </div>

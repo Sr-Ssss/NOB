@@ -54,6 +54,15 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 - Textura de fundo padrão (T6).
 - Votos/pontos/quem votou em quê: **muito pequeno** em tel e TV → aumentar.
 - T1/T2.
+- **Feito (18/12), tudo o que está acima** (secção sem [P]/[M]):
+  - T5: TV com 16 sem scroll nem nada cortado. Escrever: `minmax(0,1fr)`, balãozinho ≤ 64% da célula, com 5+ colunas boneco e nome menores (`.largas`). Revelar: grelha até 4×4 com a altura que sobra (`.pd-grelha.rev`, `TAM_REV` por nº de linhas).
+  - Balões: lombas dão a volta devagar (SMIL `animateMotion`, 40 s por volta, em `Nuvem`/`Bola`) + sobe/desce leve (`pd-flutua`, `translate`, atraso aleatório; desliga com reduced-motion).
+  - Bonecos sem círculo branco, do tamanho todo (`Circulo`).
+  - T6: já estava (`var(--fundo)`).
+  - Revelar (TV e tel): `Revelada` = balão só com a resposta + rodapé com autor (boneco, nome, pontos) e quem votou (bonecos encavalitados, máx. 6 e "+n"; ou o nº). TV: boneco 80–150 px; tel: 40 px.
+  - T1: sem fase `placar` entre rondas (`proximaRonda()` em `regras.ts`; `placar` só fica para salas antigas); placar só no `fim`. Testes ajustados.
+  - T2: `PontosCanto` no tel dos jogadores (`.tel-pensa .pontos-canto { top: 62px; }` em `pensa.css`).
+  - Demo: `#/demo-pensa?...&n=4..16`.
 
 ## Senha da Net
 - Ronda 0 (tel): palavras secretas maiores, uma por linha/em cima uma da outra. TV: palavras um pouco maiores (frase longa vai por baixo, menor).
