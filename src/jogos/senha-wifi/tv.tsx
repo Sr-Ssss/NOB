@@ -75,7 +75,7 @@ export function Palco({ sala, v, agora }: PropsWifi) {
 /** equipas / palavras: cada metade com os seus bonecos (visto = pronto) */
 function Equipas({ sala, v, prontos }: { sala: VistaSala; v: VistaWifi; prontos?: boolean }) {
   return (
-    <div class="wf-palco">
+    <div class={'wf-palco' + (prontos ? ' palavras' : '')}>
       {LADOS.map((l) => (
         <section key={l} class={'wf-metade eq-' + l} aria-label={nomeEquipa(l)}>
           <Letra cls="wf-nome">{nomeEquipa(l)}</Letra>
@@ -99,11 +99,18 @@ export function TvWifi({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: Props
     <div class="pag tv jogo-wifi">
       {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
-      {(v.fase === 'equipas' || v.fase === 'palavras') && (
+      {v.fase === 'equipas' && (
         <>
-          <Letra cls="wf-titulo">{v.fase === 'equipas' ? t('swLiderMonta') : t('swPalavrasTitulo')}</Letra>
-          <Equipas sala={sala} v={v} prontos={v.fase === 'palavras'} />
-          {v.fase === 'palavras' && <Relogio v={v} agora={agora} />}
+          <Letra cls="wf-titulo">{t('swLiderMonta')}</Letra>
+          <Equipas sala={sala} v={v} />
+        </>
+      )}
+      {/* palavras: equipas e campos maiores; a frase longa vai para baixo, mais pequena */}
+      {v.fase === 'palavras' && (
+        <>
+          <Equipas sala={sala} v={v} prontos />
+          <Letra cls="wf-titulo baixo">{t('swPalavrasTitulo')}</Letra>
+          <Relogio v={v} agora={agora} />
         </>
       )}
       {(v.fase === 'pistas' || v.fase === 'responder' || v.fase === 'revelar') && <Palco sala={sala} v={v} agora={agora} />}

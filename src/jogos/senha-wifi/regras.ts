@@ -22,6 +22,8 @@ export const MIN_EQUIPA = 2; // abaixo disto (ligados) o jogo pausa
 export const MAX_RONDAS = 8;
 export const T_PALAVRAS = 45;
 export const T_REVELAR = 8;
+/** Criptógrafos a afastar-se do grupo antes de verem o código (se não carregarem em Pronto, começa sozinho) */
+export const T_AFASTAR = 30;
 export const MAX_PISTA = 30;
 export const PONTOS_VITORIA = 1000;
 export const PONTOS_INTERCECAO = 200;
@@ -92,6 +94,10 @@ export interface EstadoWifi {
   criptos?: Partial<Record<Lado, string>>;
   /** café com leite: nunca Criptógrafo (se a equipa tiver outro) */
   cafe?: string[];
+  /** a responder (ronda ≥2), como no original: primeiro a outra equipa rouba (true), depois a dona descodifica */
+  roubo?: boolean;
+  /** pistas: false = Criptógrafos ainda a afastar-se do grupo (sem código); salas antigas = já a escrever */
+  escrever?: boolean;
 }
 
 export type AcaoWifi =
@@ -167,7 +173,7 @@ function escolherCripto(e: EstadoWifi, l: Lado, ronda: number, sem?: string): st
 
 const ligadosDe = (e: EstadoWifi, ids: string[]) => ids.filter((id) => e.ligados.includes(id));
 
-/** o que a equipa l faz a responder: ronda 1 = só as suas pistas; depois, a dona das pistas descodifica e a outra interceta (ao mesmo tempo) */
+/** o que a equipa l faz a responder: ronda 1 = só as suas pistas; depois, a outra equipa rouba e só a seguir a dona descodifica */
 export function passoDe(e: Pick<EstadoWifi, 'ronda' | 'turno'>, l: Lado): Passo {
   return e.ronda < 2 || e.turno === l ? 'descodificar' : 'intercetar';
 }
@@ -175,12 +181,32 @@ export function passoDe(e: Pick<EstadoWifi, 'ronda' | 'turno'>, l: Lado): Passo 
 /** de quem são as pistas a que a equipa l responde */
 export const alvoDe = (e: Pick<EstadoWifi, 'ronda' | 'turno'>, l: Lado): Lado => (e.ronda < 2 ? l : e.turno);
 
-/** quem da equipa l mexe na resposta: a descodificar sai o Criptógrafo; a intercetar joga a equipa toda */
-export function respondentesDe(e: EstadoWifi, l: Lado): string[] {
-  if (e.fase !== 'responder') return [];
-  if (passoDe(e, l) === 'intercetar') return e.equipas[l];
+/** a equipa l está a responder agora? (ronda 1: as duas; depois, primeiro a que rouba e a seguir a dona das pistas) */
+export function ativa(e: Pick<EstadoWifi, 'fase' | 'ronda' | 'turno' | 'roubo'>, l: Lado): boolean {
+  if (e.fase !== 'responder') return false;
+  if (e.ronda < 2) return true;
+  return e.roubo ? l !== e.turno : l === e.turno;
+}
+
+/** papéis de quem responde: o votante (vê as pistas e vota) e o guarda (vê as palavras ou o histórico da outra equipa);
+ *  a descodificar sai o Criptógrafo; a roubar joga a equipa toda; rodam a cada ronda, saltando quem está desligado */
+export function papeisDe(e: EstadoWifi, l: Lado): { votante: string; guarda: string } {
+  if (!ativa(e, l)) return { votante: '', guarda: '' };
   const c = criptografo(e, l);
-  return e.equipas[l].filter((id) => id !== c);
+  const rouba = passoDe(e, l) === 'intercetar';
+  const cand = rouba ? e.equipas[l] : e.equipas[l].filter((id) => id !== c);
+  if (!cand.length) return { votante: '', guarda: '' };
+  const base = (e.ronda - 1 + (rouba ? 1 : 0)) % cand.length;
+  const rodados = [...cand.slice(base), ...cand.slice(0, base)];
+  const lig = rodados.filter((id) => e.ligados.includes(id));
+  const lista = lig.length ? lig : rodados;
+  return { votante: lista[0], guarda: lista[1] ?? '' };
+}
+
+/** quem da equipa l mexe na resposta: só o votante */
+export function respondentesDe(e: EstadoWifi, l: Lado): string[] {
+  const v = papeisDe(e, l).votante;
+  return v ? [v] : [];
 }
 
 /** todos os que respondem agora (as duas equipas) */
@@ -218,16 +244,33 @@ function comecarPalavras(e: EstadoWifi, agora: number): EstadoWifi {
 
 function comecarRonda(e: EstadoWifi, ronda: number, agora: number): EstadoWifi {
   const seed = e.seed + ronda * 101;
+  // primeiro os Criptógrafos afastam-se do grupo; o tempo das pistas só conta quando os 2 estão prontos
   return irPara(
-    { ...e, ronda, criptos: { b: escolherCripto(e, 'b', ronda), p: escolherCripto(e, 'p', ronda) }, codigos: { b: novoCodigo(seed), p: novoCodigo(seed + 7) }, pistas: { b: null, p: null }, turno: 'b', respostas: { b: vazia(), p: vazia() }, revelacao: null },
+    { ...e, ronda, criptos: { b: escolherCripto(e, 'b', ronda), p: escolherCripto(e, 'p', ronda) }, codigos: { b: novoCodigo(seed), p: novoCodigo(seed + 7) }, pistas: { b: null, p: null }, turno: 'b', respostas: { b: vazia(), p: vazia() }, revelacao: null, prontos: [], escrever: false, roubo: false },
     'pistas',
-    e.def.pistas,
+    T_AFASTAR,
     agora,
   );
 }
 
+const comecarEscrever = (e: EstadoWifi, agora: number): EstadoWifi => irPara({ ...e, escrever: true }, 'pistas', e.def.pistas, agora);
+
+/** os 2 Criptógrafos (ligados) já se afastaram */
+function afastados(e: EstadoWifi): boolean {
+  return LADOS.every((l) => {
+    const c = criptografo(e, l);
+    return !e.ligados.includes(c) || e.prontos.includes(c);
+  });
+}
+
+/** ronda ≥2: começa pela outra equipa a roubar; ronda 1: as duas descodificam as suas */
 function irResponder(e: EstadoWifi, turno: Lado, agora: number): EstadoWifi {
-  return irPara({ ...e, turno, respostas: { b: vazia(), p: vazia() } }, 'responder', e.def.responder, agora);
+  return irPara({ ...e, turno, roubo: e.ronda >= 2, respostas: { b: vazia(), p: vazia() } }, 'responder', e.def.responder, agora);
+}
+
+/** a outra equipa já roubou (a resposta dela fica guardada): agora a dona descodifica */
+function irDescodificar(e: EstadoWifi, agora: number): EstadoWifi {
+  return irPara({ ...e, roubo: false, respostas: { ...e.respostas, [e.turno]: vazia() } as EstadoWifi['respostas'] }, 'responder', e.def.responder, agora);
 }
 
 const certo = (r: (number | null)[] | null, c: Codigo) => !!r && r.length === 3 && r.every((n, i) => n === c[i]);
@@ -282,12 +325,13 @@ function avancar(e: EstadoWifi, agora: number): EstadoWifi {
     case 'palavras':
       return comecarRonda(e, 1, agora);
     case 'pistas': {
+      if (e.escrever === false) return comecarEscrever(e, agora);
       // pistas de recurso para quem não enviou a tempo
       const pistas = { b: e.pistas.b ?? [SEM_PISTA, SEM_PISTA, SEM_PISTA], p: e.pistas.p ?? [SEM_PISTA, SEM_PISTA, SEM_PISTA] };
       return irResponder({ ...e, pistas }, 'b', agora);
     }
     case 'responder':
-      return revelar(e, e.turno, agora);
+      return e.ronda >= 2 && e.roubo ? irDescodificar(e, agora) : revelar(e, e.turno, agora);
     case 'revelar':
       if (e.turno === 'p') return fimDaRonda(e, agora);
       // ronda 1: os Laranjas já responderam (ao mesmo tempo) — revela-se logo
@@ -355,8 +399,8 @@ function fechou(e: EstadoWifi, l: Lado): boolean {
   return res.nums.every((n) => n !== null) && res.confirmados.filter((id) => r.includes(id) && e.ligados.includes(id)).length >= precisaConfirmar(e, l);
 }
 
-/** a fase fecha quando as duas equipas confirmaram */
-const fecharam = (e: EstadoWifi) => LADOS.every((l) => fechou(e, l));
+/** a fase fecha quando as equipas que respondem agora confirmaram */
+const fecharam = (e: EstadoWifi) => LADOS.filter((l) => ativa(e, l)).every((l) => fechou(e, l));
 
 export function reduzWifi(e: EstadoWifi, acao: AcaoWifi, agora: number): EstadoWifi {
   switch (acao.tipo) {
@@ -384,6 +428,13 @@ export function reduzWifi(e: EstadoWifi, acao: AcaoWifi, agora: number): EstadoW
       return { ...e, palavras, trocadas, usadas };
     }
     case 'prontas': {
+      // pistas: o Criptógrafo afastou-se do grupo e escondeu o ecrã
+      if (e.fase === 'pistas') {
+        const l = ladoDe(e, acao.id);
+        if (pausadoWifi(e) || e.escrever !== false || !l || criptografo(e, l) !== acao.id || e.prontos.includes(acao.id)) return e;
+        const s = { ...e, prontos: [...e.prontos, acao.id] };
+        return afastados(s) ? comecarEscrever(s, agora) : s;
+      }
       if (e.fase !== 'palavras' || pausadoWifi(e) || !ladoDe(e, acao.id) || e.prontos.includes(acao.id)) return e;
       const s = { ...e, prontos: [...e.prontos, acao.id] };
       return prontasFeitas(s) ? avancar(s, agora) : s;
@@ -397,7 +448,7 @@ export function reduzWifi(e: EstadoWifi, acao: AcaoWifi, agora: number): EstadoW
     }
     case 'pistas': {
       const l = ladoDe(e, acao.id);
-      if (e.fase !== 'pistas' || pausadoWifi(e) || !l || criptografo(e, l) !== acao.id || e.pistas[l]) return e;
+      if (e.fase !== 'pistas' || e.escrever === false || pausadoWifi(e) || !l || criptografo(e, l) !== acao.id || e.pistas[l]) return e;
       if (!Array.isArray(acao.pistas) || acao.pistas.length !== 3) return e;
       // entrega automática no fim do tempo: pista vazia ou bloqueada vira a de recurso; todas inválidas = não conta
       const p = acao.pistas.map((x) => String(x ?? '').trim().slice(0, MAX_PISTA)).map((x) => (!x || pistaBloqueada(x, e.palavras[l], e.idioma) ? SEM_PISTA : x));
@@ -464,8 +515,14 @@ export interface VistaWifi {
   enviaram: Lado[];
   pistas: Record<Lado, string[] | null>; // só depois de as duas equipas enviarem
   turno: Lado;
+  /** pistas: os Criptógrafos já estão a escrever (antes: a afastar-se do grupo) */
+  escrever: boolean;
   /** a responder: o que faz cada equipa, quem responde e quem já confirmou (os números ficam no privado) */
   passos: Record<Lado, Passo>;
+  /** a responder: equipas a jogar agora; votante e guarda de cada uma ('' se não joga) */
+  ativas: Lado[];
+  votantes: Record<Lado, string>;
+  guardas: Record<Lado, string>;
   respondentes: Record<Lado, string[]>;
   confirmados: Record<Lado, string[]>;
   precisa: Record<Lado, number>;
@@ -485,7 +542,7 @@ export function privadoWifi(e: EstadoWifi, id: string): PrivadoWifi | null {
   const l = ladoDe(e, id);
   if (!l) return null;
   const cripto = e.ronda ? criptografo(e, l) : '';
-  return { lado: l, palavras: e.palavras[l], trocadas: e.trocadas[l], codigo: e.fase === 'pistas' && cripto === id ? e.codigos[l] : undefined, resposta: e.fase === 'responder' ? e.respostas[l] : undefined };
+  return { lado: l, palavras: e.palavras[l], trocadas: e.trocadas[l], codigo: e.fase === 'pistas' && e.escrever !== false && cripto === id ? e.codigos[l] : undefined, resposta: e.fase === 'responder' ? e.respostas[l] : undefined };
 }
 
 export function vistaWifi(e: EstadoWifi): VistaWifi {
@@ -505,7 +562,11 @@ export function vistaWifi(e: EstadoWifi): VistaWifi {
     enviaram: LADOS.filter((l) => !!e.pistas[l]),
     pistas: abertas ? e.pistas : { b: null, p: null },
     turno: e.turno,
+    escrever: e.escrever !== false,
     passos: { b: passoDe(e, 'b'), p: passoDe(e, 'p') },
+    ativas: LADOS.filter((l) => ativa(e, l)),
+    votantes: { b: papeisDe(e, 'b').votante, p: papeisDe(e, 'p').votante },
+    guardas: { b: papeisDe(e, 'b').guarda, p: papeisDe(e, 'p').guarda },
     respondentes: { b: respondentesDe(e, 'b'), p: respondentesDe(e, 'p') },
     confirmados: e.fase === 'responder' ? { b: e.respostas.b.confirmados, p: e.respostas.p.confirmados } : { b: [], p: [] },
     precisa: e.fase === 'responder' ? { b: precisaConfirmar(e, 'b'), p: precisaConfirmar(e, 'p') } : { b: 0, p: 0 },

@@ -5,7 +5,7 @@ import { transbordos } from './medir';
 const DEMOS: Record<string, string[]> = {
   '5050': ['escrever', 'mostrar', 'votar', 'revelar', 'placar', 'fim'],
   pensa: ['escrever', 'votar', 'revelar', 'placar', 'podio'],
-  wifi: ['palavras', 'cripto', 'resposta', 'revelar', 'fim'],
+  wifi: ['palavras', 'afastar', 'cripto', 'resposta', 'descodificar', 'revelar', 'fim'].flatMap((f) => [f, f + '&n=16']),
   sevira: ['preparar', 'tema', 'apresentar', 'nota', 'fim'],
   mona: ['desenhar', 'inventar', 'escolher', 'revelar', 'placar', 'fim'],
   ideias: ['problema', 'inventar', 'pitch', 'investir', 'revelar', 'fim'],

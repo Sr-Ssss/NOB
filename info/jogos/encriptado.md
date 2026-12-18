@@ -17,15 +17,15 @@ Nomes genéricos (nada de "Decrypto" nem do aspeto visual dele).
 - 4 palavras secretas numeradas por equipa (do pacote; 🔄 1× por palavra antes de começar). Só a equipa as vê; não mudam.
 - O Criptógrafo roda pela equipa a cada ronda.
 
-## Ronda (as duas equipas ao mesmo tempo)
-1. O Criptógrafo recebe um código de 3 números diferentes entre 1 e 4.
-2. Escreve 3 pistas pela ordem do código. A app bloqueia a própria palavra ou uma palavra que a contenha. Enviar + ✅/❌.
-3. Pistas dos ⚪ (ronda ≥2): **ao mesmo tempo** os ⚪ tentam acertar no próprio código (sem o Criptógrafo) e os ⚫ tentam intercetar (a equipa toda, Criptógrafo incluído). Cada equipa responde em segredo.
-   - Resposta partilhada da equipa (qualquer membro a altera; vai pelo canal privado, a outra equipa não a vê); cada equipa fecha quando metade carrega em Confirmar; a fase fecha quando as duas fecharam (ou acaba o tempo).
+## Ronda (como no Decrypto original, 18/12)
+1. Os Criptógrafos veem "Afaste-se do grupo e esconda a tela" + Pronto; o tempo das pistas só começa quando os 2 carregam (ou ao fim de `T_AFASTAR` = 30 s). Só então recebem o código de 3 números diferentes entre 1 e 4 (`escrever`).
+2. Escreve 3 pistas pela ordem do código (palavra da equipa por cima de cada caixinha, lápis no canto). A app bloqueia a própria palavra ou uma palavra que a contenha. Os outros veem o boneco do Criptógrafo + pontinhos em onda (sem palavras nem código).
+3. Pistas dos ⚪ (ronda ≥2): **primeiro os ⚫ tentam roubar** (a equipa toda, Criptógrafo incluído; os ⚪ esperam), **depois os ⚪ descodificam** (sem o Criptógrafo). Cada passo tem o tempo `responder`. `roubo` no estado; `ativa(e, l)` diz quem joga agora.
+   - Papéis (`papeisDe`, rodam a cada ronda, saltam desligados): **votante** (pistas + botões 1–4; só ele mexe e confirma) e **guarda** (descodificar: as 4 palavras grandes + histórico da equipa; roubar: histórico da outra equipa) com "Vá até X e decidam o código". Os outros: "Junte-se a X". Criptógrafo das pistas em jogo: "Fique longe do grupo. Não ajude!" (cara com fecho). Equipa de 2 a descodificar: só há votante, que vê palavras + pistas ("Ligue cada pista a uma palavra").
    - Ronda 1 (nada para roubar): as duas equipas descodificam as suas pistas ao mesmo tempo; depois revela-se ⚪ e logo a seguir ⚫.
 4. Revelar: um erro no próprio código dá ❌ ficha de Erro; acertar no código dos outros dá 🎯 ficha de Interceção.
 5. O mesmo para as pistas dos ⚫.
-- Ritmo em simultâneo (03/12, pedido: acabar com esperas): ronda ≥2 passa de ~5 min 46 s para ~3 min 46 s (tempos padrão); só se espera nas pistas. Código: `passoDe`/`alvoDe`/`respondentesDe` em `regras.ts`, `respostas: Record<Lado, Resposta>`; vista só leva `passos`/`respondentes`/`confirmados`/`precisa` por equipa; TV mostra 🕵️ + quem rouba na metade da outra equipa. Botões 1–4 acendem logo no toque (pendente local até a TV confirmar; recusado = volta ao fim de 2 s).
+- (Histórico, substituído a 18/12 pela ordem do original) Ritmo em simultâneo (03/12, pedido: acabar com esperas): ronda ≥2 passa de ~5 min 46 s para ~3 min 46 s (tempos padrão); só se espera nas pistas. Código: `passoDe`/`alvoDe`/`respondentesDe` em `regras.ts`, `respostas: Record<Lado, Resposta>`; vista só leva `passos`/`respondentes`/`confirmados`/`precisa` por equipa; TV mostra 🕵️ + quem rouba na metade da outra equipa. Botões 1–4 acendem logo no toque (pendente local até a TV confirmar; recusado = volta ao fim de 2 s).
 6. As pistas entram no histórico público (tabela por equipa, colunas 1–4).
 
 ## Vitória

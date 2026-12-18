@@ -59,6 +59,8 @@
 .tw-pista:nth-child(2n) .tw-postit { rotate: 2deg; }
 .tw-flecha { color: #fff; font-weight: 900; font-size: 10cqmin; }
 .tw-dica { color: #fff; font-weight: 900; font-size: 7cqmin; }
+/* o Criptógrafo à parte, mais pequeno e afastado */
+.tw-longe { opacity: 0.85; margin-left: 4cqmin; }
 .tw-c4-dir { display: flex; flex-direction: column; align-items: center; gap: 2cqmin; }
 .tw-c7 { flex-direction: row; gap: 6cqmin; align-items: flex-end; }
 .tw-ficha-caso { display: flex; flex-direction: column; align-items: center; gap: 2cqmin; width: 42cqmin; }

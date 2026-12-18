@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
-import { IcoAmpulheta, IcoAviso, IcoCerto, IcoChave, IcoEspiao, IcoFecho, IcoLapis, IcoOlhos, IcoPensa, IcoPlay, IcoTrocar, IcoTrofeu, IcoVisto, IcoWifi } from './icones';
+import { IcoAmpulheta, IcoAviso, IcoCerto, IcoChave, IcoEspiao, IcoFecho, IcoLapis, IcoOlhos, IcoPensa, IcoPlay, IcoTrocar, IcoTrofeu, IcoVisto } from './icones';
+import { Pensando } from '../../ui/comuns';
 import type { AcaoSala } from '../../core/sala';
 import { t } from '../../core/i18n';
 import { nomeDe } from '../5050/tv';
@@ -30,10 +31,10 @@ function Papel({ ic, txt, sub }: { ic: ComponentChildren; txt: string; sub?: Com
   );
 }
 
-/** as 4 palavras da equipa (trocar só na preparação) */
-function Palavras({ sala, p, trocar }: { sala: PropsWifi['sala']; p: PrivadoWifi; trocar?: (i: number) => void }) {
+/** as 4 palavras da equipa (trocar só na preparação); `grandes` = uma por linha, letra grande */
+function Palavras({ sala, p, trocar, grandes }: { sala: PropsWifi['sala']; p: PrivadoWifi; trocar?: (i: number) => void; grandes?: boolean }) {
   return (
-    <div class="wf-minhas">
+    <div class={'wf-minhas' + (grandes ? ' grandes' : '')}>
       {p.palavras.map((w, i) => (
         <div key={w.id} class="wf-minha">
           <b>{i + 1}</b> <span>{textoPalavra(w, sala.idioma)}</span>
@@ -48,37 +49,23 @@ function Palavras({ sala, p, trocar }: { sala: PropsWifi['sala']; p: PrivadoWifi
   );
 }
 
-/** ecrã vazio: campo de senha com "? ? ?" */
-function Imagem() {
+/** boneco grande + nome, ao centro (quem escreve as pistas, com quem se juntar) */
+function Pessoa({ sala, id, eu, chave }: { sala: PropsWifi['sala']; id: string; eu: string; chave?: boolean }) {
   return (
-    <div class="wf-imagem" aria-hidden="true">
-      <b>? ? ?</b>
-      <span>••••</span>
+    <div class="wf-pessoa">
+      <Circulo sala={sala} id={id} tam={96} chave={chave} />
+      <b>{id === eu ? t('swEu') : nomeDe(sala, id)}</b>
     </div>
   );
 }
 
-/** sem TV: os históricos abrem-se num popup (não cabem no ecrã) */
-function BotoesHistorico({ v, lados }: { v: PropsWifi['v']; lados: Lado[] }) {
-  const [aberto, setAberto] = useState<Lado | null>(null);
+/** histórico de pistas de uma equipa (pequeno) */
+function HistMini({ v, l }: { v: PropsWifi['v']; l: Lado }) {
+  if (!v.historico[l].length) return null;
   return (
-    <>
-      <div class="wf-hist-botoes">
-        {lados.map((l) => (
-          <button key={l} class={'eq-' + l} aria-label={t('swHistorico', { eq: nomeEquipa(l) })} onClick={() => setAberto(l)}>
-            <IcoWifi /> {nomeEquipa(l)}
-          </button>
-        ))}
-      </div>
-      {aberto && (
-        <div class="popup" onClick={() => setAberto(null)}>
-          <div class={'wf-hist-pop eq-' + aberto}>
-            <Fichas f={v.fichas[aberto]} />
-            <Campos historico={v.historico[aberto]} acesas={v.revelacao?.lado === aberto ? v.revelacao.codigo : undefined} />
-          </div>
-        </div>
-      )}
-    </>
+    <div class={'wf-hist-mini eq-' + l}>
+      <Campos historico={v.historico[l]} />
+    </div>
   );
 }
 
@@ -96,13 +83,23 @@ function Criptografo({ sala, v, agora, p, enviar }: { sala: PropsWifi['sala']; v
       <Letra cls="wf-codigo">
         <span aria-label={t('swTeuCodigo')}>{codigo.join(' · ')}</span>
       </Letra>
+      {/* a palavra da equipa por cima, destacada; a caixinha com um lápis no canto */}
       {codigo.map((n, i) => (
         <label key={i} class={'wf-campo-pista' + (mal[i] ? ' mal' : '')}>
-          <b>{n}</b>
-          <span class="wf-cp">
-            <small>{mal[i] ? <><IcoAviso /> {t('swBloqueada', { p: textoPalavra(mal[i]!, sala.idioma) })}</> : textoPalavra(p.palavras[n - 1], sala.idioma)}</small>
-            <input value={pistas[i]} maxLength={MAX_PISTA} placeholder={t('swPista') + '…'} onInput={(e) => setPistas(pistas.map((x, k) => (k === i ? e.currentTarget.value : x)))} />
+          <span class="wf-cp-palavra">
+            <b>{n}</b> {textoPalavra(p.palavras[n - 1], sala.idioma)}
           </span>
+          <span class="wf-cp">
+            <input value={pistas[i]} maxLength={MAX_PISTA} placeholder={t('swPista') + '…'} onInput={(e) => setPistas(pistas.map((x, k) => (k === i ? e.currentTarget.value : x)))} />
+            <i class="wf-cp-lapis" aria-hidden="true">
+              <IcoLapis />
+            </i>
+          </span>
+          {mal[i] && (
+            <small>
+              <IcoAviso /> {t('swBloqueada', { p: textoPalavra(mal[i]!, sala.idioma) })}
+            </small>
+          )}
         </label>
       ))}
       <button class="botao wf-botao" disabled={!ok} onClick={() => jogo(enviar, { tipo: 'pistas', pistas })}>
@@ -180,7 +177,6 @@ function RespostaPartilhada({ sala, v, eu, lado, r = VAZIA, enviar }: { sala: Pr
 
 function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string; privado: PrivadoWifi | null; enviar: Enviar }) {
   const lider = sala.vipId === eu;
-  const olhe = sala.semTv ? t('swEsperaPistas') : t('mlOlheTv');
 
   if (v.fase === 'equipas') {
     if (!lider)
@@ -221,28 +217,35 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
 
   const o = outro(p.lado);
   const souCripto = v.criptografos[p.lado] === eu;
-  const respondo = v.fase === 'responder' && v.respondentes[p.lado].includes(eu);
-  const historico = sala.semTv && v.fase !== 'palavras' && <BotoesHistorico v={v} lados={[p.lado, o]} />;
 
-  if (v.fase === 'palavras')
+  if (v.fase === 'palavras') {
+    // depois do "Pronto" já não se mudam as palavras: ficam elas + quantos da equipa já conferiram
+    const eq = v.equipas[p.lado].filter((id) => sala.jogadores.find((j) => j.id === id)?.ligado);
+    const pronto = v.prontos.includes(eu);
     return (
       <>
         <Papel ic={<IcoFecho />} txt={t('swPapelPalavras')} />
-        <Palavras sala={sala} p={p} trocar={!v.prontos.includes(eu) ? (i) => jogo(enviar, { tipo: 'trocar', i }) : undefined} />
-        {v.prontos.includes(eu) ? (
-          <>
-            <Imagem />
-            <div class="wf-sub">
-              <IcoCerto /> {t('swEsperaProntos')}
-            </div>
-            {/* ainda falta alguém: pode voltar e trocar palavras */}
-            <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'voltar' })} />
-          </>
+        <Palavras sala={sala} p={p} grandes trocar={!pronto ? (i) => jogo(enviar, { tipo: 'trocar', i }) : undefined} />
+        {pronto ? (
+          <Letra cls="wf-confere">{t('swConfere', { n: eq.filter((id) => v.prontos.includes(id)).length, t: eq.length })}</Letra>
         ) : (
           <button class="botao wf-botao" onClick={() => jogo(enviar, { tipo: 'prontas' })}>
             {t('pronto')}
           </button>
         )}
+      </>
+    );
+  }
+
+  if (v.fase === 'pistas' && souCripto && !v.escrever)
+    return v.prontos.includes(eu) ? (
+      <Papel ic={<IcoAmpulheta />} txt={t('swEsperaProntos')} sub={<Pensando />} />
+    ) : (
+      <>
+        <Papel ic={<IcoOlhos />} txt={t('swAfaste')} />
+        <button class="botao wf-botao" onClick={() => jogo(enviar, { tipo: 'prontas' })}>
+          {t('pronto')}
+        </button>
       </>
     );
 
@@ -254,26 +257,77 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
       </>
     );
 
-  if (respondo && v.passos[p.lado] === 'intercetar')
+  if (v.fase === 'pistas' && souCripto)
     return (
       <>
-        <Papel ic={<IcoEspiao />} txt={t('swPapelRoubar')} sub={t('swHistorico', { eq: nomeEquipa(o) })} />
-        <div class={'wf-hist-mini eq-' + o}>
-          <Campos historico={v.historico[o]} />
-        </div>
-        <RespostaPartilhada sala={sala} v={v} eu={eu} lado={p.lado} r={p.resposta} enviar={enviar} />
+        <Papel ic={<IcoCerto />} txt={t('enviado')} sub={t('swEsperaProntos')} />
+        {/* a outra equipa ainda não enviou: pode voltar e mudar as pistas */}
+        <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'voltar' })} />
       </>
     );
 
-  if (respondo)
+  // o resto da equipa espera pelas pistas: quem as escreve, sem palavras nem código
+  if (v.fase === 'pistas')
     return (
       <>
-        <Papel ic={<IcoPensa />} txt={t('swDescodificar')} sub={t('swPistasDe', { nome: nomeDe(sala, v.criptografos[p.lado]) })} />
-        <Palavras sala={sala} p={p} />
-        <RespostaPartilhada sala={sala} v={v} eu={eu} lado={p.lado} r={p.resposta} enviar={enviar} />
-        {historico}
+        <Papel ic={<IcoLapis />} txt={t('swPapelEspera')} sub={t('swEsperaPistas')} />
+        <Pessoa sala={sala} id={v.criptografos[p.lado]} eu={eu} chave />
+        <div class="wf-onda">
+          <Pensando />
+        </div>
       </>
     );
+
+  if (v.fase === 'responder' && v.ativas.includes(p.lado)) {
+    const rouba = v.passos[p.lado] === 'intercetar';
+    const votante = v.votantes[p.lado];
+    const guarda = v.guardas[p.lado];
+    // quem vota: as pistas e os botões (sem guarda = equipa de 2: vê também as palavras ou o histórico)
+    if (votante === eu)
+      return (
+        <>
+          <Papel ic={rouba ? <IcoEspiao /> : <IcoPensa />} txt={rouba ? t('swPapelRoubar') : t('swVotem')} sub={!guarda && !rouba ? t('swLigue') : undefined} />
+          {!guarda && (rouba ? <HistMini v={v} l={o} /> : <Palavras sala={sala} p={p} />)}
+          <RespostaPartilhada sala={sala} v={v} eu={eu} lado={p.lado} r={p.resposta} enviar={enviar} />
+        </>
+      );
+    // quem guarda: as palavras (ou o histórico da outra equipa) e vai ter com quem vota
+    if (guarda === eu)
+      return (
+        <>
+          <Papel ic={rouba ? <IcoEspiao /> : <IcoFecho />} txt={rouba ? t('swHistorico', { eq: nomeEquipa(o) }) : t('swAsPalavras')} />
+          {rouba ? (
+            <HistMini v={v} l={o} />
+          ) : (
+            <>
+              <Palavras sala={sala} p={p} grandes />
+              <HistMini v={v} l={p.lado} />
+            </>
+          )}
+          <div class="wf-vaate">
+            <Circulo sala={sala} id={votante} tam={52} />
+            <span>{t('swVaAte', { nome: nomeDe(sala, votante) })}</span>
+          </div>
+        </>
+      );
+    // o Criptógrafo das pistas em jogo: fica longe e calado
+    if (souCripto && !rouba)
+      return (
+        <div class="wf-longe">
+          <span class="wf-longe-ico">
+            <IcoFecho />
+          </span>
+          <Letra>{t('swLonge')}</Letra>
+          <div class="wf-sub">{t('swNaoAjude')}</div>
+        </div>
+      );
+    return (
+      <>
+        <Letra cls="wf-junte">{t('swJunteSe')}</Letra>
+        <Pessoa sala={sala} id={votante} eu={eu} />
+      </>
+    );
+  }
 
   if (v.fase === 'revelar') {
     const prox = proximoCripto(v, p.lado);
@@ -281,7 +335,6 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
       <>
         {v.revelacao && <Letra cls="wf-codigo">{v.revelacao.codigo.join(' · ')}</Letra>}
         <Resultado v={v} />
-        <Palavras sala={sala} p={p} />
         {prox && (
           <div class="wf-prox">
             <Letra>{t('swProximo')}</Letra>
@@ -289,30 +342,13 @@ function Eu({ sala, v, agora, eu, privado: p, enviar }: PropsWifi & { eu: string
             <b>{prox === eu ? t('swEu') : nomeDe(sala, prox)}</b>
           </div>
         )}
-        {historico}
       </>
     );
   }
 
-  // à espera (pistas dos outros, a outra equipa a responder, Criptógrafo a assistir)
-  const assiste = v.fase === 'responder' && souCripto && v.passos[p.lado] === 'descodificar';
-  const sub = v.fase === 'pistas' ? (souCripto ? (
-        <>
-          <IcoCerto /> {t('enviado')}
-        </>
-      ) : (
-        t('swEsperaPistas')
-      )) : assiste ? t('swCriptoVe') : t('swEsperaResp', { eq: nomeEquipa(v.turno) });
-  return (
-    <>
-      {assiste ? <Papel ic={<IcoFecho />} txt={t('swPapelAssista')} sub={sub} /> : v.fase === 'pistas' ? <Papel ic={<IcoLapis />} txt={t('swPapelEspera')} sub={sub} /> : <Papel ic={<IcoOlhos />} txt={olhe} sub={sub} />}
-      {/* o Criptógrafo já enviou, mas a outra equipa ainda não: pode voltar e mudar as pistas */}
-      {v.fase === 'pistas' && souCripto && <BotaoMudar terminaEm={v.terminaEm} restante={v.restante} agora={agora()} aoMudar={() => jogo(enviar, { tipo: 'voltar' })} />}
-      <Palavras sala={sala} p={p} />
-      <Imagem />
-      {historico}
-    </>
-  );
+  // a outra equipa a responder
+  const espera = t('swEsperaResp', { eq: nomeEquipa(v.ativas[0] ?? v.turno) });
+  return sala.semTv ? <Papel ic={<IcoAmpulheta />} txt={espera} sub={<Pensando />} /> : <Papel ic={<IcoOlhos />} txt={t('mlOlheTv')} sub={espera} />;
 }
 
 /** `privado`: as palavras da equipa (e o código, ao Criptógrafo), pelo canal privado */

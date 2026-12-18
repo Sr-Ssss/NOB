@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const F: Record<string, string[]> = {
   '5050': ['escrever', 'mostrar', 'votar', 'revelar', 'placar', 'fim'],
   pensa: ['escrever', 'votar', 'revelar', 'placar', 'podio'],
-  wifi: ['palavras', 'cripto', 'resposta', 'revelar', 'fim'],
+  wifi: ['palavras', 'afastar', 'cripto', 'resposta', 'descodificar', 'revelar', 'fim'],
   sevira: ['preparar', 'tema', 'apresentar', 'nota', 'fim'],
   mona: ['desenhar', 'inventar', 'escolher', 'revelar', 'placar', 'fim'],
   ideias: ['problema', 'inventar', 'pitch', 'investir', 'revelar', 'fim'],
@@ -17,7 +17,8 @@ const F: Record<string, string[]> = {
 const EXTRA: Record<string, string[]> = {
   '5050': ['n=16&fase=votar', 'n=16&fase=fim', 'n=16&fase=placar'],
   sevira: ['papel=apresentador&fase=apresentar', 'semtv=1&papel=apresentador&fase=apresentar', 'semtv=1&papel=plateia&fase=apresentar'],
-  wifi: ['eu=j2&fase=cripto', 'eu=j3&fase=resposta'],
+  // todos os papéis (votante, guarda, juntar-se, Criptógrafo longe, à espera), com e sem TV
+  wifi: ['descodificar', 'resposta', 'afastar'].flatMap((f) => [1, 2, 3, 4, 5, 6, 7, 8].flatMap((j) => [`n=8&eu=j${j}&fase=${f}`, `semtv=1&n=8&eu=j${j}&fase=${f}`])),
   ideias: ['eu=j3&fase=investir'],
   pirata: ['id=1&fase=noite', 'eu=j3&fase=noite'],
   maquinas: ['eu=j2&fase=comandante', 'eu=j3&fase=piloto'],

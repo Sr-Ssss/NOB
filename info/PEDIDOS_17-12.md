@@ -74,6 +74,15 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 - **[P] Lógica**: hoje enquanto um tenta roubar, o outro tenta o próprio código? Proposta: primeiro todos descobrem o próprio código, depois roubam. Confirmar com o utilizador e ajustar regras.
 - Roubar: no telemóvel igual (só um vota; sem TV só um vê a lista da outra equipa).
 - Sem TV: tirar "laranjas e azuis" em baixo nos ecrãs (pistas ronda 1 e quase todos).
+- **Feito (18/12), tudo o que está acima** (respostas do utilizador: lógica "como no jogo original"; o 2.º jogador vê as 4 palavras e os papéis rodam; no revelar escondem-se as palavras; mockups A/B/C aprovados). Regras em `info/jogos/encriptado.md` → Ronda.
+  - [V] Não é bug, é regra: ganha-se com 2 interceções **ou quando a outra equipa erra o próprio código 2 vezes** (`decidir` em `regras.ts`). Na montra os bots respondem ao calhas, por isso os Laranjas erraram o seu código 2× e os Azuis ganharam com 1 interceção.
+  - Ronda 0: tel com as palavras uma por linha, grandes (`Palavras grandes`); depois do Pronto só ficam as palavras + título + "Confere n/t" da equipa (sem "Voltar e mudar" nem a imagem "???"). TV: nomes/campos maiores e a frase longa em baixo, menor (`.wf-titulo.baixo`).
+  - Lógica (como no original): ronda ≥2, por cada equipa, primeiro a outra rouba e depois a dona descodifica, depois revela (`roubo`, `ativa`, `irDescodificar`).
+  - "Qual é o código": papéis votante/guarda/juntar-se/Criptógrafo longe (`papeisDe`; só o votante vota e confirma). Igual a roubar (o guarda vê o histórico da outra equipa, com e sem TV).
+  - Pistas: ecrã "Afaste-se do grupo e esconda a tela" + Pronto; o tempo começa com os 2 prontos (ou 30 s); palavra destacada por cima de cada caixinha + lápis; quem espera vê o boneco do Criptógrafo + `Pensando`.
+  - Revelar: sem as palavras da equipa no tel. Sem TV: tirados os botões "Azuis/Laranjas" do histórico.
+  - Tutorial: passo "Antes, os outros tentam roubar!" antes de "Depois, a equipe vota. O Criptógrafo não ajuda!" (Criptógrafo à parte, calado). As `voz` pt ficaram as gravadas (não gerei áudio novo); se se quiser a voz a dizer a ordem nova, gerar com `info/voz-tutorial/gerar.mjs`.
+  - Demo: `#/demo-wifi?fase=palavras|afastar|cripto|resposta|descodificar|revelar|fim&ecra=tv|tel&n=4..16&eu=jN&semtv=1`. e2e: `tel-scroll` (todos os papéis, com/sem TV) e `tv-scroll` (6 e 16) verdes; `desempenho.spec.ts` verde (60 fps, 0 ms de tarefas longas com CPU 4×).
 
 ## Se Vira
 - Preparar slides com muitos jogadores: sem scroll (T5); fundo TV com textura + foco de luz (T6).
@@ -119,6 +128,7 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 1. Primeiro T-comuns em `src/ui/` (T1, T2, T5, T6, T7), 1 sessão.
 2. Depois **1 sessão por jogo** (máx. 2 em simultâneo), por esta ordem de impacto: 50/50, Pensa-Dores, Mona Lixa, Senha da Net, Ideias, Se Vira, Máquinas, Pirata (após a sessão atual), Rei (aguarda mais pedidos).
 3. Cada sessão: fazer perguntas `[P]`, mostrar `[M]` por demo/mockup, implementar, `npm test` + `npm run lint`.
+   - **Desempenho (pedido 18/12: "um dos jogos estava travando muito"; corre em browsers de TV e telemóveis):** cada sessão junta as fases da demo do seu jogo a `DEMOS` em `e2e/desempenho.spec.ts` (TV 1920×1080 e tel 412×915, `n=16`, CPU 4× mais lento), corre `npx playwright test e2e/desempenho.spec.ts` e otimiza o que passar dos limites (< 40 fps ou ≥ 300 ms de tarefas longas em 2 s parado). Suspeitos habituais: animações infinitas em muitos elementos, filtros/sombras animados, SMIL/`animateMotion` em muitos SVG, re-render a cada tick. Senha da Net feita (18/12).
 4. Parar a cada 10% de limite semanal (ver CLAUDE.md).
 
 ---
