@@ -52,27 +52,39 @@ describe('desenho da plateia (18/12)', () => {
     s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j3', marca: 'plateia', valor: true });
     s = r(s, { tipo: 'desenho', id: 'j3', tracos: rabisco });
     expect(j(s, 'j3').avatar).toBe(N_AVATARES);
-    expect(j(s, 'j3').avatarAntes).toBe(3);
     expect(vistaSala(s).jogadores[2].desenho).toEqual(rabisco);
     expect(desenhoDoAvatar(N_AVATARES)).toEqual(rabisco);
     // o boneco 3 fica livre para quem entra
     s = r(s, { tipo: 'entrar', id: 'j4', nome: 'Nome4', avatar: 3, tag: 't4' });
     expect(j(s, 'j4').avatar).toBe(3);
-    // voltar ao boneco: o 3 está ocupado, fica o primeiro livre
-    s = r(s, { tipo: 'desenho', id: 'j3', tracos: null });
-    expect(j(s, 'j3').desenho).toBeUndefined();
-    expect(j(s, 'j3').avatar).toBe(0);
+    // não há volta ao boneco: um desenho vazio não muda nada
+    expect(r(s, { tipo: 'desenho', id: 'j3', tracos: [] })).toBe(s);
   });
 
-  it('recarregar mantém o desenho; sair da plateia tira-o', () => {
+  it('recarregar (ou escolher um boneco) mantém o desenho; sair da plateia pede boneco e nome de novo', () => {
     let s = com(3);
     s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j3', marca: 'plateia', valor: true });
     s = r(s, { tipo: 'desenho', id: 'j3', tracos: rabisco });
-    s = r(s, { tipo: 'entrar', id: 'j3', nome: 'Nome3', avatar: N_AVATARES, tag: 't3' });
+    s = r(s, { tipo: 'entrar', id: 'j3', nome: 'Nome3', avatar: 5, tag: 't3' });
     expect(j(s, 'j3').desenho).toEqual(rabisco);
+    expect(j(s, 'j3').avatar).toBe(N_AVATARES);
     s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'j3', marca: 'plateia', valor: false });
     expect(j(s, 'j3').desenho).toBeUndefined();
-    expect(j(s, 'j3').avatar).toBe(3);
+    expect(j(s, 'j3').escolher).toBe(true);
+    expect(j(s, 'j3').avatar).toBeLessThan(N_AVATARES);
+    expect(vistaSala(s).jogadores[2].escolher).toBe(true);
+    // o ecrã de entrada manda "entrar" com o novo boneco e nome
+    s = r(s, { tipo: 'entrar', id: 'j3', nome: 'Novo', avatar: 7, tag: 't3b' });
+    expect(j(s, 'j3')).toMatchObject({ nome: 'Novo', avatar: 7 });
+    expect(j(s, 'j3').escolher).toBeUndefined();
+  });
+
+  it('um bot que sai da plateia não tem de escolher', () => {
+    let s = com(3);
+    s = r(s, { tipo: 'bot_add', id: 'j1', bot: 'bot-x', tag: 'tb' });
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'bot-x', marca: 'plateia', valor: true });
+    s = r(s, { tipo: 'marcar', id: 'j1', alvo: 'bot-x', marca: 'plateia', valor: false });
+    expect(j(s, 'bot-x').escolher).toBeUndefined();
   });
 
   it('não desenha durante votações', () => {

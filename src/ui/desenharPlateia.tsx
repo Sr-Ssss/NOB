@@ -11,29 +11,35 @@ import { DesenhoBoneco } from './desenhoBoneco';
 let rascunho: Traco[] | null = null;
 
 /**
- * Plateia (18/12): botão "Desenhar" para fazer o próprio boneco (src/core/desenhoPlateia.ts).
- * A qualquer hora, menos durante votações (aí o botão some e a tela fecha, guardando o rascunho).
- * `flutua`: em jogo, fica preso ao canto de baixo.
+ * Plateia (18/12): o boneco é um desenho, obrigatório (src/core/desenhoPlateia.ts).
+ * Sem desenho, a tela abre sozinha e não fecha até "Usar"; com desenho, o botão "Desenhar" refá-lo.
+ * Nunca durante votações (aí o botão some e a tela fecha, guardando o rascunho).
+ * `flutua`: em jogo, fica preso ao canto de baixo. `abrir`/`fechar` (opcional): quem abre a tela é o pai (lobby: tocar no meu boneco).
  */
-export function BotaoDesenhar({ vista, eu, enviar, flutua = false }: { vista: VistaSala; eu: string; enviar: (a: AcaoSala) => void; flutua?: boolean }) {
+export function BotaoDesenhar({ vista, eu, enviar, flutua = false, aberto: abertoPai, mudarAberto }: { vista: VistaSala; eu: string; enviar: (a: AcaoSala) => void; flutua?: boolean; aberto?: boolean; mudarAberto?: (v: boolean) => void }) {
   const meu = vista.jogadores.find((j) => j.id === eu);
-  const [aberto, setAberto] = useState(false);
+  const [abertoMeu, setAbertoMeu] = useState(false);
+  const aberto = abertoPai ?? abertoMeu;
+  const setAberto = mudarAberto ?? setAbertoMeu;
   const votacao = emVotacao(vista);
   useEffect(() => {
-    if (votacao) setAberto(false);
+    if (votacao && aberto) setAberto(false);
   }, [votacao]);
-  if (!meu?.plateia || votacao) return null;
+  if (!meu?.plateia || meu.bot || votacao) return null;
+  const obrigado = !meu.desenho?.length;
   return (
     <>
-      <button class={'botao sec desenhar-plateia' + (flutua ? ' flutua' : '')} onClick={() => setAberto(true)}>
-        <SvgLapis /> {t('lbDesenhar')}
-      </button>
-      {aberto && <EditorDesenho atual={meu.desenho ?? []} enviar={enviar} fechar={() => setAberto(false)} />}
+      {!obrigado && (
+        <button class={'botao sec desenhar-plateia' + (flutua ? ' flutua' : '')} onClick={() => setAberto(true)}>
+          <SvgLapis /> {t('lbDesenhar')}
+        </button>
+      )}
+      {(aberto || obrigado) && <EditorDesenho atual={meu.desenho ?? []} obrigado={obrigado} enviar={enviar} fechar={() => setAberto(false)} />}
     </>
   );
 }
 
-function EditorDesenho({ atual, enviar, fechar }: { atual: Traco[]; enviar: (a: AcaoSala) => void; fechar: () => void }) {
+function EditorDesenho({ atual, obrigado, enviar, fechar }: { atual: Traco[]; obrigado: boolean; enviar: (a: AcaoSala) => void; fechar: () => void }) {
   const [tracos, setTracos] = useState<Traco[]>(() => rascunho ?? atual);
   const mudar = (x: Traco[]) => {
     rascunho = x;
@@ -43,10 +49,6 @@ function EditorDesenho({ atual, enviar, fechar }: { atual: Traco[]; enviar: (a: 
     rascunho = null;
     fechar();
   };
-  const usar = (x: Traco[] | null) => {
-    enviar({ tipo: 'desenho', id: '', tracos: x });
-    sair();
-  };
   return (
     <div class="popup por-cima">
       <div class="cartao popup-desenho">
@@ -55,17 +57,23 @@ function EditorDesenho({ atual, enviar, fechar }: { atual: Traco[]; enviar: (a: 
           {/* pré-visualização: como fica no lugar do boneco */}
           <DesenhoBoneco tracos={tracos} tam={56} />
         </div>
+        {obrigado && <p class="mini">{t('lbDesenharObrigado')}</p>}
         <Tela tracos={tracos} mudar={mudar} max={MAX_DESENHO} semBalde />
         <div class="linha desenho-botoes">
-          <button class="botao sec" onClick={sair}>
-            {t('fechar')}
-          </button>
-          {atual.length > 0 && (
-            <button class="botao sec" onClick={() => usar(null)}>
-              {t('lbVoltarBoneco')}
+          {/* a plateia tem sempre um desenho: sem ele, não há "Fechar" */}
+          {!obrigado && (
+            <button class="botao sec" onClick={sair}>
+              {t('fechar')}
             </button>
           )}
-          <button class="botao cresce" disabled={!tracos.length} onClick={() => usar(tracos)}>
+          <button
+            class="botao cresce"
+            disabled={!tracos.length}
+            onClick={() => {
+              enviar({ tipo: 'desenho', id: '', tracos });
+              sair();
+            }}
+          >
             {t('lbUsarDesenho')}
           </button>
         </div>

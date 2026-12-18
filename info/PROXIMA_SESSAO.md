@@ -4,7 +4,7 @@
 - Botão "Desenhar" para a plateia: no lobby (no lugar do Pronto) e em jogo/tutorial preso ao canto de baixo; some em votações (fases `votar`/`escolher`/`investir`/`nota`/`juri` e votação de jogos) e fecha a tela guardando o rascunho. `src/ui/desenharPlateia.tsx`.
 - Ação `desenho` (`src/core/sala.ts`; null = voltar ao boneco). O desenho ganha avatar ≥ 18 (`N_AVATARES + k`) e liberta o boneco de antes (`avatarAntes`); todo `<Avatar>`/`Boneco18` mostra o desenho pelo registo de `src/core/desenhoPlateia.ts` (preenchido em `vistaSala` e na vista recebida). Máx. 8 KB, sem balde.
 - Visual: autocolante como no Duelo (envolvente branca + sombra de cartão; `envolvente` passou para `src/ui/tracos.ts`), `src/ui/desenhoBoneco.tsx`. Balança no lobby como o boneco; não pisca.
-- Sair da plateia ou escolher outro boneco tira o desenho. Testes em `src/core/plateia.test.ts`.
+- (2.ª volta) Desenho **obrigatório**: sem desenho a tela abre sozinha e não fecha até "Usar"; não há "Voltar ao boneco"; no lobby, tocar no meu boneco abre a tela. Sair da plateia (desmarcar) → `escolher: true` → ecrã de entrada (`EscolherBoneco`) para boneco e nome; o "entrar" limpa-o (bots não escolhem; com jogo a decorrer espera pelo fim). Testes em `src/core/plateia.test.ts`.
 - Não testado no browser (precisa de 2 clientes).
 
 ## 17/12/2026 — Tutoriais, menu de jogos para todos (FEITO; sem commit)

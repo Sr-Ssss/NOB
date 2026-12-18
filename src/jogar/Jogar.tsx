@@ -108,7 +108,8 @@ export function EscolherBoneco({ vista, eu, aoEntrar }: { vista: VistaSala; eu: 
   const g = guardado();
   // plateia nova (opção do líder): pode repetir bonecos, só o nome é que não
   const ocupados = vista.plateiaNovos && !vista.jogadores.some((j) => j.id === eu) ? [] : vista.jogadores.filter((j) => j.id !== eu).map((j) => j.avatar);
-  const livre = (n: number | undefined) => (n !== undefined && !ocupados.includes(n) ? n : Array.from({ length: N_AVATARES }, (_, i) => i).find((i) => !ocupados.includes(i)) ?? 0);
+  // (um desenho da plateia, n ≥ 18, não conta: escolhe-se um dos 18)
+  const livre = (n: number | undefined) => (n !== undefined && n < N_AVATARES && !ocupados.includes(n) ? n : Array.from({ length: N_AVATARES }, (_, i) => i).find((i) => !ocupados.includes(i)) ?? 0);
   const [avatar, setAvatar] = useState(livre(g.avatar));
   const [nome, setNome] = useState(g.nome ?? '');
   const nPags = Math.ceil(N_AVATARES / POR_PAG);
@@ -262,6 +263,8 @@ function Comando({ enviar, fechar, codigo }: { enviar: (a: AcaoSala) => void; fe
  */
 function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaSala; eu: string; entrada: Entrada; mudar: (e: Entrada) => void; enviar: (a: AcaoSala) => void; impressao?: () => string }) {
   const [popup, setPopup] = useState(false);
+  // plateia: tocar no meu boneco abre a tela do desenho (não há bonecos para escolher)
+  const [desenhar, setDesenhar] = useState(false);
   const [comando, setComando] = useState(false);
   const [menu, setMenu] = useState(false);
   const [qr, setQr] = useState(false);
@@ -320,7 +323,7 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
 
       {/* centro: eu em grande (coroa se for o líder), nome com lápis, a party, e (jogador) quem está a escolher */}
       <div class="lobby-centro">
-        <button class="meu-boneco" onClick={() => setPopup(true)} aria-label={t('escolherBoneco')}>
+        <button class="meu-boneco" onClick={() => (meu?.plateia ? setDesenhar(true) : setPopup(true))} aria-label={meu?.plateia ? t('lbDesenhar') : t('escolherBoneco')}>
           {souLider && (
             <span class="coroa-eu">
               <SvgCoroa />
@@ -385,7 +388,7 @@ function Lobby({ vista, eu, entrada, mudar, enviar, impressao }: { vista: VistaS
       {/* em baixo, perto do polegar: Pronto; o líder tem ainda "Escolher jogo" (grande) e o comando da TV (só ícone) */}
       <div class="lobby-base">
         {/* a plateia não tem "Pronto" (18/12); em vez disso pode desenhar o seu boneco */}
-        <BotaoDesenhar vista={vista} eu={eu} enviar={enviar} />
+        <BotaoDesenhar vista={vista} eu={eu} enviar={enviar} aberto={desenhar} mudarAberto={setDesenhar} />
         {!meu?.plateia && (
           <button class={'botao' + (souLider ? ' sec pronto-lider' : ' grande') + (meu?.pronto && !souLider ? ' sec' : '')} onClick={() => enviar({ tipo: 'pronto', id: '', pronto: !meu?.pronto })}>
             {meu?.pronto ? t('prontoOk') : t('pronto')}
@@ -523,6 +526,8 @@ export function Jogar() {
     if (entrada && !dentro) return <div class="pag centro"><p style={{ marginTop: 80 }}>{t('aLigar')}</p></div>;
     return <EscolherBoneco vista={vista} eu={eu} aoEntrar={entrar} />;
   }
+  // saiu da plateia (18/12): escolhe boneco e nome de novo, como quem entra (se o jogo já começou, segue com o que tem)
+  if (dentro.escolher && !ativo && !vista.tutorial) return <EscolherBoneco vista={vista} eu={eu} aoEntrar={entrar} />;
 
   return (
     <>
