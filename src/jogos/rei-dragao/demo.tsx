@@ -1,12 +1,13 @@
 import { paramsHash } from '../../core/ids';
 import { usarIdioma } from '../../core/i18n';
 import type { VistaSala } from '../../core/sala';
-import { novoRei, privadoRei, reduzRei, vistaRei, type AcaoRei, type CartaR, type EstadoRei } from './regras';
+import { MAX_JOGADORES, MIN_JOGADORES, novoRei, privadoRei, reduzRei, vistaRei, type AcaoRei, type CartaR, type EstadoRei } from './regras';
 import { TelemovelRei } from './telemovel';
 import { TvRei } from './tv';
 
-/** só em dev: `#/demo-rei?fase=ir|carta|lider|ronda|refens|batata|votar|troca|aposta|fim&ecra=tv|tel[&eu=j1][&arq=1][&id=1][&semtv=1][&zoom=…]` */
-const NOMES = ['Rita', 'Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê', 'Gabi', 'Hugo', 'Iris'];
+/** só em dev: `#/demo-rei?fase=ir|carta|lider|ronda|refens|batata|votar|troca|aposta|fim&ecra=tv|tel[&n=6..24][&eu=j1][&arq=1][&id=1][&semtv=1][&zoom=…]` */
+const TODOS = ['Rita', 'Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê', 'Gabi', 'Hugo', 'Iris', 'João', 'Kika', 'Leo', 'Malu', 'Nina', 'Otto', 'Pedro', 'Quim', 'Rui', 'Sara', 'Tito', 'Ugo', 'Vera', 'Zeca'];
+const nomes = () => TODOS.slice(0, Math.max(MIN_JOGADORES, Math.min(MAX_JOGADORES, Number(paramsHash().get('n')) || 10)));
 const CARTAS: CartaR[] = [
   { papel: 'batata', cor: 'cinza' },
   { papel: 'rei', cor: 'azul' },
@@ -18,12 +19,15 @@ const CARTAS: CartaR[] = [
   { papel: 'pajem', cor: 'azul' },
   { papel: 'rebelde', cor: 'vermelho' },
   { papel: 'corte', cor: 'azul' },
+  // com mais de 10, Corte e Rebeldes alternados
+  ...Array.from({ length: 14 }, (_, i): CartaR => (i % 2 ? { papel: 'corte', cor: 'azul' } : { papel: 'rebelde', cor: 'vermelho' })),
 ];
 
 function estado(fase: string, agora: number): EstadoRei {
-  const ids = NOMES.map((_, i) => `j${i + 1}`);
+  const ids = nomes().map((_, i) => `j${i + 1}`);
   const T = agora;
-  let e = novoRei(ids, {}, T);
+  // semente fixa: os reféns sorteados (quem muda de sala) são sempre os mesmos
+  let e = { ...novoRei(ids, {}, T), seed: 7 };
   // &arq=1: a última Corte passa a Arqueiro (a aposta fica à espera dele e o Apostador pode mudar)
   const cartas = paramsHash().get('arq') === '1' ? CARTAS.map((c, i) => (i === 9 ? { papel: 'arqueiro' as const, cor: 'cinza' as const } : c)) : CARTAS;
   e = { ...e, cartas: Object.fromEntries(ids.map((id, i) => [id, cartas[i]])), sala: Object.fromEntries(ids.map((id, i) => [id, (i % 2) as 0 | 1])), batata: 'j1' };
@@ -59,7 +63,7 @@ export function DemoRei() {
   const sala: VistaSala = {
     codigo: 'ABCD',
     idioma: 'pt-BR',
-    jogadores: NOMES.map((nome, i) => ({ id: `j${i + 1}`, nome, avatar: i, ligado: true, desligadoEm: null, pronto: false })),
+    jogadores: nomes().map((nome, i) => ({ id: `j${i + 1}`, nome, avatar: i, ligado: true, desligadoEm: null, pronto: false })),
     vipId: 'j1',
     def: { rondas: 3, escrever: 60, votar: 15, mostrarVotos: true, temas: [] },
     jogo: null,

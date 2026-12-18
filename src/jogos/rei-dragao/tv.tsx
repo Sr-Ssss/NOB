@@ -38,10 +38,7 @@ export function TvRei({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: PropsR
   ) : undefined;
   return (
     <div class={'pag tv jogo-rei fase-' + v.fase} style={{ backgroundImage: PAREDE() }}>
-      <div class="topo">
-        <span>{t('rdNome')}</span>
-        <span>{fim ? t('rdMeiaNoite') : t('rdRonda', { r: v.ronda, t: v.rondas })}</span>
-      </div>
+      {/* T3 (18/12): sem o topo com o nome do jogo e a contagem de rondas */}
       {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
       {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}
       {!fim && <Faixa texto={narracao(sala, v)} />}

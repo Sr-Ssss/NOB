@@ -175,12 +175,11 @@ function Ronda({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei
   const votacao = v.votacao[k];
   const n = Math.min(v.refensPorLider, outros.length);
   const maioria = Math.floor(aqui.length / 2) + 1;
+  const verSala = !(lider && ultimos && !p.refens && n > 0) && menu === 'nada';
 
   return (
     <>
-      <div class="rd-tel-topo">
-        {nomeSala(v, k)} · <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />
-      </div>
+      <div class="rd-tel-topo">{nomeSala(v, k)}</div>
       {p.pedido && (
         <div class="rd-pedido">
           <p>{t('rdPedido', { nome: nomeDe(sala, p.pedido) })}</p>
@@ -267,8 +266,9 @@ function Ronda({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei
         <SegurarMostrar rotulo={t('rdMostrarCarta')} conteudo={<Carta c={p.carta} n={avatarDe(sala, eu)} />} aoLargar={() => p.batata && !p.pedi && setMenu('batata')} />
       </div>
       {aqui.length <= 6 && !p.pedido && !p.pedi && menu === 'nada' && !(lider && ultimos) && <MiniEstandarte k={k} nome={nomeSala(v, k)} />}
-      <h3>{t('rdNaSala')}</h3>
-      <div class="rd-lista">
+      {/* com uma escolha aberta (reféns, batata, votação) a lista dela já mostra a sala: com muitos não cabiam as duas */}
+      {verSala && <h3>{t('rdNaSala')}</h3>}
+      {verSala && <div class="rd-lista">
         {[...aqui]
           .sort((a, b) => (a === v.lideres[k] ? -1 : b === v.lideres[k] ? 1 : 0))
           .map((id) => (
@@ -280,7 +280,7 @@ function Ronda({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei
               <span class="cresce">{nomeDe(sala, id)}</span>
             </div>
           ))}
-      </div>
+      </div>}
     </>
   );
 }
@@ -338,7 +338,8 @@ function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; e
       return (
         <>
           <Frase texto={t('rdLideres')} />
-          <div class="rd-minis">
+          {/* sem TV: só o que a TV mostraria (os estandartes, por baixo) */}
+          {!sala.semTv && <div class="rd-minis">
             {([0, 1] as const).map((s) => (
               <div key={s}>
                 <MiniEstandarte k={s} />
@@ -352,7 +353,7 @@ function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; e
                 </div>
               </div>
             ))}
-          </div>
+          </div>}
         </>
       );
     case 'ronda':
@@ -428,11 +429,15 @@ function Eu({ sala, v, eu, p, enviar, agora }: { sala: VistaSala; v: VistaRei; e
 
 /** sem botão de identidade (Fase 11): na ronda, "Mostrar carta" já a revela */
 export function TelemovelRei({ sala, v, agora, eu, privado, enviar }: PropsRei & { eu: string; privado: PrivadoRei | null; enviar: Enviar }) {
+  // tick de 1 s só onde o tempo muda o ecrã (ronda: reféns nos últimos 30 s; aposta: "Mudar"); o relógio tem o seu.
+  // Antes redesenhava o ecrã todo (sem TV, ~2400 elementos) a cada segundo em todas as fases e travava telemóveis fracos (18/12)
   const [, setT] = useState(0);
+  const comTick = v.fase === 'ronda' || v.fase === 'aposta';
   useEffect(() => {
+    if (!comTick) return;
     const i = setInterval(() => setT((x) => x + 1), 1000);
     return () => clearInterval(i);
-  }, []);
+  }, [comTick]);
   const fim = v.fase === 'fim';
   const minha = v.participantes.includes(eu);
   const ganhei = !!v.ganhou[eu];
@@ -445,8 +450,8 @@ export function TelemovelRei({ sala, v, agora, eu, privado, enviar }: PropsRei &
         enviar={enviar}
         info={infoRei()}
         segredo={olhoFase(v.fase, ['carta', 'ronda', 'troca', 'aposta'], ['ir', 'lider'])}
-        tempo={!fim && v.fase !== 'ir' && v.fase !== 'carta' && (v.fase !== 'ronda' || !minha) && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
-        linha={<span>{t('rdNome')}</span>}
+        // 18/12: o relógio fica sempre no canto superior direito (antes, na ronda, ia para o topo ao lado da sala); T3: sem o nome do jogo
+        tempo={!fim && v.fase !== 'ir' && v.fase !== 'carta' && <Temporizador terminaEm={v.terminaEm} restante={v.restante} agora={agora} />}
         pausa={v.restante !== null}
       />
       {fim ? (

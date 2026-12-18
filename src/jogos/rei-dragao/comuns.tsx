@@ -6,6 +6,7 @@ import { Avatar, Temporizador } from '../../ui/comuns';
 import { avatarDe, nomeDe } from '../5050/tv';
 import type { Cor, PapelR, VistaRei } from './regras';
 import '@fontsource/uncial-antiqua/latin-400.css';
+import '@fontsource/medievalsharp/latin-400.css';
 import { Icone, SimboloPapel } from './simbolos';
 import './rei.css';
 
@@ -63,11 +64,15 @@ function paredeSvg(semente: number): string {
   return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
 }
 let parede: string | null = null;
-/** chave do líder (SVG, por cima do emblema; tamanho pela variável --emb). Era uma coroa: confundia-se com o Rei (escolha do utilizador 09/12) */
+/** chave do líder (SVG, por cima do emblema; tamanho pela variável --emb). Era uma coroa: confundia-se com o Rei (escolha do utilizador 09/12).
+ *  18/12: numa moeda escura com aro dourado (proposta C) */
 export function Coroa() {
   return (
-    <svg class="rd-coroa" viewBox="0 0 100 70" aria-hidden="true">
+    <svg class="rd-coroa" viewBox="0 0 100 100" aria-hidden="true">
+      <circle cx="50" cy="50" r="44" fill="#3a2418" stroke="#f3c94a" stroke-width="9" />
+      <circle cx="50" cy="50" r="49" fill="none" stroke="#7a4a10" stroke-width="2" />
       <path
+        transform="translate(16 32) scale(0.72)"
         d="M24 18a17 17 0 1 0 0.1 0z M24 28a7 7 0 1 1-0.1 0z M41 30h49v10h-6v12h-9V40h-6v8h-9v-8H40z"
         fill="#e9c062"
         fill-rule="evenodd"
@@ -79,8 +84,26 @@ export function Coroa() {
   );
 }
 
+/** a parede num PNG (desenhado uma vez): um SVG com centenas de tijolos era redesenhado a cada repintura (relógio,
+ *  tick de 1 s) e travava telemóveis e TVs fracos (18/12). Enquanto o PNG não está pronto, usa-se o SVG. */
+let paredePng: string | null = null;
+function rasterizar() {
+  if (typeof document === 'undefined' || typeof Image === 'undefined') return;
+  const img = new Image();
+  img.onload = () => {
+    const c = document.createElement('canvas');
+    c.width = 1280;
+    c.height = 720;
+    const g = c.getContext('2d');
+    if (!g) return;
+    g.drawImage(img, 0, 0, 1280, 720);
+    c.toBlob((b) => b && (paredePng = `url("${URL.createObjectURL(b)}")`), 'image/png');
+  };
+  img.src = (parede ??= paredeSvg(7)).slice(5, -2);
+}
+rasterizar();
 /** fundo de pedra (gerado uma vez) */
-export const PAREDE = () => (parede ??= paredeSvg(7));
+export const PAREDE = () => paredePng ?? (parede ??= paredeSvg(7));
 
 /* ---------- emblema bordado ---------- */
 export type Orla = 'neutro' | 'ouro' | 'verde' | 'bran';
@@ -438,6 +461,14 @@ function Gente({ sala, v, k }: { sala: VistaSala; v: VistaRei; k: 0 | 1 }) {
     <div class="rd-gente" style={{ '--emb': tamEmb(lista.length, fim) + 'cqw' }}>
       {lista.map((id) => {
         const c = v.cartas[id];
+        // troca: até dizer "Cheguei" fica um círculo esbatido a tracejado no lugar (a pessoa está no meio, a atravessar)
+        if (v.fase === 'troca' && v.mudando.includes(id) && !v.chegaram.includes(id))
+          return (
+            <div key={id} class="rd-pessoa">
+              <span class="rd-lugar" />
+              <span class="rd-nome">{'\u00a0'}</span>
+            </div>
+          );
         return (
           <div key={id} class={'rd-pessoa' + (v.mudando.includes(id) ? ' novo' : '')}>
             <span class="rd-av">
@@ -480,8 +511,10 @@ function SetasTroca() {
 function Viajantes({ sala, v, ids, lado }: { sala: VistaSala; v: VistaRei; ids: string[]; lado: 'cima' | 'baixo' }) {
   return (
     <div class={'rd-troca-gente ' + lado}>
-      {ids.map((id) => (
-        <span key={id} class={'rd-viajante' + (v.chegaram.includes(id) ? ' chegou' : '')}>
+      {ids
+        .filter((id) => !v.chegaram.includes(id))
+        .map((id) => (
+        <span key={id} class="rd-viajante">
           <Emblema n={avatarDe(sala, id)} />
           <b>{nomeDe(sala, id)}</b>
         </span>

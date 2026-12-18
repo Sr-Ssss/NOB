@@ -2,7 +2,7 @@
 .jogo-rei { min-height: 100cqh; box-sizing: border-box; background: var(--fundo); }
 .jogo-rei.tv { height: 100cqh; position: relative; overflow: hidden; display: flex; flex-direction: column; background-color: #241f30; background-size: cover; background-position: center; }
 /* mensagem de cima numa fita vermelha (SVG esticado por trás do texto) */
-.rd-faixa { position: relative; z-index: 2; align-self: center; margin: -5.5cqh 0 -1.5cqh; min-width: 46cqw; box-sizing: border-box; padding: 3.4cqh 9cqw 6.8cqh; white-space: nowrap; font-size: clamp(24px, 3.1cqw, 62px); line-height: 1.15; color: #f3d27a; -webkit-text-stroke: 0.35cqw #2a0f14; paint-order: stroke fill; text-align: center; }
+.rd-faixa { position: relative; z-index: 2; align-self: center; margin: -3.5cqh 0 -1.5cqh; min-width: 46cqw; box-sizing: border-box; padding: 3.4cqh 9cqw 6.8cqh; white-space: nowrap; font-size: clamp(24px, 3.1cqw, 62px); line-height: 1.15; color: #f3d27a; -webkit-text-stroke: 0.35cqw #2a0f14; paint-order: stroke fill; text-align: center; }
 .rd-faixa svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 0; filter: drop-shadow(0 0.4cqw 0.5cqw #0008); }
 .rd-faixa-txt { position: relative; z-index: 1; }
 .rd-faixa-txt > i { display: inline-block; font-style: normal; white-space: pre; transform-origin: 50% 50%; }
@@ -25,7 +25,9 @@
 .rd-pessoa { display: flex; flex-direction: column; align-items: center; width: calc(var(--emb) + 0.6cqw); font-weight: 800; }
 .rd-pessoa.novo { animation: rd-chega 1.2s ease-out; }
 .rd-av { position: relative; display: block; }
-.rd-coroa { position: absolute; z-index: 1; top: calc(var(--emb, 64px) * -0.22); left: 50%; width: calc(var(--emb, 64px) * 0.42); height: auto; transform: translateX(-50%); filter: drop-shadow(0 2px 1px #0008); }
+.rd-coroa { position: absolute; z-index: 1; top: calc(var(--emb, 64px) * -0.36); left: 50%; width: calc(var(--emb, 64px) * 0.5); height: auto; transform: translateX(-50%); filter: drop-shadow(0 2px 1px #0008); }
+/* troca: o lugar de quem ainda está a atravessar (círculo esbatido a tracejado) */
+.rd-lugar { display: block; width: var(--emb, 64px); aspect-ratio: 1; box-sizing: border-box; border-radius: 50%; border: max(2px, calc(var(--emb, 64px) * 0.05)) dashed #f3e6c8; background: #f3e6c81a; opacity: 0.5; }
 .rd-nome { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(13px, 1.45cqw, 30px); color: #f3e6c8; text-shadow: 0 2px 0 #1b1526; }
 .rd-fita { position: relative; z-index: 1; margin-top: -0.5cqw; padding: 0.1cqw 1.2cqw; background: #efe3c4; color: #3d2a1a; font-size: clamp(11px, calc(var(--emb) * 0.21), 26px); width: max-content; white-space: nowrap; clip-path: polygon(0 0, 100% 0, 91% 50%, 100% 100%, 0 100%, 9% 50%); }
 
@@ -48,7 +50,6 @@
 .rd-viajante { display: flex; flex-direction: column; align-items: center; color: #f3e6c8; font-size: clamp(14px, 1.4cqw, 28px); text-shadow: 0 2px 0 #1b1526; }
 .rd-troca-gente.cima .rd-viajante { animation: rd-vai-dir 2.4s ease-in-out infinite alternate; }
 .rd-troca-gente.baixo .rd-viajante { animation: rd-vai-esq 2.4s ease-in-out infinite alternate; }
-.rd-viajante.chegou { animation: none !important; opacity: 0.4; }
 
 /* fim: meia-noite, placa de quem ganhou e pódio no meio */
 .rd-meio-fim { display: flex; flex-direction: column; align-items: center; gap: 1.2cqh; width: 100%; padding-top: 1cqh; }
@@ -137,7 +138,7 @@
 /* fundo: parede de pedra + pergaminho entre 2 rolos (o conteúdo fica por cima do papel) */
 .jogo-rei.tel { background: transparent; color: #3d2a1a; padding-left: 32px; padding-right: 32px; }
 .jogo-rei.tel > .topo { color: #f3e6c8; margin-left: -18px; margin-right: -18px; }
-.rd-perg-fundo { position: fixed; inset: 0; z-index: -1; pointer-events: none; background-color: #3a3346; background-size: cover; background-position: center; }
+.rd-perg-fundo { position: fixed; inset: 0; z-index: -1; pointer-events: none; will-change: transform; contain: strict; background-color: #3a3346; background-size: cover; background-position: center; }
 .rd-perg { position: absolute; left: 16px; right: 16px; top: 64px; bottom: 24px; background: linear-gradient(90deg, #cdb584, #f1e4c3 12%, #efe1bd 88%, #cdb584); border: solid #8a6a3a; border-width: 0 2px; box-shadow: 0 8px 20px #000a; }
 .rd-perg::before { content: ''; position: absolute; inset: 22px 18px; border: solid #b89a62; border-width: 2px 0; border-radius: 50% / 6px; opacity: 0.7; }
 .rd-rolo { position: absolute; left: -10px; right: -10px; height: 24px; border-radius: 12px; background: linear-gradient(#8a5a32, #c48a52 45%, #4e2f18); border: 2px solid #2a180c; box-sizing: border-box; }
@@ -218,12 +219,12 @@
 .rd-aviso { position: fixed; left: 12px; right: 12px; bottom: 176px; z-index: 42; background: var(--tinta); color: var(--creme); border: 3px solid #000; border-radius: 12px; padding: 10px; text-align: center; font-weight: 800; }
 /* telemóvel sem scroll (360×640): listas em 2 colunas, barra Mostrar mais baixa (o conteúdo acaba antes dela) */
 .jogo-rei.tel .rd-mostrar { padding: 6px 36px 48px; gap: 8px; background: transparent; border-top: 0; }
-.jogo-rei.tel .rd-segurar { height: 48px; font-size: 16px; }
+.jogo-rei.tel .rd-segurar { height: 48px; font-size: 19px; }
 .jogo-rei.tel .rd-revelado { bottom: 110px; }
 .jogo-rei.tel .rd-aviso { bottom: 112px; }
 .jogo-rei.tel .rd-tel-topo { margin: 0; font-size: 16px; }
 .jogo-rei.tel .rd-lista { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px 4px; margin: 4px 0; }
-.jogo-rei.tel .rd-linha { padding: 2px; gap: 0; font-size: 16px; min-height: 0; }
+.jogo-rei.tel .rd-linha { padding: 2px; gap: 0; font-size: 18px; min-height: 0; }
 .jogo-rei.tel .rd-pedido { padding: 6px; margin: 0; font-size: 17px; }
 .jogo-rei.tel .rd-pedido p { margin: 0 0 4px; }
 .jogo-rei.tel h3 { margin: 0; font-size: 17px; }
@@ -239,10 +240,15 @@
 .jogo-rei .rd-linha > b { position: absolute; top: 0; right: 6px; min-width: 22px; border-radius: 11px; background: #3d2a1a; color: #f3e6c8; font-size: 13px; }
 .jogo-rei.tel .rd-vai { margin: 0; font-size: 24px; }
 
-/* telemóvel no pergaminho: botões de couro com costura dourada e títulos em letra Uncial (escolha do utilizador 09/12) */
-.jogo-rei.tel .rd-vai, .jogo-rei.tel .rm-frase, .jogo-rei.tel h3, .rd-mini-sala, .rd-carta h2 { font-family: 'Uncial Antiqua', 'Baloo 2', serif; font-weight: 400; color: #3b2a22; }
+/* telemóvel no pergaminho: botões de couro com costura dourada e títulos em letra antiga (09/12 Uncial; 18/12 MedievalSharp,
+   mais legível, maior e "a negrito" com um contorno da mesma cor, escolha do utilizador) */
+.jogo-rei.tel .rd-vai, .jogo-rei.tel .rm-frase, .jogo-rei.tel h3, .rd-mini-sala, .rd-carta h2 { font-family: 'MedievalSharp', 'Baloo 2', serif; font-weight: 400; color: #3b2a22; -webkit-text-stroke: 0.04em currentColor; }
+.jogo-rei.tel .rd-vai { font-size: 34px; line-height: 1.15; }
+.jogo-rei.tel .rm-frase { font-size: 30px; line-height: 1.15; }
+.jogo-rei.tel h3 { font-size: 21px; }
+.jogo-rei.tel .rd-tel-topo { font-size: 20px; }
 .rd-carta h2 { color: #f3d27a; }
-.jogo-rei.tel .botao, .jogo-rei.tel .rd-segurar { position: relative; overflow: hidden; border: 2px solid #1a110c; border-radius: 14px; background: linear-gradient(#4a3428, #2e2019); color: #f3d27a; font-family: 'Uncial Antiqua', 'Baloo 2', serif; font-weight: 400; box-shadow: inset 0 0 0 4px #2e2019, inset 0 0 0 5.5px #d9a44199, 0 3px 6px #0006; outline: 1.5px dashed #d9a441aa; outline-offset: -7px; }
+.jogo-rei.tel .botao, .jogo-rei.tel .rd-segurar { position: relative; overflow: hidden; border: 2px solid #1a110c; border-radius: 14px; background: linear-gradient(#4a3428, #2e2019); color: #f3d27a; font-family: 'MedievalSharp', 'Baloo 2', serif; font-weight: 400; -webkit-text-stroke: 0.03em currentColor; box-shadow: inset 0 0 0 4px #2e2019, inset 0 0 0 5.5px #d9a44199, 0 3px 6px #0006; outline: 1.5px dashed #d9a441aa; outline-offset: -7px; }
 .jogo-rei.tel .botao:disabled { opacity: 0.5; }
 .jogo-rei.tel .botao.sec { background: linear-gradient(#3b2a22, #241812); color: #e8d8b0; }
 .jogo-rei.tel .rd-segurar.on, .jogo-rei.tel .rd-btn-ok { background: linear-gradient(#6e2530, #4a1820); }
@@ -266,6 +272,11 @@
 /* botões das equipas na cor da equipa */
 .jogo-rei.tel .botao.rd-bt-azul { background: linear-gradient(#f3d27a, #b8862a); color: #3d2a10; outline-color: #7a4a10aa; }
 .jogo-rei.tel .botao.rd-bt-vermelho { background: linear-gradient(#5fc46e, #1f7a3a); color: #f3fbe9; outline-color: #123d1eaa; }
+/* fim no telemóvel com 17+ (até 24): o resto do placar em 3 colunas para caber sem scroll */
+.jogo-rei.tel .podio-resto li { color: #f3e6c8; }
+.jogo-rei.tel .podio-resto.muitos:has(li:nth-child(13)) { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px 4px; }
+.jogo-rei.tel .podio-resto.muitos:has(li:nth-child(13)) li { gap: 4px; padding: 2px 6px; font-size: 14px; }
+.jogo-rei.tel .podio-resto.muitos:has(li:nth-child(13)) .lugar { font-size: 14px; }
 /* fim: estandartes mais perto das bordas → tochas mais para fora (podem ficar cortadas) */
 .fim .rd-tocha.esq { left: -12.5cqw; }
 .fim .rd-tocha.dir { right: -12.5cqw; }

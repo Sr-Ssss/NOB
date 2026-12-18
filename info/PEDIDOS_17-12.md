@@ -165,6 +165,17 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 - Sem TV, "Líderes sorteados": não mostrar o ecrã central com as bandeiras; mostrar só o que a TV mostraria (equivalente).
 - Utilizador ainda a escrever os restantes pedidos deste jogo.
 - Pedido 18/12: o **relógio fica fixo no canto superior direito em todos os ecrãs** (hoje muda de sítio conforme o ecrã).
+- **Feito (18/12), tudo o que está acima** (respostas do utilizador: letra **MedievalSharp**; chave na **moeda escura com aro dourado**; relógio no canto **só nos telemóveis**; pedido extra: letras do telemóvel maiores/a negrito):
+  - T8 montra (`src/jogos/rei-dragao/montra.ts`, ligado em `Montra.tsx` por `EXTRAS`/`TELS`): telemóveis por papel em cada fase (carta: Rei, Dragão, Traidor, Batata, Apostador, Arqueiro…; ronda: os 2 líderes, quem tem a batata e a quem pede; troca: quem muda, quem já chegou, quem fica; aposta: Apostador e Arqueiro; fim: ganhou/perdeu) e 3 fotos novas a seguir à 1.ª ronda: "batata pede", "votação", "reféns" (últimos 30 s, os líderes escolhem). A votação aparece no tel como o botão "Votação" (a lista abre-se ao tocar, estado local).
+  - Troca (TV e sem TV): no lugar de quem muda fica um círculo esbatido a tracejado (`.rd-lugar`) até carregar em "Cheguei"; só então sai do meio e aparece no lugar.
+  - Chave do líder: moeda escura com aro dourado (`Coroa` em `comuns.tsx`), um pouco maior.
+  - Telemóvel: títulos e botões em MedievalSharp (`@fontsource/medievalsharp`) com contorno (negrito), maiores ("Você foi escolhido" 34 px, "Você fica na sala" 30 px, h3 21, nomes 18, Mostrar 19).
+  - Sem TV, "Líderes sorteados": sem os 2 pregos com os líderes; só os estandartes (o que a TV mostra).
+  - Relógio: sempre no canto sup. direito do `CabecalhoJogo` (na ronda saiu do topo ao lado da sala). TV mantém o relógio ao meio.
+  - T3: sem nome do jogo no tel e sem o topo "O Rei e o Dragão · Ronda n/t" na TV (a fita subiu). T1 já estava (sem placar entre rondas). T2 não (pontos só no fim).
+  - Com 24: na ronda, com uma escolha aberta (reféns/batata/votação) some a lista "Na sala" (não cabiam as duas); fim no tel com o resto do placar em 3 colunas e nomes claros (antes escuros no azul).
+  - "Travava muito no celular" (18/12): o `desempenho.spec.ts` não o via (a demo desliga as animações e o PC não é um telemóvel). Medido com as animações ligadas e CPU 6×: a CPU estava ocupada 30–80% com o ecrã parado. Correções: parede de pedra desenhada uma vez num PNG (`PAREDE`, antes um SVG com centenas de tijolos repintado a cada mudança), fundo do tel numa camada própria (`will-change`, `contain`), o tick de 1 s do tel só na ronda e na aposta (antes redesenhava tudo, ~2400 elementos sem TV), e o relógio comum (`.tempo.pouco` em `src/ui/estilo.css`, todos os jogos) a pulsar só com `transform` (o `box-shadow` animado repintava a cada fotograma). Resultado: CPU ocupada 2–4× menos. Não testado num telemóvel real; o jogo a sério (Supabase) também não foi medido.
+  - Demo: `#/demo-rei?...&n=6..24` (semente fixa: mudam sempre j8, j13, j20, j23). e2e: `tv-scroll`/`tel-scroll` com n=24, quem muda/fica, líder, batata e sem TV; fases em `desempenho.spec.ts` (≈60 fps, tarefas longas ≤ 61 ms).
 
 ## Plano de execução (para poupar tokens)
 1. Primeiro T-comuns em `src/ui/` (T1, T2, T5, T6, T7), 1 sessão.

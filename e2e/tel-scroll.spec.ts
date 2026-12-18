@@ -10,7 +10,7 @@ const F: Record<string, string[]> = {
   ideias: ['problema', 'inventar', 'pitch', 'moedas', 'revelar', 'fim'].flatMap((f) => [f, f + '&n=16']),
   pirata: ['carta', 'noite', 'amanhecer', 'artilheiro', 'disparo', 'discussao', 'votar', 'resultado', 'fim'].flatMap((f) => [f, f + '&n=16']),
   maquinas: ['carta', 'nomear', 'votar', 'votos', 'comandante', 'piloto', 'entrou', 'poder', 'ver', 'discussao', 'fim'].flatMap((f) => [f, f + '&n=10']),
-  rei: ['ir', 'carta', 'lider', 'ronda', 'refens', 'batata', 'votar', 'troca', 'aposta', 'fim'],
+  rei: ['ir', 'carta', 'lider', 'ronda', 'refens', 'batata', 'votar', 'troca', 'aposta', 'fim'].flatMap((f) => [f, f + '&n=24']), // o jogo vai até 24
   semjuizo: ['caso', 'provas', 'escolher', 'explicar', 'objecao', 'objecao_res', 'testemunha', 'juri', 'desempate', 'revelar', 'fim'],
   duelo: ['mago', 'exercito', 'desenhar', 'rodar', 'vez', 'batalha', 'lobo', 'fim'],
 };
@@ -34,7 +34,8 @@ const EXTRA: Record<string, string[]> = {
   pirata: ['id=1&fase=noite', 'eu=j3&fase=noite', 'eu=j3&fase=discussao', 'eu=j2&fase=amanhecer', ...['eu=j3&fase=resultado', 'eu=j2&fase=resultado', 'eu=j2&fase=discussao', 'eu=j3&fase=amanhecer'].flatMap((q) => [q + '&semtv=1', q + '&semtv=1&n=16'])],
   // Comandante e Piloto com as cartas + firewall (17/12), com e sem TV, 10 jogadores
   maquinas: ['eu=j2&fase=comandante', 'eu=j3&fase=piloto', ...['eu=j1&fase=comandante', 'eu=j2&fase=piloto'].flatMap((q) => [q + '&n=10', q + '&n=10&semtv=1'])],
-  rei: ['eu=j3&fase=refens', 'eu=j5&fase=votar'],
+  // 18/12: quem muda de sala (j13) e quem fica, o líder com 24, sem TV os líderes sorteados
+  rei: ['eu=j3&fase=refens', 'eu=j5&fase=votar', ...['eu=j13&fase=troca', 'eu=j9&fase=troca', 'eu=j3&fase=ronda', 'eu=j3&fase=refens', 'eu=j1&fase=batata', 'eu=j4&fase=lider'].flatMap((q) => [q + '&n=24', q + '&n=24&semtv=1'])],
   semjuizo: ['papel=juiz&fase=caso', 'papel=juiz&fase=objecao', 'papel=juiz&fase=desempate', 'papel=reu&fase=explicar', 'papel=juri&fase=explicar', 'papel=juri&fase=juri', 'papel=juri&fase=provas', 'papel=acusador&fase=escolher&n=10', 'semtv=1&papel=juri&fase=revelar&n=10'],
 };
 

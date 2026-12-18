@@ -15,6 +15,7 @@ const DEMOS: Record<string, string[]> = {
   ideias: ['problema', 'inventar', 'pitch', 'moedas', 'revelar', 'fim'],
   pirata: ['carta', 'noite', 'amanhecer', 'artilheiro', 'disparo', 'discussao', 'votar', 'resultado', 'assombrar', 'fim', 'discussao&eu=j3', 'resultado&eu=j3&semtv=1'],
   maquinas: ['carta', 'nomear', 'votar', 'votos', 'comandante', 'piloto', 'entrou', 'poder', 'ver', 'discussao', 'fim'],
+  rei: ['ir', 'carta', 'lider', 'ronda', 'refens', 'batata', 'votar', 'troca', 'aposta', 'fim', 'troca&eu=j13', 'lider&semtv=1'].map((f) => f + '&n=24'),
 };
 const ECRAS = [
   { ecra: 'tv', viewport: { width: 1920, height: 1080 } },

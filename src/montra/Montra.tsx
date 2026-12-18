@@ -9,6 +9,7 @@ import { exercitosProntos } from '../jogos/duelo-rabiscos/criaturas';
 import type { EstadoDuelo } from '../jogos/duelo-rabiscos/regras';
 import { VETO_DESDE, alvosPoder, elegiveis, type EstadoMaquinas } from '../jogos/revolucao-maquinas/regras';
 import { podeInterromper, type EstadoSemJuizo } from '../jogos/semjuizo/regras';
+import { extrasRei, telsRei, type ExtraFoto } from '../jogos/rei-dragao/montra';
 
 /**
  * Só em dev: `#/montra?jogo=pensa&n=6&semtv=0`. Joga o jogo sozinho com bots (o mesmo motor de src/core/ia.test.ts)
@@ -90,8 +91,25 @@ export function simularTudo(jogo: string, n: number, semTv: boolean): Foto[] {
     const vistas = new Set(fotos.map(fase));
     fotos.push(...simular(jogo, n, semTv, v).filter((f) => !vistas.has(fase(f))));
   }
+  // fotos que os bots não tiram (a partir da 1.ª foto da fase): Rei → batata, votação, reféns
+  const extras = EXTRAS[jogo];
+  const i = extras ? fotos.findIndex((f) => extras(jogoEmCurso(f.s)?.g as never).length) : -1;
+  if (extras && i >= 0) {
+    const base = fotos[i];
+    const novas = extras(jogoEmCurso(base.s)?.g as never).map((x) => {
+      const fim = (jogoEmCurso(base.s)?.g as { terminaEm?: number }).terminaEm ?? base.t;
+      const t = x.antesDoFim != null ? fim + x.antesDoFim : base.t;
+      const s = x.acoes.reduce((s: EstadoSala, a) => reduzSala(s, { tipo: 'jogo', acao: a } as AcaoSala, t), base.s);
+      return { rotulo: x.rotulo, s, t };
+    });
+    fotos.splice(i + 1, 0, ...novas);
+  }
   return fotos;
 }
+
+/** por jogo: fotos a mais (`extras`) e que telemóveis mostrar (`tels`; por defeito o líder parado + 2) */
+const EXTRAS: Record<string, (g: never) => ExtraFoto[]> = { rei: extrasRei };
+const TELS: Record<string, (g: never) => string[]> = { rei: telsRei };
 
 export function simular(jogo: string, n: number, semTv: boolean, volta: Volta = {}): Foto[] {
   const r = (s: EstadoSala, a: AcaoSala, t: number) => reduzSala(s, a, t);
@@ -224,7 +242,7 @@ export function Montra() {
   const g = jogoEmCurso(f.s)?.g;
   const agora = () => f.t;
   // o líder e mais 2 (os humanos parados primeiro: juiz e jurado no Sem Juízo)
-  const ids = ['eu', ...f.s.jogadores.filter((j) => j.id !== 'eu').slice(0, 2).map((j) => j.id)];
+  const ids = (g && TELS[jogo]?.(g as never)) || ['eu', ...f.s.jogadores.filter((j) => j.id !== 'eu').slice(0, 2).map((j) => j.id)];
   const kTel = Math.min(1, k * 1.6);
 
   return (
