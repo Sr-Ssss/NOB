@@ -8,8 +8,9 @@ import { TelemovelMona } from './telemovel';
 import { TvMona } from './tv';
 import { VeuPausa } from '../../ui/acabarPartida';
 
-/** só em dev: `#/demo-mona?fase=desenhar|inventar|escolher|revelar|placar|fim&ecra=tv|tel[&semtv=1][&zoom=…]` (capturas) */
+/** só em dev: `#/demo-mona?fase=desenhar|inventar|escolher|revelar|placar|fim&ecra=tv|tel[&semtv=1][&n=3..16][&eu=jN][&zoom=…]` (capturas) */
 const NOMES = ['Ana', 'Beto', 'Caio', 'Duda', 'Edu', 'Fê'];
+const nomes = (n: number) => Array.from({ length: n }, (_, i) => NOMES[i] ?? `Jog ${i + 1}`);
 const FALSOS = ['Um chapéu com fome', 'O sol de pijama', 'Uma tartaruga no trânsito', 'Uma pizza a voar', 'Um gato de óculos'];
 
 /** um polvo rabiscado (exemplo para as capturas) */
@@ -28,8 +29,8 @@ function rabisco(): Traco[] {
   ];
 }
 
-function estado(fase: string): EstadoMona {
-  const ids = NOMES.map((_, i) => `j${i + 1}`);
+function estado(fase: string, n: number): EstadoMona {
+  const ids = nomes(n).map((_, i) => `j${i + 1}`);
   const T = 1_700_000_000_000;
   let e = novoMona(ids, {}, T, conteudoMona());
   const ap = (a: AcaoMona[]) => (e = a.reduce((s, x) => reduzMona(s, x, T), e));
@@ -37,14 +38,20 @@ function estado(fase: string): EstadoMona {
   ap(ids.map((id) => ({ tipo: 'ml_desenho' as const, id, tracos: rabisco() })));
   const a = autorAtual(e)!;
   const outros = ids.filter((x) => x !== a);
-  if (fase === 'inventar') return ap(outros.slice(0, 3).map((id, i) => ({ tipo: 'ml_falso' as const, id, texto: FALSOS[i] })));
-  ap(outros.map((id, i) => ({ tipo: 'ml_falso' as const, id, texto: FALSOS[i] })));
+  const falso = (i: number) => FALSOS[i % FALSOS.length] + (i >= FALSOS.length ? ` ${i + 1}` : '');
+  if (fase === 'inventar') return ap(outros.slice(0, 3).map((id, i) => ({ tipo: 'ml_falso' as const, id, texto: falso(i) })));
+  ap(outros.map((id, i) => ({ tipo: 'ml_falso' as const, id, texto: falso(i) })));
   if (fase === 'escolher') return ap([{ tipo: 'ml_escolher', id: outros[0], i: 1 }]);
-  ap(escolhedores(e).map((id, k) => ({ tipo: 'ml_escolher' as const, id, i: [0, 1, 2, 0, 3][k] ?? 0 })).filter((x) => e.opcoes[x.i] && !e.opcoes[x.i].autores.includes(x.id)));
+  // votos espalhados (com muitos, várias placas com muitos bonecos); nunca a própria
+  const votos = escolhedores(e).map((id, k) => {
+    const i = [0, 1, 2, 0, 3][k] ?? k % e.opcoes.length;
+    return { tipo: 'ml_escolher' as const, id, i: e.opcoes[i].autores.includes(id) ? (i + 1) % e.opcoes.length : i };
+  });
+  ap(votos.filter((x) => !e.opcoes[x.i].autores.includes(x.id)));
   if (e.fase === 'escolher') e = reduzMona(e, { tipo: 'tick' }, e.terminaEm);
   if (fase === 'revelar') return e;
-  while (e.fase !== 'placar') e = reduzMona(e, { tipo: 'tick' }, e.terminaEm);
-  if (fase === 'placar') return e;
+  // (18/12) já não há placar entre rondas; `placar` só para salas antigas
+  if (fase === 'placar') return { ...e, fase: 'placar' };
   while (e.fase !== 'fim') e = reduzMona(e, { tipo: 'tick' }, e.terminaEm);
   return e;
 }
@@ -56,11 +63,12 @@ export function DemoMona() {
   // capturas: o Edge headless não corre a animação do desenho
   (window as unknown as { nobSemAnimacao?: boolean }).nobSemAnimacao = true;
   document.documentElement.classList.add('sem-anim');
-  const e = { ...estado(fase), terminaEm: Date.now() + 42_000 };
+  const n = Math.min(16, Math.max(3, Number(p.get('n') ?? 6) || 6));
+  const e = { ...estado(fase, n), terminaEm: Date.now() + 42_000 };
   const sala: VistaSala = {
     codigo: 'ABCD',
     idioma: 'pt-BR',
-    jogadores: NOMES.map((nome, i) => ({ id: `j${i + 1}`, nome, avatar: i * 3, ligado: true, desligadoEm: null, pronto: false })),
+    jogadores: nomes(n).map((nome, i) => ({ id: `j${i + 1}`, nome, avatar: i * 3, ligado: true, desligadoEm: null, pronto: false })),
     vipId: 'j1',
     def: { rondas: 3, escrever: 60, votar: 15, mostrarVotos: true, temas: [] },
     jogo: null,
@@ -75,7 +83,7 @@ export function DemoMona() {
   const zoom = Number(p.get('zoom') ?? 1);
   if (zoom !== 1) (document.documentElement.style as unknown as { zoom: string }).zoom = String(zoom);
   const autor = autorAtual(e);
-  const eu = p.get('eu') ?? (fase === 'desenhar' ? 'j1' : NOMES.map((_, i) => `j${i + 1}`).find((x) => x !== autor && !e.escolhas[x])!);
+  const eu = p.get('eu') ?? (fase === 'desenhar' ? 'j1' : nomes(n).map((_, i) => `j${i + 1}`).find((x) => x !== autor && !e.escolhas[x])!);
   // `&pausa=1`: o véu da pausa do líder por cima (src/ui/acabarPartida.tsx)
   const veu = p.get('pausa') === '1' && <VeuPausa sala={{ ...sala, pausaLider: true }} eu={eu} enviar={nada} tv={p.get('ecra') !== 'tel'} />;
   return p.get('ecra') === 'tel' ? (

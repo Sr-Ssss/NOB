@@ -64,19 +64,18 @@ describe('Mona Lixa: regras', () => {
         expect(e.fase).toBe('revelar');
         e = reduzMona(e, { tipo: 'tick' }, e.terminaEm);
       }
-      expect(e.fase).toBe('placar');
-      e = reduzMona(e, { tipo: 'tick' }, e.terminaEm);
+      // sem placar entre rondas (T1)
       if (ronda === 1) {
         expect(e.fase).toBe('desenhar');
         e = desenharTodos(e);
       }
     }
     expect(e.fase).toBe('fim');
-    // todos acertaram em tudo: +1000 por desenho alheio e +1000 por acerto no seu (2 por desenho)
-    for (const id of ids(3)) expect(e.pontos[id]).toBe(2 * 2 * 1000 + 2 * 2 * 1000);
+    // todos acertaram em tudo: +500 por desenho alheio e +500 por acerto no seu (2 por desenho)
+    for (const id of ids(3)) expect(e.pontos[id]).toBe(2 * 2 * 500 + 2 * 2 * 500);
   });
 
-  it('pontos: acertar +1000, enganar +500 por pessoa, autor +1000 por acerto', () => {
+  it('pontos: acertar +500, enganar +500 por pessoa, autor +500 por acerto', () => {
     let e = desenharTodos(novoMona(ids(4), {}, T, C));
     const a = autorAtual(e)!;
     const [x, y, z] = e.participantes.filter((id) => id !== a);
@@ -87,10 +86,10 @@ describe('Mona Lixa: regras', () => {
       { tipo: 'ml_escolher', id: z, i: iCasa(e) },
     ]);
     expect(e.fase).toBe('revelar');
-    expect(e.pontos[x]).toBe(1000);
+    expect(e.pontos[x]).toBe(500);
     expect(e.pontos[z]).toBe(500);
     expect(e.pontos[y]).toBe(0);
-    expect(e.pontos[a]).toBe(1000);
+    expect(e.pontos[a]).toBe(500);
     // revelação: o verdadeiro no fim
     expect(e.revelacao[e.revelacao.length - 1].verdadeiro).toBe(true);
   });
@@ -198,13 +197,18 @@ describe('Mona Lixa: regras', () => {
     expect(e.fase).toBe('revelar');
     expect(e.pontos.j2).toBe(0);
     e = reduzMona(e, { tipo: 'tick' }, e.terminaEm);
-    expect(e.fase).toBe('placar');
+    // sem placar entre rondas: segue para a ronda 2
+    expect(e.fase).toBe('desenhar');
+    expect(e.ronda).toBe(2);
   });
 
-  it('ninguém desenhou: salta para o placar', () => {
+  it('ninguém desenhou: salta para a ronda seguinte (e na última para o fim)', () => {
     let e = novoMona(ids(3), {}, T, C);
     e = reduzMona(e, { tipo: 'tick' }, e.terminaEm);
-    expect(e.fase).toBe('placar');
+    expect(e.fase).toBe('desenhar');
+    expect(e.ronda).toBe(2);
+    e = reduzMona(e, { tipo: 'tick' }, e.terminaEm);
+    expect(e.fase).toBe('fim');
   });
 
   it('16 jogadores: 1 ronda por padrão; no máximo 8 opções com o verdadeiro', () => {

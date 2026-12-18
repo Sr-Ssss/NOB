@@ -26,9 +26,10 @@ export const MAX_OPCOES = 8;
 export const T_ESCOLHER = 20;
 export const T_REVELAR = 10;
 export const T_PLACAR = 8;
-export const PONTOS_ACERTO = 1000;
+/** (18/12) por voto: 1000 → 500 */
+export const PONTOS_ACERTO = 500;
 export const PONTOS_ENGANO = 500;
-export const PONTOS_AUTOR = 1000;
+export const PONTOS_AUTOR = 500;
 export const TIPOS_MONA = ['ml_desenho', 'ml_falso', 'ml_escolher', 'ml_desfazer'];
 
 export interface Titulo {
@@ -193,10 +194,10 @@ export function podeEscolher(e: EstadoMona, id: string, i: number): boolean {
   return !!o && !o.autores.includes(id);
 }
 
-/** desenho seguinte (ou placar) */
+/** desenho seguinte; acabou a ronda → ronda seguinte ou fim (T1: placar só no fim; a fase `placar` fica só para salas antigas) */
 function irParaDesenho(e: EstadoMona, i: number, agora: number): EstadoMona {
   const base = { ...e, atual: i, falsos: {}, recusados: [], opcoes: [], escolhas: {}, revelacao: [], casa: null };
-  if (i >= e.ordem.length) return irPara(base, 'placar', T_PLACAR, agora);
+  if (i >= e.ordem.length) return e.ronda < e.rondas ? prepararRonda({ ...base, ronda: e.ronda + 1 }, agora) : irPara(base, 'fim', 0, agora);
   return irPara(base, 'inventar', e.def.inventar, agora);
 }
 

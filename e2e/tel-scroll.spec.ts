@@ -6,7 +6,7 @@ const F: Record<string, string[]> = {
   pensa: ['escrever', 'votar', 'revelar', 'placar', 'podio'],
   wifi: ['palavras', 'afastar', 'cripto', 'resposta', 'descodificar', 'revelar', 'fim'],
   sevira: ['preparar', 'tema', 'apresentar', 'nota', 'fim'],
-  mona: ['desenhar', 'inventar', 'escolher', 'revelar', 'placar', 'fim'],
+  mona: ['desenhar', 'inventar', 'escolher', 'revelar', 'placar', 'fim'].flatMap((f) => [f, f + '&n=16']),
   ideias: ['problema', 'inventar', 'pitch', 'investir', 'revelar', 'fim'],
   pirata: ['carta', 'noite', 'amanhecer', 'artilheiro', 'disparo', 'discussao', 'votar', 'resultado', 'fim'],
   maquinas: ['carta', 'nomear', 'votar', 'votos', 'comandante', 'piloto', 'poder', 'ver', 'discussao', 'fim'],
@@ -27,6 +27,8 @@ const EXTRA: Record<string, string[]> = {
   // todos os papéis (votante, guarda, juntar-se, Criptógrafo longe, à espera), com e sem TV
   wifi: ['descodificar', 'resposta', 'afastar'].flatMap((f) => [1, 2, 3, 4, 5, 6, 7, 8].flatMap((j) => [`n=8&eu=j${j}&fase=${f}`, `semtv=1&n=8&eu=j${j}&fase=${f}`])),
   ideias: ['eu=j3&fase=investir'],
+  // sem TV: o quadro maior (18/12) tem de caber com as placas
+  mona: ['inventar', 'escolher', 'revelar'].flatMap((f) => [`semtv=1&fase=${f}`, `semtv=1&n=16&fase=${f}`]),
   pirata: ['id=1&fase=noite', 'eu=j3&fase=noite'],
   maquinas: ['eu=j2&fase=comandante', 'eu=j3&fase=piloto'],
   rei: ['eu=j3&fase=refens', 'eu=j5&fase=votar'],

@@ -81,12 +81,13 @@
 .placa-mais { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 50%; background: #fffdf6; border: 2px solid #000; font-size: 15px; }
 @keyframes placa-entra { from { transform: translateY(-12px) scale(0.96); opacity: 0; } to { transform: none; opacity: 1; } }
 
-/* TV desenhar: uma moldura pequena por jogador */
-.ml-atelies { --lin: 1; display: grid; justify-items: center; gap: clamp(6px, calc(2.4cqh / var(--lin)), 40px) clamp(10px, 2cqw, 40px); margin-top: 2cqh; max-height: 72cqh; overflow: hidden; }
-.ml-atelie { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; max-width: clamp(120px, 14cqw, 260px); min-width: 0; color: var(--ouro-c); font-size: clamp(14px, calc(2.2cqw - 0.2cqw * var(--lin)), 40px); }
+/* TV desenhar: uma moldura pequena por jogador; o lado (--lado) vem de tamGrelhaTV (cabe sempre em 1920×1080) */
+.ml-atelies { --lado: 240px; gap: 28px; flex: 1; width: 100%; margin: 0 auto 8cqh; }
+.ml-atelie { display: flex; flex-direction: column; align-items: center; gap: 4px; width: var(--lado); color: var(--ouro-c); font-size: clamp(18px, calc(var(--lado) * 0.13), 40px); }
 .ml-atelie b { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.ml-atelie .ml-medalha svg { width: clamp(30px, calc(6.5cqw - 0.6cqw * var(--lin)), 120px); height: auto; }
-.ml-atelies { margin-top: 6cqh !important; }
+.ml-atelie-quadro { position: relative; width: 100%; line-height: 0; }
+.ml-atelie-quadro .ml-medalha { position: absolute; right: -4%; bottom: -10%; }
+.ml-atelie-quadro .pensando { position: absolute; left: 50%; top: 38%; transform: translate(-50%, -50%); font-size: calc(var(--lado) * 0.3); }
 .ml-mini { width: 100%; height: auto; filter: drop-shadow(6px 8px 0 rgba(0, 0, 0, 0.35)); }
 
 /* TV: obra + placas */
@@ -106,6 +107,37 @@
 .tv .ml-escritor .ml-medalha svg { width: clamp(40px, 4cqw, 72px); height: auto; }
 .tv .museu-autor { font-size: clamp(20px, 2cqw, 36px); }
 .tv .museu-lado .estado { justify-content: center; }
+/* TV: o quadro maior (limitado pela altura que sobra) */
+.tv .museu { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); }
+.tv .museu-obra .moldura { width: min(100%, calc((100cqh - 300px) * 4 / 3 + 60px)); }
+/* TV inventar com 9+: 3 colunas de placas menores */
+.tv .ml-escritores.muitos { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.tv .ml-escritores.muitos .ml-escritor { font-size: 26px; padding: 0.35em; gap: 6px; }
+.tv .ml-escritores.muitos .ml-medalha svg { width: 52px; }
+.tv .ml-escritores.muitos .ml-nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
+.tv .ml-escritores.muitos .ml-rasc i { width: 1.6em; height: 6px; }
+.tv .ml-escritores.muitos .ml-rasc i + i { width: 1.1em; }
+/* TV a votar: todos numa linha no chão (parte escura), maiores; o museu acaba antes do chão */
+.ml-sala { position: relative; }
+.ml-sala.com-chao { padding-bottom: calc(13cqh + 8px); }
+.ml-chao { position: absolute; left: 0; right: 0; bottom: 0; height: 13cqh; display: flex; align-items: center; justify-content: center; padding: 0 24px; box-sizing: border-box; }
+.ml-chao .estado { flex-wrap: nowrap; gap: 8px; }
+.tv .com-chao .placas .placa { font-size: clamp(22px, 2.1cqw, 40px); min-height: 2.6em; }
+.tv .ml-chao .boneco { width: calc((100cqw - 60px) / var(--n) - 8px); max-width: 160px; font-size: clamp(20px, calc(150cqw / var(--n) / 10), 32px); color: var(--ouro-c); }
+.tv .ml-chao .boneco > span:last-child { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv .ml-chao .boneco .marca { font-size: clamp(30px, calc(240cqw / var(--n) / 10), 48px); top: -14px; right: -2px; }
+/* TV revelar: quadro mais pequeno, placas em 2 filas, bonecos e pontos maiores */
+.tv .museu.rev { grid-template-columns: minmax(0, 0.7fr) minmax(0, 1.3fr); align-items: start; }
+.tv .museu.rev .museu-obra .moldura { width: 100%; }
+.tv .museu.rev .museu-autor { font-size: clamp(24px, 2.2cqw, 40px); }
+.tv .ml-reveladas .placa { font-size: clamp(22px, 1.9cqw, 38px); }
+.tv .ml-reveladas .ml-medalha svg { width: clamp(44px, 4cqw, 76px); }
+.tv .ml-reveladas .placa-pontos { font-size: clamp(26px, 2cqw, 40px); top: 6px; right: 6px; padding: 0.05em 0.45em; border-width: 3px; }
+.tv .ml-reveladas .placa-bonecos svg { width: clamp(48px, 4.2cqw, 80px); }
+.tv .ml-reveladas .placa-bonecos.medios svg { width: clamp(40px, 3.3cqw, 64px); }
+.tv .ml-reveladas .placa-bonecos.muitos { display: flex; gap: 3px; }
+.tv .ml-reveladas .placa-bonecos.muitos svg, .tv .ml-reveladas .placa-mais { width: clamp(30px, 2.3cqw, 44px); height: auto; }
+.tv .ml-reveladas { align-items: start; align-content: start; }
 .ml-escritor { flex-direction: row; justify-content: flex-start; gap: 10px; padding: 0.5em; min-height: 0 !important; }
 .ml-escritor .placa-lado { position: static; }
 .ml-escritor:has(.placa-lado) { padding-left: 0.5em; }
@@ -157,14 +189,14 @@
 .separadores button { flex: 1; min-height: 44px; border-radius: 12px; border: 0; background: rgba(241, 239, 232, 0.15); color: inherit; font: inherit; font-weight: 700; }
 .separadores button.on { background: #f1efe8; color: #26215c; }
 .jogo-mona > .moldura { padding: 6px; box-shadow: 4px 5px 0 rgba(0, 0, 0, 0.35); align-self: center; }
-.jogo-mona > .moldura .tela { max-height: 22svh; width: auto; max-width: 100%; margin: 0 auto; display: block; }
+.jogo-mona > .moldura .tela { max-height: 34svh; width: auto; max-width: 100%; margin: 0 auto; display: block; }
 .jogo-mona h2.centro { font-size: 20px; margin: 0; }
 
 /* telemóvel sem TV: a galeria em compacto (desenho pequeno, placas em 2 colunas, bonecos mínimos) */
 .museu.compacto { grid-template-columns: 1fr; gap: 6px; margin-top: 0; }
 .museu.compacto .museu-obra { gap: 4px; }
 .museu.compacto .museu-obra .moldura { width: auto; max-width: 100%; padding: 6px; box-shadow: none; }
-.museu.compacto .museu-obra canvas, .museu.compacto .museu-obra svg.tela, .museu.compacto .museu-obra .tela { max-height: 20svh; width: auto; max-width: 100%; }
+.museu.compacto .museu-obra canvas, .museu.compacto .museu-obra svg.tela, .museu.compacto .museu-obra .tela { max-height: 32svh; width: auto; max-width: 100%; }
 .museu.compacto .museu-autor { font-size: 14px; }
 .museu.compacto .museu-lado { gap: 6px; }
 .museu.compacto .placas { grid-template-columns: 1fr 1fr; gap: 6px; }
@@ -187,3 +219,16 @@
 /* capturas (rota de demo) e preferência do sistema: sem animações */
 .sem-anim *, .sem-anim *::before { animation: none !important; transition: none !important; }
 @media (prefers-reduced-motion: reduce) { .placa.revelada, .cair { animation: none !important; } }
+
+/* T2: pontos no canto, abaixo do relógio do cabeçalho */
+.pag.jogo-mona:not(.tv) .pontos-canto { top: 62px; }
+/* (18/12) fim com 16 na TV: o resto em 2 colunas ao lado da escada (como no Se Vira), sem encolher o palco */
+.tv .ml-fim .podio:has(.podio-resto.muitos) { flex-direction: row; justify-content: center; gap: 4cqw; }
+.tv .ml-fim .podio:has(.podio-resto.muitos) .podio-escada { width: auto; flex: 0 1 52%; }
+.tv .ml-fim .podio-resto.muitos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; max-width: 720px; flex: 1 1 40%; }
+.tv .ml-fim .podio-resto.muitos li { min-width: 0; white-space: nowrap; }
+.tv .ml-fim .podio-resto.muitos .cresce { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* sem TV a inventar com 9+: 3 colunas, sem os rabiscos */
+.museu.compacto .ml-escritores.muitos { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.museu.compacto .ml-escritores.muitos .ml-rasc { display: none; }
+.museu.compacto .ml-escritores.muitos .ml-nome { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

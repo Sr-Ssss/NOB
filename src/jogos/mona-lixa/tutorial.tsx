@@ -218,7 +218,7 @@ function Cena3() {
   );
 }
 
-/* 4. a verdadeira (verde): quem a escolheu ganha +1000 */
+/* 4. a verdadeira (verde): quem a escolheu ganha +500 */
 function Cena4() {
   const tam = useLado(useDeitado() ? 0.32 : 0.26);
   return (
@@ -228,7 +228,7 @@ function Cena4() {
         {[AM, VD].map((c, k) => (
           <div key={c} class="tml-ganho">
             <b class="tml-pontos tml-surge" style={{ animationDelay: 1.2 + k * 0.4 + 's' }}>
-              +1000
+              +500
             </b>
             <Jogador cor={c} rosto="contente" tam={tam} />
           </div>
@@ -258,17 +258,17 @@ function Cena5() {
   );
 }
 
-/* 6. a artista: 2 acertaram no seu desenho = +1000 por cada um */
+/* 6. a artista: 2 acertaram no seu desenho = +500 por cada um */
 function Cena6() {
   return (
     <div class="tml-lado">
       <div class="tml-ganho">
         <div class="tml-mais">
           <b class="tml-pontos tml-surge" style={{ animationDelay: '1s' }}>
-            +1000
+            +500
           </b>
           <b class="tml-pontos tml-surge" style={{ animationDelay: '1.4s' }}>
-            +1000
+            +500
           </b>
         </div>
         <Jogador cor={LJ} rosto="contente" tam={useLado(useDeitado() ? 0.36 : 0.28)} />
@@ -304,7 +304,7 @@ const PASSOS: Passo[] = [
   { frase: <>Desenhe em segredo o título que saiu!</>, voz: 'Desenhe em segredo o título que saiu! Pode trocar o título antes de desenhar.', en: { frase: <>Secretly draw the title you got!</>, voz: 'Secretly draw the title you got! You can swap the title before drawing.' }, cena: <Cena1 /> },
   { frase: <>Os outros inventam um título falso.</>, voz: 'O desenho aparece na TV. Os outros inventam um título falso, que pareça verdadeiro.', en: { frase: <>The others make up a fake title.</>, voz: 'The drawing shows up on the TV. The others make up a fake title that sounds real.' }, cena: <Cena2 /> },
   { frase: <>Escolha a placa verdadeira!</>, voz: 'Escolha a placa com o título verdadeiro! A sua não dá. A artista não escolhe. O jogo junta uma placa falsa.', en: { frase: <>Pick the real plaque!</>, voz: 'Pick the plaque with the real title! Not your own. The artist doesn\'t pick. The game adds a fake plaque.' }, cena: <Cena3 /> },
-  { frase: <>Acertou? +1000!</>, voz: 'Acertou o título verdadeiro? Ganha 1000 pontos!', en: { frase: <>Got it right? +1000!</>, voz: 'Picked the real title? You get 1000 points!' }, cena: <Cena4 /> },
+  { frase: <>Acertou? +500!</>, voz: 'Acertou o título verdadeiro? Ganha 500 pontos!', en: { frase: <>Got it right? +500!</>, voz: 'Picked the real title? You get 500 points!' }, cena: <Cena4 /> },
   { frase: <>Enganou alguém? +500 cada!</>, voz: 'Alguém escolheu o seu título falso? Ganha 500 pontos por cada pessoa que enganou!', en: { frase: <>Fooled someone? +500 each!</>, voz: 'Someone picked your fake title? You get 500 points for each person you fooled!' }, cena: <Cena5 /> },
   {
     frase: (
@@ -312,11 +312,11 @@ const PASSOS: Passo[] = [
         <Ic>
           <Pincel />
         </Ic>{' '}
-        Artista: +1000 por acerto!
+        Artista: +500 por acerto!
       </>
     ),
-    voz: 'A artista ganha 1000 pontos por cada pessoa que acertou no título do seu desenho.',
-    en: { frase: <><Ic><Pincel /></Ic>{' '}Artist: +1000 per right guess!</>, voz: 'The artist gets 1000 points for each person who guessed the title of their drawing.' }, cena: <Cena6 />,
+    voz: 'A artista ganha 500 pontos por cada pessoa que acertou no título do seu desenho.',
+    en: { frase: <><Ic><Pincel /></Ic>{' '}Artist: +500 per right guess!</>, voz: 'The artist gets 500 points for each person who guessed the title of their drawing.' }, cena: <Cena6 />,
   },
   { frase: <>Ganha quem tiver mais pontos!</>, voz: 'Cada um desenha uma vez por rodada. Ganha quem tiver mais pontos!', en: { frase: <>Most points wins!</>, voz: 'Everyone draws once per round. Whoever has the most points wins!' }, cena: <Cena7 /> },
 ];

@@ -4,7 +4,7 @@ import { fraseMona, Palco, PlacarMona, Titulo, type PropsMona } from './comuns';
 export function TvMona({ sala, v, agora, selFim = 0, onOutraVez, onMenu }: PropsMona & { selFim?: number; onOutraVez: () => void; onMenu: () => void }) {
   return (
     <div class="pag tv jogo-mona">
-      <div class="ml-sala">
+      <div class={'ml-sala' + (v.fase === 'escolher' ? ' com-chao' : '')}>
         <Titulo v={v} agora={agora} texto={fraseMona(sala, v)} />
         {/* pausa por saída: o aviso próprio (src/ui/saidas.tsx) explica */}
         {v.restante !== null && !sala.pausaSaida && <div class="aviso">{t('pausa')}</div>}

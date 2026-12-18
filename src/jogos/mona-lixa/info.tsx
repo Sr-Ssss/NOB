@@ -68,8 +68,8 @@ export const infoMona: InfoJogo = {
     { ico: <Moldura />, cor: OURO, titulo: { pt: 'Revelar', en: 'Reveal' }, texto: { pt: 'Uma placa de cada vez; a verdadeira fica para o fim.', en: 'One plaque at a time; the real one comes last.' } },
   ],
   fim: [
-    { ico: <Certo />, cor: VD, titulo: { pt: 'Acertar', en: 'Guess right' }, texto: { pt: '+1000.', en: '+1000.' } },
+    { ico: <Certo />, cor: VD, titulo: { pt: 'Acertar', en: 'Guess right' }, texto: { pt: '+500.', en: '+500.' } },
     { ico: <Mascara />, cor: VM, titulo: { pt: 'Enganar', en: 'Fool someone' }, texto: { pt: '+500 por cada pessoa que escolheu o seu título falso.', en: '+500 for each person who picked your fake title.' } },
-    { ico: <Pincel />, cor: OURO, titulo: { pt: 'Artista', en: 'Artist' }, texto: { pt: '+1000 por cada pessoa que acertou.', en: '+1000 for each person who guessed right.' } },
+    { ico: <Pincel />, cor: OURO, titulo: { pt: 'Artista', en: 'Artist' }, texto: { pt: '+500 por cada pessoa que acertou.', en: '+500 for each person who guessed right.' } },
   ],
 };

@@ -104,6 +104,17 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 - Retirar "enquanto falta alguém, ainda dá para mudar".
 - Sem TV: quadros/obras **maiores**; com TV: ao aparecer o quadro, também maior.
 - T1/T2.
+- **Feito (18/12), tudo o que está acima** (resposta do utilizador: 500 por voto):
+  - Pontos: acertar 500, artista 500 por acerto (enganar já era 500). `info.tsx` e tutorial com +500; `voz` dos passos 4 e 6 regravadas (Kokoro, `842e464e`/`2b3cf72a`; apagados `11f22a8e`/`33d64566`).
+  - T1: sem fase `placar` entre rondas (`irParaDesenho` → ronda seguinte ou `fim`; `placar` só para salas antigas). Testes ajustados.
+  - Desenhar (TV): ateliês com lado de `tamGrelhaTV` e filas equilibradas (16 → 6/6/4), medalha no canto do quadro, `Pensando` em quem ainda desenha.
+  - Votar (TV): todos numa linha no chão escuro (`.ml-chao`, `.ml-sala.com-chao`), bonecos/nomes/marcas maiores; placas um pouco menores para caber.
+  - Inventar (TV e sem TV) com 9+: escritores em 3 colunas.
+  - Revelar (TV): quadro mais pequeno à esquerda, placas em até 4 colunas × 2 filas, bonecos (até 15 + "+n"), autor e pontos maiores.
+  - Quadro maior: TV (coluna 1.2fr, limitado pela altura) e sem TV (34svh / 32svh).
+  - Tirado "Mudou de ideia? Toque em outra enquanto falta alguém." (ainda dá para mudar).
+  - T2: `PontosCanto` no tel (`.pag.jogo-mona:not(.tv) .pontos-canto { top: 62px; }`). Fim com 16 na TV: resto do placar em 2 colunas (como o Se Vira).
+  - Demo: `#/demo-mona?...&n=3..16`. e2e: `tv-scroll`/`tel-scroll` com `n=16` e sem TV; fases em `desempenho.spec.ts` (60 fps, 0 ms de tarefas longas).
 
 ## Ideias Mirabolantes
 - TV: o lápis está muito grande. Slogan na TV desapareceu: repor ("cadê o slogan").
@@ -131,6 +142,7 @@ Estado: **só lista, nada feito**. `[P]` = precisa de pergunta/escolha do utiliz
 - Textos "Você foi escolhido" / "Você fica na sala": fonte de aspeto **antigo (legível)**, maior e a negrito.
 - Sem TV, "Líderes sorteados": não mostrar o ecrã central com as bandeiras; mostrar só o que a TV mostraria (equivalente).
 - Utilizador ainda a escrever os restantes pedidos deste jogo.
+- Pedido 18/12: o **relógio fica fixo no canto superior direito em todos os ecrãs** (hoje muda de sítio conforme o ecrã).
 
 ## Plano de execução (para poupar tokens)
 1. Primeiro T-comuns em `src/ui/` (T1, T2, T5, T6, T7), 1 sessão.

@@ -16,6 +16,7 @@ import { useEnviarNoFim } from '../../ui/enviarNoFim';
 import { olhoFase } from '../../ui/olhoSegredo';
 import { BotaoMudar, podeMudar } from '../../ui/mudar';
 import { useSomAoSubir } from '../../ui/sons';
+import { PontosCanto } from '../../ui/pontosCanto';
 
 type Enviar = (a: AcaoSala) => void;
 type FimTempo = { terminaEm: number; restante: number | null; agora: () => number };
@@ -173,12 +174,7 @@ function Eu({ sala, v, agora, eu, tag, enviar }: PropsMona & { eu: string; tag: 
             );
           })}
         </div>
-        {ja && (
-          <p class="centro mini">
-            {t('mlEscolheu')}
-            {mudar && <><br />{t('podeMudarToque')}</>}
-          </p>
-        )}
+        {ja && <p class="centro mini">{t('mlEscolheu')}</p>}
         <Progresso semTv={sala.semTv} ids={v.espera} feitos={v.enviaram} />
       </>
     );
@@ -205,6 +201,8 @@ export function TelemovelMona({ sala, v, agora, eu, tag, enviar }: PropsMona & {
         linha={<span>{t('ronda', { n: v.ronda, t: v.rondas })}</span>}
         pausa={v.restante !== null}
       />
+      {/* T2: os meus pontos no canto (a 62px, para não tapar o relógio do cabeçalho) */}
+      {escreve && v.fase !== 'fim' && <PontosCanto pontos={v.pontos[eu] ?? 0} />}
       {fimOuPlacar ? (
         <>
           {v.fase === 'fim' && <h1 class="pergunta">{fraseMona(sala, v)}</h1>}
